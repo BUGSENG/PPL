@@ -22,6 +22,11 @@ site: https://bugseng.com/ppl . */
 #include "ppl_test.hh"
 
 
+/*!
+  \brief Check subtract residue rectangle from integer grid powerset.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001411
+*/
 static bool
 subtract_residue_rectangle_from_integer_grid_powerset() {
   Variable x(0);
@@ -69,6 +74,11 @@ subtract_residue_rectangle_from_integer_grid_powerset() {
   return ok;
 }
 
+/*!
+  \brief Check removing single coordinate equality keeps grid hull.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001411
+*/
 static bool
 removing_single_coordinate_equality_keeps_grid_hull() {
   Variable x(0);
@@ -99,6 +109,11 @@ removing_single_coordinate_equality_keeps_grid_hull() {
   return i->pointset() == known_gr;
 }
 
+/*!
+  \brief Check subtract integrality covering fixed coordinate grid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001411
+*/
 static bool
 subtract_integrality_covering_fixed_coordinate_grid() {
   Variable x(0);
@@ -125,6 +140,11 @@ subtract_integrality_covering_fixed_coordinate_grid() {
   return ps.begin() == ps.end();
 }
 
+/*!
+  \brief Check subtract transverse integrality grid keeps grid hull.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001411
+*/
 static bool
 subtract_transverse_integrality_grid_keeps_grid_hull() {
   Variable x(0);
@@ -155,6 +175,11 @@ subtract_transverse_integrality_grid_keeps_grid_hull() {
   return i->pointset() == known_gr;
 }
 
+/*!
+  \brief Check subtracting from empty grid powerset stays empty.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001411
+*/
 static bool
 subtracting_from_empty_grid_powerset_stays_empty() {
   Variable x(0);
@@ -177,6 +202,11 @@ subtracting_from_empty_grid_powerset_stays_empty() {
   return ps.begin() == ps.end();
 }
 
+/*!
+  \brief Check subtracting empty powerset preserves disjunct.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001411
+*/
 static bool
 subtracting_empty_powerset_preserves_disjunct() {
   Variable x(0);
@@ -202,6 +232,11 @@ subtracting_empty_powerset_preserves_disjunct() {
   return i->pointset() == known_gr;
 }
 
+/*!
+  \brief Check empty grid powerset is difference identity.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001411
+*/
 static bool
 empty_grid_powerset_is_difference_identity() {
   Variable x(0);
@@ -227,6 +262,11 @@ empty_grid_powerset_is_difference_identity() {
   return i->pointset() == known_gr;
 }
 
+/*!
+  \brief Check residue rectangle subtraction has three disjunct remainder.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001411
+*/
 static bool
 residue_rectangle_subtraction_has_three_disjunct_remainder() {
   Variable x(0);
@@ -274,6 +314,11 @@ residue_rectangle_subtraction_has_three_disjunct_remainder() {
   return ok;
 }
 
+/*!
+  \brief Check equivalent zero modulus equality removes entire disjunct.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001411
+*/
 static bool
 equivalent_zero_modulus_equality_removes_entire_disjunct() {
   Variable x(0);

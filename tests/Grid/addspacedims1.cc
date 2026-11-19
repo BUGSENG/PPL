@@ -668,6 +668,8 @@ zero_dimension_project_composition_literal_origin() {
 
 namespace {
 
+/* @verifies PPL-SPEC-001295
+   @verifies PPL-SPEC-001296 */
 struct Dimension_Row {
   /*!
     @verifies PPL-SPEC-001295
@@ -679,6 +681,8 @@ struct Dimension_Row {
   int divisor;
 };
 
+/* @verifies PPL-SPEC-001295
+   @verifies PPL-SPEC-001296 */
 struct Dimension_Formula {
   unsigned target;
   int target_coefficient;

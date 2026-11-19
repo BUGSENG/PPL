@@ -402,6 +402,8 @@ closure_point_subsumption_matches_grid_membership() {
 
 // Query before inspecting congruences: generator-built representations must
 // answer from the same literal lattice as an already materialized copy.
+/* @verifies PPL-SPEC-001258
+   @verifies PPL-SPEC-001259 */
 template <typename G>
 bool
 literal_grid_generator_relation(const Grid& gr, const G& g,
@@ -418,12 +420,19 @@ literal_grid_generator_relation(const Grid& gr, const G& g,
   return actual == expected;
 }
 
+/* @verifies PPL-SPEC-001258
+   @verifies PPL-SPEC-001259 */
 bool
 literal_grid_queries_preserved(const Grid& gr, const Grid& saved) {
   return gr == saved && gr.OK() && saved.OK();
 }
 
 // (A,B) = (1/2,1/3) + k*(2,3), with integral k.
+/*!
+  \brief Check rational rank one grid point membership.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001258
+*/
 bool
 rational_rank_one_grid_point_membership() {
   const Variable A(0), B(1);
@@ -446,6 +455,12 @@ rational_rank_one_grid_point_membership() {
 
 // Relative to (1/3,1/2), x=2*m+n and y=m+3*n.
 // Hence m=(3*x-y)/5 and n=(-x+2*y)/5 must both be integers.
+/*!
+  \brief Check skew rank two ordinary point membership.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001258
+  @verifies PPL-SPEC-001259
+*/
 bool
 skew_rank_two_ordinary_point_membership() {
   const Variable A(0), B(1);
@@ -472,6 +487,12 @@ skew_rank_two_ordinary_point_membership() {
 }
 
 // p=(1/2,1/3,1/5), with differences (m,m+2*n,n), m,n integral.
+/*!
+  \brief Check rank two rational plane membership.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001258
+  @verifies PPL-SPEC-001259
+*/
 bool
 rank_two_rational_plane_membership() {
   const Variable A(0), B(1), C(2);
@@ -496,6 +517,12 @@ rank_two_rational_plane_membership() {
 }
 
 // Rational parameters add integer translates, while rays/lines add continua.
+/*!
+  \brief Check rational parameter divisibility and continuity.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001258
+  @verifies PPL-SPEC-001259
+*/
 bool
 rational_parameter_divisibility_and_continuity() {
   const Variable A(0), B(1);
@@ -521,6 +548,12 @@ rational_parameter_divisibility_and_continuity() {
 }
 
 // Differences satisfy x+y=z and z=2*k; x-y is unrestricted.
+/*!
+  \brief Check mixed line and period generator directions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001258
+  @verifies PPL-SPEC-001259
+*/
 bool
 mixed_line_and_period_generator_directions() {
   const Variable A(0), B(1), C(2);
@@ -549,6 +582,12 @@ mixed_line_and_period_generator_directions() {
 }
 
 // Two continuous plane directions leave z-x-y as a discrete even residue.
+/*!
+  \brief Check continuous plane with discrete normal points.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001258
+  @verifies PPL-SPEC-001259
+*/
 bool
 continuous_plane_with_discrete_normal_points() {
   const Variable A(0), B(1), C(2);
@@ -574,6 +613,12 @@ continuous_plane_with_discrete_normal_points() {
 }
 
 // A cached lattice query changes after insertion of the missing half period.
+/*!
+  \brief Check relation refresh after parameter extension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001258
+  @verifies PPL-SPEC-001259
+*/
 bool
 relation_refresh_after_parameter_extension() {
   const Variable A(0), B(1);
@@ -599,6 +644,12 @@ relation_refresh_after_parameter_extension() {
 }
 
 // Adding a line permits every real translate, not only the prior integer ones.
+/*!
+  \brief Check relation refresh after line extension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001258
+  @verifies PPL-SPEC-001259
+*/
 bool
 relation_refresh_after_line_extension() {
   const Variable A(0), B(1);
@@ -626,6 +677,12 @@ relation_refresh_after_line_extension() {
 }
 
 // The first point establishes an anchor; the second gives its exact difference.
+/*!
+  \brief Check empty point then lattice relation history.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001258
+  @verifies PPL-SPEC-001259
+*/
 bool
 empty_point_then_lattice_relation_history() {
   const Variable A(0), B(1), C(2);
@@ -654,6 +711,12 @@ empty_point_then_lattice_relation_history() {
 }
 
 // The continuous affine plane is C-A+B=1/30, with either direction allowed.
+/*!
+  \brief Check rational affine hyperplane generator orientations.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001258
+  @verifies PPL-SPEC-001259
+*/
 bool
 rational_affine_hyperplane_generator_orientations() {
   const Variable A(0), B(1), C(2);

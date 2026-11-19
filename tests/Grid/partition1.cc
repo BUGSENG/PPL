@@ -31,6 +31,7 @@ site: https://bugseng.com/ppl . */
   is added, as a set of new disjuncts, to the powerset \p r.
 */
 #endif // PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/* @verifies PPL-SPEC-001430 */
 static void
 partition_aux(const Congruence& c,
               Grid& qq,
@@ -53,6 +54,7 @@ partition_aux(const Congruence& c,
 }
 
 /*! \relates Pointset_Powerset */
+/* @verifies PPL-SPEC-001430 */
 static std::pair<Grid, Pointset_Powerset<Grid> >
 partition(const Grid& p, const Grid& q) {
   Pointset_Powerset<Grid> r(p.space_dimension(), EMPTY);
@@ -63,6 +65,11 @@ partition(const Grid& p, const Grid& q) {
   return std::pair<Grid, Pointset_Powerset<Grid> >(qq, r);
 }
 
+/*!
+  \brief Check display partition of integer grid by shifted periodic subgrid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001430
+*/
 static bool
 display_partition_of_integer_grid_by_shifted_periodic_subgrid() {
   Variable x(0);

@@ -24,6 +24,12 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // add_congruence, one dimension.
+/*!
+  \brief Check scalar even congruence generates even parameter.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 scalar_even_congruence_generates_even_parameter() {
   Variable A(0);
@@ -51,6 +57,12 @@ scalar_even_congruence_generates_even_parameter() {
 }
 
 // add_congruence, two dimensions.
+/*!
+  \brief Check shifted coupled congruence generates rational grid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 shifted_coupled_congruence_generates_rational_grid() {
   Variable A(0);
@@ -80,6 +92,12 @@ shifted_coupled_congruence_generates_rational_grid() {
 }
 
 // add_congruences, one dimension.
+/*!
+  \brief Check add scalar modulus three system.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 add_scalar_modulus_three_system() {
   Variable A(0);
@@ -105,6 +123,12 @@ add_scalar_modulus_three_system() {
 }
 
 // add_congruences, one dimension with factors.
+/*!
+  \brief Check add shifted scalar modulus three system.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 add_shifted_scalar_modulus_three_system() {
   Variable A(0);
@@ -130,6 +154,12 @@ add_shifted_scalar_modulus_three_system() {
 }
 
 // add_congruences, two dimensions.
+/*!
+  \brief Check add coupled difference period system.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 add_coupled_difference_period_system() {
   Variable A(0);
@@ -156,6 +186,12 @@ add_coupled_difference_period_system() {
   return ok;
 }
 
+/*!
+  \brief Check coupled integrality congruences generate integer coordinates.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 coupled_integrality_congruences_generate_integer_coordinates() {
   Variable A(0);
@@ -186,6 +222,13 @@ coupled_integrality_congruences_generate_integer_coordinates() {
   return ok;
 }
 
+/*!
+  \brief Check negative coefficient congruences generate normalized
+  parameters.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 negative_coefficient_congruences_generate_normalized_parameters() {
   Variable A(0);
@@ -217,6 +260,12 @@ negative_coefficient_congruences_generate_normalized_parameters() {
 }
 
 // Adding a false equality.
+/*!
+  \brief Check false constant equality makes congruence grid empty.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 false_constant_equality_makes_congruence_grid_empty() {
   Variable A(0);
@@ -238,6 +287,12 @@ false_constant_equality_makes_congruence_grid_empty() {
   return ok;
  }
 
+/*!
+  \brief Check independent even coordinates generate rectilinear lattice.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 independent_even_coordinates_generate_rectilinear_lattice() {
   Variable A(0);
@@ -268,6 +323,12 @@ independent_even_coordinates_generate_rectilinear_lattice() {
   return ok;
 }
 
+/*!
+  \brief Check coupled modulus five rows generate shifted lattice.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 coupled_modulus_five_rows_generate_shifted_lattice() {
   Variable A(0);
@@ -300,6 +361,12 @@ coupled_modulus_five_rows_generate_shifted_lattice() {
   return ok;
 }
 
+/*!
+  \brief Check fractional coordinate and coupled modulus five rows.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 fractional_coordinate_and_coupled_modulus_five_rows() {
   Variable A(0);
@@ -330,6 +397,12 @@ fractional_coordinate_and_coupled_modulus_five_rows() {
   return ok;
 }
 
+/*!
+  \brief Check coordinate equalities generate single point.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 coordinate_equalities_generate_single_point() {
   Variable A(0);
@@ -357,6 +430,12 @@ coordinate_equalities_generate_single_point() {
   return ok;
 }
 
+/*!
+  \brief Check fixed coordinate and integrality generate point sequence.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 fixed_coordinate_and_integrality_generate_point_sequence() {
   Variable A(0);
@@ -386,6 +465,12 @@ fixed_coordinate_and_integrality_generate_point_sequence() {
 }
 
 // An empty grid constructed from congruences.
+/*!
+  \brief Check incompatible equal modulus residues make grid empty.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 incompatible_equal_modulus_residues_make_grid_empty() {
   Variable C(2);
@@ -409,6 +494,12 @@ incompatible_equal_modulus_residues_make_grid_empty() {
 
 // Adding a congruence system with a capacity larger than the capacity
 // of the existing system.
+/*!
+  \brief Check add larger capacity congruence system preserves existing rows.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 add_larger_capacity_congruence_system_preserves_existing_rows() {
   Variable A(0);
@@ -448,6 +539,12 @@ add_larger_capacity_congruence_system_preserves_existing_rows() {
 
 // Zero dimension empty grid.
 
+/*!
+  \brief Check false zero dimensional congruence constructs empty grid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 false_zero_dimensional_congruence_constructs_empty_grid() {
   Congruence_System cgs;
@@ -465,6 +562,12 @@ false_zero_dimensional_congruence_constructs_empty_grid() {
 }
 
 // Zero dimension universe grid.
+/*!
+  \brief Check trivial zero dimensional congruence constructs universe.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 trivial_zero_dimensional_congruence_constructs_universe() {
   Congruence_System cgs;
@@ -483,6 +586,12 @@ trivial_zero_dimensional_congruence_constructs_universe() {
 
 // add_recycled_congruence, add empty system to zero dimension
 // universe.
+/*!
+  \brief Check empty recycled congruences preserve zero dimensional universe.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 empty_recycled_congruences_preserve_zero_dimensional_universe() {
   Grid gr(0);
@@ -500,6 +609,12 @@ empty_recycled_congruences_preserve_zero_dimensional_universe() {
 }
 
 // add_recycled_congruence, zero dimension empty.
+/*!
+  \brief Check false recycled congruence empties zero dimensional universe.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 false_recycled_congruence_empties_zero_dimensional_universe() {
   Grid gr(0);
@@ -519,6 +634,12 @@ false_recycled_congruence_empties_zero_dimensional_universe() {
   return ok;
 }
 
+/*!
+  \brief Check fractional anchor with mixed modulus three rows.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 fractional_anchor_with_mixed_modulus_three_rows() {
   Variable A(0);
@@ -551,6 +672,12 @@ fractional_anchor_with_mixed_modulus_three_rows() {
 }
 
 // OK(true) and OK(false) test.
+/*!
+  \brief Check grid invariant checker supports both verbosity modes.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 grid_invariant_checker_supports_both_verbosity_modes() {
   Variable A(0);
@@ -584,6 +711,13 @@ grid_invariant_checker_supports_both_verbosity_modes() {
 
 // Non-zero dimension universe when there are two congruences.
 // This showed a bug in Grid_simplify which is now corrected.
+/*!
+  \brief Check redundant zero equalities preserve positive dimensional
+  universe.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 redundant_zero_equalities_preserve_positive_dimensional_universe() {
   Variable A(0);

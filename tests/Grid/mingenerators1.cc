@@ -24,6 +24,11 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // Empty grid.
+/*!
+  \brief Check roundtrip empty grid through minimized generators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_empty_grid_through_minimized_generators() {
   Grid gr1(17, EMPTY);
@@ -44,6 +49,11 @@ roundtrip_empty_grid_through_minimized_generators() {
 
 // Universe grid.
 
+/*!
+  \brief Check roundtrip universe through minimized generators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_universe_through_minimized_generators() {
   Grid gr1(1);
@@ -63,6 +73,11 @@ roundtrip_universe_through_minimized_generators() {
 }
 
 // Zero dimension empty grid.
+/*!
+  \brief Check roundtrip zero dimensional empty through minimized generators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_zero_dimensional_empty_through_minimized_generators() {
   Grid gr1(0, EMPTY);
@@ -81,6 +96,12 @@ roundtrip_zero_dimensional_empty_through_minimized_generators() {
 }
 
 // Zero dimension universe grid.
+/*!
+  \brief Check roundtrip zero dimensional universe through minimized
+  generators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_zero_dimensional_universe_through_minimized_generators() {
   Grid gr1(0);
@@ -100,6 +121,11 @@ roundtrip_zero_dimensional_universe_through_minimized_generators() {
 }
 
 // Skew grid in 3D.
+/*!
+  \brief Check roundtrip skew grid through minimized generators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_skew_grid_through_minimized_generators() {
   Variable A(0);
@@ -129,6 +155,12 @@ roundtrip_skew_grid_through_minimized_generators() {
 }
 
 // 3D rectilinear grid defined by congruences.
+/*!
+  \brief Check roundtrip rectilinear congruences through minimized
+  generators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_rectilinear_congruences_through_minimized_generators() {
   Variable A(0);
@@ -154,6 +186,11 @@ roundtrip_rectilinear_congruences_through_minimized_generators() {
 
 // Get a reference to the empty generators, add a point, use the
 // reference to create a new grid.
+/*!
+  \brief Check borrowed minimized generators track point insertion.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001250
+*/
 bool
 borrowed_minimized_generators_track_point_insertion() {
   Grid gr1(2, EMPTY);
@@ -178,6 +215,12 @@ borrowed_minimized_generators_track_point_insertion() {
 
 // In zero dimensions get a reference to the universe generators,
 // empty the grid, and then use the reference to create a new grid.
+/*!
+  \brief Check borrowed zero dimensional minimized generators track
+  emptiness.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001250
+*/
 bool
 borrowed_zero_dimensional_minimized_generators_track_emptiness() {
   Grid gr1(0);
@@ -201,6 +244,11 @@ borrowed_zero_dimensional_minimized_generators_track_emptiness() {
 }
 
 // Empty grid, where updating the generators finds the grid empty.
+/*!
+  \brief Check generator minimization discovers inconsistent equalities.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001250
+*/
 bool
 generator_minimization_discovers_inconsistent_equalities() {
   Variable C(2);

@@ -25,6 +25,7 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001246 */
 Linear_Expression
 ambient(Linear_Expression expression, dimension_type dimension) {
   expression.set_space_dimension(dimension);
@@ -33,6 +34,7 @@ ambient(Linear_Expression expression, dimension_type dimension) {
 
 // Every generator is made in the complete ambient dimension. In particular,
 // these tests do not invoke the separately held resized-copy constructors.
+/* @verifies PPL-SPEC-001246 */
 Grid_Generator
 pnt(const Linear_Expression& expression, int denominator,
     dimension_type dimension, Representation representation) {
@@ -40,6 +42,7 @@ pnt(const Linear_Expression& expression, int denominator,
                     representation);
 }
 
+/* @verifies PPL-SPEC-001246 */
 Grid_Generator
 par(const Linear_Expression& expression, int denominator,
     dimension_type dimension, Representation representation) {
@@ -47,6 +50,7 @@ par(const Linear_Expression& expression, int denominator,
                    representation);
 }
 
+/* @verifies PPL-SPEC-001246 */
 Grid_Generator
 lin(const Linear_Expression& expression, dimension_type dimension,
     Representation representation) {
@@ -55,6 +59,7 @@ lin(const Linear_Expression& expression, dimension_type dimension,
 
 // The external donor dies immediately after construction; nothing about its
 // value, capacity, iterators or reuse is assumed after it has been consumed.
+/* @verifies PPL-SPEC-001246 */
 Grid
 recycled(unsigned scenario, Representation representation) {
   const Variable A(0), B(1), C(2), D(3), G(6);
@@ -88,12 +93,14 @@ recycled(unsigned scenario, Representation representation) {
   return Grid(std::move(donor));
 }
 
+/* @verifies PPL-SPEC-001246 */
 bool
 contains(const Grid& grid, const Grid_Generator& point_value) {
   return grid.relation_with(point_value)
     .implies(Poly_Gen_Relation::subsumes());
 }
 
+/* @verifies PPL-SPEC-001246 */
 bool
 same_grid(const Grid& actual, const Grid& expected) {
   print_congruences(actual, "*** recycled-generator grid ***");
@@ -103,6 +110,11 @@ same_grid(const Grid& actual, const Grid& expected) {
          actual == expected;
 }
 
+/*!
+  \brief Check rational singletons keep all numerators and denominators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+*/
 bool
 rational_singletons_keep_all_numerators_and_denominators() {
   const Variable A(0), B(1), C(2);
@@ -122,6 +134,12 @@ rational_singletons_keep_all_numerators_and_denominators() {
   return true;
 }
 
+/*!
+  \brief Check rational parameters and real lines form the exact coset
+  cylinder.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+*/
 bool
 rational_parameters_and_real_lines_form_the_exact_coset_cylinder() {
   const Variable A(0), B(1), C(2);
@@ -142,6 +160,12 @@ rational_parameters_and_real_lines_form_the_exact_coset_cylinder() {
   return true;
 }
 
+/*!
+  \brief Check independent real line directions preserve the rational affine
+  plane.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+*/
 bool
 independent_real_line_directions_preserve_the_rational_affine_plane() {
   const Variable A(0), B(1), C(2);
@@ -159,6 +183,11 @@ independent_real_line_directions_preserve_the_rational_affine_plane() {
   return true;
 }
 
+/*!
+  \brief Check skew parameters retain two independent integrality conditions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+*/
 bool
 skew_parameters_retain_two_independent_integrality_conditions() {
   const Variable A(0), B(1), C(2);
@@ -182,6 +211,11 @@ skew_parameters_retain_two_independent_integrality_conditions() {
   return true;
 }
 
+/*!
+  \brief Check empty and scalar donors preserve their degenerate sets.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+*/
 bool
 empty_and_scalar_donors_preserve_their_degenerate_sets() {
   for (Representation representation : {DENSE, SPARSE}) {
@@ -207,6 +241,12 @@ empty_and_scalar_donors_preserve_their_degenerate_sets() {
   return true;
 }
 
+/*!
+  \brief Check full real bases erase no coordinate of a high dimension
+  universe.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+*/
 bool
 full_real_bases_erase_no_coordinate_of_a_high_dimension_universe() {
   const Variable A(0), G(6);
@@ -221,6 +261,12 @@ full_real_bases_erase_no_coordinate_of_a_high_dimension_universe() {
   return true;
 }
 
+/*!
+  \brief Check cached assignment and later mutations own independent
+  generators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+*/
 bool
 cached_assignment_and_later_mutations_own_independent_generators() {
   const Variable A(0), B(1), C(2), D(3);
@@ -255,6 +301,12 @@ cached_assignment_and_later_mutations_own_independent_generators() {
   return true;
 }
 
+/*!
+  \brief Check point free systems are rejected without reading the consumed
+  donor.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+*/
 bool
 point_free_systems_are_rejected_without_reading_the_consumed_donor() {
   const Variable A(0), B(1), C(2);

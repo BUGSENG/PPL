@@ -26,14 +26,26 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-000150 */
 class Test_Congruence : public Congruence {
 public:
+  /* @verifies PPL-SPEC-000150 */
   Test_Congruence(Congruence cg) : Congruence(cg) {}
+  /* @verifies PPL-SPEC-000150 */
   Test_Congruence(Constraint c) : Congruence(c) {}
+  /*!
+    \brief Check strong normalize.
+    @verifies PPL-SPEC-000150
+  */
   void strong_normalize() { Congruence::strong_normalize(); }
 };
 
 // Negative inhomogeneous term.
+/*!
+  \brief Check normalize negative inhomogeneous residue.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000150
+*/
 bool
 normalize_negative_inhomogeneous_residue() {
   Variable A(0);
@@ -55,6 +67,11 @@ normalize_negative_inhomogeneous_residue() {
 }
 
 // Positive inhomogeneous term.
+/*!
+  \brief Check normalize positive inhomogeneous residue.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000150
+*/
 bool
 normalize_positive_inhomogeneous_residue() {
   Variable A(0);
@@ -76,6 +93,11 @@ normalize_positive_inhomogeneous_residue() {
 }
 
 // Common factors and reducible positive inhomogeneous term.
+/*!
+  \brief Check normalize common factor and reducible residue.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000150
+*/
 bool
 normalize_common_factor_and_reducible_residue() {
   Variable A(0);
@@ -97,6 +119,11 @@ normalize_common_factor_and_reducible_residue() {
 }
 
 // Negative first coefficient.
+/*!
+  \brief Check normalize negative leading coefficient.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000150
+*/
 bool
 normalize_negative_leading_coefficient() {
   Variable A(0);
@@ -118,6 +145,11 @@ normalize_negative_leading_coefficient() {
 }
 
 // Constructed with only the %= operator.
+/*!
+  \brief Check normalize default modulus congruence expression.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000150
+*/
 bool
 normalize_default_modulus_congruence_expression() {
   Variable A(0);
@@ -142,6 +174,11 @@ normalize_default_modulus_congruence_expression() {
 }
 
 // Equality congruence (a modulus of 0).
+/*!
+  \brief Check normalize zero modulus equality congruence.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000150
+*/
 bool
 normalize_zero_modulus_equality_congruence() {
   Variable A(0);
@@ -163,6 +200,11 @@ normalize_zero_modulus_equality_congruence() {
 }
 
 // Constructed from a Constraint with the `/' operator.
+/*!
+  \brief Check normalize constraint division congruence.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000150
+*/
 bool
 normalize_constraint_division_congruence() {
   Variable A(0);
@@ -184,6 +226,11 @@ normalize_constraint_division_congruence() {
 }
 
 // Constructed from a Constraint.
+/*!
+  \brief Check normalize congruence constructed from equality.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000150
+*/
 bool
 normalize_congruence_constructed_from_equality() {
   Variable A(0);
@@ -205,6 +252,11 @@ normalize_congruence_constructed_from_equality() {
 }
 
 // Set modulus with `/='.
+/*!
+  \brief Check normalization after modulus assignment.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000150
+*/
 bool
 normalization_after_modulus_assignment() {
   Variable A(0);
@@ -228,6 +280,11 @@ normalization_after_modulus_assignment() {
 }
 
 // is_tautological and is_inconsistent.
+/*!
+  \brief Check classify tautological and inconsistent congruences.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000141
+*/
 bool
 classify_tautological_and_inconsistent_congruences() {
   Variable A(0);
@@ -287,6 +344,11 @@ classify_tautological_and_inconsistent_congruences() {
 }
 
 // Negative moduli.
+/*!
+  \brief Check normalize negative modulus.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000150
+*/
 bool
 normalize_negative_modulus() {
   Variable A(0);
@@ -308,6 +370,11 @@ normalize_negative_modulus() {
 }
 
 // Negative modulus and negative first coefficient.
+/*!
+  \brief Check normalize negative modulus and leading coefficient.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000150
+*/
 bool
 normalize_negative_modulus_and_leading_coefficient() {
   Variable A(0);
@@ -331,6 +398,11 @@ normalize_negative_modulus_and_leading_coefficient() {
 }
 
 // Create from empty linear expression.
+/*!
+  \brief Check normalize constant congruence expression.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000150
+*/
 bool
 normalize_constant_congruence_expression() {
   Linear_Expression le;
@@ -349,6 +421,11 @@ normalize_constant_congruence_expression() {
 }
 
 // Linear expressions on both sides.
+/*!
+  \brief Check normalize congruence with expressions on both sides.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000150
+*/
 bool
 normalize_congruence_with_expressions_on_both_sides() {
   Variable A(0);
@@ -370,6 +447,11 @@ normalize_congruence_with_expressions_on_both_sides() {
 }
 
 // Try construct congruence from inequality constraint.
+/*!
+  \brief Check reject congruence constructed from inequality.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000144
+*/
 bool
 reject_congruence_constructed_from_inequality() {
   Variable A(0);
@@ -389,6 +471,11 @@ reject_congruence_constructed_from_inequality() {
 
 // Try access the coefficient of a space dimension higher than that of
 // a congruence.
+/*!
+  \brief Check reject coefficient query beyond congruence dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000147
+*/
 bool
 reject_coefficient_query_beyond_congruence_dimension() {
   Variable A(0);
@@ -409,6 +496,11 @@ reject_coefficient_query_beyond_congruence_dimension() {
 }
 
 // Check if the congruences are equivalent.
+/*!
+  \brief Check scaled congruences compare equivalent.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000151
+*/
 bool
 scaled_congruences_compare_equivalent() {
   Variable A(0);
@@ -439,6 +531,12 @@ scaled_congruences_compare_equivalent() {
 // The constant-left factory selects storage independently of its source.
 // The mathematical condition is 6*A - 9*B + 17 in Z, including when the
 // coordinates themselves are rational.
+/*!
+  \brief Check constant left factory storage and rational residues.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000143
+  @verifies PPL-SPEC-000145
+*/
 bool
 constant_left_factory_storage_and_rational_residues() {
   const Variable A(0), B(1), C(2);
@@ -471,6 +569,13 @@ constant_left_factory_storage_and_rational_residues() {
 }
 
 
+/*!
+  \brief Check equality congruence ambient copies have literal coordinate
+  substitution.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000145
+  @verifies PPL-SPEC-000146
+*/
 bool equality_congruence_ambient_copies_have_literal_coordinate_substitution() {
   const Variable A(0), B(1), C(2);
   for (Representation representation : {DENSE, SPARSE}) {
@@ -489,6 +594,12 @@ bool equality_congruence_ambient_copies_have_literal_coordinate_substitution() {
   }
   return true;
 }
+/*!
+  \brief Check equality congruence dimension constructor rejects inequalities
+  without mutation.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000144
+*/
 bool equality_congruence_dimension_constructor_rejects_inequalities_without_mutation() {
   const Variable A(0), B(1);
   for (Representation representation : {DENSE, SPARSE})
@@ -508,6 +619,12 @@ bool equality_congruence_dimension_constructor_rejects_inequalities_without_muta
     }
   return true;
 }
+/*!
+  \brief Check proper congruence text roundtrip preserves rational residue
+  models.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000153
+*/
 bool proper_congruence_text_roundtrip_preserves_rational_residue_models() {
   const Variable A(0), B(1), C(2);
   for (Representation representation : {DENSE, SPARSE}) {
@@ -529,6 +646,7 @@ bool proper_congruence_text_roundtrip_preserves_rational_residue_models() {
   return true;
 }
 
+/* @verifies PPL-SPEC-000153 */
 template <typename Row, typename Fresh>
 bool every_incomplete_literal_row_dump(const Row& source, Fresh fresh) {
   std::ostringstream dump; source.ascii_dump(dump);
@@ -556,6 +674,12 @@ bool every_incomplete_literal_row_dump(const Row& source, Fresh fresh) {
   return source.OK();
 }
 
+/*!
+  \brief Check congruence authentic token prefixes reject interrupted owned
+  rows.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000153
+*/
 bool congruence_authentic_token_prefixes_reject_interrupted_owned_rows() {
   const Variable A(0), B(1);
   for (Representation representation : {DENSE, SPARSE}) {
@@ -574,6 +698,7 @@ bool congruence_authentic_token_prefixes_reject_interrupted_owned_rows() {
 
 namespace {
 
+/* @verifies PPL-SPEC-000153 */
 std::vector<std::string>
 congruence_machine_tokens(const Congruence& row) {
   std::ostringstream dump;
@@ -584,6 +709,7 @@ congruence_machine_tokens(const Congruence& row) {
   return tokens;
 }
 
+/* @verifies PPL-SPEC-000153 */
 std::string
 join_congruence_machine_tokens(const std::vector<std::string>& tokens) {
   std::string result;
@@ -591,6 +717,7 @@ join_congruence_machine_tokens(const std::vector<std::string>& tokens) {
   return result;
 }
 
+/* @verifies PPL-SPEC-000153 */
 bool
 congruence_scalar_frame(const Congruence& source, Representation destination,
                          int literal_constant, int literal_modulus) {
@@ -613,6 +740,12 @@ congruence_scalar_frame(const Congruence& source, Representation destination,
   return source.OK();
 }
 
+/*!
+  \brief Check congruence machine frames preserve literal signed affine
+  coefficients.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000153
+*/
 bool
 congruence_machine_frames_preserve_literal_signed_affine_coefficients() {
   const Variable A(0), B(1);
@@ -630,6 +763,11 @@ congruence_machine_frames_preserve_literal_signed_affine_coefficients() {
   return true;
 }
 
+/*!
+  \brief Check congruence equality frames preserve literal zero moduli.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000153
+*/
 bool
 congruence_equality_frames_preserve_literal_zero_moduli() {
   const Variable A(0), B(1);
@@ -645,6 +783,11 @@ congruence_equality_frames_preserve_literal_zero_moduli() {
   return true;
 }
 
+/*!
+  \brief Check congruence machine input rejects wrong modulus markers.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000153
+*/
 bool
 congruence_machine_input_rejects_wrong_modulus_markers() {
   const Variable A(0), B(1);
@@ -668,6 +811,11 @@ congruence_machine_input_rejects_wrong_modulus_markers() {
   return true;
 }
 
+/*!
+  \brief Check congruence machine input rejects missing or nonnumeric moduli.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000153
+*/
 bool
 congruence_machine_input_rejects_missing_or_nonnumeric_moduli() {
   const Variable A(0), B(1);
@@ -695,6 +843,12 @@ congruence_machine_input_rejects_missing_or_nonnumeric_moduli() {
 
 namespace {
 
+/*!
+  \brief Check translated nonconstant equalities are satisfiable but not
+  tautological.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000141
+*/
 bool
 translated_nonconstant_equalities_are_satisfiable_but_not_tautological() {
   for (Representation representation : {DENSE, SPARSE})

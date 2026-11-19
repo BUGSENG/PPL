@@ -26,6 +26,11 @@ namespace {
 
 // recycling_insert(g) where the dimension of g is greater than the
 // generator system.
+/*!
+  \brief Check recycled generator insertion extends system dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000237
+*/
 bool
 recycled_generator_insertion_extends_system_dimension() {
   Variable A(0);

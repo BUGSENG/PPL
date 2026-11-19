@@ -25,6 +25,11 @@ namespace {
 
 // Assignment for universe and empty grids of the first ten dimensions.
 
+/*!
+  \brief Check assignment preserves empty and universe grid dimensions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001243
+*/
 bool
 assignment_preserves_empty_and_universe_grid_dimensions() {
   bool ok = true;
@@ -60,6 +65,12 @@ assignment_preserves_empty_and_universe_grid_dimensions() {
 }
 
 // Copy construct for universe and empty grids of the first ten dimensions.
+/*!
+  \brief Check copy construction preserves empty and universe grid
+  dimensions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001243
+*/
 bool
 copy_construction_preserves_empty_and_universe_grid_dimensions() {
   bool ok = true;

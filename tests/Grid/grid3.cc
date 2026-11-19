@@ -25,6 +25,11 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // Grid(cs)
+/*!
+  \brief Check construct grid from equality constraint system.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001247
+*/
 bool
 construct_grid_from_equality_constraint_system() {
   Variable A(0);
@@ -47,6 +52,11 @@ construct_grid_from_equality_constraint_system() {
 
 
 // Building from an inequality exception.
+/*!
+  \brief Check reject grid construction from inequality.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001247
+*/
 bool
 reject_grid_construction_from_inequality() {
   Variable A(0);
@@ -70,6 +80,11 @@ reject_grid_construction_from_inequality() {
 }
 
 // Grid(cs), cs empty and resulting grid universe.
+/*!
+  \brief Check empty constraint system constructs zero dimensional universe.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001247
+*/
 bool
 empty_constraint_system_constructs_zero_dimensional_universe() {
 
@@ -88,6 +103,11 @@ empty_constraint_system_constructs_zero_dimensional_universe() {
 }
 
 // Grid(const cs)
+/*!
+  \brief Check construct grid from const equality system.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001247
+*/
 bool
 construct_grid_from_const_equality_system() {
   Variable A(0);
@@ -113,6 +133,11 @@ construct_grid_from_const_equality_system() {
 }
 
 // Grid(const cs), resulting grid empty.
+/*!
+  \brief Check inconsistent const equalities construct empty grid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001247
+*/
 bool
 inconsistent_const_equalities_construct_empty_grid() {
   Variable A(0);
@@ -139,6 +164,11 @@ inconsistent_const_equalities_construct_empty_grid() {
 }
 
 // Space dimension exception.
+/*!
+  \brief Check reject grid dimension above constraint system capacity.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001247
+*/
 bool
 reject_grid_dimension_above_constraint_system_capacity() {
   try {
@@ -154,6 +184,11 @@ reject_grid_dimension_above_constraint_system_capacity() {
 }
 
 // Assignment of universe grid, zero dimensions.
+/*!
+  \brief Check assign zero dimensional universe to empty grid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001247
+*/
 bool
 assign_zero_dimensional_universe_to_empty_grid() {
   Grid gr(0, EMPTY);
@@ -170,6 +205,11 @@ assign_zero_dimensional_universe_to_empty_grid() {
 }
 
 // Space dimension exception.
+/*!
+  \brief Check reject grid dimension above grid capacity.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001247
+*/
 bool
 reject_grid_dimension_above_grid_capacity() {
   try {
@@ -185,6 +225,12 @@ reject_grid_dimension_above_grid_capacity() {
 }
 
 // Create grid from empty zero dimension constraint system.
+/*!
+  \brief Check false constraint system constructs zero dimensional empty
+  grid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001247
+*/
 bool
 false_constraint_system_constructs_zero_dimensional_empty_grid() {
   Constraint_System cs(Constraint::zero_dim_false());
@@ -203,6 +249,12 @@ false_constraint_system_constructs_zero_dimensional_empty_grid() {
 }
 
 // Create grid from universe zero dimension constraint system.
+/*!
+  \brief Check trivial constraint system constructs zero dimensional
+  universe.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001247
+*/
 bool
 trivial_constraint_system_constructs_zero_dimensional_universe() {
   Constraint_System cs(Constraint::zero_dim_positivity());
@@ -221,6 +273,12 @@ trivial_constraint_system_constructs_zero_dimensional_universe() {
 }
 
 // Create grid from const empty zero dimension constraint system.
+/*!
+  \brief Check const false constraint system constructs zero dimensional
+  empty grid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001247
+*/
 bool
 const_false_constraint_system_constructs_zero_dimensional_empty_grid() {
   const Constraint_System cs(Constraint::zero_dim_false());
@@ -239,6 +297,12 @@ const_false_constraint_system_constructs_zero_dimensional_empty_grid() {
 }
 
 // Create grid from const universe zero dimension constraint system.
+/*!
+  \brief Check const trivial constraint system constructs zero dimensional
+  universe.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001247
+*/
 bool
 const_trivial_constraint_system_constructs_zero_dimensional_universe() {
   const Constraint_System cs(Constraint::zero_dim_positivity());
@@ -258,6 +322,11 @@ const_trivial_constraint_system_constructs_zero_dimensional_universe() {
 
 
 // Recyclable equality systems retain their ambient dimension and exact set.
+/*!
+  \brief Check recycled constraint geometry.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001247
+*/
 bool
 recycled_constraint_geometry() {
   Variable A(0), B(1), C(2);
@@ -288,6 +357,11 @@ recycled_constraint_geometry() {
     && empty.OK();
 }
 
+/*!
+  \brief Check recycled zero dim constraints.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001247
+*/
 bool
 recycled_zero_dim_constraints() {
   Constraint_System no_constraints;
@@ -303,6 +377,11 @@ recycled_zero_dim_constraints() {
     && empty.space_dimension() == 0 && empty == Grid(0, EMPTY) && empty.OK();
 }
 
+/*!
+  \brief Check recycled inequality rejected.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001247
+*/
 bool
 recycled_inequality_rejected() {
   Variable A(0), B(1);

@@ -147,6 +147,7 @@ later_disjoint_equality_finishes_approximate_partition() {
 }
 
 // Compare with literal cosets and check the partition contract independently.
+/* @verifies PPL-SPEC-001430 */
 static bool
 check_literal_partition(const Grid& cut, const Grid& source,
                         const Grid& expected_intersection,
@@ -195,6 +196,11 @@ check_literal_partition(const Grid& cut, const Grid& source,
 }
 
 // Split 1/2+Z into its three residues modulo 3.
+/*!
+  \brief Check fractional three coset partition.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001430
+*/
 static bool
 fractional_three_coset_partition() {
   Variable A(0);
@@ -224,6 +230,11 @@ fractional_three_coset_partition() {
 }
 
 // Complementary parity classes retain the affine relation and free C axis.
+/*!
+  \brief Check correlated fractional coset partition.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001430
+*/
 static bool
 correlated_fractional_coset_partition() {
   Variable A(0);
@@ -256,6 +267,11 @@ correlated_fractional_coset_partition() {
 }
 
 // Two independent parity cuts have index 4 in the original rational lattice.
+/*!
+  \brief Check independent fractional coset partition.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001430
+*/
 static bool
 independent_fractional_coset_partition() {
   Variable A(0);
@@ -292,6 +308,11 @@ independent_fractional_coset_partition() {
 }
 // Even and odd cosets are disjoint before any explicit emptiness query.
 // The entire odd source is therefore the finite complementary partition.
+/*!
+  \brief Check disjoint parity partition retains the whole source.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001430
+*/
 static bool
 disjoint_parity_partition_retains_the_whole_source() {
   const Variable A(0);
@@ -306,6 +327,11 @@ disjoint_parity_partition_retains_the_whole_source() {
 
 // 2+4Z intersected with 2+6Z is 2+12Z. Within the source, the other
 // two residues are 6+12Z and 10+12Z; this uses non-coprime moduli.
+/*!
+  \brief Check noncoprime periods partition by literal crt cosets.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001430
+*/
 static bool
 noncoprime_periods_partition_by_literal_crt_cosets() {
   const Variable A(0);
@@ -326,6 +352,12 @@ noncoprime_periods_partition_by_literal_crt_cosets() {
     {grid_point(6*A), grid_point(10*A), grid_point(-6*A), grid_point(-2*A)});
 }
 
+/*!
+  \brief Check empty and universe partition operands preserve a rational
+  lattice.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001430
+*/
 static bool
 empty_and_universe_partition_operands_preserve_a_rational_lattice() {
   const Variable A(0), B(1);

@@ -26,6 +26,11 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 
 namespace {
 
+/*!
+  \brief Check congruence system text handles true false and regular rows.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000154
+*/
 bool
 congruence_system_text_handles_true_false_and_regular_rows() {
   Variable A(0);

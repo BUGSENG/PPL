@@ -53,6 +53,11 @@ public:
 };
 
 // Public constructors.
+/*!
+  \brief Check construct and copy congruence system.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000157
+*/
 bool
 construct_and_copy_congruence_system() {
   Test_Congruence_System cgs0;
@@ -80,6 +85,11 @@ construct_and_copy_congruence_system() {
 }
 
 // operator=
+/*!
+  \brief Check assign congruence system preserves rows.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000157
+*/
 bool
 assign_congruence_system_preserves_rows() {
   Variable A(0);
@@ -100,6 +110,11 @@ assign_congruence_system_preserves_rows() {
 }
 
 // space_dimension
+/*!
+  \brief Check congruence system reports ambient dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000158
+*/
 bool
 congruence_system_reports_ambient_dimension() {
   Variable A(3);
@@ -116,6 +131,11 @@ congruence_system_reports_ambient_dimension() {
 }
 
 // clear
+/*!
+  \brief Check clear nonempty congruence system resets dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000158
+*/
 bool
 clear_nonempty_congruence_system_resets_dimension() {
   Variable A(0);
@@ -135,6 +155,11 @@ clear_nonempty_congruence_system_resets_dimension() {
 }
 
 // insert
+/*!
+  \brief Check inserted periodic rows are counted.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000159
+*/
 bool
 inserted_periodic_rows_are_counted() {
   Variable A(0);
@@ -155,6 +180,11 @@ inserted_periodic_rows_are_counted() {
 }
 
 // num_[non_]equalities
+/*!
+  \brief Check count zero modulus rows separately from periodic rows.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000159
+*/
 bool
 count_zero_modulus_rows_separately_from_periodic_rows() {
   Variable A(0);
@@ -175,6 +205,11 @@ count_zero_modulus_rows_separately_from_periodic_rows() {
 }
 
 // insert, including a row with all terms zero and an equality.
+/*!
+  \brief Check count zero coefficient rows and equalities.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000159
+*/
 bool
 count_zero_coefficient_rows_and_equalities() {
   Variable A(0);
@@ -202,6 +237,7 @@ count_zero_coefficient_rows_and_equalities() {
      If G satisfies CGS, then print an error message and return false,
      else return true.
 */
+/* @verifies PPL-SPEC-001258 */
 bool
 satisfies(const Grid_Generator& g,
           const Test_Congruence_System& cgs,
@@ -220,6 +256,7 @@ satisfies(const Grid_Generator& g,
   return false;
 }
 
+/* @verifies PPL-SPEC-001258 */
 inline bool
 fails_to_satisfy(const Grid_Generator& g,
                  const Congruence_System& cgs) {
@@ -227,6 +264,13 @@ fails_to_satisfy(const Grid_Generator& g,
 }
 
 // Divisor of 1.
+/*!
+  \brief Check integral generators satisfy congruence systems.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000157
+  @verifies PPL-SPEC-000158
+  @verifies PPL-SPEC-000159
+*/
 bool
 integral_generators_satisfy_congruence_systems() {
   Variable A(0);
@@ -272,6 +316,13 @@ integral_generators_satisfy_congruence_systems() {
 }
 
 // Divisors greater than 1.
+/*!
+  \brief Check rational generators satisfy congruence systems.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000157
+  @verifies PPL-SPEC-000158
+  @verifies PPL-SPEC-000159
+*/
 bool
 rational_generators_satisfy_congruence_systems() {
   Variable A(0);
@@ -317,6 +368,11 @@ rational_generators_satisfy_congruence_systems() {
 }
 
 // clear empty congruence system
+/*!
+  \brief Check clear empty congruence system resets dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000158
+*/
 bool
 clear_empty_congruence_system_resets_dimension() {
   Variable A(0);

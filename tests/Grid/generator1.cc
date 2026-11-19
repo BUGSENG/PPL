@@ -24,6 +24,11 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // Point.
+/*!
+  \brief Check point expression order preserves generator equality.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000232
+*/
 bool
 point_expression_order_preserves_generator_equality() {
   Variable A(0);
@@ -43,6 +48,11 @@ point_expression_order_preserves_generator_equality() {
 }
 
 // Point with divisor.
+/*!
+  \brief Check scaled rational points compare equal.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000232
+*/
 bool
 scaled_rational_points_compare_equal() {
   Variable A(0);
@@ -62,6 +72,11 @@ scaled_rational_points_compare_equal() {
 }
 
 // Line.
+/*!
+  \brief Check scaled grid lines compare equal.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000232
+*/
 bool
 scaled_grid_lines_compare_equal() {
   Variable A(0);
@@ -81,6 +96,11 @@ scaled_grid_lines_compare_equal() {
 }
 
 // Parameter.
+/*!
+  \brief Check equivalent parameter expressions compare equal.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000232
+*/
 bool
 equivalent_parameter_expressions_compare_equal() {
   Variable A(0);
@@ -100,6 +120,11 @@ equivalent_parameter_expressions_compare_equal() {
 }
 
 // Parameter with divisor.
+/*!
+  \brief Check scaled rational parameters compare equal.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000232
+*/
 bool
 scaled_rational_parameters_compare_equal() {
   Variable A(0);
@@ -119,6 +144,11 @@ scaled_rational_parameters_compare_equal() {
 }
 
 // Negative first coefficient.
+/*!
+  \brief Check negative leading point coefficient preserves scaling.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000232
+*/
 bool
 negative_leading_point_coefficient_preserves_scaling() {
   Variable A(0);
@@ -138,6 +168,11 @@ negative_leading_point_coefficient_preserves_scaling() {
 }
 
 // Construction from Generator.
+/*!
+  \brief Check scaled negative leading points have equal values.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000232
+*/
 bool
 scaled_negative_leading_points_have_equal_values() {
   Variable A(0);
@@ -157,6 +192,11 @@ scaled_negative_leading_points_have_equal_values() {
 }
 
 // Construction from reference to Generator.
+/*!
+  \brief Check copy grid generator through reference.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000225
+*/
 bool
 copy_grid_generator_through_reference() {
   Variable A(0);
@@ -179,6 +219,11 @@ copy_grid_generator_through_reference() {
 }
 
 // Create from empty linear expression.
+/*!
+  \brief Check empty expression constructs origin generator.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000224
+*/
 bool
 empty_expression_constructs_origin_generator() {
   Linear_Expression le;
@@ -195,6 +240,11 @@ empty_expression_constructs_origin_generator() {
 }
 
 // Parameter with negative divisor.
+/*!
+  \brief Check negative parameter divisor normalizes sign.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000223
+*/
 bool
 negative_parameter_divisor_normalizes_sign() {
   Variable A(0);
@@ -214,6 +264,11 @@ negative_parameter_divisor_normalizes_sign() {
 }
 
 // Point with negative divisor.
+/*!
+  \brief Check negative point divisor normalizes sign.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000224
+*/
 bool
 negative_point_divisor_normalizes_sign() {
   Variable A(0);
@@ -233,6 +288,11 @@ negative_point_divisor_normalizes_sign() {
 }
 
 // Parameter with zero divisor.
+/*!
+  \brief Check reject parameter with zero divisor.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000223
+*/
 bool
 reject_parameter_with_zero_divisor() {
   Variable A(0);
@@ -252,6 +312,11 @@ reject_parameter_with_zero_divisor() {
 }
 
 // Point with zero divisor.
+/*!
+  \brief Check reject point with zero divisor.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000224
+*/
 bool
 reject_point_with_zero_divisor() {
   Variable A(0);
@@ -271,6 +336,11 @@ reject_point_with_zero_divisor() {
 }
 
 // Line.
+/*!
+  \brief Check reject zero direction grid line.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000222
+*/
 bool
 reject_zero_direction_grid_line() {
   Variable A(0);
@@ -290,6 +360,11 @@ reject_zero_direction_grid_line() {
 }
 
 // is_equivalent_to() and is_equal_to(): generators have different types
+/*!
+  \brief Check generator kind distinguishes equality and equivalence.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000232
+*/
 bool
 generator_kind_distinguishes_equality_and_equivalence() {
   Variable A(0);
@@ -319,6 +394,11 @@ generator_kind_distinguishes_equality_and_equivalence() {
 }
 
 // is_equivalent_to(): generators have different space dimensions
+/*!
+  \brief Check generator equivalence checks space dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000232
+*/
 bool
 generator_equivalence_checks_space_dimension() {
   Variable A(0);
@@ -347,6 +427,11 @@ generator_equivalence_checks_space_dimension() {
 
 // Getting coefficients of dimensions and rebuilding a generator from
 // them. This is based on Example 6 in Grid_Generator_defs.hh
+/*!
+  \brief Check rebuild parameter from coefficients and divisor.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000223
+*/
 bool
 rebuild_parameter_from_coefficients_and_divisor() {
   Variable A(0);
@@ -371,6 +456,11 @@ rebuild_parameter_from_coefficients_and_divisor() {
 }
 
 // Copy construction of a grid generator.
+/*!
+  \brief Check copy construction preserves grid generator.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000225
+*/
 bool
 copy_construction_preserves_grid_generator() {
   Variable A(0);
@@ -390,6 +480,11 @@ copy_construction_preserves_grid_generator() {
 }
 
 // Method zero_dim_point.
+/*!
+  \brief Check zero dimensional point factory matches origin.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000224
+*/
 bool
 zero_dimensional_point_factory_matches_origin() {
   Grid_Generator a(Grid_Generator::zero_dim_point());
@@ -405,6 +500,11 @@ zero_dimensional_point_factory_matches_origin() {
 }
 
 // Method `type'.
+/*!
+  \brief Check point generators report same kind.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000229
+*/
 bool
 point_generators_report_same_kind() {
   Variable C(2);
@@ -422,6 +522,11 @@ point_generators_report_same_kind() {
 }
 
 // Exception when trying to get the divisor of a line.
+/*!
+  \brief Check line generator has no divisor.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000229
+*/
 bool
 line_generator_has_no_divisor() {
   Variable C(2);
@@ -442,6 +547,11 @@ line_generator_has_no_divisor() {
   return false;
 }
 
+/*!
+  \brief Check identical negative coordinate points compare equal.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000232
+*/
 bool
 identical_negative_coordinate_points_compare_equal() {
   Variable A(0);
@@ -455,6 +565,11 @@ identical_negative_coordinate_points_compare_equal() {
 
 
 // Swapping axes preserves divisors; a line may need its sign normalized.
+/*!
+  \brief Check generator coordinate swaps.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000228
+*/
 bool
 generator_coordinate_swaps() {
   Variable A(0), B(1);
@@ -484,6 +599,11 @@ generator_coordinate_swaps() {
     && line == original_line && point.OK() && step.OK() && line.OK();
 }
 
+/*!
+  \brief Check representation selected grid origins.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000226
+*/
 bool
 representation_selected_grid_origins() {
   for (Representation rep : {DENSE, SPARSE}) {
@@ -498,6 +618,11 @@ representation_selected_grid_origins() {
   return true;
 }
 
+/*!
+  \brief Check representation selected grid integer points.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000226
+*/
 bool
 representation_selected_grid_integer_points() {
   const Variable A(0), B(1), C(2);
@@ -530,6 +655,11 @@ representation_selected_grid_integer_points() {
   return true;
 }
 
+/*!
+  \brief Check representation selected zero parameters.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000226
+*/
 bool
 representation_selected_zero_parameters() {
   for (Representation rep : {DENSE, SPARSE}) {
@@ -544,6 +674,11 @@ representation_selected_zero_parameters() {
   return true;
 }
 
+/*!
+  \brief Check representation selected integer parameters.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000226
+*/
 bool
 representation_selected_integer_parameters() {
   const Variable A(0), B(1), C(2);
@@ -579,6 +714,7 @@ representation_selected_integer_parameters() {
 }
 
 
+/* @verifies PPL-SPEC-000228 */
 Grid_Generator
 literal_shift_grid_generator(Grid_Generator::Type kind,
                              const Linear_Expression& e,
@@ -591,6 +727,11 @@ literal_shift_grid_generator(Grid_Generator::Type kind,
   throw std::logic_error("unexpected grid generator kind");
 }
 
+/*!
+  \brief Check grid generator interior shift preserves parameter step.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000228
+*/
 bool
 grid_generator_interior_shift_preserves_parameter_step() {
   const Variable x(0), y(1), z(2), w(3), v(4);
@@ -618,6 +759,12 @@ grid_generator_interior_shift_preserves_parameter_step() {
   return true;
 }
 
+/*!
+  \brief Check grid generator append then crop restores literal coefficients.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000227
+  @verifies PPL-SPEC-000228
+*/
 bool
 grid_generator_append_then_crop_restores_literal_coefficients() {
   const Variable x(0), y(1), z(2), w(3), v(4);
@@ -646,6 +793,12 @@ grid_generator_append_then_crop_restores_literal_coefficients() {
   return true;
 }
 
+/*!
+  \brief Check cropped grid parameter retains exact rational step.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000227
+  @verifies PPL-SPEC-000228
+*/
 bool
 cropped_grid_parameter_retains_exact_rational_step() {
   const Variable x(0), y(1), z(2);
@@ -675,6 +828,11 @@ cropped_grid_parameter_retains_exact_rational_step() {
   return true;
 }
 
+/*!
+  \brief Check zero parameter is redundant but preserves ambient dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000237
+*/
 bool
 zero_parameter_is_redundant_but_preserves_ambient_dimension() {
   const Variable x(0), y(1), z(2);

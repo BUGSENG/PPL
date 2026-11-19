@@ -389,6 +389,11 @@ quarter_rational_anchor_and_lines_have_fractional_normal() {
 }
 
 // Empty grid, one dimension.
+/*!
+  \brief Check construct one dimensional empty grid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001242
+*/
 bool
 construct_one_dimensional_empty_grid() {
   Grid gr(1, EMPTY);
@@ -403,6 +408,11 @@ construct_one_dimensional_empty_grid() {
 }
 
 // Empty grid, many dimensions.
+/*!
+  \brief Check construct high dimensional empty grid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001242
+*/
 bool
 construct_high_dimensional_empty_grid() {
   Grid gr(112, EMPTY);
@@ -513,6 +523,11 @@ rational_point_line_and_parameters_match_simplified_congruences() {
 }
 
 // Universe grid, one dimension.
+/*!
+  \brief Check construct one dimensional universe grid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001242
+*/
 bool
 construct_one_dimensional_universe_grid() {
   Grid gr(1);
@@ -527,6 +542,11 @@ construct_one_dimensional_universe_grid() {
 }
 
 // Universe grid, many dimensions.
+/*!
+  \brief Check construct high dimensional universe grid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001242
+*/
 bool
 construct_high_dimensional_universe_grid() {
   Grid gr(21);
@@ -541,6 +561,11 @@ construct_high_dimensional_universe_grid() {
 }
 
 // Universe grid, zero dimensions.
+/*!
+  \brief Check construct zero dimensional universe grid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001242
+*/
 bool
 construct_zero_dimensional_universe_grid() {
   Grid gr(0);
@@ -778,6 +803,11 @@ documented_procedure_point_lattice_matches_congruences() {
 }
 
 // A generator system with only a line.
+/*!
+  \brief Check generator system without point is rejected.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+*/
 bool
 generator_system_without_point_is_rejected() {
   Variable A(0);
@@ -800,6 +830,11 @@ generator_system_without_point_is_rejected() {
 }
 
 // A generator system containing a parameter.
+/*!
+  \brief Check mixed line and parameter generators preserve discrete axis.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+*/
 bool
 mixed_line_and_parameter_generators_preserve_discrete_axis() {
   Variable A(0);

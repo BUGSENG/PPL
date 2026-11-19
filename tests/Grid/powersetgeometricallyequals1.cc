@@ -22,6 +22,11 @@ site: https://bugseng.com/ppl . */
 #include "ppl_test.hh"
 
 
+/*!
+  \brief Check even and odd disjuncts equal integer grid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001403
+*/
 static bool
 even_and_odd_disjuncts_equal_integer_grid() {
   Variable x(0);
@@ -48,6 +53,11 @@ even_and_odd_disjuncts_equal_integer_grid() {
   return ps.geometrically_equals(qs);
 }
 
+/*!
+  \brief Check incomplete modulus three partition is not integer grid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001403
+*/
 static bool
 incomplete_modulus_three_partition_is_not_integer_grid() {
   Variable x(0);
@@ -74,6 +84,12 @@ incomplete_modulus_three_partition_is_not_integer_grid() {
   return !ps.geometrically_equals(qs);
 }
 
+/*!
+  \brief Check transversely restricted residue partition is not full integer
+  grid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001403
+*/
 static bool
 transversely_restricted_residue_partition_is_not_full_integer_grid() {
   Variable x(0);

@@ -26,6 +26,11 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 namespace {
 
 // Empty grid.
+/*!
+  \brief Check roundtrip empty grid through minimized congruences.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_empty_grid_through_minimized_congruences() {
   Grid gr1(4, EMPTY);
@@ -45,6 +50,11 @@ roundtrip_empty_grid_through_minimized_congruences() {
 }
 
 // Universe grid.
+/*!
+  \brief Check roundtrip universe through minimized congruences.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_universe_through_minimized_congruences() {
   Grid gr1(6);
@@ -63,6 +73,12 @@ roundtrip_universe_through_minimized_congruences() {
 }
 
 // Zero dimension empty grid.
+/*!
+  \brief Check roundtrip zero dimensional empty through minimized
+  congruences.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_zero_dimensional_empty_through_minimized_congruences() {
   Grid gr1(0, EMPTY);
@@ -86,6 +102,12 @@ roundtrip_zero_dimensional_empty_through_minimized_congruences() {
 }
 
 // Zero dimension universe grid.
+/*!
+  \brief Check roundtrip zero dimensional universe through minimized
+  congruences.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_zero_dimensional_universe_through_minimized_congruences() {
   Grid gr1(0);
@@ -109,6 +131,11 @@ roundtrip_zero_dimensional_universe_through_minimized_congruences() {
 }
 
 // Skew grid in 3D.
+/*!
+  \brief Check roundtrip skew grid through minimized congruences.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_skew_grid_through_minimized_congruences() {
   Variable A(0);
@@ -135,6 +162,11 @@ roundtrip_skew_grid_through_minimized_congruences() {
 
 // Get a reference to the minimized_congruences, empty the grid, use the
 // reference to create a new grid.
+/*!
+  \brief Check borrowed minimized congruences track grid emptiness.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001250
+*/
 bool
 borrowed_minimized_congruences_track_grid_emptiness() {
   Grid gr1(3);
@@ -160,6 +192,12 @@ borrowed_minimized_congruences_track_grid_emptiness() {
 
 // In zero dimensions get a reference to the universe minimized_congruences,
 // empty the grid, use the reference to create a new grid.
+/*!
+  \brief Check borrowed zero dimensional minimized congruences track
+  emptiness.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001250
+*/
 bool
 borrowed_zero_dimensional_minimized_congruences_track_emptiness() {
   Grid gr1(0);
@@ -184,6 +222,11 @@ borrowed_zero_dimensional_minimized_congruences_track_emptiness() {
 }
 
 // Empty grid, where minimizing the congruences finds the grid empty.
+/*!
+  \brief Check congruence minimization discovers inconsistent equalities.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001250
+*/
 bool
 congruence_minimization_discovers_inconsistent_equalities() {
   Variable A(0);

@@ -29,6 +29,12 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // Empty grid.
+/*!
+  \brief Check roundtrip empty grid through congruences.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_empty_grid_through_congruences() {
   Grid gr1(7, EMPTY);
@@ -48,6 +54,12 @@ roundtrip_empty_grid_through_congruences() {
 }
 
 // Universe grid.
+/*!
+  \brief Check roundtrip universe grid through congruences.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_universe_grid_through_congruences() {
   Grid gr1(7);
@@ -68,6 +80,12 @@ roundtrip_universe_grid_through_congruences() {
 }
 
 // Zero dimension empty grid.
+/*!
+  \brief Check roundtrip empty zero dimensional grid through congruences.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_empty_zero_dimensional_grid_through_congruences() {
   Grid gr1(0, EMPTY);
@@ -87,6 +105,12 @@ roundtrip_empty_zero_dimensional_grid_through_congruences() {
 }
 
 // Zero dimension universe grid.
+/*!
+  \brief Check roundtrip zero dimensional universe through congruences.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_zero_dimensional_universe_through_congruences() {
   Grid gr1(0);
@@ -106,6 +130,12 @@ roundtrip_zero_dimensional_universe_through_congruences() {
 }
 
 // Skew grid in 3D.
+/*!
+  \brief Check roundtrip skew grid through congruences.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_skew_grid_through_congruences() {
   Variable A(0);
@@ -130,6 +160,12 @@ roundtrip_skew_grid_through_congruences() {
 }
 
 // 3D rectilinear grid defined by generators.
+/*!
+  \brief Check roundtrip congruences after rectilinear generator additions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_congruences_after_rectilinear_generator_additions() {
   Variable A(0);
@@ -155,6 +191,12 @@ roundtrip_congruences_after_rectilinear_generator_additions() {
 
 // Get a reference to the congruences, empty the grid, use the
 // reference to create a new grid.
+/*!
+  \brief Check borrowed congruence system tracks grid becoming empty.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 borrowed_congruence_system_tracks_grid_becoming_empty() {
   Grid gr1(3);
@@ -180,6 +222,12 @@ borrowed_congruence_system_tracks_grid_becoming_empty() {
 
 // In zero dimensions get a reference to the universe congruences,
 // empty the grid, use the reference to create a new grid.
+/*!
+  \brief Check borrowed zero dimensional congruences track emptiness.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 borrowed_zero_dimensional_congruences_track_emptiness() {
   Grid gr1(0);
@@ -206,6 +254,12 @@ borrowed_zero_dimensional_congruences_track_emptiness() {
 // add congruence systems to a congruence system with smaller space
 // dimension.
 // This test showed a bug in Congruence_System insert(), now corrected.
+/*!
+  \brief Check insert larger dimensional congruence system.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 insert_larger_dimensional_congruence_system() {
   Variable A(0);
@@ -237,6 +291,12 @@ insert_larger_dimensional_congruence_system() {
 
 // add congruence systems to a congruence system
 // with larger space dimension.
+/*!
+  \brief Check insert smaller dimensional congruence system.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 insert_smaller_dimensional_congruence_system() {
   Variable A(0);
@@ -268,6 +328,12 @@ insert_smaller_dimensional_congruence_system() {
 }
 
 // Test is_equal_to() for same congruence systems.
+/*!
+  \brief Check identical congruence systems compare equal.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 identical_congruence_systems_compare_equal() {
   Variable A(0);
@@ -287,6 +353,12 @@ identical_congruence_systems_compare_equal() {
 // Test is_equal_to() for congruence systems with different numbers
 // numbers of congruences.
 // This test showed a bug in Congruence_System is_equal_to(), now corrected.
+/*!
+  \brief Check different congruence row counts compare unequal.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 different_congruence_row_counts_compare_unequal() {
   Variable A(0);
@@ -307,6 +379,12 @@ different_congruence_row_counts_compare_unequal() {
 
 // Test is_equal_to() for different congruence systems with the same
 // number of congruences.
+/*!
+  \brief Check different equal sized congruence systems compare unequal.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 different_equal_sized_congruence_systems_compare_unequal() {
   Variable A(0);
@@ -326,6 +404,12 @@ different_equal_sized_congruence_systems_compare_unequal() {
 }
 
 // Test has_linear_equalities() for congruence systems.
+/*!
+  \brief Check detect linear equality in congruence system.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 detect_linear_equality_in_congruence_system() {
   Variable A(0);
@@ -344,6 +428,12 @@ detect_linear_equality_in_congruence_system() {
 }
 
 // Test num_equalities() for congruence systems.
+/*!
+  \brief Check count equalities and proper congruences.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 count_equalities_and_proper_congruences() {
   Variable A(0);
@@ -361,6 +451,12 @@ count_equalities_and_proper_congruences() {
 }
 
 // Add to a non-empty congruence system a nonempty constraint system
+/*!
+  \brief Check insert constraints into nonempty congruence system.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 insert_constraints_into_nonempty_congruence_system() {
   Variable A(0);
@@ -386,6 +482,12 @@ insert_constraints_into_nonempty_congruence_system() {
 
 
 // Exchange two columns in a rational affine lattice, leaving a free column.
+/*!
+  \brief Check swap rational congruence columns.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 swap_rational_congruence_columns() {
   Variable A(0);
@@ -422,6 +524,12 @@ swap_rational_congruence_columns() {
 }
 
 // A three-cycle moves both a rational anchor and a proper congruence.
+/*!
+  \brief Check three cycle rational system.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 three_cycle_rational_system() {
   Variable A(0);
@@ -456,6 +564,12 @@ three_cycle_rational_system() {
 }
 
 // Cropping coefficients substitutes zero; existential Grid projection differs.
+/*!
+  \brief Check coefficient crop and existential projection.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 coefficient_crop_and_existential_projection() {
   Variable A(0);
@@ -492,6 +606,12 @@ coefficient_crop_and_existential_projection() {
 
 // A discarded fixed suffix can make a cropped system false, without making
 // its existential projection empty.
+/*!
+  \brief Check cropped fixed suffix is inconsistent.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 cropped_fixed_suffix_is_inconsistent() {
   Variable A(0);
@@ -528,6 +648,8 @@ cropped_fixed_suffix_is_inconsistent() {
 
 // These independent generators specify
 // (A,B,C) = (1/2,-1/3,0) + (2*m,n,t), m,n in Z and t in R.
+/* @verifies PPL-SPEC-001245
+   @verifies PPL-SPEC-001250 */
 Grid
 rectangular_rational_lattice() {
   const Variable A(0), B(1), C(2);
@@ -539,6 +661,8 @@ rectangular_rational_lattice() {
   return expected;
 }
 
+/* @verifies PPL-SPEC-001245
+   @verifies PPL-SPEC-001250 */
 Congruence_System
 rectangular_rational_congruences(Representation rep) {
   const Variable A(0), B(1);
@@ -548,6 +672,12 @@ rectangular_rational_congruences(Representation rep) {
   return result;
 }
 
+/*!
+  \brief Check congruence system representation preserves rational lattice.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 congruence_system_representation_preserves_rational_lattice() {
   const Grid expected = rectangular_rational_lattice();
@@ -577,6 +707,12 @@ congruence_system_representation_preserves_rational_lattice() {
   return true;
 }
 
+/*!
+  \brief Check congruence system represented copy is independent.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 congruence_system_represented_copy_is_independent() {
   const Grid expected = rectangular_rational_lattice();
@@ -597,6 +733,12 @@ congruence_system_represented_copy_is_independent() {
   return true;
 }
 
+/*!
+  \brief Check congruence iterator assignment rebinds owner and position.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 congruence_iterator_assignment_rebinds_owner_and_position() {
   const Variable A(0), D(3);
@@ -638,6 +780,13 @@ congruence_iterator_assignment_rebinds_owner_and_position() {
   return assigned == first.end() && first.OK() && second.OK();
 }
 
+/*!
+  \brief Check congruence system empty uses visible rows and preserves
+  dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 congruence_system_empty_uses_visible_rows_and_preserves_dimension() {
   for (Representation initial : {DENSE, SPARSE}) {
@@ -663,6 +812,12 @@ congruence_system_empty_uses_visible_rows_and_preserves_dimension() {
 }
 
 
+/*!
+  \brief Check capability dispatched rational lattice intersection.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 capability_dispatched_rational_lattice_intersection() {
   const Variable x(0), y(1), z(2);
@@ -700,6 +855,12 @@ capability_dispatched_rational_lattice_intersection() {
   return true;
 }
 
+/*!
+  \brief Check recycled constant congruences preserve dimension and empty.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 recycled_constant_congruences_preserve_dimension_and_empty() {
   for (const dimension_type dimension : {0u, 3u}) {
@@ -724,6 +885,12 @@ recycled_constant_congruences_preserve_dimension_and_empty() {
   return true;
 }
 
+/*!
+  \brief Check grid congruence dimension rejection preserves receiver.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 grid_congruence_dimension_rejection_preserves_receiver() {
   for (const dimension_type dimension : {0u, 2u}) {
@@ -751,6 +918,12 @@ grid_congruence_dimension_rejection_preserves_receiver() {
   return true;
 }
 
+/*!
+  \brief Check copied congruence queries survive grid replacement.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 copied_congruence_queries_survive_grid_replacement() {
   const Variable x(0), y(1), z(2);
@@ -779,6 +952,12 @@ copied_congruence_queries_survive_grid_replacement() {
     && source.space_dimension() == 0 && source.is_universe() && source.OK();
 }
 
+/*!
+  \brief Check minimized queries solve rational residue intersections.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001250
+*/
 bool
 minimized_queries_solve_rational_residue_intersections() {
   const Variable x(0), y(1);

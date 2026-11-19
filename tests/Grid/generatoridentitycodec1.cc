@@ -24,6 +24,7 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-000233 */
 std::vector<Grid_Generator>
 literal_generators(Representation representation) {
   const Variable A(0), B(2), C(5);
@@ -33,6 +34,7 @@ literal_generators(Representation representation) {
     grid_point(Linear_Expression(2 * A - B + 3 * C, representation), 7)};
 }
 
+/* @verifies PPL-SPEC-000233 */
 bool
 matches_literal_generator(const Grid_Generator& value) {
   if (!value.OK()) {
@@ -74,6 +76,11 @@ matches_literal_generator(const Grid_Generator& value) {
   return true;
 }
 
+/*!
+  \brief Check empty and singleton cycles preserve each grid generator kind.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000233
+*/
 bool
 empty_and_singleton_cycles_preserve_each_grid_generator_kind() {
   const Variable B(2);
@@ -99,6 +106,11 @@ empty_and_singleton_cycles_preserve_each_grid_generator_kind() {
   return true;
 }
 
+/*!
+  \brief Check unknown kind after a valid machine prefix is rejected.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000233
+*/
 bool
 unknown_kind_after_a_valid_machine_prefix_is_rejected() {
   const Variable C(5);

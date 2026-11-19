@@ -22,6 +22,11 @@ site: https://bugseng.com/ppl . */
 #include "ppl_test.hh"
 
 
+/*!
+  \brief Check integer grid powerset covers periodic subgrid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001403
+*/
 static bool
 integer_grid_powerset_covers_periodic_subgrid() {
   Variable x(0);
@@ -45,6 +50,11 @@ integer_grid_powerset_covers_periodic_subgrid() {
   return ps.geometrically_covers(qs) && !qs.geometrically_covers(ps);
 }
 
+/*!
+  \brief Check integer grid powerset covers fixed integer coordinate.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001403
+*/
 static bool
 integer_grid_powerset_covers_fixed_integer_coordinate() {
   Variable x(0);
@@ -68,6 +78,11 @@ integer_grid_powerset_covers_fixed_integer_coordinate() {
   return ps.geometrically_covers(qs) && !qs.geometrically_covers(ps);
 }
 
+/*!
+  \brief Check transverse coordinate integrality powersets are incomparable.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001403
+*/
 static bool
 transverse_coordinate_integrality_powersets_are_incomparable() {
   Variable x(0);
@@ -91,6 +106,11 @@ transverse_coordinate_integrality_powersets_are_incomparable() {
   return !ps.geometrically_covers(qs) && !qs.geometrically_covers(ps);
 }
 
+/*!
+  \brief Check nonempty grid powerset strictly covers empty powerset.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001403
+*/
 static bool
 nonempty_grid_powerset_strictly_covers_empty_powerset() {
   Variable x(0);
@@ -110,6 +130,11 @@ nonempty_grid_powerset_strictly_covers_empty_powerset() {
   return !ps.geometrically_covers(qs) && qs.geometrically_covers(ps);
 }
 
+/*!
+  \brief Check complete residue partition covers integer grid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001403
+*/
 static bool
 complete_residue_partition_covers_integer_grid() {
   Variable x(0);
@@ -139,6 +164,11 @@ complete_residue_partition_covers_integer_grid() {
   return ps.geometrically_covers(qs);
 }
 
+/*!
+  \brief Check missing transverse residues prevent powerset coverage.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001403
+*/
 static bool
 missing_transverse_residues_prevent_powerset_coverage() {
   Variable x(0);

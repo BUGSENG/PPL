@@ -23,8 +23,18 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
-const Variable A(0), B(1), C(2);
+/* @verifies PPL-SPEC-001297 */
+const Variable A(0);
+/* @verifies PPL-SPEC-001297 */
+const Variable B(1);
+/* @verifies PPL-SPEC-001297 */
+const Variable C(2);
 
+/*!
+  \brief Check congruence coset times zero dimensional universe.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001297
+*/
 bool
 congruence_coset_times_zero_dimensional_universe() {
   Grid actual(3);
@@ -40,6 +50,11 @@ congruence_coset_times_zero_dimensional_universe() {
   return actual.OK() && actual == expected && unit == Grid(0);
 }
 
+/*!
+  \brief Check generator coset times zero dimensional universe.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001297
+*/
 bool
 generator_coset_times_zero_dimensional_universe() {
   Grid_Generator_System generators;
@@ -56,6 +71,11 @@ generator_coset_times_zero_dimensional_universe() {
   return actual.OK() && actual == expected && unit == Grid(0);
 }
 
+/*!
+  \brief Check tautological single constraints preserve periodic residues.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001297
+*/
 bool
 tautological_single_constraints_preserve_periodic_residues() {
   Grid actual(3);
@@ -71,6 +91,11 @@ tautological_single_constraints_preserve_periodic_residues() {
   return actual.OK() && actual == expected;
 }
 
+/*!
+  \brief Check tautological constraint system preserves rational plane.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001297
+*/
 bool
 tautological_constraint_system_preserves_rational_plane() {
   Grid_Generator_System generators;

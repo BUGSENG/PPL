@@ -27,6 +27,12 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // Empty grid.
+/*!
+  \brief Check roundtrip empty grid through generators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_empty_grid_through_generators() {
   Grid gr1(7, EMPTY);
@@ -45,6 +51,12 @@ roundtrip_empty_grid_through_generators() {
 }
 
 // Universe grid.
+/*!
+  \brief Check roundtrip universe grid through generators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_universe_grid_through_generators() {
   Grid gr1(7);
@@ -63,6 +75,12 @@ roundtrip_universe_grid_through_generators() {
 }
 
 // Zero dimension empty grid.
+/*!
+  \brief Check roundtrip empty zero dimensional grid through generators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_empty_zero_dimensional_grid_through_generators() {
   Grid gr1(0, EMPTY);
@@ -81,6 +99,12 @@ roundtrip_empty_zero_dimensional_grid_through_generators() {
 }
 
 // Zero dimension universe grid.
+/*!
+  \brief Check roundtrip zero dimensional universe through generators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_zero_dimensional_universe_through_generators() {
   Grid gr1(0);
@@ -99,6 +123,12 @@ roundtrip_zero_dimensional_universe_through_generators() {
 }
 
 // Skew grid in 3D.
+/*!
+  \brief Check roundtrip skew grid through generators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_skew_grid_through_generators() {
   Variable A(0);
@@ -125,6 +155,12 @@ roundtrip_skew_grid_through_generators() {
 }
 
 // 3D rectilinear grid defined by congruences.
+/*!
+  \brief Check roundtrip rectilinear congruence grid through generators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_rectilinear_congruence_grid_through_generators() {
   Variable A(0);
@@ -149,6 +185,12 @@ roundtrip_rectilinear_congruence_grid_through_generators() {
 
 // Get a reference to the empty generators, add a point, use the
 // reference to create a new grid.
+/*!
+  \brief Check borrowed generators track first point insertion.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 borrowed_generators_track_first_point_insertion() {
   Grid gr1(3, EMPTY);
@@ -172,6 +214,12 @@ borrowed_generators_track_first_point_insertion() {
 
 // In zero dimensions get a reference to the universe generators,
 // empty the grid, and then use the reference to create a new grid.
+/*!
+  \brief Check borrowed zero dimensional generators track emptiness.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 borrowed_zero_dimensional_generators_track_emptiness() {
   Grid gr1(0);
@@ -194,6 +242,12 @@ borrowed_zero_dimensional_generators_track_emptiness() {
 }
 
 // Empty grid, where updating the generators finds the grid empty.
+/*!
+  \brief Check generator conversion discovers latent empty grid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 generator_conversion_discovers_latent_empty_grid() {
   Variable A(0);
@@ -216,6 +270,12 @@ generator_conversion_discovers_latent_empty_grid() {
 }
 
 // Skew grid in 3D defined with generators with a non-integral parameter.
+/*!
+  \brief Check roundtrip rational anchor and parameter grid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_rational_anchor_and_parameter_grid() {
   Variable A(0);
@@ -242,6 +302,12 @@ roundtrip_rational_anchor_and_parameter_grid() {
 }
 
 // Grid defined with an integral point but non-integral parameter.
+/*!
+  \brief Check roundtrip integral anchor with rational parameter.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_integral_anchor_with_rational_parameter() {
   Variable A(0);
@@ -268,6 +334,12 @@ roundtrip_integral_anchor_with_rational_parameter() {
 }
 
 // Grid defined with an integral point and parameter.
+/*!
+  \brief Check roundtrip integral anchor and parameter grid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 roundtrip_integral_anchor_and_parameter_grid() {
   Variable A(0);
@@ -295,6 +367,12 @@ roundtrip_integral_anchor_and_parameter_grid() {
 
 // inserted generator system has more space dimensions that
 // the old generator system.
+/*!
+  \brief Check insert larger dimensional generator system.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 insert_larger_dimensional_generator_system() {
   Variable A(0);
@@ -325,6 +403,13 @@ insert_larger_dimensional_generator_system() {
 }
 
 // test clear() for nonempty generator system.
+/*!
+  \brief Check clear nonempty generator system yields zero dimensional empty
+  grid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 clear_nonempty_generator_system_yields_zero_dimensional_empty_grid() {
   Variable A(0);
@@ -355,6 +440,13 @@ clear_nonempty_generator_system_yields_zero_dimensional_empty_grid() {
 // test clear() for empty generator system.
 // This test showed a bug in the code for clear() in
 // Grid_Generator_System_inlines.hh which is now corrected.
+/*!
+  \brief Check clear empty generator system yields zero dimensional empty
+  grid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 clear_empty_generator_system_yields_zero_dimensional_empty_grid() {
   Grid_Generator_System gs;
@@ -376,6 +468,12 @@ clear_empty_generator_system_yields_zero_dimensional_empty_grid() {
 }
 
 // space_dimension
+/*!
+  \brief Check generator system reports ambient dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 generator_system_reports_ambient_dimension() {
   Variable A(3);
@@ -392,6 +490,12 @@ generator_system_reports_ambient_dimension() {
 }
 
 // Recycling_insert
+/*!
+  \brief Check recycle parameter and line generator system.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 recycle_parameter_and_line_generator_system() {
   Variable A(0);
@@ -422,6 +526,12 @@ recycle_parameter_and_line_generator_system() {
 }
 
 // Comparing Systems with different space dimensions
+/*!
+  \brief Check different generator system dimensions define different grids.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 different_generator_system_dimensions_define_different_grids() {
   Variable A(0);
@@ -450,6 +560,12 @@ different_generator_system_dimensions_define_different_grids() {
 
 
 // A recycled zero parameter contributes a dimension, but no direction.
+/*!
+  \brief Check zero recycled parameter extends dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 zero_recycled_parameter_extends_dimension() {
   Variable A(0);
@@ -480,6 +596,12 @@ zero_recycled_parameter_extends_dimension() {
 }
 
 // Combining rational steps 2/3 and 5/3 yields step 1/3 on one affine line.
+/*!
+  \brief Check recycled rational step system.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 recycled_rational_step_system() {
   Variable A(0);
@@ -514,6 +636,12 @@ recycled_rational_step_system() {
 }
 
 // An empty donor system still carries the dimensions of discarded zeros.
+/*!
+  \brief Check empty recycled system preserves zero extension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 empty_recycled_system_preserves_zero_extension() {
   Variable A(0);
@@ -552,6 +680,12 @@ empty_recycled_system_preserves_zero_extension() {
 
 // An affine rational lattice with a continuous third coordinate is
 // (1/2,-1/3,0) + n*(2,1,0) + t*(0,0,1), n in Z, t in R.
+/*!
+  \brief Check grid generator system representation preserves skew lattice.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 grid_generator_system_representation_preserves_skew_lattice() {
   const Variable A(0), B(1), C(2);
@@ -589,6 +723,12 @@ grid_generator_system_representation_preserves_skew_lattice() {
   return true;
 }
 
+/*!
+  \brief Check grid generator represented copy is independent.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 grid_generator_represented_copy_is_independent() {
   const Variable A(0), B(1), C(2);
@@ -616,6 +756,12 @@ grid_generator_represented_copy_is_independent() {
   return true;
 }
 
+/*!
+  \brief Check empty grid generator conversion preserves dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 empty_grid_generator_conversion_preserves_dimension() {
   const Variable E(4);
@@ -644,6 +790,12 @@ empty_grid_generator_conversion_preserves_dimension() {
 }
 
 
+/*!
+  \brief Check grid generator coefficient rejection retains generator.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 grid_generator_coefficient_rejection_retains_generator() {
   const Variable A(0), B(1), C(2);
@@ -675,6 +827,12 @@ grid_generator_coefficient_rejection_retains_generator() {
   return true;
 }
 
+/*!
+  \brief Check grid public status histories roundtrip.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 grid_public_status_histories_roundtrip() {
   const Variable A(0), B(1);
@@ -717,6 +875,13 @@ grid_public_status_histories_roundtrip() {
   return true;
 }
 
+/*!
+  \brief Check empty grid generator streams keep literal false across
+  dimension changes.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001250
+*/
 bool
 empty_grid_generator_streams_keep_literal_false_across_dimension_changes() {
   using IO_Operators::operator<<;

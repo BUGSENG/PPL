@@ -26,6 +26,7 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001311 */
 bool
 certificate_from_box_generators(unsigned fixed_coordinates) {
   Box<rt_r_oc> box(4);
@@ -88,26 +89,52 @@ certificate_from_box_generators(unsigned fixed_coordinates) {
   return certificates && reverse_history && preserved && invariants;
 }
 
+/*!
+  \brief Check dual history universe certificate.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001311
+*/
 bool
 dual_history_universe_certificate() {
   return certificate_from_box_generators(0);
 }
 
+/*!
+  \brief Check dual history rational hyperplane certificate.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001311
+*/
 bool
 dual_history_rational_hyperplane_certificate() {
   return certificate_from_box_generators(1);
 }
 
+/*!
+  \brief Check dual history rational plane certificate.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001311
+*/
 bool
 dual_history_rational_plane_certificate() {
   return certificate_from_box_generators(2);
 }
 
+/*!
+  \brief Check dual history rational point certificate.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001311
+*/
 bool
 dual_history_rational_point_certificate() {
   return certificate_from_box_generators(4);
 }
 
+/*!
+  \brief Check box grid is certified before either current system is
+  minimized.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001311
+*/
 bool
 box_grid_is_certified_before_either_current_system_is_minimized() {
   for (dimension_type fixed = 0; fixed != 5; ++fixed) {
@@ -137,6 +164,7 @@ box_grid_is_certified_before_either_current_system_is_minimized() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001311 */
 Grid
 literal_rank_grid(unsigned equalities, unsigned discrete_axes) {
   Grid value(4);
@@ -153,6 +181,12 @@ literal_rank_grid(unsigned equalities, unsigned discrete_axes) {
   return value;
 }
 
+/*!
+  \brief Check certificate comparisons follow affine codimension then
+  discrete rank.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001311
+*/
 bool
 certificate_comparisons_follow_affine_codimension_then_discrete_rank() {
   std::vector<Grid> grids;

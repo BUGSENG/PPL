@@ -24,6 +24,7 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001282 */
 Grid
 literal_lattice() {
   const Variable A(0), B(1), C(2), D(3);
@@ -34,6 +35,7 @@ literal_lattice() {
   return Grid(generators);
 }
 
+/* @verifies PPL-SPEC-001282 */
 Grid
 lazy_empty(unsigned family) {
   const Variable A(0), B(1), C(2);
@@ -58,6 +60,7 @@ lazy_empty(unsigned family) {
   return donor;
 }
 
+/* @verifies PPL-SPEC-001282 */
 bool
 lattice_membership(const Grid& lattice) {
   const Variable A(0), B(1), C(2), D(3);
@@ -81,6 +84,7 @@ lattice_membership(const Grid& lattice) {
             .implies(subsumes);
 }
 
+/* @verifies PPL-SPEC-001282 */
 bool
 join_lazy_empty(unsigned family) {
   const Variable A(0), B(1), C(2);
@@ -114,21 +118,41 @@ join_lazy_empty(unsigned family) {
   return preserved && empty_donor && invariants && symmetric;
 }
 
+/*!
+  \brief Check join direct parity contradiction.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001282
+*/
 bool
 join_direct_parity_contradiction() {
   return join_lazy_empty(0);
 }
 
+/*!
+  \brief Check join scaled parity contradiction.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001282
+*/
 bool
 join_scaled_parity_contradiction() {
   return join_lazy_empty(1);
 }
 
+/*!
+  \brief Check join difference parity contradiction.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001282
+*/
 bool
 join_difference_parity_contradiction() {
   return join_lazy_empty(2);
 }
 
+/*!
+  \brief Check join intersected parity contradiction.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001282
+*/
 bool
 join_intersected_parity_contradiction() {
   return join_lazy_empty(3);
