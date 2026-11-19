@@ -25,8 +25,27 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
-const Variable A(0), B(1), C(2);
+/*!
+  \brief Check box integer filtering preserves exact integral endpoint hulls.
+  @verifies PPL-SPEC-001040
+*/
+const Variable A(0);
+/*!
+  \brief Check box integer filtering preserves exact integral endpoint hulls.
+  @verifies PPL-SPEC-001040
+*/
+const Variable B(1);
+/*!
+  \brief Check box integer filtering preserves exact integral endpoint hulls.
+  @verifies PPL-SPEC-001040
+*/
+const Variable C(2);
 
+/*!
+  \brief Check box integer filtering preserves exact integral endpoint hulls.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001040
+*/
 bool
 all_coordinate_filter_preserves_integral_endpoint_hull() {
   Box<Integer_Interval> actual(3);
@@ -46,6 +65,11 @@ all_coordinate_filter_preserves_integral_endpoint_hull() {
   return actual.OK() && Rational_Box(actual) == expected;
 }
 
+/*!
+  \brief Check box integer filtering preserves exact integral endpoint hulls.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001040
+*/
 bool
 selected_coordinate_filter_preserves_integral_endpoint_hull() {
   Box<Integer_Interval> actual(3);

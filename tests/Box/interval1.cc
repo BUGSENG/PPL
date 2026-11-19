@@ -33,9 +33,19 @@ namespace {
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  \brief Native interval carrier for polynomial arithmetic enclosure checks.
+  \tparam F Scalar or control type selected for this verification family.
+  @verifies PPL-SPEC-000733
+*/
 template <typename F>
 struct My_Interval {
 
+  /*!
+    \brief Native interval carrier for polynomial arithmetic enclosure
+      checks.
+    @verifies PPL-SPEC-000733
+  */
   struct Floating_Point_Real_Interval_Info_Policy {
     static constexpr bool store_special = false;
     static constexpr bool store_open = true;
@@ -56,6 +66,16 @@ struct My_Interval {
   typedef Interval<F, Floating_Point_Real_Interval_Info> interval_type;
 };
 
+/*!
+  \brief Exercise outward interval arithmetic with independent polynomial
+    enclosures.
+  \tparam F Scalar or control type selected for this verification family.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+  @verifies PPL-SPEC-000733
+*/
 template<typename F>
 bool
 newton_iteration_encloses_square_root_of_two() {
@@ -93,8 +113,18 @@ newton_iteration_encloses_square_root_of_two() {
     && !x.contains_integer_point();
 }
 
-// Note: this function works both with interval and native floating
-// point types.
+/*!
+  \brief Note: this function works both with interval and native floating
+    point types.
+  \tparam N Compile-time reference extent or scalar family.
+  \param P Independently described Cartesian product used by the model.
+  \param x First source entry value in the independent comparison.
+  \param P_x Exact source product used by the transfer oracle.
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+  @verifies PPL-SPEC-000733
+*/
 template <typename N>
 void
 polynomial_evaluate(const std::vector<N>& P,
@@ -106,8 +136,17 @@ polynomial_evaluate(const std::vector<N>& P,
     P_x = P_x*x + P[i-1];
 }
 
-// Note: this function works both with interval and native floating
-// point types.
+/*!
+  \brief Note: this function works both with interval and native floating
+    point types.
+  \tparam N Compile-time reference extent or scalar family.
+  \param P Independently described Cartesian product used by the model.
+  \param roots Independent roots or extremal witnesses.
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+  @verifies PPL-SPEC-000733
+*/
 template <typename N>
 void
 solve(const std::vector<N>& P,
@@ -150,6 +189,16 @@ solve(const std::vector<N>& P,
     roots[i] = x[i];
 }
 
+/*!
+  \brief Exercise outward interval arithmetic with independent polynomial
+    enclosures.
+  \tparam N Compile-time reference extent or scalar family.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+  @verifies PPL-SPEC-000733
+*/
 template <typename N>
 bool interval_polynomial_solver_handles_quartic() {
   std::vector<N> P(4);
@@ -163,6 +212,16 @@ bool interval_polynomial_solver_handles_quartic() {
   return true;
 }
 
+/*!
+  \brief Exercise outward interval arithmetic with independent polynomial
+    enclosures.
+  \tparam N Compile-time reference extent or scalar family.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+  @verifies PPL-SPEC-000733
+*/
 template <typename N>
 bool interval_polynomial_solver_handles_quadratic_roots() {
   std::vector<N> P(2);
@@ -174,6 +233,16 @@ bool interval_polynomial_solver_handles_quadratic_roots() {
   return true;
 }
 
+/*!
+  \brief Exercise outward interval arithmetic with independent polynomial
+    enclosures.
+  \tparam N Compile-time reference extent or scalar family.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000730
+  @verifies PPL-SPEC-000731
+  @verifies PPL-SPEC-000732
+  @verifies PPL-SPEC-000733
+*/
 template <typename N>
 bool complex_interval_horner_evaluates_quadratic() {
   std::vector<N> P(2);
@@ -190,6 +259,12 @@ bool complex_interval_horner_evaluates_quadratic() {
   return true;
 }
 
+/*!
+  \brief Check existential interval disequality at exact endpoints.
+  \tparam F Scalar or control type selected for this verification family.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000716
+*/
 template<typename F>
 bool
 parse_decimal_interval_literal() {
@@ -200,6 +275,11 @@ parse_decimal_interval_literal() {
 
 #endif // Any supported native floating-point type.
 
+/*!
+  \brief Check existential interval disequality at exact endpoints.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000716
+*/
 bool
 existential_disequality_removes_attained_endpoints() {
   Rational_Interval closed(mpq_class(0));
@@ -233,6 +313,11 @@ existential_disequality_removes_attained_endpoints() {
   return ok && lower_open == known_lower && upper_open == known_upper;
 }
 
+/*!
+  \brief Check existential interval disequality at exact endpoints.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000716
+*/
 bool
 existential_disequality_preserves_unrepresentable_interior_hole() {
   Rational_Interval closed(mpq_class(0));
@@ -262,6 +347,11 @@ existential_disequality_preserves_unrepresentable_interior_hole() {
   return ok && singleton.OK() && singleton == one;
 }
 
+/*!
+  \brief Check existential interval disequality at exact endpoints.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000716
+*/
 bool
 existential_disequality_requires_nonempty_witness_set() {
   const Rational_Interval empty(EMPTY);
@@ -280,16 +370,38 @@ existential_disequality_requires_nonempty_witness_set() {
   return ok && both_empty.OK() && both_empty.is_empty();
 }
 
+/*!
+  \brief Closed rational interval carrier for quantified refinement checks.
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 struct Closed_Rational_Interval_Info_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_open = false;
 };
 
+/*!
+  \brief Closed rational interval carrier for quantified refinement checks.
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 typedef Interval_Info_Bitset<unsigned int,
                            Closed_Rational_Interval_Info_Policy>
 Closed_Rational_Interval_Info;
+/*!
+  \brief Closed rational interval carrier for quantified refinement checks.
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 typedef Interval<mpq_class, Closed_Rational_Interval_Info>
 Closed_Rational_Interval;
 
+/*!
+  \brief Check existential singleton disequality and its aliases.
+  \tparam I Interval or geometric-domain type selected for the reference
+    comparison.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000716
+*/
 template <typename I>
 bool
 existential_singleton_disequality_handles_scalar_and_alias() {
@@ -307,6 +419,13 @@ existential_singleton_disequality_handles_scalar_and_alias() {
   alias.refine_existential(NOT_EQUAL, alias);
   return ok && alias.OK() && alias.is_empty();
 }
+/*!
+  \brief Check universal interval disequality against exact remaining pieces.
+  \tparam I Interval or geometric-domain type selected for the reference
+    comparison.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000717
+*/
 template <typename I>
 bool
 universal_singleton_disequality_handles_scalar_and_alias() {
@@ -325,6 +444,11 @@ universal_singleton_disequality_handles_scalar_and_alias() {
   return ok && alias.OK() && alias.is_empty();
 }
 
+/*!
+  \brief Check universal interval disequality against exact remaining pieces.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000717
+*/
 bool
 universal_disequality_removes_fully_covered_interval() {
   Rational_Interval closed(mpq_class(0));
@@ -344,6 +468,11 @@ universal_disequality_removes_fully_covered_interval() {
   return ok && closed.OK() && closed.is_empty();
 }
 
+/*!
+  \brief Check universal interval disequality against exact remaining pieces.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000717
+*/
 bool
 universal_disequality_preserves_correct_endpoint_openness() {
   Rational_Interval closed(mpq_class(0));
@@ -389,6 +518,11 @@ universal_disequality_preserves_correct_endpoint_openness() {
     && upper_closed.contains(mpq_class(2));
 }
 
+/*!
+  \brief Check universal interval disequality against exact remaining pieces.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000717
+*/
 bool
 universal_disequality_takes_hull_of_remaining_pieces() {
   Rational_Interval closed(mpq_class(0));
@@ -416,6 +550,14 @@ universal_disequality_takes_hull_of_remaining_pieces() {
   return ok && no_values.OK() && no_values.is_empty();
 }
 
+/*!
+  \brief Check directed accumulated products against exact adjacent bounds.
+  \tparam F Scalar or control type selected for this verification family.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename F>
 bool
 directed_fused_products_enclose_exact_ulp_neighbors() {
@@ -462,6 +604,17 @@ directed_fused_products_enclose_exact_ulp_neighbors() {
   return ok;
 }
 
+/*!
+  \brief Check context simplification preserves the exact interval meet.
+  \tparam ITV Interval or geometric-domain type selected for the reference
+    comparison.
+  \param lower Lower endpoint of the reference interval.
+  \param upper Upper endpoint of the reference interval.
+  \param lower_open Whether the lower endpoint is excluded.
+  \param upper_open Whether the upper endpoint is excluded.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000722
+*/
 template <typename ITV>
 ITV
 context_interval(int lower, int upper, bool lower_open, bool upper_open) {
@@ -472,6 +625,17 @@ context_interval(int lower, int upper, bool lower_open, bool upper_open) {
   return result;
 }
 
+/*!
+  \brief Check context simplification preserves the exact interval meet.
+  \tparam ITV Interval or geometric-domain type selected for the reference
+    comparison.
+  \tparam From Scalar or control type selected for this verification family.
+  \param input Source value or stream supplying the controlled record.
+  \param context Independent context used to compare preserved intersections.
+  \param expected_meet Independently computed intersection to preserve.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000722
+*/
 template <typename ITV, typename From>
 bool
 check_interval_context(const ITV& input, const From& context,
@@ -486,6 +650,11 @@ check_interval_context(const ITV& input, const From& context,
     && nonempty == !expected_meet.is_empty() && meet == expected_meet;
 }
 
+/*!
+  \brief Check context simplification preserves the exact interval meet.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000722
+*/
 bool
 context_simplification_preserves_stricter_equal_endpoint() {
   typedef TBox::interval_type ITV;
@@ -544,6 +713,11 @@ context_simplification_preserves_stricter_equal_endpoint() {
   return ok;
 }
 
+/*!
+  \brief Check context simplification preserves the exact interval meet.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000722
+*/
 bool
 context_simplification_handles_touching_and_aliasing_intervals() {
   typedef TBox::interval_type ITV;
@@ -581,6 +755,16 @@ context_simplification_handles_touching_and_aliasing_intervals() {
   return ok;
 }
 
+/*!
+  \brief Check context simplification preserves the exact interval meet.
+  \tparam ITV Interval or geometric-domain type selected for the reference
+    comparison.
+  \tparam From Scalar or control type selected for this verification family.
+  \param input Source value or stream supplying the controlled record.
+  \param context Independent context used to compare preserved intersections.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000722
+*/
 template <typename ITV, typename From>
 bool
 check_empty_interval_context(const ITV& input, const From& context) {
@@ -595,6 +779,11 @@ check_empty_interval_context(const ITV& input, const From& context) {
     && context == original_context && meet.is_empty();
 }
 
+/*!
+  \brief Check context simplification preserves the exact interval meet.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000722
+*/
 bool
 context_simplification_handles_empty_and_universe_policies() {
   typedef TBox::interval_type ITV;
@@ -638,11 +827,27 @@ context_simplification_handles_empty_and_universe_policies() {
 }
 
 
-// Integral-bound intervals still denote real values. Outward rounding of
-// x <= 5/2 gives x <= 3, not the integer-lattice restriction x <= 2.
+/*!
+  \brief Integral-bound intervals still denote real values. Outward rounding
+    of x <= 5/2 gives x <= 3, not the integer-lattice restriction x <= 2.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 using Construction_Native_Interval = Interval<int, Integer_Interval_Info>;
+/*!
+  \brief Model interval construction directly from literal constraint
+    predicates.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 using Construction_Constraint = I_Constraint<mpq_class, By_Ref>;
 
+/*!
+  \brief Model interval construction directly from literal constraint
+    predicates.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 struct Construction_Model {
   bool empty = false;
   bool lower_set = false;
@@ -653,9 +858,17 @@ struct Construction_Model {
   mpq_class upper = 0;
 };
 
-// Every literal cutoff here is an integer or half-integer of small magnitude.
-// These arithmetic formulas derive floor/ceil directly from the signed
-// numerator in halves; they do not call PPL's boundary conversion helpers.
+/*!
+  \brief Every literal cutoff here is an integer or half-integer of small
+    magnitude. These arithmetic formulas derive floor/ceil directly from the
+    signed numerator in halves; they do not call PPL's boundary conversion
+    helpers.
+  \param q Exact rational source or expected quotient.
+  \param lower Lower endpoint of the reference interval.
+  \return Exact value computed by the independent reference model.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 mpq_class
 construction_outward(const mpq_class& q, bool lower) {
   const long denominator = q.get_den().get_si();
@@ -667,6 +880,16 @@ construction_outward(const mpq_class& q, bool lower) {
   return mpq_class(lower ? floor : ceil);
 }
 
+/*!
+  \brief Model interval construction directly from literal constraint
+    predicates.
+  \param m Second size or coefficient in the independent model.
+  \param lower Lower endpoint of the reference interval.
+  \param value Input value inspected or supplied by this control.
+  \param open Whether the selected reference endpoint is excluded.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 void
 construction_model_bound(Construction_Model& m, bool lower,
                          const mpq_class& value, bool open) {
@@ -688,6 +911,16 @@ construction_model_bound(Construction_Model& m, bool lower,
   }
 }
 
+/*!
+  \brief Model interval construction directly from literal constraint
+    predicates.
+  \param m Second size or coefficient in the independent model.
+  \param relation Independently expected ordering relation.
+  \param value Input value inspected or supplied by this control.
+  \param integral_bounds Whether the reference endpoints must be integral.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 void
 construction_model_cut(Construction_Model& m, Result relation,
                        const mpq_class& value, bool integral_bounds) {
@@ -708,6 +941,16 @@ construction_model_cut(Construction_Model& m, Result relation,
   }
 }
 
+/*!
+  \brief Model interval construction directly from literal constraint
+    predicates.
+  \param relation Independently expected ordering relation.
+  \param cutoff Exact cutoff supplied to the interval constraint.
+  \param point Exact scalar point whose membership is checked.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 bool
 construction_literal_holds(Result relation, const mpq_class& cutoff,
                            const mpq_class& point) {
@@ -723,6 +966,17 @@ construction_literal_holds(Result relation, const mpq_class& cutoff,
   }
 }
 
+/*!
+  \brief Model interval construction directly from literal constraint
+    predicates.
+  \tparam ITV Interval or geometric-domain type selected for the reference
+    comparison.
+  \param actual Observed value to compare with the independent expectation.
+  \param model Independent literal value or geometric model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 template <typename ITV>
 bool
 construction_matches(const ITV& actual, const Construction_Model& model) {
@@ -739,6 +993,22 @@ construction_matches(const ITV& actual, const Construction_Model& model) {
   return true;
 }
 
+/*!
+  \brief Model interval construction directly from literal constraint
+    predicates.
+  \tparam ITV Interval or geometric-domain type selected for the reference
+    comparison.
+  \param first_relation Independently expected relation at the first
+    endpoint.
+  \param first First reference coordinate, row or range position.
+  \param second_relation Independently expected relation at the second
+    endpoint.
+  \param second Second reference coordinate, row or range position.
+  \param two Whether to exercise a pair rather than a single input.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 template <typename ITV>
 bool
 construction_one_or_two(Result first_relation, const mpq_class& first,
@@ -772,6 +1042,16 @@ construction_one_or_two(Result first_relation, const mpq_class& first,
   return true;
 }
 
+/*!
+  \brief Model interval construction directly from literal constraint
+    predicates.
+  \tparam ITV Interval or geometric-domain type selected for the reference
+    comparison.
+  \param family Operation or scalar family selected by the driver.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 template <typename ITV>
 bool
 construction_family(unsigned family) {
@@ -900,58 +1180,170 @@ construction_family(unsigned family) {
   return false;
 }
 
+/*!
+  \brief Model interval construction directly from literal constraint
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 bool rational_constraint_constant_build_histories() {
   return construction_family<Rational_Interval>(0);
 }
+/*!
+  \brief Model interval construction directly from literal constraint
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 bool integral_boundary_constraint_constant_build_histories() {
   return construction_family<Integer_Interval>(0)
     && construction_family<Construction_Native_Interval>(0);
 }
+/*!
+  \brief Model interval construction directly from literal constraint
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 bool rational_constraint_upper_build_cuts() {
   return construction_family<Rational_Interval>(1);
 }
+/*!
+  \brief Model interval construction directly from literal constraint
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 bool integral_boundary_constraint_upper_build_cuts() {
   return construction_family<Integer_Interval>(1)
     && construction_family<Construction_Native_Interval>(1);
 }
+/*!
+  \brief Model interval construction directly from literal constraint
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 bool rational_constraint_lower_build_cuts() {
   return construction_family<Rational_Interval>(2);
 }
+/*!
+  \brief Model interval construction directly from literal constraint
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 bool integral_boundary_constraint_lower_build_cuts() {
   return construction_family<Integer_Interval>(2)
     && construction_family<Construction_Native_Interval>(2);
 }
+/*!
+  \brief Model interval construction directly from literal constraint
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 bool rational_constraint_equality_build_cells() {
   return construction_family<Rational_Interval>(3);
 }
+/*!
+  \brief Model interval construction directly from literal constraint
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 bool integral_boundary_constraint_equality_build_cells() {
   return construction_family<Integer_Interval>(3)
     && construction_family<Construction_Native_Interval>(3);
 }
+/*!
+  \brief Model interval construction directly from literal constraint
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 bool rational_two_constraint_endpoint_models() {
   return construction_family<Rational_Interval>(4);
 }
+/*!
+  \brief Model interval construction directly from literal constraint
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 bool integral_boundary_two_constraint_endpoint_models() {
   return construction_family<Integer_Interval>(4)
     && construction_family<Construction_Native_Interval>(4);
 }
+/*!
+  \brief Model interval construction directly from literal constraint
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 bool rational_equality_constraint_context_models() {
   return construction_family<Rational_Interval>(5);
 }
+/*!
+  \brief Model interval construction directly from literal constraint
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 bool integral_boundary_equality_constraint_context_models() {
   return construction_family<Integer_Interval>(5)
     && construction_family<Construction_Native_Interval>(5);
 }
+/*!
+  \brief Model interval construction directly from literal constraint
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 bool rational_live_constraint_view_reconstruction() {
   return construction_family<Rational_Interval>(6);
 }
+/*!
+  \brief Model interval construction directly from literal constraint
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 bool integral_boundary_live_constraint_view_reconstruction() {
   return construction_family<Integer_Interval>(6)
     && construction_family<Construction_Native_Interval>(6);
 }
+/*!
+  \brief Model interval construction directly from literal constraint
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 bool rational_constraint_donor_and_replacement_histories() {
   return construction_family<Rational_Interval>(7);
 }
+/*!
+  \brief Model interval construction directly from literal constraint
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000718
+  @verifies PPL-SPEC-000684
+*/
 bool integral_boundary_constraint_donor_and_replacement_histories() {
   return construction_family<Integer_Interval>(7)
     && construction_family<Construction_Native_Interval>(7);
@@ -1015,6 +1407,11 @@ bool box_bound_queries_check_dimensions_before_empty_and_constant_cases() {
   }
   return true;
 }
+/*!
+  \brief Check a recycled generator box owns its exact hull bounds.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001046
+*/
 bool recycled_generator_box_owns_literal_hull_and_recession_bounds() {
   const Variable A(0), B(1), C(2), D(3);
   TBox result(4, EMPTY);
@@ -1041,9 +1438,17 @@ bool recycled_generator_box_owns_literal_hull_and_recession_bounds() {
 }
 
 
-// Explicit criteria select either an owned cutoff or a view of a named live
-// cutoff.  The force argument selects the const-reference constructor; it
-// does not promise a copy for By_Ref.
+/*!
+  \brief Explicit criteria select either an owned cutoff or a view of a named
+    live cutoff.  The force argument selects the const-reference constructor;
+    it does not promise a copy for By_Ref.
+  \param interval Interval operand or independent expected interval.
+  \param relation Independently expected ordering relation.
+  \param cutoff Exact cutoff supplied to the interval constraint.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000685
+  @verifies PPL-SPEC-000718
+*/
 bool
 factory_interval_cut_matches(const rt_r_oc& interval, Relation_Symbol relation,
                               const mpq_class& cutoff) {
@@ -1081,6 +1486,14 @@ factory_interval_cut_matches(const rt_r_oc& interval, Relation_Symbol relation,
   return true;
 }
 
+/*!
+  \brief Check explicit constraint factory storage and independent interval
+    snapshots.
+  \param mode Selected construction, copying or query mode.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000685
+  @verifies PPL-SPEC-000718
+*/
 bool
 explicit_rational_factory_interval_history(unsigned mode) {
   for (Relation_Symbol relation : {LESS_THAN, LESS_OR_EQUAL, EQUAL,
@@ -1119,16 +1532,44 @@ explicit_rational_factory_interval_history(unsigned mode) {
   return true;
 }
 
+/*!
+  \brief Check explicit constraint factory storage and independent interval
+    snapshots.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000685
+  @verifies PPL-SPEC-000718
+*/
 bool explicit_owned_rational_factory_builds_independent_interval_snapshots() {
   return explicit_rational_factory_interval_history(0);
 }
+/*!
+  \brief Check explicit constraint factory storage and independent interval
+    snapshots.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000685
+  @verifies PPL-SPEC-000718
+*/
 bool explicit_borrowed_rational_factory_builds_current_interval_snapshots() {
   return explicit_rational_factory_interval_history(1);
 }
+/*!
+  \brief Check explicit constraint factory storage and independent interval
+    snapshots.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000685
+  @verifies PPL-SPEC-000718
+*/
 bool explicit_const_view_rational_factory_builds_current_interval_snapshots() {
   return explicit_rational_factory_interval_history(2);
 }
 
+/*!
+  \brief Check explicit constraint factory storage and independent interval
+    snapshots.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000685
+  @verifies PPL-SPEC-000718
+*/
 bool explicit_native_factories_preserve_interval_snapshots() {
   for (Relation_Symbol relation : {LESS_THAN, LESS_OR_EQUAL, EQUAL,
                                    GREATER_OR_EQUAL, GREATER_THAN}) {
@@ -1152,12 +1593,27 @@ bool explicit_native_factories_preserve_interval_snapshots() {
   return true;
 }
 
+/*!
+  \brief Check explicit constraint factory storage and independent interval
+    snapshots.
+  \param relation Independently expected ordering relation.
+  \return Exact value computed by the independent reference model.
+  @verifies PPL-SPEC-000685
+  @verifies PPL-SPEC-000718
+*/
 I_Constraint<mpq_class, By_Value>
 owned_factory_after_scope(Relation_Symbol relation) {
   const mpq_class named_donor(7, 3);
   return i_constraint(relation, named_donor, By_Value());
 }
 
+/*!
+  \brief Check explicit constraint factory storage and independent interval
+    snapshots.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000685
+  @verifies PPL-SPEC-000718
+*/
 bool explicit_owned_factory_survives_its_donor_scope() {
   for (Relation_Symbol relation : {LESS_THAN, LESS_OR_EQUAL, EQUAL,
                                    GREATER_OR_EQUAL, GREATER_THAN}) {
@@ -1171,6 +1627,13 @@ bool explicit_owned_factory_survives_its_donor_scope() {
   return true;
 }
 
+/*!
+  \brief Check explicit constraint factory storage and independent interval
+    snapshots.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000685
+  @verifies PPL-SPEC-000718
+*/
 bool explicit_mixed_criteria_factories_build_literal_intersections() {
   for (int lower_num : {-3, 0, 3}) {
     for (int upper_num : {-3, 0, 3}) {

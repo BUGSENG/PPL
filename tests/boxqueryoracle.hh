@@ -31,11 +31,26 @@ namespace Box_Query_Oracle {
 
 using namespace Box_Refinement_Oracle;
 
+/*!
+  \brief Compute exact affine query values and witnesses from literal box
+    endpoints.
+  @verifies PPL-SPEC-001032
+  @verifies PPL-SPEC-001033
+*/
 struct Range {
   Axis values;
   bool empty;
 };
 
+/*!
+  \brief Compute exact affine query values and witnesses from literal box
+    endpoints.
+  \param input Source value or stream supplying the controlled record.
+  \param objective Affine objective whose exact range is modeled.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001032
+  @verifies PPL-SPEC-001033
+*/
 inline Range
 objective_range(const Product& input, const Linear& objective) {
   const std::size_t n = input.axes.size();
@@ -95,6 +110,14 @@ objective_range(const Product& input, const Linear& objective) {
   return {range, empty(range)};
 }
 
+/*!
+  \brief Compute exact affine query values and witnesses from literal box
+    endpoints.
+  \param x First source entry value in the independent comparison.
+  \return Exact value computed by the independent reference model.
+  @verifies PPL-SPEC-001032
+  @verifies PPL-SPEC-001033
+*/
 inline mpq_class
 coefficient_value(Coefficient_traits::const_reference x) {
   mpq_class value;
@@ -102,6 +125,15 @@ coefficient_value(Coefficient_traits::const_reference x) {
   return value;
 }
 
+/*!
+  \brief Compute exact affine query values and witnesses from literal box
+    endpoints.
+  \param g Generator or second reference object used by this control.
+  \param n Independent integer input or reference-case size.
+  \return Exact value computed by the independent reference model.
+  @verifies PPL-SPEC-001032
+  @verifies PPL-SPEC-001033
+*/
 inline std::vector<mpq_class>
 coordinates(const Generator& g, unsigned n) {
   std::vector<mpq_class> point(n);
@@ -112,6 +144,16 @@ coordinates(const Generator& g, unsigned n) {
   return point;
 }
 
+/*!
+  \brief Compute exact affine query values and witnesses from literal box
+    endpoints.
+  \param n Independent integer input or reference-case size.
+  \param d Denominator or exponent selected for this exact reference value.
+  \param value Input value inspected or supplied by this control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001032
+  @verifies PPL-SPEC-001033
+*/
 inline bool
 canonical_fraction(const Coefficient& n, const Coefficient& d,
                    const mpq_class& value) {
@@ -121,6 +163,19 @@ canonical_fraction(const Coefficient& n, const Coefficient& d,
          denominator == value.get_den();
 }
 
+/*!
+  \brief Compute exact affine query values and witnesses from literal box
+    endpoints.
+  \param g Generator or second reference object used by this control.
+  \param input Source value or stream supplying the controlled record.
+  \param e Expression, element or boundary descriptor used by this control.
+  \param extremum Exact lower or upper extremal value selected by the model.
+  \param attained Whether the reference extremum belongs to the represented
+    set.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001032
+  @verifies PPL-SPEC-001033
+*/
 inline bool
 witness(const Generator& g, const Product& input, const Linear& e,
         const mpq_class& extremum, bool attained) {
@@ -139,6 +194,15 @@ witness(const Generator& g, const Product& input, const Linear& e,
   return member(admitted, point) && evaluate(e, point) == extremum;
 }
 
+/*!
+  \brief Compute exact affine query values and witnesses from literal box
+    endpoints.
+  \tparam F Scalar or control type selected for this verification family.
+  \param x First source entry value in the independent comparison.
+  \return Exact value computed by the independent reference model.
+  @verifies PPL-SPEC-001032
+  @verifies PPL-SPEC-001033
+*/
 template <typename F>
 mpq_class
 binary_value(F x) {
@@ -168,6 +232,14 @@ binary_value(F x) {
   return result;
 }
 
+/*!
+  \brief Compute exact affine query values and witnesses from literal box
+    endpoints.
+  \param n Independent integer input or reference-case size.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001032
+  @verifies PPL-SPEC-001033
+*/
 inline std::vector<Product>
 query_models(unsigned n) {
   std::vector<Product> result = models(n);
@@ -192,6 +264,14 @@ query_models(unsigned n) {
   return result;
 }
 
+/*!
+  \brief Compute exact affine query values and witnesses from literal box
+    endpoints.
+  \param n Independent integer input or reference-case size.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001032
+  @verifies PPL-SPEC-001033
+*/
 inline std::vector<Linear>
 objectives(unsigned n) {
   std::vector<Linear> result;

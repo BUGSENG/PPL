@@ -300,6 +300,11 @@ strict_containment_opposing_open_faces() {
     && missing_both.OK();
 }
 
+/*!
+  \brief Check qualified box swap transfers dimensions and owned set values.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000955
+*/
 bool
 qualified_swap_transfers_dimensions_and_states() {
   const Variable x(0), y(1);
@@ -329,6 +334,11 @@ qualified_swap_transfers_dimensions_and_states() {
     && bounded.OK() && other.OK();
 }
 
+/*!
+  \brief Check qualified box swap transfers dimensions and owned set values.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000955
+*/
 bool
 qualified_swap_preserves_independent_copies() {
   const Variable x(0);

@@ -496,8 +496,12 @@ open_postcondition_with_two_self_endpoints_matches_oracle() {
   return ok;
 }
 
-// Affine preimage variable is in both expressions, the ub_expr has a
-// maximum value but the lb_expr has no minimum, negative denominator.
+/*!
+  \brief Affine preimage variable is in both expressions, the ub_expr has a
+    maximum value but the lb_expr has no minimum, negative denominator.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001028
+*/
 bool
 inverted_translated_endpoints_match_negative_denominator_oracle() {
   Variable x(0);

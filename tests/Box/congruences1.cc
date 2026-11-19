@@ -25,7 +25,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
-// Universe Box constructed from empty congruences
+/*!
+  \brief Universe Box constructed from empty congruences
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001045
+*/
 bool
 empty_congruence_system_constructs_zero_dimensional_universe() {
   Congruence_System cgs;
@@ -40,7 +44,11 @@ empty_congruence_system_constructs_zero_dimensional_universe() {
   return ok;
 }
 
-// Box constructed from empty congruences and add_congruences()
+/*!
+  \brief Box constructed from empty congruences and add_congruences()
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001045
+*/
 bool
 tautological_congruence_preserves_ambient_dimension() {
   Variable A(0);
@@ -62,7 +70,11 @@ tautological_congruence_preserves_ambient_dimension() {
   return ok;
 }
 
-// Box constructed from non-empty congruences
+/*!
+  \brief Box constructed from non-empty congruences
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001045
+*/
 bool
 equality_congruence_fixes_coordinate() {
   Variable A(0);
@@ -84,7 +96,12 @@ equality_congruence_fixes_coordinate() {
   return ok;
 }
 
-// add_recycled_congruences()
+/*!
+  \brief add_recycled_congruences()
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001017
+  @verifies PPL-SPEC-001019
+*/
 bool
 recycled_congruence_fixes_coordinate() {
   Variable A(0);
@@ -134,7 +151,12 @@ fixed_coordinate_congruences_roundtrip() {
   return ok;
 }
 
-// Box constructed from non-empty congruences.
+/*!
+  \brief Box constructed from non-empty congruences.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001017
+  @verifies PPL-SPEC-001019
+*/
 bool
 relational_equality_contradiction_is_detected_during_refinement() {
   Variable A(0);
@@ -160,7 +182,12 @@ relational_equality_contradiction_is_detected_during_refinement() {
   return ok;
 }
 
-// add_congruences() for inconsistent equality congruences
+/*!
+  \brief add_congruences() for inconsistent equality congruences
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001017
+  @verifies PPL-SPEC-001019
+*/
 bool
 contradictory_equality_system_makes_box_empty() {
   Variable A(0);
@@ -185,7 +212,12 @@ contradictory_equality_system_makes_box_empty() {
   return ok;
 }
 
-// add_congruence()
+/*!
+  \brief add_congruence()
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001017
+  @verifies PPL-SPEC-001019
+*/
 bool
 successive_inconsistent_equalities_make_box_empty() {
   Variable A(0);
@@ -291,6 +323,11 @@ zero_dimensional_empty_congruences_roundtrip() {
   return ok;
 }
 
+/*!
+  \brief Check box congruence dimension guards.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001017
+*/
 bool
 reject_high_dimensional_relational_congruence() {
   Variable x(0);
@@ -315,6 +352,11 @@ reject_high_dimensional_relational_congruence() {
   return false;
 }
 
+/*!
+  \brief Check box congruence dimension guards.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001017
+*/
 bool
 reject_dimension_incompatible_congruence_system() {
   Variable x(0);
@@ -340,6 +382,11 @@ reject_dimension_incompatible_congruence_system() {
   return false;
 }
 
+/*!
+  \brief Check box congruence dimension guards.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001017
+*/
 bool
 reject_out_of_space_equality_congruence() {
   Variable y(1);
@@ -363,12 +410,30 @@ reject_out_of_space_equality_congruence() {
 }
 
 
+/*!
+  \brief Check box congruence admission and exact equality construction.
+  \tparam Domain Interval or geometric-domain type selected for the reference
+    comparison.
+  \param actual Observed value to compare with the independent expectation.
+  \param expected Independent expected value or diagnostic result.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001017
+  @verifies PPL-SPEC-001045
+*/
 template <typename Domain>
 bool
 admission_matches(const Domain& actual, const NNC_Polyhedron& expected) {
   return actual.OK() && NNC_Polyhedron(actual) == expected;
 }
 
+/*!
+  \brief Check box congruence admission and exact equality construction.
+  \param dim Ambient dimension of the independent geometric model.
+  \param kind Selected finite or special value class.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001017
+  @verifies PPL-SPEC-001045
+*/
 NNC_Polyhedron
 admission_literal_base(dimension_type dim, Degenerate_Element kind) {
   NNC_Polyhedron literal(dim,kind);
@@ -380,6 +445,16 @@ admission_literal_base(dimension_type dim, Degenerate_Element kind) {
   return literal;
 }
 
+/*!
+  \brief Check box congruence admission and exact equality construction.
+  \tparam Domain Interval or geometric-domain type selected for the reference
+    comparison.
+  \param dim Ambient dimension of the independent geometric model.
+  \param kind Selected finite or special value class.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001017
+  @verifies PPL-SPEC-001045
+*/
 template <typename Domain>
 Domain
 admission_base(dimension_type dim, Degenerate_Element kind) {
@@ -392,6 +467,12 @@ admission_base(dimension_type dim, Degenerate_Element kind) {
   return actual;
 }
 
+/*!
+  \brief Check box congruence admission and exact equality construction.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001017
+  @verifies PPL-SPEC-001045
+*/
 bool
 box_trivial_proper_congruences_distinguish_truth_and_contradiction() {
   for (dimension_type dim : {0U,3U})
@@ -414,6 +495,12 @@ box_trivial_proper_congruences_distinguish_truth_and_contradiction() {
   return true;
 }
 
+/*!
+  \brief Check box congruence admission and exact equality construction.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001017
+  @verifies PPL-SPEC-001045
+*/
 bool
 box_congruence_admission_rejects_noninterval_forms_and_recovers() {
   const Variable A(0), B(1);
@@ -446,6 +533,12 @@ box_congruence_admission_rejects_noninterval_forms_and_recovers() {
   return true;
 }
 
+/*!
+  \brief Check box congruence admission and exact equality construction.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001017
+  @verifies PPL-SPEC-001045
+*/
 bool
 box_congruence_constructors_and_recycling_keep_literal_equalities() {
   const Variable A(0), B(1);
@@ -471,6 +564,12 @@ box_congruence_constructors_and_recycling_keep_literal_equalities() {
   return true;
 }
 
+/*!
+  \brief Check box congruence admission and exact equality construction.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001017
+  @verifies PPL-SPEC-001045
+*/
 bool
 box_congruence_systems_check_unsupported_rows_even_if_empty() {
   const Variable A(0), B(1);
@@ -501,6 +600,13 @@ box_congruence_systems_check_unsupported_rows_even_if_empty() {
   return true;
 }
 
+/*!
+  \brief Check congruence-built box dimensions and independent donor
+    lifetimes.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001045
+  @verifies PPL-SPEC-001017
+*/
 bool
 box_congruence_dimensions_check_constants_and_preserve_ambient_space() {
   for (dimension_type dim : {0U,3U})
@@ -529,6 +635,13 @@ box_congruence_dimensions_check_constants_and_preserve_ambient_space() {
 }
 
 
+/*!
+  \brief Check congruence-built box dimensions and independent donor
+    lifetimes.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001045
+  @verifies PPL-SPEC-001017
+*/
 bool recycled_box_equalities_outlive_mutable_donor_and_keep_free_axis() {
   const Variable A(0), B(1);
   TBox result(3);
@@ -545,6 +658,13 @@ bool recycled_box_equalities_outlive_mutable_donor_and_keep_free_axis() {
     && result.bounds_from_above(A) && !result.bounds_from_above(Variable(2))
     && result.is_topologically_closed() && result.OK();
 }
+/*!
+  \brief Check congruence-built box dimensions and independent donor
+    lifetimes.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001045
+  @verifies PPL-SPEC-001017
+*/
 bool recycled_box_contradiction_is_closed_empty_and_copy_stable() {
   const Variable A(0);
   TBox result(3); result.add_constraint(A == 2);
@@ -560,6 +680,12 @@ bool recycled_box_contradiction_is_closed_empty_and_copy_stable() {
   return empty_copy.is_empty() && empty_copy.OK() && result == saved
     && result.hash_code() == saved.hash_code() && result.OK();
 }
+/*!
+  \brief Check recycled descriptor construction owns its resulting box value.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001044
+  @verifies PPL-SPEC-001045
+*/
 bool recycled_box_constraint_donors_keep_literal_open_and_closed_bounds() {
   const Variable A(0), B(1);
   TBox result(3);
@@ -581,6 +707,12 @@ bool recycled_box_constraint_donors_keep_literal_open_and_closed_bounds() {
   return NNC_Polyhedron(result.constraints()) == closed && result.is_topologically_closed()
     && NNC_Polyhedron(unchanged.constraints()) == open && unchanged.OK() && result.OK();
 }
+/*!
+  \brief Check recycled descriptor construction owns its resulting box value.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001044
+  @verifies PPL-SPEC-001045
+*/
 bool box_recycling_capabilities_support_independent_donor_lifetimes() {
   const Variable A(0), B(1);
   if (TBox::can_recycle_constraint_systems() || TBox::can_recycle_congruence_systems()) return false;

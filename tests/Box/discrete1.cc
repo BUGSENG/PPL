@@ -216,27 +216,61 @@ inconsistent_coordinate_is_discrete() {
 }
 
 
-// Endpoints are exact dyadics n/2 in every stock interval policy.  The
-// independent integer oracle uses only ordinary small-integer division.
+/*!
+  \brief Endpoints are exact dyadics n/2 in every stock interval policy.  The
+    independent integer oracle uses only ordinary small-integer division.
+  @verifies PPL-SPEC-001040
+*/
 struct Integer_Fiber_Axis {
   int lower_twice;
   int upper_twice;
   unsigned flags;
 };
+/*!
+  \brief Check box integer-axis filtering against an independent exact fiber
+    model.
+  @verifies PPL-SPEC-001040
+*/
 enum Integer_Fiber_Flags {
   FIBER_LOWER_OPEN = 1,
   FIBER_UPPER_OPEN = 2,
   FIBER_LOWER_UNBOUNDED = 4,
   FIBER_UPPER_UNBOUNDED = 8
 };
+/*!
+  \brief Check box integer-axis filtering against an independent exact fiber
+    model.
+  @verifies PPL-SPEC-001040
+*/
 using Integer_Fiber_Model = std::array<Integer_Fiber_Axis, 3>;
 
+/*!
+  \brief Check box integer-axis filtering against an independent exact fiber
+    model.
+  \param value Input value inspected or supplied by this control.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001040
+*/
 int integer_fiber_floor_half(int value) {
   return value / 2 - (value % 2 < 0 ? 1 : 0);
 }
+/*!
+  \brief Check box integer-axis filtering against an independent exact fiber
+    model.
+  \param value Input value inspected or supplied by this control.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001040
+*/
 int integer_fiber_ceil_half(int value) {
   return -integer_fiber_floor_half(-value);
 }
+/*!
+  \brief Check box integer-axis filtering against an independent exact fiber
+    model.
+  \param mask Selected coordinate or bit-position mask.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001040
+*/
 Variables_Set integer_fiber_variables(unsigned mask) {
   Variables_Set selected;
   for (dimension_type axis = 0; axis != 3; ++axis)
@@ -245,6 +279,15 @@ Variables_Set integer_fiber_variables(unsigned mask) {
   return selected;
 }
 
+/*!
+  \brief Check box integer-axis filtering against an independent exact fiber
+    model.
+  \param model Independent literal value or geometric model.
+  \param integer_axes Mask of coordinates restricted to integer reference
+    values.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001040
+*/
 TBox literal_integer_fiber_box(const Integer_Fiber_Model& model,
                                unsigned integer_axes) {
   TBox result(3);
@@ -278,6 +321,15 @@ TBox literal_integer_fiber_box(const Integer_Fiber_Model& model,
   return result;
 }
 
+/*!
+  \brief Check box integer-axis filtering against an independent exact fiber
+    model.
+  \param model Independent literal value or geometric model.
+  \param actual Observed value to compare with the independent expectation.
+  \param selected Selected coordinate, entry or scenario.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001040
+*/
 bool integer_fiber_sandwich(const Integer_Fiber_Model& model,
                             const TBox& actual, unsigned selected) {
   const TBox original = literal_integer_fiber_box(model, 0);
@@ -290,6 +342,16 @@ bool integer_fiber_sandwich(const Integer_Fiber_Model& model,
     && original.contains(actual) && actual.contains(fiber_hull);
 }
 
+/*!
+  \brief Check box integer-axis filtering against an independent exact fiber
+    model.
+  \param model Independent literal value or geometric model.
+  \param selected Selected coordinate, entry or scenario.
+  \param all Whether to select every coordinate in the reference model.
+  \param complexity Complexity bound passed to the domain conversion.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001040
+*/
 bool check_integer_fiber_drop(const Integer_Fiber_Model& model,
                               unsigned selected, bool all,
                               Complexity_Class complexity) {
@@ -303,6 +365,12 @@ bool check_integer_fiber_drop(const Integer_Fiber_Model& model,
     && original == literal_integer_fiber_box(model, 0);
 }
 
+/*!
+  \brief Check box integer-axis filtering against an independent exact fiber
+    model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001040
+*/
 bool integer_drop_closed_dyadic_products_preserve_all_integer_fibers() {
   const Integer_Fiber_Model model{{{-5, 9, 0}, {-3, 5, 0}, {1, 7, 0}}};
   for (Complexity_Class complexity : {POLYNOMIAL_COMPLEXITY, SIMPLEX_COMPLEXITY, ANY_COMPLEXITY})
@@ -311,6 +379,12 @@ bool integer_drop_closed_dyadic_products_preserve_all_integer_fibers() {
   return true;
 }
 
+/*!
+  \brief Check box integer-axis filtering against an independent exact fiber
+    model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001040
+*/
 bool integer_drop_open_dyadic_products_preserve_attained_integer_faces() {
   for (unsigned open = 0; open != 4; ++open) {
     const Integer_Fiber_Model model{{{-4, 6, open}, {-3, 5, open}, {1, 9, open}}};
@@ -321,6 +395,12 @@ bool integer_drop_open_dyadic_products_preserve_attained_integer_faces() {
   return true;
 }
 
+/*!
+  \brief Check box integer-axis filtering against an independent exact fiber
+    model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001040
+*/
 bool integer_drop_closed_integer_products_are_forced_fixed_points() {
   const Integer_Fiber_Model model{{{-4, 6, 0}, {0, 8, 0}, {-8, -2, 0}}};
   const TBox original = literal_integer_fiber_box(model, 0);
@@ -336,6 +416,12 @@ bool integer_drop_closed_integer_products_are_forced_fixed_points() {
   return true;
 }
 
+/*!
+  \brief Check box integer-axis filtering against an independent exact fiber
+    model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001040
+*/
 bool selected_integer_axes_preserve_complete_unselected_real_rectangles() {
   const Integer_Fiber_Model model{{{-5, 7, FIBER_LOWER_OPEN}, {1, 1, 0}, {-3, 5, FIBER_UPPER_OPEN}}};
   for (unsigned selected : {1U, 4U, 5U})
@@ -344,12 +430,24 @@ bool selected_integer_axes_preserve_complete_unselected_real_rectangles() {
   return true;
 }
 
+/*!
+  \brief Check box integer-axis filtering against an independent exact fiber
+    model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001040
+*/
 bool selected_integer_axes_keep_unbounded_unselected_real_directions() {
   const Integer_Fiber_Model model{{{1, 7, 0}, {0, 0, FIBER_LOWER_UNBOUNDED | FIBER_UPPER_UNBOUNDED}, {-7, -1, FIBER_UPPER_OPEN}}};
   return check_integer_fiber_drop(model, 5, false, POLYNOMIAL_COMPLEXITY)
     && check_integer_fiber_drop(model, 1, false, SIMPLEX_COMPLEXITY);
 }
 
+/*!
+  \brief Check box integer-axis filtering against an independent exact fiber
+    model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001040
+*/
 bool selecting_no_integer_axes_is_a_forced_identity() {
   const Integer_Fiber_Model model{{{1, 1, 0}, {-3, 7, FIBER_LOWER_OPEN}, {0, 0, FIBER_LOWER_UNBOUNDED | FIBER_UPPER_UNBOUNDED}}};
   const TBox original = literal_integer_fiber_box(model, 0);
@@ -362,6 +460,12 @@ bool selecting_no_integer_axes_is_a_forced_identity() {
   return true;
 }
 
+/*!
+  \brief Check box integer-axis filtering against an independent exact fiber
+    model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001040
+*/
 bool sequential_selected_axes_preserve_original_joint_integer_fibers() {
   const Integer_Fiber_Model model{{{-5, 7, FIBER_LOWER_OPEN}, {-1, 5, FIBER_UPPER_OPEN}, {1, 9, FIBER_LOWER_OPEN | FIBER_UPPER_OPEN}}};
   TBox actual = literal_integer_fiber_box(model, 0);

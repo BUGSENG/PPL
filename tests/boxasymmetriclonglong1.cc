@@ -24,8 +24,20 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check asymmetric native coefficient bounds in generalized box
+    preimages.
+  @verifies PPL-SPEC-001024
+*/
 using Integer_Box = Box<Interval<long long, Rational_Interval_Info>>;
 
+/*!
+  \brief Check asymmetric native coefficient bounds in generalized box
+    preimages.
+  \param scenario Selected independent boundary or diagnostic case.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001024
+*/
 bool
 literal_asymmetric_history(unsigned scenario) {
   // Global PPL coefficients can express H, although the selected raw LL
@@ -152,21 +164,45 @@ literal_asymmetric_history(unsigned scenario) {
   return true;
 }
 
+/*!
+  \brief Check asymmetric native coefficient bounds in generalized box
+    preimages.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001024
+*/
 bool
 positive_target_minimum_negation_preserves_out_of_range_point() {
   return literal_asymmetric_history(0);
 }
 
+/*!
+  \brief Check asymmetric native coefficient bounds in generalized box
+    preimages.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001024
+*/
 bool
 negative_target_anchor_preserves_minimum_negation_point() {
   return literal_asymmetric_history(1);
 }
 
+/*!
+  \brief Check asymmetric native coefficient bounds in generalized box
+    preimages.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001024
+*/
 bool
 minimum_over_negative_one_preserves_literal_upper_half_line() {
   return literal_asymmetric_history(2);
 }
 
+/*!
+  \brief Check asymmetric native coefficient bounds in generalized box
+    preimages.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001024
+*/
 bool
 anchored_equality_preserves_out_of_range_boundary_point() {
   return literal_asymmetric_history(3);

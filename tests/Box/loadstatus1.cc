@@ -28,6 +28,13 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check box records replace cached histories without reading inactive
+    coordinates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 bool
 valid_box_load_replaces_zero_dimensional_empty() {
   const TBox source(0);
@@ -40,6 +47,13 @@ valid_box_load_replaces_zero_dimensional_empty() {
          destination.is_universe();
 }
 
+/*!
+  \brief Check box records replace cached histories without reading inactive
+    coordinates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 bool
 valid_box_load_replaces_initialized_state_histories() {
   const Variable A(0), B(1);
@@ -65,6 +79,13 @@ valid_box_load_replaces_initialized_state_histories() {
   return true;
 }
 
+/*!
+  \brief Check box records replace cached histories without reading inactive
+    coordinates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 bool
 loaded_box_can_be_mutated_after_empty_replacement() {
   const Variable A(0);
@@ -85,6 +106,16 @@ loaded_box_can_be_mutated_after_empty_replacement() {
   return destination.OK() && NNC_Polyhedron(destination) == expected;
 }
 
+/*!
+  \brief Check box records replace cached histories without reading inactive
+    coordinates.
+  \tparam Box_Type Interval or geometric-domain type selected for the
+    reference comparison.
+  \param box Box value compared with the independent geometric model.
+  \return Complete literal or observed text record.
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 template <typename Box_Type>
 std::string
 empty_box_codec_dump(const Box_Type& box) {
@@ -93,6 +124,15 @@ empty_box_codec_dump(const Box_Type& box) {
   return output.str();
 }
 
+/*!
+  \brief Check box records replace cached histories without reading inactive
+    coordinates.
+  \tparam Box_Type Interval or geometric-domain type selected for the
+    reference comparison.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 template <typename Box_Type>
 bool
 fresh_empty_box_roundtrips() {
@@ -113,6 +153,15 @@ fresh_empty_box_roundtrips() {
   return true;
 }
 
+/*!
+  \brief Check box records replace cached histories without reading inactive
+    coordinates.
+  \tparam Box_Type Interval or geometric-domain type selected for the
+    reference comparison.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 template <typename Box_Type>
 bool
 empty_box_records_use_valid_universe_intervals() {
@@ -148,6 +197,15 @@ empty_box_records_use_valid_universe_intervals() {
   return true;
 }
 
+/*!
+  \brief Check box records replace cached histories without reading inactive
+    coordinates.
+  \tparam Box_Type Interval or geometric-domain type selected for the
+    reference comparison.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 template <typename Box_Type>
 bool
 empty_box_reused_receiver_and_framed_histories() {
@@ -196,6 +254,15 @@ empty_box_reused_receiver_and_framed_histories() {
   return bool(input >> trailer) && trailer == "FRAME_END";
 }
 
+/*!
+  \brief Check box records replace cached histories without reading inactive
+    coordinates.
+  \tparam Box_Type Interval or geometric-domain type selected for the
+    reference comparison.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 template <typename Box_Type>
 bool
 empty_box_dump_preserves_an_independent_bounded_owner() {
@@ -217,21 +284,50 @@ empty_box_dump_preserves_an_independent_bounded_owner() {
   return decoded.ascii_load(input) && decoded.OK() && decoded == bounded;
 }
 
+/*!
+  \brief Check box records replace cached histories without reading inactive
+    coordinates.
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 struct Empty_Box_Nonempty_Interval_Policy : Rational_Interval_Info_Policy {
   static const bool may_be_empty = false;
   static const bool cache_empty = false;
 };
 
+/*!
+  \brief Check box records replace cached histories without reading inactive
+    coordinates.
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 typedef Interval<mpq_class, Interval_Info_Bitset<
                               unsigned, Empty_Box_Nonempty_Interval_Policy>>
   Empty_Box_Nonempty_Interval;
 
-// A supported extension that needs only the operations Box already uses.
-// It deliberately has no Degenerate_Element constructor.
+/*!
+  \brief A supported extension that needs only the operations Box already
+    uses. It deliberately has no Degenerate_Element constructor.
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 class Empty_Box_Assign_Only_Interval : public Empty_Box_Nonempty_Interval {
 public:
+  /*!
+    \brief Check box records replace cached histories without reading
+      inactive coordinates.
+    @verifies PPL-SPEC-000970
+    @verifies PPL-SPEC-000971
+  */
   Empty_Box_Assign_Only_Interval() = default;
 
+  /*!
+    \brief Check box records replace cached histories without reading
+      inactive coordinates.
+    \return Observed or independently modeled condition used by this control.
+    @verifies PPL-SPEC-000970
+    @verifies PPL-SPEC-000971
+  */
   bool
   OK() const {
     return Empty_Box_Nonempty_Interval::OK();
@@ -242,6 +338,13 @@ static_assert(!std::is_constructible<Empty_Box_Assign_Only_Interval,
                                      Degenerate_Element>::value,
               "The fixture must not add a degenerate-element constructor");
 
+/*!
+  \brief Check box records replace cached histories without reading inactive
+    coordinates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 bool
 fresh_empty_boxes_serialize_without_reading_inactive_coordinates() {
   if (!fresh_empty_box_roundtrips<TBox>()) {
@@ -270,21 +373,49 @@ fresh_empty_boxes_serialize_without_reading_inactive_coordinates() {
   return true;
 }
 
+/*!
+  \brief Check box records replace cached histories without reading inactive
+    coordinates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 bool
 empty_box_coordinate_records_are_canonical_universe_intervals() {
   return empty_box_records_use_valid_universe_intervals<TBox>();
 }
 
+/*!
+  \brief Check box records replace cached histories without reading inactive
+    coordinates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 bool
 empty_box_load_replaces_reused_receiver_and_preserves_framing() {
   return empty_box_reused_receiver_and_framed_histories<TBox>();
 }
 
+/*!
+  \brief Check box records replace cached histories without reading inactive
+    coordinates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 bool
 empty_box_serialization_preserves_independent_bounded_owner() {
   return empty_box_dump_preserves_an_independent_bounded_owner<TBox>();
 }
 
+/*!
+  \brief Check box records replace cached histories without reading inactive
+    coordinates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 bool
 empty_box_serialization_requires_only_default_and_universe_assignment() {
   typedef Box<Empty_Box_Assign_Only_Interval> Box_Type;
@@ -293,10 +424,17 @@ empty_box_serialization_requires_only_default_and_universe_assignment() {
          empty_box_reused_receiver_and_framed_histories<Box_Type>();
 }
 
-// set_interval() deliberately invalidates the cached emptiness result.  Dump
-// before any geometry query: the record must retain that genuinely stale
-// status, and the loader must replace a receiver's previous empty
-// certificate.
+/*!
+  \brief set_interval() deliberately invalidates the cached emptiness result.
+    Dump before any geometry query: the record must retain that genuinely
+    stale status, and the loader must replace a receiver's previous empty
+    certificate.
+  \tparam Box_Type Interval or geometric-domain type selected for the
+    reference comparison.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 template <typename Box_Type>
 bool
 stale_nonempty_box_record() {
@@ -339,10 +477,17 @@ stale_nonempty_box_record() {
          NNC_Polyhedron(source) == original_expected;
 }
 
-// An empty coordinate is a valid interval.  Until a public emptiness query,
-// its owner can have a stale nonempty cache; the codec must preserve the
-// empty Cartesian product without inventing initialized payloads or a fresh
-// flag.
+/*!
+  \brief An empty coordinate is a valid interval.  Until a public emptiness
+    query, its owner can have a stale nonempty cache; the codec must preserve
+    the empty Cartesian product without inventing initialized payloads or a
+    fresh flag.
+  \tparam Box_Type Interval or geometric-domain type selected for the
+    reference comparison.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 template <typename Box_Type>
 bool
 stale_empty_box_records() {
@@ -380,6 +525,13 @@ stale_empty_box_records() {
   return true;
 }
 
+/*!
+  \brief Check box records replace cached histories without reading inactive
+    coordinates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 bool
 stale_nonempty_box_roundtrip_replaces_a_cached_empty_receiver() {
   if (!stale_nonempty_box_record<TBox>()) {
@@ -403,6 +555,13 @@ stale_nonempty_box_roundtrip_replaces_a_cached_empty_receiver() {
   return true;
 }
 
+/*!
+  \brief Check box records replace cached histories without reading inactive
+    coordinates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+*/
 bool
 stale_empty_box_roundtrip_preserves_the_empty_cartesian_product() {
   if (!stale_empty_box_records<TBox>()) {

@@ -33,6 +33,11 @@ struct Edge {
   unsigned long distance;
 };
 
+/*!
+  \brief Check iterative box constraint propagation on an explicit inequality
+    model.
+  @verifies PPL-SPEC-001020
+*/
 Edge hawaii[] = {
   { 0, 1, 6191 },
   { 1, 0, 6191 },
@@ -316,16 +321,33 @@ Edge hawaii[] = {
   { 119, 91, 7911 },
 };
 
+/*!
+  \brief Check iterative box constraint propagation on an explicit inequality
+    model.
+  @verifies PPL-SPEC-001020
+*/
 Edge hawaii1[] = {
   { 1, 0, 600 },
   { 2, 1, 2872 },
 };
 
+/*!
+  \brief Check iterative box constraint propagation on an explicit inequality
+    model.
+  @verifies PPL-SPEC-001020
+*/
 Edge hawaii2[] = {
   { 0, 1, 600 },
   { 1, 2, 2872 },
 };
 
+/*!
+  \brief Check iterative box constraint propagation on an explicit inequality
+    model.
+  \param a First exact input of the independent arithmetic model.
+  \return Exact value computed by the independent reference model.
+  @verifies PPL-SPEC-001020
+*/
 const mpq_class&
 perturbate(unsigned long a) {
   static mpq_class q;

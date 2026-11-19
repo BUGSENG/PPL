@@ -638,6 +638,13 @@ asymmetric_limiting_systems() {
          matches(source, integral_previous);
 }
 
+/*!
+  \brief Reject unintended threshold access during widening no-op and delay
+    checks.
+  \tparam N Compile-time reference extent or scalar family.
+  @verifies PPL-SPEC-001034
+  @verifies PPL-SPEC-001035
+*/
 template <typename N>
 struct Unread_Threshold_Iterator {
   using iterator_category = std::bidirectional_iterator_tag;
@@ -648,24 +655,52 @@ struct Unread_Threshold_Iterator {
   pointer position;
   unsigned* visits;
 
+  /*!
+    \brief Reject unintended threshold access during widening no-op and delay
+      checks.
+    @verifies PPL-SPEC-001034
+    @verifies PPL-SPEC-001035
+  */
   void
   accessed() const {
     ++*visits;
     throw std::runtime_error("dimension rejection accessed thresholds");
   }
 
+  /*!
+    \brief Reject unintended threshold access during widening no-op and delay
+      checks.
+    \return Value or reference-model result used by the selected control.
+    @verifies PPL-SPEC-001034
+    @verifies PPL-SPEC-001035
+  */
   reference
   operator*() const {
     accessed();
     return *position;
   }
 
+  /*!
+    \brief Reject unintended threshold access during widening no-op and delay
+      checks.
+    \return Borrowed position, value or control object selected by this
+      fixture.
+    @verifies PPL-SPEC-001034
+    @verifies PPL-SPEC-001035
+  */
   Unread_Threshold_Iterator&
   operator++() {
     accessed();
     return *this;
   }
 
+  /*!
+    \brief Reject unintended threshold access during widening no-op and delay
+      checks.
+    \return Value or reference-model result used by the selected control.
+    @verifies PPL-SPEC-001034
+    @verifies PPL-SPEC-001035
+  */
   Unread_Threshold_Iterator
   operator++(int) {
     auto old = *this;
@@ -673,12 +708,27 @@ struct Unread_Threshold_Iterator {
     return old;
   }
 
+  /*!
+    \brief Reject unintended threshold access during widening no-op and delay
+      checks.
+    \return Borrowed position, value or control object selected by this
+      fixture.
+    @verifies PPL-SPEC-001034
+    @verifies PPL-SPEC-001035
+  */
   Unread_Threshold_Iterator&
   operator--() {
     accessed();
     return *this;
   }
 
+  /*!
+    \brief Reject unintended threshold access during widening no-op and delay
+      checks.
+    \return Value or reference-model result used by the selected control.
+    @verifies PPL-SPEC-001034
+    @verifies PPL-SPEC-001035
+  */
   Unread_Threshold_Iterator
   operator--(int) {
     auto old = *this;
@@ -686,6 +736,15 @@ struct Unread_Threshold_Iterator {
     return old;
   }
 
+  /*!
+    \brief Reject unintended threshold access during widening no-op and delay
+      checks.
+    \param a First exact input of the independent arithmetic model.
+    \param b Second exact input of the independent arithmetic model.
+    \return Observed or independently modeled condition used by this control.
+    @verifies PPL-SPEC-001034
+    @verifies PPL-SPEC-001035
+  */
   friend bool
   operator==(const Unread_Threshold_Iterator& a,
              const Unread_Threshold_Iterator& b) {
@@ -693,6 +752,15 @@ struct Unread_Threshold_Iterator {
     return a.position == b.position;
   }
 
+  /*!
+    \brief Reject unintended threshold access during widening no-op and delay
+      checks.
+    \param a First exact input of the independent arithmetic model.
+    \param b Second exact input of the independent arithmetic model.
+    \return Observed or independently modeled condition used by this control.
+    @verifies PPL-SPEC-001034
+    @verifies PPL-SPEC-001035
+  */
   friend bool
   operator!=(const Unread_Threshold_Iterator& a,
              const Unread_Threshold_Iterator& b) {

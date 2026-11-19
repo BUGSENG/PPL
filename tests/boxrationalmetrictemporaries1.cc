@@ -31,12 +31,33 @@ namespace {
 */
 using Metric_Number = Checked_Number<mpq_class, Extended_Number_Policy>;
 
+/*!
+  \brief Restore irrational precision after rational box distance controls.
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 class Precision_Guard {
 public:
+  /*!
+    \brief Restore irrational precision after rational box distance controls.
+    @verifies PPL-SPEC-001052
+    @verifies PPL-SPEC-001053
+    @verifies PPL-SPEC-001054
+    @verifies PPL-SPEC-001055
+  */
   Precision_Guard() : saved(irrational_precision()) {
     set_irrational_precision(16);
   }
 
+  /*!
+    \brief Restore irrational precision after rational box distance controls.
+    @verifies PPL-SPEC-001052
+    @verifies PPL-SPEC-001053
+    @verifies PPL-SPEC-001054
+    @verifies PPL-SPEC-001055
+  */
   ~Precision_Guard() {
     set_irrational_precision(saved);
   }

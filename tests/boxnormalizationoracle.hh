@@ -28,6 +28,12 @@ namespace Box_Normalization_Oracle {
 
 using namespace Box_Query_Oracle;
 
+/*!
+  \brief Compute independent exact box normalization and progression models.
+  \param p Reference point, product or borrowed storage address.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001038
+*/
 inline Product
 closure(Product p) {
   if (empty(p)) {
@@ -41,6 +47,13 @@ closure(Product p) {
   return p;
 }
 
+/*!
+  \brief Compute independent exact box normalization and progression models.
+  \param a First exact input of the independent arithmetic model.
+  \param b Second exact input of the independent arithmetic model.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001039
+*/
 inline Axis
 hull(Axis a, const Axis& b) {
   if (empty(a)) {
@@ -72,6 +85,13 @@ hull(Axis a, const Axis& b) {
   return a;
 }
 
+/*!
+  \brief Compute independent exact box normalization and progression models.
+  \param states Independent state intervals for the progression model.
+  \param rates Independent rate intervals for nonnegative-time progression.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001039
+*/
 inline Product
 progression(const Product& states, const Product& rates) {
   const std::size_t n = states.axes.size();
@@ -145,6 +165,13 @@ progression(const Product& states, const Product& rates) {
   return result;
 }
 
+/*!
+  \brief Compute independent exact box normalization and progression models.
+  \param p Reference point, product or borrowed storage address.
+  \param mask Selected coordinate or bit-position mask.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001040
+*/
 inline Product
 lattice_hull(Product p, unsigned mask) {
   if (empty(p)) {
@@ -186,6 +213,14 @@ lattice_hull(Product p, unsigned mask) {
   return p;
 }
 
+/*!
+  \brief Compute independent exact box normalization and progression models.
+  \param n Independent integer input or reference-case size.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001038
+  @verifies PPL-SPEC-001039
+  @verifies PPL-SPEC-001040
+*/
 inline std::vector<Product>
 normalization_models(unsigned n) {
   std::vector<Product> result = query_models(n);

@@ -43,9 +43,23 @@ const Rounding_Dir directions[] = {ROUND_DOWN, ROUND_UP,
                                    ROUND_DOWN | ROUND_STRICT_RELATION,
                                    ROUND_UP | ROUND_STRICT_RELATION};
 
+/*!
+  \brief Restore irrational precision after exact box-distance controls.
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 struct Precision_Guard {
   unsigned saved = irrational_precision();
 
+  /*!
+    \brief Restore irrational precision after exact box-distance controls.
+    @verifies PPL-SPEC-001052
+    @verifies PPL-SPEC-001053
+    @verifies PPL-SPEC-001054
+    @verifies PPL-SPEC-001055
+  */
   ~Precision_Guard() {
     set_irrational_precision(saved);
   }

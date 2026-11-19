@@ -25,13 +25,48 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check box argument guards preserve receiver values on rejection.
+  @verifies PPL-SPEC-000957
+  @verifies PPL-SPEC-000958
+  @verifies PPL-SPEC-000967
+  @verifies PPL-SPEC-001020
+*/
 const Variable A(0);
+/*!
+  \brief Check box argument guards preserve receiver values on rejection.
+  @verifies PPL-SPEC-000957
+  @verifies PPL-SPEC-000958
+  @verifies PPL-SPEC-000967
+  @verifies PPL-SPEC-001020
+*/
 const Variable B(1);
+/*!
+  \brief Check box argument guards preserve receiver values on rejection.
+  @verifies PPL-SPEC-000957
+  @verifies PPL-SPEC-000958
+  @verifies PPL-SPEC-000967
+  @verifies PPL-SPEC-001020
+*/
 const Variable outside(2);
 
-// Both the finite frame and a marked-empty receiver must reject the invalid
-// argument before an empty-state shortcut or any partial refinement.
-// Compare through an exact polyhedron rather than rounded shape containment.
+/*!
+  \brief Both the finite frame and a marked-empty receiver must reject the
+    invalid argument before an empty-state shortcut or any partial
+    refinement. Compare through an exact polyhedron rather than rounded shape
+    containment.
+  \tparam Shape Interval or geometric-domain type selected for the reference
+    comparison.
+  \tparam Exception Expected exception type of the rejection control.
+  \tparam Action Callable type applying the selected operation or independent
+    check.
+  \param action Callable whose result or exception is observed.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000957
+  @verifies PPL-SPEC-000958
+  @verifies PPL-SPEC-000967
+  @verifies PPL-SPEC-001020
+*/
 template <typename Shape, typename Exception = std::invalid_argument,
           typename Action>
 bool
@@ -67,6 +102,11 @@ rejects_without_changing_receiver(Action action) {
   return ok;
 }
 
+/*!
+  \brief Check box argument guards preserve receiver values on rejection.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000957
+*/
 bool
 get_interval_rejects_outside_variable() {
   return rejects_without_changing_receiver<TBox>([](TBox& receiver) {
@@ -74,6 +114,11 @@ get_interval_rejects_outside_variable() {
   });
 }
 
+/*!
+  \brief Check box argument guards preserve receiver values on rejection.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000958
+*/
 bool
 set_interval_rejects_outside_variable() {
   const TBox::interval_type interval(2);
@@ -85,6 +130,11 @@ set_interval_rejects_outside_variable() {
   return rejected && interval == original;
 }
 
+/*!
+  \brief Check box argument guards preserve receiver values on rejection.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000967
+*/
 bool
 expand_rejects_outside_variable() {
   return rejects_without_changing_receiver<TBox>([](TBox& receiver) {
@@ -92,6 +142,11 @@ expand_rejects_outside_variable() {
   });
 }
 
+/*!
+  \brief Check box argument guards preserve receiver values on rejection.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001020
+*/
 bool
 propagation_rejects_outside_constraint() {
   const Constraint constraint(outside >= 0);
@@ -103,6 +158,11 @@ propagation_rejects_outside_constraint() {
   return rejected && constraint.is_equal_to(original);
 }
 
+/*!
+  \brief Check box argument guards preserve receiver values on rejection.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001020
+*/
 bool
 propagation_rejects_outside_constraint_system() {
   Constraint_System constraints;
@@ -116,6 +176,11 @@ propagation_rejects_outside_constraint_system() {
   return rejected && constraints == original;
 }
 
+/*!
+  \brief Check box argument guards preserve receiver values on rejection.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000967
+*/
 bool
 oversized_expansion_throws_length_error() {
   // The existing variable is valid.  With n=2 and m=M=max_space_dimension(),
@@ -126,6 +191,11 @@ oversized_expansion_throws_length_error() {
     });
 }
 
+/*!
+  \brief Check box argument guards preserve receiver values on rejection.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000967
+*/
 bool
 zero_expansion_preserves_bounded_and_empty_receivers() {
   Constraint_System frame;

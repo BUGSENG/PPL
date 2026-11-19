@@ -23,6 +23,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check built-in domain dimensions respect their common storage limit.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001644
+*/
 bool
 built_in_interval_storage_limits_are_valid() {
   nout << Box<fl_r_oc>::max_space_dimension() << " (fl_r_oc)"
@@ -47,6 +52,11 @@ built_in_interval_storage_limits_are_valid() {
   return true;
 }
 
+/*!
+  \brief Check built-in domain dimensions respect their common storage limit.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001644
+*/
 bool
 common_dimension_limit_fits_every_builtin_domain() {
   const dimension_type common = max_space_dimension();

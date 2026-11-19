@@ -23,6 +23,12 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check dimensioned box construction and supported dimension guards.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000952
+  @verifies PPL-SPEC-001644
+*/
 bool
 construct_zero_dimensional_empty_shape() {
   TBox box(0, EMPTY);
@@ -34,6 +40,12 @@ construct_zero_dimensional_empty_shape() {
   return ok;
 }
 
+/*!
+  \brief Check dimensioned box construction and supported dimension guards.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000952
+  @verifies PPL-SPEC-001644
+*/
 bool
 construct_zero_dimensional_universe() {
   TBox box(0, UNIVERSE);
@@ -45,6 +57,12 @@ construct_zero_dimensional_universe() {
   return ok;
 }
 
+/*!
+  \brief Check dimensioned box construction and supported dimension guards.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000952
+  @verifies PPL-SPEC-001644
+*/
 bool
 construct_positive_dimensional_empty_shape() {
   TBox box(4, EMPTY);
@@ -56,6 +74,12 @@ construct_positive_dimensional_empty_shape() {
   return ok;
 }
 
+/*!
+  \brief Check dimensioned box construction and supported dimension guards.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000952
+  @verifies PPL-SPEC-001644
+*/
 bool
 construct_positive_dimensional_universe() {
   TBox box(4, UNIVERSE);
@@ -67,6 +91,12 @@ construct_positive_dimensional_universe() {
   return ok;
 }
 
+/*!
+  \brief Check dimensioned box construction and supported dimension guards.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000952
+  @verifies PPL-SPEC-001644
+*/
 bool
 reject_oversized_empty_box_dimension() {
   try {
@@ -82,6 +112,12 @@ reject_oversized_empty_box_dimension() {
   return false;
 }
 
+/*!
+  \brief Check dimensioned box construction and supported dimension guards.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000952
+  @verifies PPL-SPEC-001644
+*/
 bool
 reject_oversized_universe_dimension() {
   try {

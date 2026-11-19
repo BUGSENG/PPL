@@ -167,13 +167,31 @@ endpoint_profiles() {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  \brief Restore the rounding mode used by box refinement controls.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001019
+  @verifies PPL-SPEC-001020
+*/
 struct Rounding_Scope {
   fpu_rounding_control_word_type saved;
 
+  /*!
+    \brief Restore the rounding mode used by box refinement controls.
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001019
+    @verifies PPL-SPEC-001020
+  */
   Rounding_Scope()
     : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }
 
+  /*!
+    \brief Restore the rounding mode used by box refinement controls.
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001019
+    @verifies PPL-SPEC-001020
+  */
   ~Rounding_Scope() {
     fpu_restore_rounding_direction(saved);
   }
@@ -887,6 +905,12 @@ three_coordinate_equality_signs() {
   return true;
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  \brief Control native inexact interval refinement and restore its
+    environment.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 struct Inexact_Interval_Policy : Floating_Real_Open_Interval_Info_Policy {
   static constexpr bool check_inexact = true;
 };
@@ -898,13 +922,31 @@ struct Inexact_Interval_Policy : Floating_Real_Open_Interval_Info_Policy {
 using Inexact_Interval_Info =
   Interval_Info_Bitset<unsigned, Inexact_Interval_Policy>;
 
+/*!
+  \brief Control native inexact interval refinement and restore its
+    environment.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 struct Held_Environment {
   std::fenv_t saved;
   bool held;
 
+  /*!
+    \brief Control native inexact interval refinement and restore its
+      environment.
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001020
+  */
   Held_Environment() : held(std::feholdexcept(&saved) == 0) {
   }
 
+  /*!
+    \brief Control native inexact interval refinement and restore its
+      environment.
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001020
+  */
   ~Held_Environment() {
     if (held) {
       std::fesetenv(&saved);
@@ -1044,9 +1086,20 @@ rounded_temporary_profiles() {
   return ok;
 }
 
+/*!
+  \brief Observe numerical overflow outcomes during box refinement checks.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 struct Interval_Overflow_Policy : Check_Overflow_Policy<long long> {
   static constexpr Rounding_Dir ROUND_DEFAULT_OPERATOR = ROUND_UP;
 
+  /*!
+    \brief Observe numerical overflow outcomes during box refinement checks.
+    \param r Numerical result code being inspected.
+    @verifies PPL-SPEC-001018
+    @verifies PPL-SPEC-001020
+  */
   static void
   handle_result(Result r) {
     if (result_class(r) != VC_NORMAL) {
@@ -1115,10 +1168,21 @@ checked_integer_temporary_ranges() {
   return true;
 }
 
+/*!
+  \brief Observe propagation result handling with a narrow numerical policy.
+  \tparam T Scalar or control type selected for this verification family.
+  @verifies PPL-SPEC-001020
+*/
 template <typename T>
 struct Narrow_Propagation_Policy : Check_Overflow_Policy<T> {
   static constexpr Rounding_Dir ROUND_DEFAULT_OPERATOR = ROUND_UP;
 
+  /*!
+    \brief Observe propagation result handling with a narrow numerical
+      policy.
+    \param r Numerical result code being inspected.
+    @verifies PPL-SPEC-001020
+  */
   static void
   handle_result(Result r) {
     if (result_class(r) != VC_NORMAL) {

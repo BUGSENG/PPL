@@ -286,8 +286,12 @@ strict_old_lower_bound_opens_image_upper_endpoint() {
   return ok;
 }
 
-// Affine image variable is in both expressions, the ub_expr has a
-// maximum value but the lb_expr has no minimum, negative denominator.
+/*!
+  \brief Affine image variable is in both expressions, the ub_expr has a
+    maximum value but the lb_expr has no minimum, negative denominator.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001027
+*/
 bool
 negative_denominator_translation_creates_fractional_lower_bound() {
   Variable x(0);
@@ -313,8 +317,12 @@ negative_denominator_translation_creates_fractional_lower_bound() {
   return ok;
 }
 
-// Affine image variable is in both expressions, the ub_expr has a
-// maximum value (which is open) but the lb_expr has no minimum.
+/*!
+  \brief Affine image variable is in both expressions, the ub_expr has a
+    maximum value (which is open) but the lb_expr has no minimum.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001027
+*/
 bool
 strict_fractional_translation_preserves_open_endpoint() {
   Variable x(0);

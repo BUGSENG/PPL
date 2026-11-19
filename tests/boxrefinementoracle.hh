@@ -63,6 +63,12 @@ struct Product {
   bool forced_empty = false;
 };
 
+/*!
+  \brief Represent exact affine predicates for box refinement oracles.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001019
+  @verifies PPL-SPEC-001020
+*/
 struct Linear {
   std::vector<int> a;
   int b;
@@ -304,6 +310,15 @@ congruence(const Linear& c, int modulus) {
   return r;
 }
 
+/*!
+  \brief Represent exact affine predicates for box refinement oracles.
+  \tparam T Scalar or control type selected for this verification family.
+  \param v Literal coefficient vector or reference value.
+  \return Complete literal or observed text record.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001019
+  @verifies PPL-SPEC-001020
+*/
 template <typename T>
 std::string
 record(const T& v) {
@@ -379,6 +394,12 @@ observe(const Box<I>& b) {
   return p;
 }
 
+/*!
+  \brief Represent exact affine predicates for box refinement oracles.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001019
+  @verifies PPL-SPEC-001020
+*/
 struct Halfspace {
   std::vector<mpq_class> a;
   mpq_class b;

@@ -25,9 +25,25 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check empty-box coordinate access and restoration histories.
+  @verifies PPL-SPEC-000957
+  @verifies PPL-SPEC-000958
+*/
 const Variable A(0);
+/*!
+  \brief Check empty-box coordinate access and restoration histories.
+  @verifies PPL-SPEC-000957
+  @verifies PPL-SPEC-000958
+*/
 const Variable B(1);
 
+/*!
+  \brief Check empty-box coordinate access and restoration histories.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000957
+  @verifies PPL-SPEC-000958
+*/
 TBox
 bounded_factor() {
   TBox donor(1);
@@ -36,6 +52,13 @@ bounded_factor() {
   return donor;
 }
 
+/*!
+  \brief Check empty-box coordinate access and restoration histories.
+  \param box Box value compared with the independent geometric model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000957
+  @verifies PPL-SPEC-000958
+*/
 bool
 all_empty_projections(const TBox& box) {
   if (!box.is_empty() || !box.OK()) {
@@ -49,6 +72,12 @@ all_empty_projections(const TBox& box) {
   return true;
 }
 
+/*!
+  \brief Check empty-box coordinate access and restoration histories.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000957
+  @verifies PPL-SPEC-000958
+*/
 bool
 explicit_empty_boxes_have_empty_coordinate_projections() {
   for (dimension_type dimension : {1U, 2U, 4U}) {
@@ -60,6 +89,12 @@ explicit_empty_boxes_have_empty_coordinate_projections() {
   return true;
 }
 
+/*!
+  \brief Check empty-box coordinate access and restoration histories.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000957
+  @verifies PPL-SPEC-000958
+*/
 bool
 empty_interval_update_empties_all_coordinate_projections() {
   TBox box(3);
@@ -71,6 +106,12 @@ empty_interval_update_empties_all_coordinate_projections() {
          box.space_dimension() == 3;
 }
 
+/*!
+  \brief Check empty-box coordinate access and restoration histories.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000957
+  @verifies PPL-SPEC-000958
+*/
 bool
 one_dimensional_replacement_restores_a_bounded_factor() {
   const TBox donor = bounded_factor();
@@ -83,6 +124,12 @@ one_dimensional_replacement_restores_a_bounded_factor() {
          replacement == donor.get_interval(A);
 }
 
+/*!
+  \brief Check empty-box coordinate access and restoration histories.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000957
+  @verifies PPL-SPEC-000958
+*/
 bool
 one_dimensional_replacement_restores_an_unbounded_factor() {
   TBox receiver(1, EMPTY);
@@ -92,6 +139,12 @@ one_dimensional_replacement_restores_an_unbounded_factor() {
          receiver.space_dimension() == 1 && replacement.is_universe();
 }
 
+/*!
+  \brief Check empty-box coordinate access and restoration histories.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000957
+  @verifies PPL-SPEC-000958
+*/
 bool
 multidimensional_replacements_leave_an_empty_product() {
   const TBox donor = bounded_factor();
@@ -112,6 +165,11 @@ multidimensional_replacements_leave_an_empty_product() {
   return donor == saved && replacement == donor.get_interval(A);
 }
 
+/*!
+  \brief Check an empty replacement factor empties the box.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000958
+*/
 bool
 replacing_one_nonempty_factor_by_empty_empties_the_product() {
   TBox receiver(2);
@@ -123,6 +181,12 @@ replacing_one_nonempty_factor_by_empty_empties_the_product() {
   return all_empty_projections(receiver) && replacement.is_empty();
 }
 
+/*!
+  \brief Check descriptor refinement preserves empty Cartesian products.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001019
+*/
 bool
 constraint_system_refinement_absorbs_empty_boxes() {
   Constraint_System rows;
@@ -134,6 +198,12 @@ constraint_system_refinement_absorbs_empty_boxes() {
   return all_empty_projections(receiver) && rows == saved;
 }
 
+/*!
+  \brief Check descriptor refinement preserves empty Cartesian products.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001019
+*/
 bool
 equality_congruence_refinement_absorbs_empty_boxes() {
   const Congruence row((A %= 2) / 0);
@@ -143,6 +213,12 @@ equality_congruence_refinement_absorbs_empty_boxes() {
   return all_empty_projections(receiver) && row == saved;
 }
 
+/*!
+  \brief Check descriptor refinement preserves empty Cartesian products.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001019
+*/
 bool
 proper_congruence_refinement_absorbs_empty_boxes() {
   const Congruence row((B %= 1) / 2);
@@ -152,6 +228,12 @@ proper_congruence_refinement_absorbs_empty_boxes() {
   return all_empty_projections(receiver) && row == saved;
 }
 
+/*!
+  \brief Check descriptor refinement preserves empty Cartesian products.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001019
+*/
 bool
 congruence_system_refinement_absorbs_empty_boxes() {
   Congruence_System rows;
@@ -163,6 +245,12 @@ congruence_system_refinement_absorbs_empty_boxes() {
   return all_empty_projections(receiver) && rows == saved;
 }
 
+/*!
+  \brief Check descriptor refinement preserves empty Cartesian products.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001019
+*/
 bool
 zero_dimensional_empty_refinement_preserves_the_empty_tuple_set() {
   const Constraint row(Linear_Expression(0) >= 1);
@@ -179,6 +267,12 @@ zero_dimensional_empty_refinement_preserves_the_empty_tuple_set() {
          !receiver.is_universe() && receiver.OK();
 }
 
+/*!
+  \brief Check descriptor refinement preserves empty Cartesian products.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001019
+*/
 bool
 restored_factor_can_be_emptied_again_by_refinement() {
   const TBox donor = bounded_factor();

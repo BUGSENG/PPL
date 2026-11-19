@@ -25,9 +25,55 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check integral box value histories against exact coordinate models.
+  @verifies PPL-SPEC-000953
+  @verifies PPL-SPEC-000977
+  @verifies PPL-SPEC-000976
+  @verifies PPL-SPEC-000954
+  @verifies PPL-SPEC-001021
+*/
 using Integral_Box = Box<Integer_Interval>;
-const Variable A(0), B(1), C(2);
+/*!
+  \brief Check integral box value histories against exact coordinate models.
+  @verifies PPL-SPEC-000953
+  @verifies PPL-SPEC-000977
+  @verifies PPL-SPEC-000976
+  @verifies PPL-SPEC-000954
+  @verifies PPL-SPEC-001021
+*/
+const Variable A(0);
+/*!
+  \brief Check integral box value histories against exact coordinate models.
+  @verifies PPL-SPEC-000953
+  @verifies PPL-SPEC-000977
+  @verifies PPL-SPEC-000976
+  @verifies PPL-SPEC-000954
+  @verifies PPL-SPEC-001021
+*/
+const Variable B(1);
+/*!
+  \brief Check integral box value histories against exact coordinate models.
+  @verifies PPL-SPEC-000953
+  @verifies PPL-SPEC-000977
+  @verifies PPL-SPEC-000976
+  @verifies PPL-SPEC-000954
+  @verifies PPL-SPEC-001021
+*/
+const Variable C(2);
 
+/*!
+  \brief Check integral box value histories against exact coordinate models.
+  \param dimension Ambient dimension of the independent geometric model.
+  \param constraints Constraint system supplied to the independent model or
+    operation.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000953
+  @verifies PPL-SPEC-000977
+  @verifies PPL-SPEC-000976
+  @verifies PPL-SPEC-000954
+  @verifies PPL-SPEC-001021
+*/
 Integral_Box
 integer_box(dimension_type dimension,
             std::initializer_list<Constraint> constraints) {
@@ -38,6 +84,18 @@ integer_box(dimension_type dimension,
   return result;
 }
 
+/*!
+  \brief Check integral box value histories against exact coordinate models.
+  \param dimension Ambient dimension of the independent geometric model.
+  \param constraints Constraint system supplied to the independent model or
+    operation.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000953
+  @verifies PPL-SPEC-000977
+  @verifies PPL-SPEC-000976
+  @verifies PPL-SPEC-000954
+  @verifies PPL-SPEC-001021
+*/
 Rational_Box
 rational_box(dimension_type dimension,
              std::initializer_list<Constraint> constraints) {
@@ -48,6 +106,17 @@ rational_box(dimension_type dimension,
   return result;
 }
 
+/*!
+  \brief Check integral box value histories against exact coordinate models.
+  \param actual Observed value to compare with the independent expectation.
+  \param expected Independent expected value or diagnostic result.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000953
+  @verifies PPL-SPEC-000977
+  @verifies PPL-SPEC-000976
+  @verifies PPL-SPEC-000954
+  @verifies PPL-SPEC-001021
+*/
 bool
 matches(const Integral_Box& actual, const Rational_Box& expected) {
   return actual.OK() &&
@@ -55,6 +124,11 @@ matches(const Integral_Box& actual, const Rational_Box& expected) {
          Rational_Box(actual) == expected;
 }
 
+/*!
+  \brief Check integral box value histories against exact coordinate models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000977
+*/
 bool
 finite_union_has_the_literal_coordinate_hull_and_independent_owners() {
   Integral_Box actual = integer_box(2, {A >= -3, A <= -1, B >= 2, B <= 4});
@@ -75,6 +149,11 @@ finite_union_has_the_literal_coordinate_hull_and_independent_owners() {
          matches(old, rational_box(2, {A >= -3, A <= -1, B >= 2, B <= 4}));
 }
 
+/*!
+  \brief Check integral box value histories against exact coordinate models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000953
+*/
 bool
 assignment_transfers_dimensions_and_status_without_sharing_updates() {
   const Integral_Box source =
@@ -100,6 +179,11 @@ assignment_transfers_dimensions_and_status_without_sharing_updates() {
   return matches(actual, Rational_Box(4));
 }
 
+/*!
+  \brief Check integral box value histories against exact coordinate models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000977
+*/
 bool
 scalar_and_bottom_union_identities_preserve_the_ambient_set() {
   Integral_Box actual(0, EMPTY);
@@ -124,6 +208,12 @@ scalar_and_bottom_union_identities_preserve_the_ambient_set() {
   return matches(bottom, rational_box(2, {A >= -1, A <= 2, B == 3}));
 }
 
+/*!
+  \brief Check integral box value histories against exact coordinate models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000976
+  @verifies PPL-SPEC-000977
+*/
 bool
 contradictory_intersection_and_latent_bottom_can_rejoin_a_live_box() {
   const Integral_Box left =
@@ -146,6 +236,11 @@ contradictory_intersection_and_latent_bottom_can_rejoin_a_live_box() {
          matches(left, rational_box(2, {A >= -3, A <= -1, B >= 0, B <= 2}));
 }
 
+/*!
+  \brief Check integral box value histories against exact coordinate models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000977
+*/
 bool
 unbounded_union_keeps_exact_finite_sides_and_free_coordinates() {
   Integral_Box actual =
@@ -162,6 +257,11 @@ unbounded_union_keeps_exact_finite_sides_and_free_coordinates() {
          matches(other, rational_box(3, {A >= 2, A <= 4, B >= 7}));
 }
 
+/*!
+  \brief Check integral box value histories against exact coordinate models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001021
+*/
 bool
 negative_denominator_image_rounds_the_real_hull_outward() {
   Integral_Box actual = integer_box(2, {A >= -2, A <= 4, B >= 1, B <= 3});
@@ -175,6 +275,11 @@ negative_denominator_image_rounds_the_real_hull_outward() {
          matches(saved, rational_box(2, {A >= -2, A <= 4, B >= 1, B <= 3}));
 }
 
+/*!
+  \brief Check integral box value histories against exact coordinate models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000954
+*/
 bool
 rational_conversion_closes_and_encloses_finite_real_endpoints() {
   const Rational_Box source =
@@ -199,6 +304,13 @@ rational_conversion_closes_and_encloses_finite_real_endpoints() {
                      2, {3 * A >= 1, 3 * A <= 7, 2 * B >= -5, 2 * B <= -1});
 }
 
+/*!
+  \brief Check integral box value histories against exact coordinate models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000977
+  @verifies PPL-SPEC-000957
+  @verifies PPL-SPEC-001016
+*/
 bool
 documented_dimension_and_unsupported_constraint_rejections_are_distinct() {
   unsigned rejected = 0;

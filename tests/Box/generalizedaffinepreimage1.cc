@@ -179,6 +179,12 @@ double_self_upper_update_halves_post_lower_bound() {
   return ok;
 }
 
+/*!
+  \brief Compare generalized affine box preimages with exact polyhedral
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001024
+*/
 bool
 negative_double_self_upper_update_derives_upper_bound() {
   Variable A(0);
@@ -206,6 +212,12 @@ negative_double_self_upper_update_derives_upper_bound() {
   return ok;
 }
 
+/*!
+  \brief Compare generalized affine box preimages with exact polyhedral
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001024
+*/
 bool
 fixed_positive_contributor_shifts_negative_self_preimage() {
   Variable A(0);
@@ -331,6 +343,12 @@ negative_other_contributor_matches_polyhedral_preimage() {
   return ok;
 }
 
+/*!
+  \brief Compare generalized affine box preimages with exact polyhedral
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001024
+*/
 bool
 negative_denominator_unbounded_contributor_matches_oracle() {
   Variable A(0);
@@ -458,6 +476,12 @@ negative_denominator_lower_update_with_negative_other_slope() {
   return ok;
 }
 
+/*!
+  \brief Compare generalized affine box preimages with exact polyhedral
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001024
+*/
 bool
 unbounded_post_upper_direction_matches_polyhedral_preimage() {
   Variable A(0);

@@ -26,6 +26,12 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check box integer-filter status agrees with its represented set.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001040
+  @verifies PPL-SPEC-000681
+*/
 bool
 integer_drop_all_coordinates_keeps_a_valid_empty_result() {
   const Variable A(0), B(1);
@@ -43,6 +49,12 @@ integer_drop_all_coordinates_keeps_a_valid_empty_result() {
          original.contains(value) && !value.contains_integer_point();
 }
 
+/*!
+  \brief Check box integer-filter status agrees with its represented set.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001040
+  @verifies PPL-SPEC-000681
+*/
 bool
 integer_drop_selected_coordinate_keeps_a_valid_empty_result() {
   const Variable A(0), B(1);
@@ -60,6 +72,12 @@ integer_drop_selected_coordinate_keeps_a_valid_empty_result() {
          original.contains(value) && !value.contains_integer_point();
 }
 
+/*!
+  \brief Check box integer-filter status agrees with its represented set.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001040
+  @verifies PPL-SPEC-000681
+*/
 bool
 integer_drop_preserves_nonempty_selected_real_fibers() {
   const Variable A(0), B(1);

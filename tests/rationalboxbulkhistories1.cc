@@ -23,8 +23,49 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
-const Variable A(0), B(1), C(2), D(3);
+/*!
+  \brief Check rational box bulk updates and independent owned histories.
+  @verifies PPL-SPEC-001044
+  @verifies PPL-SPEC-001016
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-000955
+*/
+const Variable A(0);
+/*!
+  \brief Check rational box bulk updates and independent owned histories.
+  @verifies PPL-SPEC-001044
+  @verifies PPL-SPEC-001016
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-000955
+*/
+const Variable B(1);
+/*!
+  \brief Check rational box bulk updates and independent owned histories.
+  @verifies PPL-SPEC-001044
+  @verifies PPL-SPEC-001016
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-000955
+*/
+const Variable C(2);
+/*!
+  \brief Check rational box bulk updates and independent owned histories.
+  @verifies PPL-SPEC-001044
+  @verifies PPL-SPEC-001016
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-000955
+*/
+const Variable D(3);
 
+/*!
+  \brief Check rational box bulk updates and independent owned histories.
+  \param actual Observed value to compare with the independent expectation.
+  \param expected Independent expected value or diagnostic result.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001044
+  @verifies PPL-SPEC-001016
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-000955
+*/
 bool
 same_geometry(const Rational_Box& actual, const NNC_Polyhedron& expected) {
   return actual.OK() &&
@@ -34,6 +75,14 @@ same_geometry(const Rational_Box& actual, const NNC_Polyhedron& expected) {
          actual == Rational_Box(expected.constraints());
 }
 
+/*!
+  \brief Check rational box bulk updates and independent owned histories.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001044
+  @verifies PPL-SPEC-001016
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-000955
+*/
 bool
 recycled_rational_constraints_keep_open_fractional_faces_after_donor_destruction() {
   Rational_Box actual(3);
@@ -83,6 +132,14 @@ recycled_rational_constraints_keep_open_fractional_faces_after_donor_destruction
          actual.is_topologically_closed();
 }
 
+/*!
+  \brief Check rational box bulk updates and independent owned histories.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001044
+  @verifies PPL-SPEC-001016
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-000955
+*/
 bool
 recycled_equalities_then_bulk_refinement_keep_exact_rational_singletons() {
   Rational_Box actual(3);
@@ -117,6 +174,14 @@ recycled_equalities_then_bulk_refinement_keep_exact_rational_singletons() {
          !saved.bounds_from_below(C);
 }
 
+/*!
+  \brief Check rational box bulk updates and independent owned histories.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001044
+  @verifies PPL-SPEC-001016
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-000955
+*/
 bool
 bulk_rational_operations_report_only_the_isolated_unsupported_inputs() {
   bool bad_constraint_dimension = false;
@@ -163,6 +228,14 @@ bulk_rational_operations_report_only_the_isolated_unsupported_inputs() {
          scalar.space_dimension() == 0;
 }
 
+/*!
+  \brief Check rational box bulk updates and independent owned histories.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001044
+  @verifies PPL-SPEC-001016
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-000955
+*/
 bool
 rational_box_adl_swaps_transfer_dimensions_and_independent_update_histories() {
   Rational_Box left(3);

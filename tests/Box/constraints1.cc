@@ -113,6 +113,12 @@ roundtrip_coordinate_bounds_without_prior_query() {
   return ok;
 }
 
+/*!
+  \brief Check constraint-built boxes preserve dimensions for constant
+    contradictions.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001044
+*/
 bool
 inconsistent_constant_equality_constructs_empty_box() {
   Variable A(0);
@@ -132,6 +138,12 @@ inconsistent_constant_equality_constructs_empty_box() {
   return ok;
 }
 
+/*!
+  \brief Check constraint-built boxes preserve dimensions for constant
+    contradictions.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001044
+*/
 bool
 constant_contradiction_preserves_system_dimension() {
   Variable A(0);

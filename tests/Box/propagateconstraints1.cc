@@ -804,6 +804,11 @@ finite_coefficient_product_overflow() {
   return positive && negative;
 }
 
+/*!
+  \brief Finite integer policy for exact constraint-propagation range
+    controls.
+  @verifies PPL-SPEC-001020
+*/
 struct Finite_Integer_Propagation_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_open = false;
   static constexpr bool store_special = false;

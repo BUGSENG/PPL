@@ -93,6 +93,14 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  \brief Observe box public-state callbacks without changing their interval
+    values.
+  @verifies PPL-SPEC-000957
+  @verifies PPL-SPEC-000958
+  @verifies PPL-SPEC-000959
+  @verifies PPL-SPEC-001220
+*/
 struct Diagnostic_Interval : Rational_Interval {
   using Base = Rational_Interval;
   using Base::Base;
@@ -101,6 +109,14 @@ struct Diagnostic_Interval : Rational_Interval {
   inline static bool refuse_callbacks = false;
   inline static unsigned callbacks = 0;
 
+  /*!
+    \brief Observe box public-state callbacks without changing their interval
+      values.
+    @verifies PPL-SPEC-000957
+    @verifies PPL-SPEC-000958
+    @verifies PPL-SPEC-000959
+    @verifies PPL-SPEC-001220
+  */
   static void
   observe() {
     ++callbacks;
@@ -109,18 +125,47 @@ struct Diagnostic_Interval : Rational_Interval {
     }
   }
 
+  /*!
+    \brief Observe box public-state callbacks without changing their interval
+      values.
+    \return Observed or independently modeled condition used by this control.
+    @verifies PPL-SPEC-000957
+    @verifies PPL-SPEC-000958
+    @verifies PPL-SPEC-000959
+    @verifies PPL-SPEC-001220
+  */
   bool
   OK() const {
     observe();
     return valid && Base::OK();
   }
 
+  /*!
+    \brief Observe box public-state callbacks without changing their interval
+      values.
+    \return Observed or independently modeled condition used by this control.
+    @verifies PPL-SPEC-000957
+    @verifies PPL-SPEC-000958
+    @verifies PPL-SPEC-000959
+    @verifies PPL-SPEC-001220
+  */
   bool
   is_empty() const {
     observe();
     return Base::is_empty();
   }
 
+  /*!
+    \brief Observe box public-state callbacks without changing their interval
+      values.
+    \param kind Selected finite or special value class.
+    \return Arithmetic or interval result flags produced by the selected
+      operation.
+    @verifies PPL-SPEC-000957
+    @verifies PPL-SPEC-000958
+    @verifies PPL-SPEC-000959
+    @verifies PPL-SPEC-001220
+  */
   I_Result
   assign(Degenerate_Element kind) {
     observe();
@@ -128,11 +173,35 @@ struct Diagnostic_Interval : Rational_Interval {
   }
 };
 
+/*!
+  \brief Observe box public-state callbacks without changing their interval
+    values.
+  @verifies PPL-SPEC-000957
+  @verifies PPL-SPEC-000958
+  @verifies PPL-SPEC-000959
+  @verifies PPL-SPEC-001220
+*/
 struct Callback_Guard {
+  /*!
+    \brief Observe box public-state callbacks without changing their interval
+      values.
+    @verifies PPL-SPEC-000957
+    @verifies PPL-SPEC-000958
+    @verifies PPL-SPEC-000959
+    @verifies PPL-SPEC-001220
+  */
   Callback_Guard() {
     Diagnostic_Interval::refuse_callbacks = true;
   }
 
+  /*!
+    \brief Observe box public-state callbacks without changing their interval
+      values.
+    @verifies PPL-SPEC-000957
+    @verifies PPL-SPEC-000958
+    @verifies PPL-SPEC-000959
+    @verifies PPL-SPEC-001220
+  */
   ~Callback_Guard() {
     Diagnostic_Interval::refuse_callbacks = false;
   }
@@ -309,6 +378,16 @@ empty_assignment_preserves_rounding() {
 }
 } // namespace
 
+/*!
+  \brief Run the boxpublicstatespec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000957
+  @verifies PPL-SPEC-000958
+  @verifies PPL-SPEC-000959
+  @verifies PPL-SPEC-001220
+*/
 int
 main() {
   const Init initialized;

@@ -26,6 +26,10 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Unsigned native box policy for conservative constraint refinement.
+  @verifies PPL-SPEC-001018
+*/
 struct Unsigned_Integer_Closed_Interval_Info_Policy {
   static constexpr bool store_special = true;
   static constexpr bool store_open = false;

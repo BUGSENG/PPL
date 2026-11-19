@@ -31,6 +31,17 @@ using namespace Parma_Polyhedra_Library;
 namespace {
 
 using namespace Box_Set_Oracle;
+/*!
+  \brief Compare box set operations and relations with independent exact
+    models.
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000974
+  @verifies PPL-SPEC-000975
+  @verifies PPL-SPEC-000976
+  @verifies PPL-SPEC-000977
+  @verifies PPL-SPEC-000978
+  @verifies PPL-SPEC-000979
+*/
 using IBox = Box<Integer_Interval>;
 
 /*!
@@ -106,6 +117,12 @@ constraint_relations_profile(bool closed) {
   return true;
 }
 
+/*!
+  \brief Compare box set operations and relations with independent exact
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000973
+*/
 bool
 constraint_relations() {
   return constraint_relations_profile<Rational_Interval>(false) &&
@@ -142,6 +159,12 @@ congruence_relations_profile(bool closed) {
   return true;
 }
 
+/*!
+  \brief Compare box set operations and relations with independent exact
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000974
+*/
 bool
 congruence_relations() {
   return congruence_relations_profile<Rational_Interval>(false) &&
@@ -322,6 +345,12 @@ generator_relations_profile(bool closed) {
   return true;
 }
 
+/*!
+  \brief Compare box set operations and relations with independent exact
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000975
+*/
 bool
 generator_relations() {
   return generator_relations_profile<Rational_Interval>(false) &&
@@ -394,11 +423,29 @@ set_operation_matrix(bool closed) {
   return true;
 }
 
+/*!
+  \brief Compare box set operations and relations with independent exact
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000976
+  @verifies PPL-SPEC-000977
+  @verifies PPL-SPEC-000978
+  @verifies PPL-SPEC-000979
+*/
 bool
 rational_set_operations() {
   return set_operation_matrix<Rational_Interval>(false);
 }
 
+/*!
+  \brief Compare box set operations and relations with independent exact
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000976
+  @verifies PPL-SPEC-000977
+  @verifies PPL-SPEC-000978
+  @verifies PPL-SPEC-000979
+*/
 bool
 closed_set_operations() {
   return set_operation_matrix<Integer_Interval>(true);
@@ -544,6 +591,19 @@ dimension_rejections() {
 }
 } // namespace
 
+/*!
+  \brief Run the boxsetoperationsspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000974
+  @verifies PPL-SPEC-000975
+  @verifies PPL-SPEC-000976
+  @verifies PPL-SPEC-000977
+  @verifies PPL-SPEC-000978
+  @verifies PPL-SPEC-000979
+*/
 int
 main() {
   Init lifetime;

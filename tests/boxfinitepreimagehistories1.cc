@@ -23,6 +23,14 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check affine box preimages against exact finite witness sets.
+  \param actual Observed value to compare with the independent expectation.
+  \param dimension Ambient dimension of the independent geometric model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001028
+*/
 bool
 empty_result(const Rational_Box& actual, dimension_type dimension) {
   print_constraints(actual, "*** exact empty preimage ***");
@@ -30,6 +38,12 @@ empty_result(const Rational_Box& actual, dimension_type dimension) {
          actual.OK();
 }
 
+/*!
+  \brief Check affine box preimages against exact finite witness sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001028
+*/
 bool
 positive_slopes_have_incompatible_finite_requirements() {
   const Variable A(0), B(1);
@@ -44,6 +58,12 @@ positive_slopes_have_incompatible_finite_requirements() {
   return empty_result(actual, 2);
 }
 
+/*!
+  \brief Check affine box preimages against exact finite witness sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001028
+*/
 bool
 negative_slopes_reverse_both_incompatible_requirements() {
   const Variable A(1), B(0);
@@ -57,6 +77,12 @@ negative_slopes_reverse_both_incompatible_requirements() {
   return empty_result(actual, 2);
 }
 
+/*!
+  \brief Check affine box preimages against exact finite witness sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001028
+*/
 bool
 negative_denominator_preserves_the_empty_relation() {
   const Variable A(0), B(1);
@@ -71,6 +97,12 @@ negative_denominator_preserves_the_empty_relation() {
   return empty_result(actual, 2);
 }
 
+/*!
+  \brief Check affine box preimages against exact finite witness sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001028
+*/
 bool
 open_output_face_removes_the_only_closed_endpoint_witness() {
   const Variable A(0), B(1);
@@ -91,6 +123,12 @@ open_output_face_removes_the_only_closed_endpoint_witness() {
          empty_result(open_post, 2);
 }
 
+/*!
+  \brief Check affine box preimages against exact finite witness sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001028
+*/
 bool
 high_coordinate_open_window_has_exact_rational_preimage() {
   const Variable A(0), B(1), C(2);
@@ -113,6 +151,12 @@ high_coordinate_open_window_has_exact_rational_preimage() {
   return actual.OK() && actual == expected;
 }
 
+/*!
+  \brief Check affine box preimages against exact finite witness sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001028
+*/
 bool
 equal_nonzero_slopes_preserve_open_rational_translation_bounds() {
   const Variable A(0), B(1);

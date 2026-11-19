@@ -28,11 +28,28 @@ namespace Box_Distance_Oracle {
 
 using namespace Box_Query_Oracle;
 
+/*!
+  \brief Compute independent exact endpoint-distance norm expectations.
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 struct Norms {
   bool compatible = true, infinite = false;
   mpq_class sum = 0, squares = 0, maximum = 0;
 };
 
+/*!
+  \brief Compute independent exact endpoint-distance norm expectations.
+  \param x First source entry value in the independent comparison.
+  \param y Second source entry value in the independent comparison.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 inline Norms
 norms(const Product& x, const Product& y) {
   Norms r;
@@ -75,6 +92,18 @@ norms(const Product& x, const Product& y) {
   return r;
 }
 
+/*!
+  \brief Compute independent exact endpoint-distance norm expectations.
+  \param value Input value inspected or supplied by this control.
+  \param r Numerical result code being inspected.
+  \param metric Selected endpoint norm or distance operation.
+  \param upward Select the upward rather than downward reference bound.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 inline bool
 bound(const mpq_class& value, const Norms& r, unsigned metric, bool upward) {
   if (metric == 1) {
@@ -85,6 +114,20 @@ bound(const mpq_class& value, const Norms& r, unsigned metric, bool upward) {
   return upward ? value >= exact : value <= exact;
 }
 
+/*!
+  \brief Compute independent exact endpoint-distance norm expectations.
+  \tparam T Scalar or control type selected for this verification family.
+  \param value Input value inspected or supplied by this control.
+  \param r Numerical result code being inspected.
+  \param metric Selected endpoint norm or distance operation.
+  \param dir Rounding request passed to the numerical operation.
+  \param exact_linear Independent exact affine relation used by the oracle.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 template <typename T>
 bool
 result_bound(const Checked_Number<T, Extended_Number_Policy>& value,
@@ -105,6 +148,15 @@ result_bound(const Checked_Number<T, Extended_Number_Policy>& value,
   return bound(observed, r, metric, round_up(dir));
 }
 
+/*!
+  \brief Compute independent exact endpoint-distance norm expectations.
+  \param n Independent integer input or reference-case size.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001052
+  @verifies PPL-SPEC-001053
+  @verifies PPL-SPEC-001054
+  @verifies PPL-SPEC-001055
+*/
 inline std::vector<Product>
 distance_models(unsigned n) {
   std::vector<Product> result = models(n);

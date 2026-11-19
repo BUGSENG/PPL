@@ -24,6 +24,13 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check readable box output against literal endpoint descriptions.
+  \param box Box value compared with the independent geometric model.
+  \param expected Independent expected value or diagnostic result.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000969
+*/
 bool
 check_output(const TBox& box, const char* expected) {
   using IO_Operators::operator<<;
@@ -37,6 +44,11 @@ check_output(const TBox& box, const char* expected) {
   return true;
 }
 
+/*!
+  \brief Check readable box output against literal endpoint descriptions.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000969
+*/
 bool
 format_finite_and_infinite_coordinate_bounds() {
   Variable x(0);
@@ -58,6 +70,11 @@ format_finite_and_infinite_coordinate_bounds() {
                     "A in (-inf, +inf), B in [2, +inf), C in (-inf, +inf)");
 }
 
+/*!
+  \brief Check readable box output against literal endpoint descriptions.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000969
+*/
 bool
 format_empty_and_contradictory_boxes() {
   Variable x(0);
@@ -83,6 +100,11 @@ format_empty_and_contradictory_boxes() {
     && check_output(box3, "false");
 }
 
+/*!
+  \brief Check readable box output against literal endpoint descriptions.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000969
+*/
 bool
 empty_and_universe_dimensions() {
   for (dimension_type dimension : {0, 1, 3}) {
@@ -94,6 +116,11 @@ empty_and_universe_dimensions() {
   return true;
 }
 
+/*!
+  \brief Check readable box output against literal endpoint descriptions.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000969
+*/
 bool
 singleton_open_and_half_line_coordinates() {
   const Variable A(0), B(1), C(2);
@@ -105,6 +132,11 @@ singleton_open_and_half_line_coordinates() {
   return check_output(box, "A in 2, B in (-2, 2], C in [-1, +inf)");
 }
 
+/*!
+  \brief Check readable box output against literal endpoint descriptions.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000969
+*/
 bool
 output_after_boundary_and_empty_state_changes() {
   const Variable A(0), B(1);
@@ -128,6 +160,11 @@ output_after_boundary_and_empty_state_changes() {
   return check_output(box, "false");
 }
 
+/*!
+  \brief Check readable box output against literal endpoint descriptions.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000969
+*/
 bool
 output_after_dimension_changes() {
   const Variable A(0), B(1);
@@ -145,6 +182,11 @@ output_after_dimension_changes() {
   return check_output(box, "true");
 }
 
+/*!
+  \brief Check readable box output against literal endpoint descriptions.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000969
+*/
 bool
 stream_failure_and_recovery() {
   using IO_Operators::operator<<;

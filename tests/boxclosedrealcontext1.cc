@@ -26,16 +26,31 @@ namespace {
 #if PPL_CAN_CONTROL_FPU &&                                                   \
   (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
 
-// Closed finite endpoints and empty intervals are both documented Interval
-// features. Retain the ordinary real policy's exclusion of actual infinities.
+/*!
+  \brief Closed finite endpoints and empty intervals are both documented
+    Interval features. Retain the ordinary real policy's exclusion of actual
+    infinities.
+  @verifies PPL-SPEC-000723
+*/
 struct Empty_Closed_Real_Info_Policy
   : Floating_Real_Open_Interval_Info_Policy {
   static constexpr bool store_open = false;
 };
 
+/*!
+  \brief Check closed-real interval context search against the empty meet.
+  @verifies PPL-SPEC-000723
+*/
 typedef Interval_Info_Bitset<unsigned int, Empty_Closed_Real_Info_Policy>
   Empty_Closed_Real_Info;
 
+/*!
+  \brief Check closed-real interval context search against the empty meet.
+  \tparam Native Scalar or control type selected for this verification
+    family.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000723
+*/
 template <typename Native>
 bool
 closed_context_search_has_no_false_nonempty_complement() {
@@ -93,8 +108,11 @@ closed_context_search_has_no_false_nonempty_complement() {
 }
 
 #endif // PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
-       // || PPL_SUPPORTED_LONG_DOUBLE)
-
+/*!
+  \brief || PPL_SUPPORTED_LONG_DOUBLE)
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000723
+*/
 bool
 closed_real_context_search_preserves_the_empty_meet() {
 #if PPL_CAN_CONTROL_FPU && PPL_SUPPORTED_FLOAT

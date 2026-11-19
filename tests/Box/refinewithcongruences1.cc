@@ -23,7 +23,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
-// Universe Box constructed from empty congruences
+/*!
+  \brief Universe Box constructed from empty congruences
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001045
+*/
 bool
 empty_congruence_system_constructs_universe() {
   Congruence_System cgs;
@@ -291,7 +295,11 @@ minimized_refined_congruences_preserve_emptiness() {
   return ok;
 }
 
-// Zero dimension universe; congruences()
+/*!
+  \brief Zero dimension universe; congruences()
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001031
+*/
 bool
 zero_dimensional_universe_equality_hull_roundtrips() {
   TBox box(0);
@@ -306,7 +314,11 @@ zero_dimensional_universe_equality_hull_roundtrips() {
   return ok;
 }
 
-// Zero dimension empty; congruences()
+/*!
+  \brief Zero dimension empty; congruences()
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001031
+*/
 bool
 zero_dimensional_empty_equality_hull_roundtrips() {
   TBox box(0, EMPTY);

@@ -23,6 +23,10 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Box carriers for independent constraint-propagation comparisons.
+  @verifies PPL-SPEC-001020
+*/
 struct Closed_Integer_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_open = false;
 };
@@ -31,6 +35,12 @@ struct Closed_Integer_Policy : Rational_Interval_Info_Policy {
 */
 using Integer_Box = Box<Interval<int,
   Interval_Info_Bitset<unsigned, Closed_Integer_Policy>>>;
+/*!
+  \brief Box carriers for independent constraint-propagation comparisons.
+  \tparam Boundary Scalar or control type selected for this verification
+    family.
+  @verifies PPL-SPEC-001020
+*/
 template <typename Boundary>
 using Floating_Box =
   Box<Interval<Boundary, Floating_Real_Open_Interval_Info>>;

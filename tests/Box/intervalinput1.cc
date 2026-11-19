@@ -26,6 +26,12 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check parsed interval text replaces prior endpoint and cardinality
+    state.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000726
+*/
 bool
 human_interval_extraction_replaces_open_and_infinite_history() {
   typedef TBox::interval_type ITV;
@@ -68,6 +74,12 @@ human_interval_extraction_replaces_open_and_infinite_history() {
   return true;
 }
 
+/*!
+  \brief Check parsed interval text replaces prior endpoint and cardinality
+    state.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000726
+*/
 bool
 human_interval_extraction_replaces_cached_cardinality() {
   typedef TBox::interval_type ITV;

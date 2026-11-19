@@ -22,6 +22,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check exact box union decisions against literal contact geometry.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000978
+*/
 bool
 contact_matrix() {
   for (dimension_type axis : {0U, 1U, 2U}) {
@@ -57,6 +62,11 @@ contact_matrix() {
   return true;
 }
 
+/*!
+  \brief Check exact box union decisions against literal contact geometry.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000978
+*/
 bool
 singleton_bridge() {
   const Variable A(0), B(1);
@@ -82,6 +92,11 @@ singleton_bridge() {
          negative == expected && negative.OK();
 }
 
+/*!
+  \brief Check exact box union decisions against literal contact geometry.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000978
+*/
 bool
 crossed_products_reject_exactness() {
   const Variable A(0), B(1);

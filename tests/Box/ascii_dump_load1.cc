@@ -271,6 +271,11 @@ roundtrip_empty_concatenated_box() {
   return ok;
 }
 
+/*!
+  \brief Check box record token search rejects truncated or missing input.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000971
+*/
 bool
 fixture_token_search_stops_on_missing_or_truncated_input() {
   // A changed or truncated dump must fail the fixture instead of hanging.

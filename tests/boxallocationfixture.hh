@@ -27,16 +27,42 @@ site: https://bugseng.com/ppl . */
 
 namespace Box_Allocation {
 
+/*!
+  \brief Track box allocation ownership and controlled failure points.
+  @verifies PPL-SPEC-000972
+*/
 struct Entry {
   void* address;
   std::size_t bytes;
 };
 
+/*!
+  \brief Track box allocation ownership and controlled failure points.
+  @verifies PPL-SPEC-000972
+*/
 static Entry entries[1024] = {};
+/*!
+  \brief Track box allocation ownership and controlled failure points.
+  @verifies PPL-SPEC-000972
+*/
 static bool enabled = false;
+/*!
+  \brief Track box allocation ownership and controlled failure points.
+  @verifies PPL-SPEC-000972
+*/
 static bool exhausted = false;
+/*!
+  \brief Track box allocation ownership and controlled failure points.
+  @verifies PPL-SPEC-000971
+*/
 static long fail_after = -1;
 
+/*!
+  \brief Track box allocation ownership and controlled failure points.
+  \param p Borrowed address of the observed allocation or placement storage.
+  \param bytes Size in bytes of the observed allocation.
+  @verifies PPL-SPEC-000972
+*/
 inline void
 record(void* p, std::size_t bytes) {
   if (!enabled) {
@@ -51,6 +77,11 @@ record(void* p, std::size_t bytes) {
   exhausted = true;
 }
 
+/*!
+  \brief Track box allocation ownership and controlled failure points.
+  \param p Borrowed address of the observed allocation or placement storage.
+  @verifies PPL-SPEC-000972
+*/
 inline void
 forget(void* p) {
   for (auto& e : entries) {
@@ -118,6 +149,10 @@ struct Observe {
     enabled = true;
   }
 
+  /*!
+    \brief Track box allocation ownership and controlled failure points.
+    @verifies PPL-SPEC-000972
+  */
   ~Observe() {
     enabled = false;
   }
@@ -163,6 +198,11 @@ operator delete(void* p, std::size_t) noexcept {
   ::operator delete(p);
 }
 
+/*!
+  \brief Track box allocation ownership and controlled failure points.
+  \param p Borrowed address of the observed allocation or placement storage.
+  @verifies PPL-SPEC-000972
+*/
 void
 operator delete[](void* p, std::size_t) noexcept {
   ::operator delete(p);

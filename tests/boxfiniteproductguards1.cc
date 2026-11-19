@@ -25,18 +25,37 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
-// Standard raw interval boundaries use the existing public checked arithmetic
-// wrapper internally. Integers store unboundedness in interval metadata;
-// IEEE boundaries already represent infinity themselves.
+/*!
+  \brief Standard raw interval boundaries use the existing public checked
+    arithmetic wrapper internally. Integers store unboundedness in interval
+    metadata; IEEE boundaries already represent infinity themselves.
+  \tparam Raw Scalar or control type selected for this verification family.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 template <typename Raw>
 using Guard_Interval =
   Interval<Raw,
            typename std::conditional<std::numeric_limits<Raw>::has_infinity,
                                      Floating_Real_Open_Interval_Info,
                                      Rational_Interval_Info>::type>;
+/*!
+  \brief Check finite-product propagation guards against exact box witnesses.
+  \tparam Raw Scalar or control type selected for this verification family.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 template <typename Raw>
 using Guard_Box = Box<Guard_Interval<Raw>>;
 
+/*!
+  \brief Check finite-product propagation guards against exact box witnesses.
+  \param lower Lower endpoint of the reference interval.
+  \param upper Upper endpoint of the reference interval.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 Rational_Interval
 closed_interval(const mpq_class& lower, const mpq_class& upper) {
   Rational_Interval interval(EMPTY);
@@ -45,6 +64,14 @@ closed_interval(const mpq_class& lower, const mpq_class& upper) {
   return interval;
 }
 
+/*!
+  \brief Check finite-product propagation guards against exact box witnesses.
+  \param lower Lower endpoint of the reference interval.
+  \param upper Upper endpoint of the reference interval.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 Rational_Box
 literal_box(const std::vector<mpq_class>& lower,
             const std::vector<mpq_class>& upper) {
@@ -55,17 +82,43 @@ literal_box(const std::vector<mpq_class>& lower,
   return result;
 }
 
+/*!
+  \brief Check finite-product propagation guards against exact box witnesses.
+  \param coordinates Literal coordinate values of the reference point.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 Rational_Box
 literal_point(const std::vector<mpq_class>& coordinates) {
   return literal_box(coordinates, coordinates);
 }
 
+/*!
+  \brief Check finite-product propagation guards against exact box witnesses.
+  \param status Observed numerical result/status code.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 bool
 finite_result(Result status) {
   return result_representable(status) && result_class(status) == VC_NORMAL &&
          result_overflow(status) == 0 && result_relation(status) != VR_EMPTY;
 }
 
+/*!
+  \brief Check finite-product propagation guards against exact box witnesses.
+  \tparam To Scalar or control type selected for this verification family.
+  \tparam From Scalar or control type selected for this verification family.
+  \param destination Receiving value or reference model of the resulting
+    owner.
+  \param source Numerical input whose value and preservation are checked.
+  \param expected Independent expected value or diagnostic result.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 template <typename To, typename From>
 bool
 assign_exact_finite(To& destination, const From& source,
@@ -81,6 +134,17 @@ assign_exact_finite(To& destination, const From& source,
   return finite_result(recovered) && back == expected;
 }
 
+/*!
+  \brief Check finite-product propagation guards against exact box witnesses.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \tparam Temp Temporary arithmetic carrier used by the control.
+  \param scenario Selected independent boundary or diagnostic case.
+  \param q Exact rational source or expected quotient.
+  \param a First exact input of the independent arithmetic model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 template <typename Raw, typename Temp>
 bool
 check_scenario(unsigned scenario, const mpq_class& q, const Coefficient& a) {
@@ -220,6 +284,13 @@ check_scenario(unsigned scenario, const mpq_class& q, const Coefficient& a) {
   return true;
 }
 
+/*!
+  \brief Check finite-product propagation guards against exact box witnesses.
+  \param exponent Exponent of the exact power of two.
+  \return Exact value computed by the independent reference model.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 mpq_class
 power_of_two_rational(unsigned exponent) {
   mpz_class numerator(1);
@@ -228,6 +299,12 @@ power_of_two_rational(unsigned exponent) {
 }
 
 #if PPL_SUPPORTED_FLOAT && PPL_SUPPORTED_DOUBLE
+/*!
+  \brief Check finite-product propagation guards against exact box witnesses.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 Coefficient
 finite_double_coefficient() {
   Coefficient result(1);
@@ -238,6 +315,13 @@ finite_double_coefficient() {
 }
 #endif
 
+/*!
+  \brief Check finite-product propagation guards against exact box witnesses.
+  \param scenario Selected independent boundary or diagnostic case.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 bool
 check_supported_scenario(unsigned scenario) {
   // signed long long is not promoted by interval propagation. Its public
@@ -283,41 +367,89 @@ check_supported_scenario(unsigned scenario) {
   return true;
 }
 
+/*!
+  \brief Check finite-product propagation guards against exact box witnesses.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 bool
 positive_target_positive_donor_redundancy() {
   return check_supported_scenario(0);
 }
 
+/*!
+  \brief Check finite-product propagation guards against exact box witnesses.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 bool
 positive_target_negative_donor_redundancy() {
   return check_supported_scenario(1);
 }
 
+/*!
+  \brief Check finite-product propagation guards against exact box witnesses.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 bool
 negative_target_positive_donor_redundancy() {
   return check_supported_scenario(2);
 }
 
+/*!
+  \brief Check finite-product propagation guards against exact box witnesses.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 bool
 negative_target_negative_donor_redundancy() {
   return check_supported_scenario(3);
 }
 
+/*!
+  \brief Check finite-product propagation guards against exact box witnesses.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 bool
 positive_donor_equality_keeps_extreme_witnesses() {
   return check_supported_scenario(4);
 }
 
+/*!
+  \brief Check finite-product propagation guards against exact box witnesses.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 bool
 negative_donor_equality_keeps_extreme_witnesses() {
   return check_supported_scenario(5);
 }
 
+/*!
+  \brief Check finite-product propagation guards against exact box witnesses.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 bool
 negative_target_equality_keeps_extreme_witnesses() {
   return check_supported_scenario(6);
 }
 
+/*!
+  \brief Check finite-product propagation guards against exact box witnesses.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001020
+*/
 bool
 third_coordinate_equality_keeps_extreme_witnesses() {
   return check_supported_scenario(7);

@@ -144,6 +144,10 @@ configured_interval_limits_and_empty_variable_set_are_portable() {
   return rejected;
 }
 
+/*!
+  \brief Checked native carrier for box wrapping endpoint-limit controls.
+  @verifies PPL-SPEC-001043
+*/
 using Wrap_Native_Integer = Interval<int, Integer_Interval_Info>;
 
 /*!

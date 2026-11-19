@@ -31,6 +31,20 @@ namespace Box_Affine_Oracle {
 
 using namespace Box_Refinement_Oracle;
 
+/*!
+  \brief Build exact affine relation and projection oracles for box
+    transfers.
+  \param r Numerical result code being inspected.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001021
+  @verifies PPL-SPEC-001022
+  @verifies PPL-SPEC-001023
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001026
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 inline Relation_Symbol
 reverse(Relation_Symbol r) {
   return r == LESS_THAN          ? GREATER_THAN
@@ -40,6 +54,22 @@ reverse(Relation_Symbol r) {
                                  : r;
 }
 
+/*!
+  \brief Build exact affine relation and projection oracles for box
+    transfers.
+  \param a First exact input of the independent arithmetic model.
+  \param b Second exact input of the independent arithmetic model.
+  \param rel Independently specified relation token.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001021
+  @verifies PPL-SPEC-001022
+  @verifies PPL-SPEC-001023
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001026
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 inline Linear
 compare(std::vector<int> a, int b, Relation_Symbol rel) {
   const bool negate = rel == LESS_THAN || rel == LESS_OR_EQUAL;
@@ -55,6 +85,24 @@ compare(std::vector<int> a, int b, Relation_Symbol rel) {
                                                     : 1U};
 }
 
+/*!
+  \brief Build exact affine relation and projection oracles for box
+    transfers.
+  \param n Independent integer input or reference-case size.
+  \param k Selected exact reference-case index.
+  \param e Expression, element or boundary descriptor used by this control.
+  \param denominator Source divisor in the independent quotient comparison.
+  \param rel Independently specified relation token.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001021
+  @verifies PPL-SPEC-001022
+  @verifies PPL-SPEC-001023
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001026
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 inline Linear
 variable_relation(unsigned n, unsigned k, const Linear& e, int denominator,
                   Relation_Symbol rel) {
@@ -66,6 +114,21 @@ variable_relation(unsigned n, unsigned k, const Linear& e, int denominator,
   return compare(a, -e.b, denominator < 0 ? reverse(rel) : rel);
 }
 
+/*!
+  \brief Build exact affine relation and projection oracles for box
+    transfers.
+  \param n Independent integer input or reference-case size.
+  \param changed Expected changed coefficient or coordinate.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001021
+  @verifies PPL-SPEC-001022
+  @verifies PPL-SPEC-001023
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001026
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 inline std::vector<Linear>
 frame(unsigned n, const std::vector<bool>& changed) {
   std::vector<Linear> result;
@@ -80,6 +143,22 @@ frame(unsigned n, const std::vector<bool>& changed) {
   return result;
 }
 
+/*!
+  \brief Build exact affine relation and projection oracles for box
+    transfers.
+  \param entry Original independently retained value or allocation record.
+  \param relation Independently expected ordering relation.
+  \param backward Whether to traverse the selected range in reverse.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001021
+  @verifies PPL-SPEC-001022
+  @verifies PPL-SPEC-001023
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001026
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 inline Product
 project(const Product& entry, const std::vector<Linear>& relation,
         bool backward) {
@@ -180,6 +259,19 @@ expressions(unsigned n) {
   return out;
 }
 
+/*!
+  \brief Build exact affine relation and projection oracles for box
+    transfers.
+  \param p Reference point, product or borrowed storage address.
+  @verifies PPL-SPEC-001021
+  @verifies PPL-SPEC-001022
+  @verifies PPL-SPEC-001023
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001025
+  @verifies PPL-SPEC-001026
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 inline void
 print(const Product& p) {
   std::cerr << (empty(p) ? "EMPTY " : "PRODUCT ");

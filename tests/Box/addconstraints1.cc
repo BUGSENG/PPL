@@ -343,6 +343,11 @@ admission_base(dimension_type dim, Degenerate_Element kind) {
   return actual;
 }
 
+/*!
+  \brief Closed rational box policy for exact constraint-admission controls.
+  @verifies PPL-SPEC-001016
+  @verifies PPL-SPEC-001044
+*/
 struct Admission_Closed_Rational_Policy
   : public Rational_Real_Open_Interval_Info_Policy {
   static constexpr bool store_open = false;

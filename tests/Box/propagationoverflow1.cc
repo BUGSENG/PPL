@@ -26,10 +26,31 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Compare overflow-sensitive box propagation with exact feasible
+    points.
+  @verifies PPL-SPEC-001020
+*/
 const Variable A(0);
+/*!
+  \brief Compare overflow-sensitive box propagation with exact feasible
+    points.
+  @verifies PPL-SPEC-001020
+*/
 const Variable B(1);
+/*!
+  \brief Compare overflow-sensitive box propagation with exact feasible
+    points.
+  @verifies PPL-SPEC-001020
+*/
 const Variable C(2);
 
+/*!
+  \brief Compare overflow-sensitive box propagation with exact feasible
+    points.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001020
+*/
 Coefficient
 wide_coefficient() {
   Coefficient value(1);
@@ -37,10 +58,18 @@ wide_coefficient() {
   return value;
 }
 
-// The independent oracle is the exact rational halfspace intersection.  No
-// best-box promise is imposed: every feasible point must survive, and a
-// refinement must not enlarge its finite input box.  Each case also requires
-// a nonempty exact intersection, avoiding a vacuous containment oracle.
+/*!
+  \brief The independent oracle is the exact rational halfspace intersection.
+    No best-box promise is imposed: every feasible point must survive, and a
+    refinement must not enlarge its finite input box.  Each case also
+    requires a nonempty exact intersection, avoiding a vacuous containment
+    oracle.
+  \param constraint Constraint supplied to the independent model or
+    operation.
+  \param shape Geometric receiver or independently expected shape.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001020
+*/
 bool
 sound_refinement(const Constraint& constraint, unsigned shape = 0) {
   Rational_Box input(3);
@@ -76,62 +105,134 @@ sound_refinement(const Constraint& constraint, unsigned shape = 0) {
   return sound && reductive;
 }
 
+/*!
+  \brief Compare overflow-sensitive box propagation with exact feasible
+    points.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001020
+*/
 bool
 huge_positive_pivot_lower_bound_is_sound() {
   return sound_refinement(wide_coefficient() * A + B + C >= 1);
 }
 
+/*!
+  \brief Compare overflow-sensitive box propagation with exact feasible
+    points.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001020
+*/
 bool
 huge_negative_pivot_upper_bound_is_sound() {
   return sound_refinement(-wide_coefficient() * A + B + C >= 1);
 }
 
+/*!
+  \brief Compare overflow-sensitive box propagation with exact feasible
+    points.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001020
+*/
 bool
 huge_positive_pivot_strict_lower_bound_is_sound() {
   return sound_refinement(wide_coefficient() * A + B + C > 1);
 }
 
+/*!
+  \brief Compare overflow-sensitive box propagation with exact feasible
+    points.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001020
+*/
 bool
 huge_negative_pivot_strict_upper_bound_is_sound() {
   return sound_refinement(-wide_coefficient() * A + B + C > 1);
 }
 
+/*!
+  \brief Compare overflow-sensitive box propagation with exact feasible
+    points.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001020
+*/
 bool
 huge_positive_donor_lower_contribution_is_sound() {
   return sound_refinement(A + wide_coefficient() * B + C >= 1);
 }
 
+/*!
+  \brief Compare overflow-sensitive box propagation with exact feasible
+    points.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001020
+*/
 bool
 huge_negative_donor_upper_contribution_is_sound() {
   return sound_refinement(A - wide_coefficient() * B + C >= 1);
 }
 
+/*!
+  \brief Compare overflow-sensitive box propagation with exact feasible
+    points.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001020
+*/
 bool
 huge_positive_donor_upper_contribution_is_sound() {
   return sound_refinement(A + wide_coefficient() * B + C <= 1);
 }
 
+/*!
+  \brief Compare overflow-sensitive box propagation with exact feasible
+    points.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001020
+*/
 bool
 huge_negative_donor_lower_contribution_is_sound() {
   return sound_refinement(A - wide_coefficient() * B + C <= 1);
 }
 
+/*!
+  \brief Compare overflow-sensitive box propagation with exact feasible
+    points.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001020
+*/
 bool
 opposing_huge_coefficients_preserve_the_exact_feasible_set() {
   const Coefficient wide(wide_coefficient());
   return sound_refinement(wide * A - wide * B + C >= 1);
 }
 
+/*!
+  \brief Compare overflow-sensitive box propagation with exact feasible
+    points.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001020
+*/
 bool
 huge_coefficient_on_a_fixed_zero_donor_preserves_feasible_points() {
   return sound_refinement(A + wide_coefficient() * B + C >= 1, 1);
 }
 
+/*!
+  \brief Compare overflow-sensitive box propagation with exact feasible
+    points.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001020
+*/
 bool
 negative_huge_coefficient_on_zero_preserves_feasible_points() {
   return sound_refinement(A - wide_coefficient() * B + C <= 1, 1);
 }
 
+/*!
+  \brief Compare overflow-sensitive box propagation with exact feasible
+    points.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001020
+*/
 bool
 opposite_one_sided_donor_bounds_remain_sound_after_overflow() {
   return sound_refinement(A - wide_coefficient() * B + C >= -1, 2);

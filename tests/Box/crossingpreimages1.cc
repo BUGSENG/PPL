@@ -24,9 +24,19 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
-// Endpoints and the literal box hull are dyadic in every case.  A separate
-// exact relation in (old A, frame B, output C) certifies that hull: the
-// oracle never calls any Box preimage implementation.
+/*!
+  \brief Endpoints and the literal box hull are dyadic in every case.  A
+    separate exact relation in (old A, frame B, output C) certifies that
+    hull: the oracle never calls any Box preimage implementation.
+  \param last Last position or endpoint in the reference case.
+  \param lower Lower endpoint of the reference interval.
+  \param upper Upper endpoint of the reference interval.
+  \param denominator Source divisor in the independent quotient comparison.
+  \param post_bounds Exact expected endpoint constraints after the operation.
+  \param literal_bounds Exact literal endpoint constraints.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001028
+*/
 bool
 check_preimage(bool last, const Linear_Expression& lower,
                const Linear_Expression& upper, int denominator,
@@ -66,6 +76,12 @@ check_preimage(bool last, const Linear_Expression& lower,
   return actual.OK() && Rational_Box(actual) == literal;
 }
 
+/*!
+  \brief Compare bounded affine box preimages with exact existential
+    geometry.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001028
+*/
 bool
 increasing_endpoints_bound_both_sides() {
   const Variable A(0);
@@ -78,6 +94,12 @@ increasing_endpoints_bound_both_sides() {
   return check_preimage(false, A, 2 * A, 1, post, expected);
 }
 
+/*!
+  \brief Compare bounded affine box preimages with exact existential
+    geometry.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001028
+*/
 bool
 decreasing_endpoints_reverse_both_sides() {
   const Variable A(1);
@@ -90,6 +112,12 @@ decreasing_endpoints_reverse_both_sides() {
   return check_preimage(true, -A, -2 * A, 1, post, expected);
 }
 
+/*!
+  \brief Compare bounded affine box preimages with exact existential
+    geometry.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001028
+*/
 bool
 crossing_dyadic_endpoints_have_a_literal_hull() {
   const Variable A(0);
@@ -102,6 +130,12 @@ crossing_dyadic_endpoints_have_a_literal_hull() {
   return check_preimage(false, 2 * A - 1, 4 * A + 1, 1, post, expected);
 }
 
+/*!
+  \brief Compare bounded affine box preimages with exact existential
+    geometry.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001028
+*/
 bool
 shared_frame_coordinate_preserves_existential_residue() {
   const Variable A(1), B(0);
@@ -115,6 +149,12 @@ shared_frame_coordinate_preserves_existential_residue() {
   return check_preimage(true, A + B, 2 * A + B, 1, post, expected);
 }
 
+/*!
+  \brief Compare bounded affine box preimages with exact existential
+    geometry.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001028
+*/
 bool
 negative_denominator_preserves_increasing_endpoints() {
   const Variable A(1);
@@ -126,6 +166,12 @@ negative_denominator_preserves_increasing_endpoints() {
   return check_preimage(true, -2 * A, -4 * A, -2, post, expected);
 }
 
+/*!
+  \brief Compare bounded affine box preimages with exact existential
+    geometry.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001028
+*/
 bool
 negative_denominator_preserves_dyadic_crossing() {
   const Variable A(0);
@@ -137,6 +183,12 @@ negative_denominator_preserves_dyadic_crossing() {
   return check_preimage(false, -4 * A + 2, -8 * A - 2, -2, post, expected);
 }
 
+/*!
+  \brief Compare bounded affine box preimages with exact existential
+    geometry.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001028
+*/
 bool
 finite_lower_endpoint_certifies_disjoint_upper_halfspaces() {
   const Variable A(0), B(1);

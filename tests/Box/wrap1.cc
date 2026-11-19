@@ -538,6 +538,11 @@ bool wrapping_no_variables_obeys_constant_guards() {
   return true;
 }
 
+/*!
+  \brief Check generic box wrapping preserves its supplied guard constraints.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001043
+*/
 bool
 generic_box_fallback_preserves_the_guard_after_queued_bounds() {
   const Variable A(0), B(1);

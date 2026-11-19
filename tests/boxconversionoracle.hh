@@ -28,11 +28,34 @@ namespace Box_Conversion_Oracle {
 
 using namespace Box_Refinement_Oracle;
 
+/*!
+  \brief Compute independent exact coordinate hulls for box conversion
+    controls.
+  \param n Independent integer input or reference-case size.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001046
+  @verifies PPL-SPEC-001047
+  @verifies PPL-SPEC-001048
+  @verifies PPL-SPEC-001049
+  @verifies PPL-SPEC-001050
+*/
 inline Product
 universe(unsigned n) {
   return {std::vector<Axis>(n), false};
 }
 
+/*!
+  \brief Compute independent exact coordinate hulls for box conversion
+    controls.
+  \param n Independent integer input or reference-case size.
+  \param rows Literal rows defining the independent matrix or system.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001046
+  @verifies PPL-SPEC-001047
+  @verifies PPL-SPEC-001048
+  @verifies PPL-SPEC-001049
+  @verifies PPL-SPEC-001050
+*/
 inline Constraint_System
 constraints(unsigned n, const std::vector<Linear>& rows) {
   Constraint_System result;
@@ -43,11 +66,34 @@ constraints(unsigned n, const std::vector<Linear>& rows) {
   return result;
 }
 
+/*!
+  \brief Compute independent exact coordinate hulls for box conversion
+    controls.
+  \param n Independent integer input or reference-case size.
+  \param rows Literal rows defining the independent matrix or system.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001046
+  @verifies PPL-SPEC-001047
+  @verifies PPL-SPEC-001048
+  @verifies PPL-SPEC-001049
+  @verifies PPL-SPEC-001050
+*/
 inline Product
 projection(unsigned n, const std::vector<Linear>& rows) {
   return exact_hull(universe(n), rows);
 }
 
+/*!
+  \brief Compute independent exact coordinate hulls for box conversion
+    controls.
+  \param p Reference point, product or borrowed storage address.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001046
+  @verifies PPL-SPEC-001047
+  @verifies PPL-SPEC-001048
+  @verifies PPL-SPEC-001049
+  @verifies PPL-SPEC-001050
+*/
 inline Product
 closed(Product p) {
   for (Axis& a : p.axes) {
@@ -57,18 +103,55 @@ closed(Product p) {
   return p;
 }
 
+/*!
+  \brief Compute independent exact coordinate hulls for box conversion
+    controls.
+  \tparam I Interval or geometric-domain type selected for the reference
+    comparison.
+  \param value Input value inspected or supplied by this control.
+  \param expected Independent expected value or diagnostic result.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001046
+  @verifies PPL-SPEC-001047
+  @verifies PPL-SPEC-001048
+  @verifies PPL-SPEC-001049
+  @verifies PPL-SPEC-001050
+*/
 template <typename I>
 bool
 matches(const Box<I>& value, const Product& expected) {
   return value.OK() && same(observe(value), expected);
 }
 
+/*!
+  \brief Compute independent exact coordinate hulls for box conversion
+    controls.
+  \tparam I Interval or geometric-domain type selected for the reference
+    comparison.
+  \param value Input value inspected or supplied by this control.
+  \param expected Independent expected value or diagnostic result.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001046
+  @verifies PPL-SPEC-001047
+  @verifies PPL-SPEC-001048
+  @verifies PPL-SPEC-001049
+  @verifies PPL-SPEC-001050
+*/
 template <typename I>
 bool
 encloses(const Box<I>& value, const Product& expected) {
   return value.OK() && subset(expected, observe(value));
 }
 
+/*!
+  \brief Compute independent exact coordinate hulls for box conversion
+    controls.
+  @verifies PPL-SPEC-001046
+  @verifies PPL-SPEC-001047
+  @verifies PPL-SPEC-001048
+  @verifies PPL-SPEC-001049
+  @verifies PPL-SPEC-001050
+*/
 enum Kind {
   POINT,
   CLOSURE,
@@ -76,17 +159,49 @@ enum Kind {
   LINE
 };
 
+/*!
+  \brief Compute independent exact coordinate hulls for box conversion
+    controls.
+  @verifies PPL-SPEC-001046
+  @verifies PPL-SPEC-001047
+  @verifies PPL-SPEC-001048
+  @verifies PPL-SPEC-001049
+  @verifies PPL-SPEC-001050
+*/
 struct Vector {
   Kind kind;
   std::vector<int> coordinates;
   unsigned denominator = 1;
 };
 
+/*!
+  \brief Compute independent exact coordinate hulls for box conversion
+    controls.
+  \param v Literal coefficient vector or reference value.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001046
+  @verifies PPL-SPEC-001047
+  @verifies PPL-SPEC-001048
+  @verifies PPL-SPEC-001049
+  @verifies PPL-SPEC-001050
+*/
 inline Linear_Expression
 vector_expression(const Vector& v) {
   return expression({v.coordinates, 0, 0});
 }
 
+/*!
+  \brief Compute independent exact coordinate hulls for box conversion
+    controls.
+  \param n Independent integer input or reference-case size.
+  \param vectors Collection of exact reference coefficient vectors.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001046
+  @verifies PPL-SPEC-001047
+  @verifies PPL-SPEC-001048
+  @verifies PPL-SPEC-001049
+  @verifies PPL-SPEC-001050
+*/
 inline Generator_System
 generators(unsigned n, const std::vector<Vector>& vectors) {
   Generator_System result;
@@ -101,7 +216,18 @@ generators(unsigned n, const std::vector<Vector>& vectors) {
   return result;
 }
 
-// Coordinate extrema of finite convex combinations, then direction extension.
+/*!
+  \brief Coordinate extrema of finite convex combinations, then direction
+    extension.
+  \param n Independent integer input or reference-case size.
+  \param vectors Collection of exact reference coefficient vectors.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001046
+  @verifies PPL-SPEC-001047
+  @verifies PPL-SPEC-001048
+  @verifies PPL-SPEC-001049
+  @verifies PPL-SPEC-001050
+*/
 inline Product
 generator_hull(unsigned n, const std::vector<Vector>& vectors) {
   Product result = universe(n);
@@ -150,6 +276,18 @@ generator_hull(unsigned n, const std::vector<Vector>& vectors) {
   return result;
 }
 
+/*!
+  \brief Compute independent exact coordinate hulls for box conversion
+    controls.
+  \param n Independent integer input or reference-case size.
+  \param vectors Collection of exact reference coefficient vectors.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001046
+  @verifies PPL-SPEC-001047
+  @verifies PPL-SPEC-001048
+  @verifies PPL-SPEC-001049
+  @verifies PPL-SPEC-001050
+*/
 inline Grid
 grid(unsigned n, const std::vector<Vector>& vectors) {
   Grid_Generator_System result(n);
@@ -162,8 +300,19 @@ grid(unsigned n, const std::vector<Vector>& vectors) {
   return Grid(result);
 }
 
-// An affine lattice projection is fixed iff every base-point difference and
-// every real/integer direction has zero component in that coordinate.
+/*!
+  \brief An affine lattice projection is fixed iff every base-point
+    difference and every real/integer direction has zero component in that
+    coordinate.
+  \param n Independent integer input or reference-case size.
+  \param vectors Collection of exact reference coefficient vectors.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001046
+  @verifies PPL-SPEC-001047
+  @verifies PPL-SPEC-001048
+  @verifies PPL-SPEC-001049
+  @verifies PPL-SPEC-001050
+*/
 inline Product
 lattice_hull(unsigned n, const std::vector<Vector>& vectors) {
   Product result = universe(n);
@@ -191,6 +340,17 @@ lattice_hull(unsigned n, const std::vector<Vector>& vectors) {
   return result;
 }
 
+/*!
+  \brief Compute independent exact coordinate hulls for box conversion
+    controls.
+  \param n Independent integer input or reference-case size.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001046
+  @verifies PPL-SPEC-001047
+  @verifies PPL-SPEC-001048
+  @verifies PPL-SPEC-001049
+  @verifies PPL-SPEC-001050
+*/
 inline std::vector<std::vector<Linear>>
 unary_rows(unsigned n) {
   std::vector<std::vector<Linear>> result{{}};

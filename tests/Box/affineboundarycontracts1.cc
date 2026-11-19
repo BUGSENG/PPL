@@ -23,10 +23,35 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check exact box affine boundary images and preimages.
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 const Variable A(0);
+/*!
+  \brief Check exact box affine boundary images and preimages.
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 const Variable B(1);
+/*!
+  \brief Check exact box affine boundary images and preimages.
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 const Variable C(2);
 
+/*!
+  \brief Check exact box affine boundary images and preimages.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 Rational_Box
 strip() {
   Rational_Box result(3);
@@ -37,6 +62,13 @@ strip() {
   return result;
 }
 
+/*!
+  \brief Check exact box affine boundary images and preimages.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 Rational_Box
 unchanged_axes() {
   Rational_Box result(3);
@@ -45,6 +77,15 @@ unchanged_axes() {
   return result;
 }
 
+/*!
+  \brief Check exact box affine boundary images and preimages.
+  \param actual Observed value to compare with the independent expectation.
+  \param expected Independent expected value or diagnostic result.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 bool
 matches(const TBox& actual, const Rational_Box& expected) {
   const bool equal = actual.OK() && actual.space_dimension() == 3 &&
@@ -56,6 +97,11 @@ matches(const TBox& actual, const Rational_Box& expected) {
   return equal;
 }
 
+/*!
+  \brief Check exact box affine boundary images and preimages.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001024
+*/
 bool
 equality_preimage_translates_open_and_closed_endpoints() {
   TBox actual(strip());
@@ -66,6 +112,11 @@ equality_preimage_translates_open_and_closed_endpoints() {
   return matches(actual, expected);
 }
 
+/*!
+  \brief Check exact box affine boundary images and preimages.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001024
+*/
 bool
 equality_preimage_reverses_openness_with_negative_numerator() {
   TBox actual(strip());
@@ -76,6 +127,11 @@ equality_preimage_reverses_openness_with_negative_numerator() {
   return matches(actual, expected);
 }
 
+/*!
+  \brief Check exact box affine boundary images and preimages.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001024
+*/
 bool
 equality_preimage_reverses_openness_with_negative_denominator() {
   TBox actual(strip());
@@ -86,6 +142,11 @@ equality_preimage_reverses_openness_with_negative_denominator() {
   return matches(actual, expected);
 }
 
+/*!
+  \brief Check exact box affine boundary images and preimages.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001024
+*/
 bool
 equality_preimage_projects_a_different_coordinate_soundly() {
   TBox actual(3);
@@ -111,6 +172,11 @@ equality_preimage_projects_a_different_coordinate_soundly() {
          result.contains(exact) && frame.contains(result);
 }
 
+/*!
+  \brief Check exact box affine boundary images and preimages.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001024
+*/
 bool
 equality_preimage_of_an_attained_constant_forgets_old_coordinate() {
   TBox actual(strip());
@@ -118,6 +184,11 @@ equality_preimage_of_an_attained_constant_forgets_old_coordinate() {
   return matches(actual, unchanged_axes());
 }
 
+/*!
+  \brief Check exact box affine boundary images and preimages.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001024
+*/
 bool
 equality_preimage_rejects_a_constant_at_an_excluded_endpoint() {
   TBox actual(strip());
@@ -125,6 +196,11 @@ equality_preimage_rejects_a_constant_at_an_excluded_endpoint() {
   return matches(actual, Rational_Box(3, EMPTY));
 }
 
+/*!
+  \brief Check exact box affine boundary images and preimages.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001024
+*/
 bool
 equality_preimage_preserves_empty_sets() {
   TBox actual(3, EMPTY);
@@ -132,6 +208,11 @@ equality_preimage_preserves_empty_sets() {
   return matches(actual, Rational_Box(3, EMPTY));
 }
 
+/*!
+  \brief Check exact box affine boundary images and preimages.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001027
+*/
 bool
 bounded_image_preserves_empty_sets() {
   TBox actual(3, EMPTY);
@@ -139,6 +220,11 @@ bounded_image_preserves_empty_sets() {
   return matches(actual, Rational_Box(3, EMPTY));
 }
 
+/*!
+  \brief Check exact box affine boundary images and preimages.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001028
+*/
 bool
 bounded_preimage_preserves_empty_sets() {
   TBox actual(3, EMPTY);
@@ -146,6 +232,15 @@ bounded_preimage_preserves_empty_sets() {
   return matches(actual, Rational_Box(3, EMPTY));
 }
 
+/*!
+  \brief Check exact box affine boundary images and preimages.
+  \param lower Lower endpoint of the reference interval.
+  \param upper Upper endpoint of the reference interval.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001024
+  @verifies PPL-SPEC-001027
+  @verifies PPL-SPEC-001028
+*/
 Rational_Box
 closed_window(int lower, int upper) {
   Rational_Box result(unchanged_axes());
@@ -154,6 +249,11 @@ closed_window(int lower, int upper) {
   return result;
 }
 
+/*!
+  \brief Check exact box affine boundary images and preimages.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001027
+*/
 bool
 bounded_image_adds_a_closed_error_window() {
   TBox actual(closed_window(0, 4));
@@ -161,6 +261,11 @@ bounded_image_adds_a_closed_error_window() {
   return matches(actual, closed_window(-1, 5));
 }
 
+/*!
+  \brief Check exact box affine boundary images and preimages.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001027
+*/
 bool
 bounded_image_reflects_a_negative_denominator_window() {
   TBox actual(closed_window(0, 4));
@@ -168,6 +273,11 @@ bounded_image_reflects_a_negative_denominator_window() {
   return matches(actual, closed_window(-3, 1));
 }
 
+/*!
+  \brief Check exact box affine boundary images and preimages.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001028
+*/
 bool
 bounded_preimage_adds_a_closed_error_window() {
   TBox actual(closed_window(1, 3));
@@ -175,6 +285,11 @@ bounded_preimage_adds_a_closed_error_window() {
   return matches(actual, closed_window(0, 4));
 }
 
+/*!
+  \brief Check exact box affine boundary images and preimages.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001028
+*/
 bool
 bounded_preimage_preserves_open_extreme_witnesses() {
   Rational_Box source(unchanged_axes());
@@ -188,6 +303,11 @@ bounded_preimage_preserves_open_extreme_witnesses() {
   return matches(actual, expected);
 }
 
+/*!
+  \brief Check exact box affine boundary images and preimages.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001028
+*/
 bool
 bounded_preimage_reflects_a_negative_denominator_window() {
   TBox actual(closed_window(1, 3));
@@ -195,6 +315,11 @@ bounded_preimage_reflects_a_negative_denominator_window() {
   return matches(actual, closed_window(-8, 0));
 }
 
+/*!
+  \brief Check exact box affine boundary images and preimages.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001027
+*/
 bool
 bounded_image_of_an_inconsistent_window_is_empty() {
   TBox actual(closed_window(1, 3));
@@ -202,6 +327,11 @@ bounded_image_of_an_inconsistent_window_is_empty() {
   return matches(actual, Rational_Box(3, EMPTY));
 }
 
+/*!
+  \brief Check exact box affine boundary images and preimages.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001028
+*/
 bool
 bounded_preimage_of_an_inconsistent_window_is_empty() {
   TBox actual(closed_window(1, 3));

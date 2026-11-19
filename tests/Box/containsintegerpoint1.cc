@@ -330,6 +330,15 @@ bool integer_fiber_sandwich(const Integer_Fiber_Model& model,
     && original.contains(actual) && actual.contains(fiber_hull);
 }
 
+/*!
+  \brief Check selected box integer refinements against exact fiber sets.
+  \param model Independent literal value or geometric model.
+  \param selected Selected coordinate, entry or scenario.
+  \param all Whether to select every coordinate in the reference model.
+  \param complexity Complexity bound passed to the domain conversion.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001040
+*/
 bool check_integer_fiber_drop(const Integer_Fiber_Model& model,
                               unsigned selected, bool all,
                               Complexity_Class complexity) {
@@ -380,12 +389,22 @@ bool selected_axes_preserve_open_unselected_intervals_without_integer_points() {
     && !actual.contains_integer_point() && !actual.is_discrete();
 }
 
+/*!
+  \brief Check selected box integer refinements against exact fiber sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001040
+*/
 bool integer_refinement_preserves_all_integer_half_line_fibers() {
   const Integer_Fiber_Model model{{{1, 0, FIBER_UPPER_UNBOUNDED}, {0, 2, FIBER_LOWER_OPEN | FIBER_UPPER_OPEN}, {0, 0, FIBER_LOWER_UNBOUNDED | FIBER_UPPER_UNBOUNDED}}};
   return check_integer_fiber_drop(model, 1, false, ANY_COMPLEXITY)
     && check_integer_fiber_drop(model, 5, false, POLYNOMIAL_COMPLEXITY);
 }
 
+/*!
+  \brief Check selected box integer refinements against exact fiber sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001040
+*/
 bool integer_refinement_preserves_all_integer_negative_ray_fibers() {
   const Integer_Fiber_Model model{{{0, -1, FIBER_LOWER_UNBOUNDED | FIBER_UPPER_OPEN}, {-7, 3, FIBER_LOWER_OPEN}, {0, 0, FIBER_LOWER_UNBOUNDED | FIBER_UPPER_UNBOUNDED}}};
   return check_integer_fiber_drop(model, 1, false, SIMPLEX_COMPLEXITY)
@@ -431,6 +450,11 @@ bool refined_integer_fibers_outlive_replaced_donors_and_siblings() {
   return integer_fiber_sandwich(model, owned, 5) && owned.contains_integer_point();
 }
 
+/*!
+  \brief Check selected box integer refinements against exact fiber sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001040
+*/
 bool refined_integer_fibers_transfer_by_swap_without_owner_aliases() {
   const Integer_Fiber_Model model{{{-5, 7, 0}, {-3, 5, FIBER_UPPER_OPEN}, {1, 9, 0}}};
   const Variable A(0), B(1);

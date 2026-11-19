@@ -23,6 +23,12 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check geometric powerset coverage across adjacent interval
+    disjuncts.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001403
+*/
 bool
 adjacent_intervals_cover_crossing_interval() {
   Variable x(0);

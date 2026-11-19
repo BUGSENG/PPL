@@ -218,6 +218,16 @@ empty(const Product& p) {
          });
 }
 
+/*!
+  \brief Evaluate membership in the independent literal box model.
+  \param p Reference point, product or borrowed storage address.
+  \param x First source entry value in the independent comparison.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000976
+  @verifies PPL-SPEC-000977
+  @verifies PPL-SPEC-000979
+  @verifies PPL-SPEC-000980
+*/
 inline bool
 member(const Product& p, const std::vector<mpq_class>& x) {
   if (empty(p)) {
@@ -401,11 +411,22 @@ matches(const Box<I>& b, const Product& p) {
   return b.OK() && same(observe(b), p);
 }
 
+/*!
+  \brief Check exact box unions using independent coordinate-cell partitions.
+  @verifies PPL-SPEC-000978
+*/
 struct Cell {
   Axis region;
   mpq_class witness;
 };
 
+/*!
+  \brief Check exact box unions using independent coordinate-cell partitions.
+  \param models Independent collection of reference geometries.
+  \param coordinate Coordinate selected in the independent model.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000978
+*/
 inline std::vector<Cell>
 cells(const std::vector<Product>& models, std::size_t coordinate) {
   std::vector<mpq_class> limits;
@@ -444,8 +465,16 @@ cells(const std::vector<Product>& models, std::size_t coordinate) {
   return r;
 }
 
-// Endpoint points and intervening open cells partition the whole real space.
-// Membership in every input product is constant on each Cartesian cell.
+/*!
+  \brief Endpoint points and intervening open cells partition the whole real
+    space. Membership in every input product is constant on each Cartesian
+    cell.
+  \param models Independent collection of reference geometries.
+  \param visitor Callback observing the selected coefficient or support
+    entries.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000978
+*/
 inline bool
 visit_cells(const std::vector<Product>& models,
             const std::function<bool(const std::vector<mpq_class>&,
@@ -473,6 +502,14 @@ visit_cells(const std::vector<Product>& models,
   return visit(0);
 }
 
+/*!
+  \brief Check exact box unions using independent coordinate-cell partitions.
+  \param a First exact input of the independent arithmetic model.
+  \param b Second exact input of the independent arithmetic model.
+  \param joined Independently expected Cartesian union hull.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000978
+*/
 inline bool
 exact_union(const Product& a, const Product& b, const Product& joined) {
   return visit_cells({a, b, joined}, [&](const auto& point, const auto&) {
@@ -480,6 +517,14 @@ exact_union(const Product& a, const Product& b, const Product& joined) {
   });
 }
 
+/*!
+  \brief Compute an independent exact box difference hull.
+  \param a First exact input of the independent arithmetic model.
+  \param b Second exact input of the independent arithmetic model.
+  \param close_finite Whether the finite reference endpoint is included.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000979
+*/
 inline Product
 difference_hull(const Product& a, const Product& b,
                 bool close_finite = false) {
@@ -510,6 +555,14 @@ difference_hull(const Product& a, const Product& b,
   return out;
 }
 
+/*!
+  \brief Check independent box context meet-preservation obligations.
+  \param before Entry state retained for the independent comparison.
+  \param context Independent context used to compare preserved intersections.
+  \param after Observed state after the controlled operation.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000980
+*/
 inline bool
 context_obligations(const Product& before, const Product& context,
                     const Product& after) {

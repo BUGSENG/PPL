@@ -23,6 +23,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check copied boxes preserve dimensions and empty/universe meaning.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000953
+*/
 bool
 copy_zero_dimensional_empty_box() {
   TBox src(0, EMPTY);
@@ -36,6 +41,11 @@ copy_zero_dimensional_empty_box() {
   return ok;
 }
 
+/*!
+  \brief Check copied boxes preserve dimensions and empty/universe meaning.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000953
+*/
 bool
 copy_zero_dimensional_universe() {
   TBox src(0, UNIVERSE);
@@ -49,6 +59,11 @@ copy_zero_dimensional_universe() {
   return ok;
 }
 
+/*!
+  \brief Check copied boxes preserve dimensions and empty/universe meaning.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000953
+*/
 bool
 copy_high_dimensional_empty_box() {
   TBox src(24, EMPTY);
@@ -62,6 +77,11 @@ copy_high_dimensional_empty_box() {
   return ok;
 }
 
+/*!
+  \brief Check copied boxes preserve dimensions and empty/universe meaning.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000953
+*/
 bool
 copy_high_dimensional_universe() {
   TBox src(24, UNIVERSE);
@@ -75,6 +95,11 @@ copy_high_dimensional_universe() {
   return ok;
 }
 
+/*!
+  \brief Check upward box profile conversion against exact rational inputs.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000954
+*/
 bool
 convert_rational_pi_iteration_singletons() {
   const int DIM = 10;
@@ -149,8 +174,12 @@ convert_rational_pi_iteration_singletons() {
 }
 
 
-// Different interval policies must rebuild status, including an empty
-// component whose emptiness has not yet been queried on the source box.
+/*!
+  \brief Different interval policies must rebuild status, including an empty
+    component whose emptiness has not yet been queried on the source box.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000954
+*/
 bool
 cross_policy_conversion_rebuilds_empty_and_open_status() {
   const Variable A(0);
