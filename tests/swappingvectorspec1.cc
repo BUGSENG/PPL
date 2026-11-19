@@ -1211,6 +1211,24 @@ resize_construction_frontiers_preserve_sequence() {
 
 } // namespace
 
+/*!
+  \brief Run the swappingvectorspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000581
+  @verifies PPL-SPEC-000582
+  @verifies PPL-SPEC-000583
+  @verifies PPL-SPEC-000584
+  @verifies PPL-SPEC-000585
+  @verifies PPL-SPEC-000586
+  @verifies PPL-SPEC-000587
+  @verifies PPL-SPEC-000588
+  @verifies PPL-SPEC-000589
+  @verifies PPL-SPEC-000590
+  @verifies PPL-SPEC-000591
+  @verifies PPL-SPEC-000592
+*/
 int
 main() {
   struct Case {

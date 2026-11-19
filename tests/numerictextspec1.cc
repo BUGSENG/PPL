@@ -1216,6 +1216,15 @@ checked_stream_policy() {
          Output_Only_Policy::results == std::vector<Result>{V_EQ};
 }
 
+/*!
+  \brief Run the numerictextspec1 contract controls and report their outcome.
+  @verifies PPL-SPEC-000525
+  @verifies PPL-SPEC-000526
+  @verifies PPL-SPEC-000527
+  @verifies PPL-SPEC-000528
+  @verifies PPL-SPEC-000529
+  @verifies PPL-SPEC-000530
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -1223,6 +1232,17 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the numerictextspec1 contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000525
+  @verifies PPL-SPEC-000526
+  @verifies PPL-SPEC-000527
+  @verifies PPL-SPEC-000528
+  @verifies PPL-SPEC-000529
+  @verifies PPL-SPEC-000530
+*/
 int
 main() {
   std::fenv_t saved;

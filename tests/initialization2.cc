@@ -177,6 +177,13 @@ automatic_lifetime_with_direct_worker_guard() {
 
 } // namespace
 
+/*!
+  \brief Run the initialization2 contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+*/
 int
 main() {
   try {

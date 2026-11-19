@@ -347,6 +347,13 @@ strict_delegated_unbounded_square_roots() {
   return true;
 }
 
+/*!
+  \brief Run the unboundedintegerfunctionspec1 contract controls and report
+    their outcome.
+  @verifies PPL-SPEC-000517
+  @verifies PPL-SPEC-000518
+  @verifies PPL-SPEC-000519
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -354,6 +361,15 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the unboundedintegerfunctionspec1 contract controls and report
+    their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000517
+  @verifies PPL-SPEC-000518
+  @verifies PPL-SPEC-000519
+*/
 int
 main() {
   std::fenv_t saved;

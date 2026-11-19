@@ -391,6 +391,13 @@ ppl_set_GMP_memory_allocation_functions() {
   mp_set_memory_functions(cxx_malloc, cxx_realloc, cxx_free);
 }
 
+/*!
+  \brief Run the memory2 contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000294
+  @verifies PPL-SPEC-001320
+*/
 int
 main() TRY {
   // Exit callbacks run in reverse registration order.  Disable diagnostics

@@ -187,6 +187,13 @@ stale_high_limbs_and_recycled_donors() {
 }
 } // namespace
 
+/*!
+  \brief Run the bitrowunioncount1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000445
+*/
 int
 main() {
   if (!entry_unions_and_all_alias_positions()) {

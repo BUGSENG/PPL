@@ -639,6 +639,14 @@ requested_integer_controls_endpoint_classification() {
          std::fegetround() == FE_UPWARD;
 }
 
+/*!
+  \brief Run the floatingtointegerspec1 contract controls and report their
+    outcome.
+  @verifies PPL-SPEC-000241
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000243
+  @verifies PPL-SPEC-000244
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -646,6 +654,16 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the floatingtointegerspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000241
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000243
+  @verifies PPL-SPEC-000244
+*/
 int
 main() {
 #if !PPL_SUPPORTED_FLOAT && !PPL_SUPPORTED_DOUBLE &&                         \

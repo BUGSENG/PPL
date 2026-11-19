@@ -482,6 +482,22 @@ finalization_failures_invoke_terminate() {
 }
 } // namespace
 
+/*!
+  \brief Run the watchdoglifecyclespec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000876
+  @verifies PPL-SPEC-000877
+  @verifies PPL-SPEC-000879
+  @verifies PPL-SPEC-000881
+  @verifies PPL-SPEC-000882
+  @verifies PPL-SPEC-000883
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000888
+  @verifies PPL-SPEC-000889
+  @verifies PPL-SPEC-000890
+*/
 int
 main() {
   struct Test {

@@ -113,6 +113,16 @@ unavailable_watchdogs_reject_without_notification() {
 }
 } // namespace
 
+/*!
+  \brief Run the watchdogunavailablespec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000871
+  @verifies PPL-SPEC-000872
+  @verifies PPL-SPEC-000873
+  @verifies PPL-SPEC-000874
+*/
 int
 main() {
   const bool result = unavailable_watchdogs_reject_without_notification();

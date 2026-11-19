@@ -1198,6 +1198,18 @@ native_narrowing_retains_infinite_result_class() {
 
 #endif
 
+/*!
+  \brief Run the nativefloatingconversionspec1 contract controls and report
+    their outcome.
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -1205,6 +1217,20 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the nativefloatingconversionspec1 contract controls and report
+    their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+  @verifies PPL-SPEC-000343
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 int
 main() {
 #if !PPL_SUPPORTED_FLOAT && !PPL_SUPPORTED_DOUBLE &&                         \

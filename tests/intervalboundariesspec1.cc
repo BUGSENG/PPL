@@ -666,6 +666,17 @@ floating_representations_and_environment() {
 }
 } // namespace
 
+/*!
+  \brief Run the intervalboundariesspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-001077
+  @verifies PPL-SPEC-001078
+  @verifies PPL-SPEC-001079
+  @verifies PPL-SPEC-001080
+  @verifies PPL-SPEC-001081
+*/
 int
 main() {
   const bool outcomes[] = {

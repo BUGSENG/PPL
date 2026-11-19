@@ -385,6 +385,13 @@ borrowed_integral_aliases() {
 }
 } // namespace
 
+/*!
+  \brief Run the scalarcomponentsspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000919
+*/
 int
 main() {
   std::fenv_t original;

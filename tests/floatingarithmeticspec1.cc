@@ -944,6 +944,14 @@ strict_no_rounding_native_binary_results() {
 
 #endif
 
+/*!
+  \brief Run the floatingarithmeticspec1 contract controls and report their
+    outcome.
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -951,6 +959,16 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the floatingarithmeticspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 int
 main() {
 #if !PPL_SUPPORTED_FLOAT && !PPL_SUPPORTED_DOUBLE &&                         \

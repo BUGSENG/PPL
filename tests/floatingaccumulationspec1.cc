@@ -1097,6 +1097,13 @@ configured_accumulation_relations_at_upward_entry() {
 
 #endif
 
+/*!
+  \brief Run the floatingaccumulationspec1 contract controls and report their
+    outcome.
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -1104,6 +1111,15 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the floatingaccumulationspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 int
 main() {
 #if !PPL_SUPPORTED_FLOAT && !PPL_SUPPORTED_DOUBLE &&                         \

@@ -656,6 +656,12 @@ finite_range_results() {
 
 #endif
 
+/*!
+  \brief Run the floatingdyadicspec1 contract controls and report their
+    outcome.
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-000505
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -663,6 +669,14 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the floatingdyadicspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-000505
+*/
 int
 main() {
 #if !PPL_SUPPORTED_FLOAT && !PPL_SUPPORTED_DOUBLE &&                         \

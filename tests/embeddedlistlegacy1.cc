@@ -190,6 +190,18 @@ embedded_postfix_traversal_preserves_old_positions_and_ownership() {
 
 } // namespace
 
+/*!
+  \brief Run the embeddedlistlegacy1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000637
+  @verifies PPL-SPEC-000640
+  @verifies PPL-SPEC-000646
+  @verifies PPL-SPEC-000647
+  @verifies PPL-SPEC-000648
+  @verifies PPL-SPEC-000649
+*/
 int
 main() {
   struct Test {

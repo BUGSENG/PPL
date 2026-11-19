@@ -266,6 +266,18 @@ pending_active_and_free_destruction() {
          Counted_Threshold::destroyed == 6 && called == 0 && !expired;
 }
 
+/*!
+  \brief Run the pendinglist1 contract controls and report their outcome.
+  @verifies PPL-SPEC-000801
+  @verifies PPL-SPEC-000806
+  @verifies PPL-SPEC-000807
+  @verifies PPL-SPEC-000808
+  @verifies PPL-SPEC-000809
+  @verifies PPL-SPEC-000810
+  @verifies PPL-SPEC-000811
+  @verifies PPL-SPEC-000812
+  @verifies PPL-SPEC-000813
+*/
 struct Test {
   const char* name;
   bool (*run)();
@@ -273,6 +285,20 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the pendinglist1 contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000801
+  @verifies PPL-SPEC-000806
+  @verifies PPL-SPEC-000807
+  @verifies PPL-SPEC-000808
+  @verifies PPL-SPEC-000809
+  @verifies PPL-SPEC-000810
+  @verifies PPL-SPEC-000811
+  @verifies PPL-SPEC-000812
+  @verifies PPL-SPEC-000813
+*/
 int
 main() {
   const Test tests[] = {

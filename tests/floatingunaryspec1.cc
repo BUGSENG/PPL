@@ -592,6 +592,14 @@ finite_ordering() {
 
 #endif
 
+/*!
+  \brief Run the floatingunaryspec1 contract controls and report their
+    outcome.
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-000326
+  @verifies PPL-SPEC-000327
+  @verifies PPL-SPEC-000328
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -599,6 +607,16 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the floatingunaryspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-000326
+  @verifies PPL-SPEC-000327
+  @verifies PPL-SPEC-000328
+*/
 int
 main() {
 #if !PPL_SUPPORTED_FLOAT && !PPL_SUPPORTED_DOUBLE &&                         \

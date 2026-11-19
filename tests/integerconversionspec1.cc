@@ -665,6 +665,16 @@ strict_rational_truncation_preserves_definite_relations() {
          strict_rational_type<unsigned long long>();
 }
 
+/*!
+  \brief Run the integerconversionspec1 contract controls and report their
+    outcome.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000163
+  @verifies PPL-SPEC-000164
+  @verifies PPL-SPEC-000165
+  @verifies PPL-SPEC-000166
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -672,6 +682,18 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the integerconversionspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000163
+  @verifies PPL-SPEC-000164
+  @verifies PPL-SPEC-000165
+  @verifies PPL-SPEC-000166
+*/
 int
 main() {
   const Test tests[] = {

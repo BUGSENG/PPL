@@ -129,6 +129,22 @@ public_grid_values() {
 }
 } // namespace
 
+/*!
+  \brief Run the gridvaluespublic1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-001241
+  @verifies PPL-SPEC-001242
+  @verifies PPL-SPEC-001243
+  @verifies PPL-SPEC-001244
+  @verifies PPL-SPEC-001245
+  @verifies PPL-SPEC-001246
+  @verifies PPL-SPEC-001247
+  @verifies PPL-SPEC-001248
+  @verifies PPL-SPEC-001249
+  @verifies PPL-SPEC-001250
+*/
 int
 main() {
   Initialization initialization;

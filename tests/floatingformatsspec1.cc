@@ -111,6 +111,13 @@ all_format_pairs() {
 }
 } // namespace
 
+/*!
+  \brief Run the floatingformatsspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-001014
+*/
 int
 main() {
   return all_format_pairs() ? 0 : 1;

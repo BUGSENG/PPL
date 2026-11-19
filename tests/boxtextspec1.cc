@@ -1083,6 +1083,15 @@ contradictory_status_rejects_box_records() {
 
 } // namespace
 
+/*!
+  \brief Run the boxtextspec1 contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000969
+  @verifies PPL-SPEC-000970
+  @verifies PPL-SPEC-000971
+  @verifies PPL-SPEC-000972
+*/
 int
 main() {
   Formatter_Guard restore;

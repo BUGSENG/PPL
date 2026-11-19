@@ -179,6 +179,12 @@ permute_init(C_Polyhedron& base, C_Polyhedron& induct, C_Polyhedron& expect,
 
 } // namespace
 
+/*!
+  \brief Run the permute contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-001365
+*/
 int
 main() TRY {
   set_handlers();

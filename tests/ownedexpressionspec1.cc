@@ -2128,6 +2128,17 @@ struct Model {
 #endif
 } // namespace
 
+/*!
+  \brief Run the ownedexpressionspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-001007
+  @verifies PPL-SPEC-001008
+  @verifies PPL-SPEC-001009
+  @verifies PPL-SPEC-001010
+  @verifies PPL-SPEC-001015
+*/
 int
 main() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE

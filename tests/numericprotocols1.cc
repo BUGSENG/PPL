@@ -534,6 +534,18 @@ exception_dispatch() {
   return exception_category(V_EQ | V_OVERFLOW) == 1;
 }
 
+/*!
+  \brief Run the numericprotocols1 contract controls and report their
+    outcome.
+  @verifies PPL-SPEC-000121
+  @verifies PPL-SPEC-000122
+  @verifies PPL-SPEC-000123
+  @verifies PPL-SPEC-000124
+  @verifies PPL-SPEC-000125
+  @verifies PPL-SPEC-000126
+  @verifies PPL-SPEC-000127
+  @verifies PPL-SPEC-000128
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -541,6 +553,20 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the numericprotocols1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000121
+  @verifies PPL-SPEC-000122
+  @verifies PPL-SPEC-000123
+  @verifies PPL-SPEC-000124
+  @verifies PPL-SPEC-000125
+  @verifies PPL-SPEC-000126
+  @verifies PPL-SPEC-000127
+  @verifies PPL-SPEC-000128
+*/
 int
 main() {
   const Test tests[] = {

@@ -188,6 +188,20 @@ zero_and_shared_borrowed_scalars() {
 }
 } // namespace
 
+/*!
+  \brief Run the gridaffineborrow1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-001287
+  @verifies PPL-SPEC-001288
+  @verifies PPL-SPEC-001289
+  @verifies PPL-SPEC-001290
+  @verifies PPL-SPEC-001291
+  @verifies PPL-SPEC-001292
+  @verifies PPL-SPEC-001293
+  @verifies PPL-SPEC-001294
+*/
 int
 main() {
   for (unsigned op = 0; op < 10; ++op) {

@@ -240,6 +240,16 @@ owned_constructor_failure_frontiers(const char* executable) {
 }
 } // namespace
 
+/*!
+  \brief Run the constructorownership1 contract controls and report their
+    outcome.
+  \param argc Number of command-line arguments.
+  \param argv Command-line argument strings.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-001469
+  @verifies PPL-SPEC-001470
+*/
 int
 main(int argc, char** argv) {
 #if !defined(__unix__) && !defined(__APPLE__)

@@ -205,6 +205,12 @@ unnamed_floating_format_fails_the_invariant_check() {
   return !type.OK() && !copy.OK();
 }
 
+/*!
+  \brief Run the expressiontype1 contract controls and report their outcome.
+  @verifies PPL-SPEC-000981
+  @verifies PPL-SPEC-000982
+  @verifies PPL-SPEC-000983
+*/
 struct Test {
   const char* name;
   bool (*run)();
@@ -212,6 +218,14 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the expressiontype1 contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000981
+  @verifies PPL-SPEC-000982
+  @verifies PPL-SPEC-000983
+*/
 int
 main() {
   const std::array<Test, 7> tests = {

@@ -1229,6 +1229,45 @@ generalized_expressions() {
 }
 } // namespace
 
+/*!
+  \brief Run the gridoperationsspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-001281
+  @verifies PPL-SPEC-001282
+  @verifies PPL-SPEC-001283
+  @verifies PPL-SPEC-001284
+  @verifies PPL-SPEC-001285
+  @verifies PPL-SPEC-001286
+  @verifies PPL-SPEC-001287
+  @verifies PPL-SPEC-001288
+  @verifies PPL-SPEC-001289
+  @verifies PPL-SPEC-001290
+  @verifies PPL-SPEC-001291
+  @verifies PPL-SPEC-001292
+  @verifies PPL-SPEC-001293
+  @verifies PPL-SPEC-001294
+  @verifies PPL-SPEC-001295
+  @verifies PPL-SPEC-001296
+  @verifies PPL-SPEC-001297
+  @verifies PPL-SPEC-001298
+  @verifies PPL-SPEC-001299
+  @verifies PPL-SPEC-001300
+  @verifies PPL-SPEC-001301
+  @verifies PPL-SPEC-001302
+  @verifies PPL-SPEC-001303
+  @verifies PPL-SPEC-001304
+  @verifies PPL-SPEC-001305
+  @verifies PPL-SPEC-001306
+  @verifies PPL-SPEC-001307
+  @verifies PPL-SPEC-001308
+  @verifies PPL-SPEC-001309
+  @verifies PPL-SPEC-001312
+  @verifies PPL-SPEC-001313
+  @verifies PPL-SPEC-001314
+  @verifies PPL-SPEC-001315
+*/
 int
 main() {
 #ifdef PPL_GRID_OPERATIONS_MANUAL_INITIALIZATION

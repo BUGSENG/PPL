@@ -158,6 +158,13 @@ exact_native_operations_with_unknown_status() {
 
 } // namespace
 
+/*!
+  \brief Run the numericexactnessnostatus1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000127
+*/
 int
 main() {
   try {

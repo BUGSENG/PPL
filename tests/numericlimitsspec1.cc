@@ -673,6 +673,14 @@ typed_unbounded_factories() {
          typed_unbounded_factory_type<mpq_class>();
 }
 
+/*!
+  \brief Run the numericlimitsspec1 contract controls and report their
+    outcome.
+  @verifies PPL-SPEC-000577
+  @verifies PPL-SPEC-000578
+  @verifies PPL-SPEC-000579
+  @verifies PPL-SPEC-001709
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -680,6 +688,16 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the numericlimitsspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000577
+  @verifies PPL-SPEC-000578
+  @verifies PPL-SPEC-000579
+  @verifies PPL-SPEC-001709
+*/
 int
 main() {
   const Test tests[] = {

@@ -454,6 +454,19 @@ oracle_reference_associations_remain_distinct() {
 }
 } // namespace
 
+/*!
+  \brief Run the expressionprotocolsspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000981
+  @verifies PPL-SPEC-000982
+  @verifies PPL-SPEC-000983
+  @verifies PPL-SPEC-000984
+  @verifies PPL-SPEC-000985
+  @verifies PPL-SPEC-000986
+  @verifies PPL-SPEC-000987
+*/
 int
 main() {
   struct Test {

@@ -195,6 +195,14 @@ constraint_iterator_range_contract() {
 
 } // namespace
 
+/*!
+  \brief Run the iteratoradmission1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-001469
+  @verifies PPL-SPEC-001471
+*/
 int
 main() {
   const bool ok = iterator_constructor_admission_profiles()

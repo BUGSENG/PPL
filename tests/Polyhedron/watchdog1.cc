@@ -98,6 +98,15 @@ timed_compute_open_hypercube_generators(dimension_type dimension, int csecs) {
 
 #define INIT_TIME 20
 
+/*!
+  \brief Run the watchdog1 contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000870
+  @verifies PPL-SPEC-000871
+  @verifies PPL-SPEC-000872
+  @verifies PPL-SPEC-000874
+*/
 int
 main() TRY {
   set_handlers();

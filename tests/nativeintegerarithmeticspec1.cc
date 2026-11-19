@@ -976,6 +976,16 @@ strict_delegated_native_powers_and_roots() {
   });
 }
 
+/*!
+  \brief Run the nativeintegerarithmeticspec1 contract controls and report
+    their outcome.
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000832
+  @verifies PPL-SPEC-000833
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000838
+  @verifies PPL-SPEC-000840
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -983,6 +993,18 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the nativeintegerarithmeticspec1 contract controls and report
+    their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000832
+  @verifies PPL-SPEC-000833
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000838
+  @verifies PPL-SPEC-000840
+*/
 int
 main() {
   const Test tests[] = {

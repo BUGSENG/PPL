@@ -731,6 +731,24 @@ allocation_failure_and_memory_queries() {
 }
 } // namespace
 
+/*!
+  \brief Run the bitmatrixspec1 contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000461
+  @verifies PPL-SPEC-000462
+  @verifies PPL-SPEC-000463
+  @verifies PPL-SPEC-000464
+  @verifies PPL-SPEC-000465
+  @verifies PPL-SPEC-000466
+  @verifies PPL-SPEC-000467
+  @verifies PPL-SPEC-000468
+  @verifies PPL-SPEC-000469
+  @verifies PPL-SPEC-000470
+  @verifies PPL-SPEC-000471
+  @verifies PPL-SPEC-000472
+  @verifies PPL-SPEC-000473
+*/
 int
 main() {
   struct Case {

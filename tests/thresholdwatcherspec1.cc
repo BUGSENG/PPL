@@ -918,12 +918,46 @@ trait_specializations_keep_independent_queues() {
          !B::check_function;
 }
 
+/*!
+  \brief Run the thresholdwatcherspec1 contract controls and report their
+    outcome.
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000852
+  @verifies PPL-SPEC-000853
+  @verifies PPL-SPEC-000854
+  @verifies PPL-SPEC-000855
+  @verifies PPL-SPEC-000856
+  @verifies PPL-SPEC-000857
+  @verifies PPL-SPEC-000858
+  @verifies PPL-SPEC-000859
+  @verifies PPL-SPEC-000860
+  @verifies PPL-SPEC-000861
+  @verifies PPL-SPEC-000862
+*/
 struct Test {
   const char* name;
   bool (*run)();
 };
 } // namespace
 
+/*!
+  \brief Run the thresholdwatcherspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000851
+  @verifies PPL-SPEC-000852
+  @verifies PPL-SPEC-000853
+  @verifies PPL-SPEC-000854
+  @verifies PPL-SPEC-000855
+  @verifies PPL-SPEC-000856
+  @verifies PPL-SPEC-000857
+  @verifies PPL-SPEC-000858
+  @verifies PPL-SPEC-000859
+  @verifies PPL-SPEC-000860
+  @verifies PPL-SPEC-000861
+  @verifies PPL-SPEC-000862
+*/
 int
 main() {
   const Test tests[] = {

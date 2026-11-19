@@ -169,6 +169,18 @@ installed_watchdog_interface() {
 }
 } // namespace
 
+/*!
+  \brief Run the watchdogpublic1 contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000871
+  @verifies PPL-SPEC-000872
+  @verifies PPL-SPEC-000873
+  @verifies PPL-SPEC-000874
+  @verifies PPL-SPEC-000875
+  @verifies PPL-SPEC-000879
+  @verifies PPL-SPEC-000881
+*/
 int
 main() {
 #ifdef PPL_WATCHDOG_MANUAL_INITIALIZATION

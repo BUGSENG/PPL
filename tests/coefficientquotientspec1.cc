@@ -571,6 +571,13 @@ coefficient_aliases() {
 }
 } // namespace
 
+/*!
+  \brief Run the coefficientquotientspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000918
+*/
 int
 main() {
   std::fenv_t original;

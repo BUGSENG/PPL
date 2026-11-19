@@ -560,6 +560,16 @@ status_conjunctions() {
   return Access::conjunctions<Box_Type>();
 }
 
+/*!
+  \brief Run the boxstatusspec1 contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000671
+  @verifies PPL-SPEC-000672
+  @verifies PPL-SPEC-000673
+  @verifies PPL-SPEC-000674
+  @verifies PPL-SPEC-000675
+*/
 int
 main() {
 #define RUN_CASE(name)                                                       \

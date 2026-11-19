@@ -403,6 +403,15 @@ nonprofiling_configuration_has_no_clock_or_calibration() {
 
 } // namespace
 
+/*!
+  \brief Run the weightprofilerspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000867
+  @verifies PPL-SPEC-000868
+  @verifies PPL-SPEC-001598
+*/
 int
 main() {
   bool success = true;

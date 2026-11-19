@@ -700,6 +700,13 @@ manual_worker_lifetimes_isolate_state() {
 }
 #endif
 
+/*!
+  \brief Run the initialization1 contract controls and report their outcome.
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+*/
 struct Test {
   const char* name;
   bool (*run)();
@@ -812,6 +819,15 @@ rounding_lifetimes() {
 
 } // namespace
 
+/*!
+  \brief Run the initialization1 contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+*/
 int
 main() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE

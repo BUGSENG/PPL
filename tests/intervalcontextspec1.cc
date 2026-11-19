@@ -353,6 +353,15 @@ disjoint_construction() {
 }
 } // namespace
 
+/*!
+  \brief Run the intervalcontextspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000721
+  @verifies PPL-SPEC-000722
+  @verifies PPL-SPEC-000723
+*/
 int
 main() {
   const std::array<bool (*)(), 4> groups{

@@ -90,6 +90,18 @@ installed_affine_grid_queries() {
 }
 } // namespace
 
+/*!
+  \brief Run the gridscalarquerypublic1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-001265
+  @verifies PPL-SPEC-001266
+  @verifies PPL-SPEC-001267
+  @verifies PPL-SPEC-001268
+  @verifies PPL-SPEC-001269
+  @verifies PPL-SPEC-001270
+*/
 int
 main() {
   Initialization initialization;

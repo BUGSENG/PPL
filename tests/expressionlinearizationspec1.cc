@@ -1275,6 +1275,21 @@ struct Model {
 #endif
 } // namespace
 
+/*!
+  \brief Run the expressionlinearizationspec1 contract controls and report
+    their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000992
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-000999
+*/
 int
 main() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE

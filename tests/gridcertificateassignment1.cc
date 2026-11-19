@@ -24,6 +24,13 @@ site: https://bugseng.com/ppl . */
 
 using namespace Parma_Polyhedra_Library;
 
+/*!
+  \brief Run the gridcertificateassignment1 contract controls and report
+    their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-001311
+*/
 int
 main() {
   const Variable x(0), y(1);

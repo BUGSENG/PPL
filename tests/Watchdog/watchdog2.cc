@@ -2486,6 +2486,30 @@ retained_masked_and_deferred_chunks_preserve_expiration() {
 
 } // namespace
 
+/*!
+  \brief Run the watchdog2 contract controls and report their outcome.
+  \param argc Number of command-line arguments.
+  \param argv Command-line argument strings.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000815
+  @verifies PPL-SPEC-000872
+  @verifies PPL-SPEC-000873
+  @verifies PPL-SPEC-000874
+  @verifies PPL-SPEC-000876
+  @verifies PPL-SPEC-000877
+  @verifies PPL-SPEC-000878
+  @verifies PPL-SPEC-000879
+  @verifies PPL-SPEC-000880
+  @verifies PPL-SPEC-000881
+  @verifies PPL-SPEC-000882
+  @verifies PPL-SPEC-000883
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000885
+  @verifies PPL-SPEC-000886
+  @verifies PPL-SPEC-000887
+  @verifies PPL-SPEC-000890
+*/
 int
 main(int argc, char** argv) {
   sigemptyset(&Timer::blocked_signals);

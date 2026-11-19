@@ -315,12 +315,38 @@ differences_match_exact_saturated_oracle() {
   return true;
 }
 
+/*!
+  \brief Run the timespec1 contract controls and report their outcome.
+  @verifies PPL-SPEC-000821
+  @verifies PPL-SPEC-000822
+  @verifies PPL-SPEC-000823
+  @verifies PPL-SPEC-000824
+  @verifies PPL-SPEC-000825
+  @verifies PPL-SPEC-000826
+  @verifies PPL-SPEC-000827
+  @verifies PPL-SPEC-000828
+  @verifies PPL-SPEC-000829
+*/
 struct Test {
   const char* name;
   bool (*run)();
 };
 } // namespace
 
+/*!
+  \brief Run the timespec1 contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000821
+  @verifies PPL-SPEC-000822
+  @verifies PPL-SPEC-000823
+  @verifies PPL-SPEC-000824
+  @verifies PPL-SPEC-000825
+  @verifies PPL-SPEC-000826
+  @verifies PPL-SPEC-000827
+  @verifies PPL-SPEC-000828
+  @verifies PPL-SPEC-000829
+*/
 int
 main() {
   const Test tests[] = {{"constructors_match_independent_exact_microseconds",

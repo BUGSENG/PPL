@@ -154,6 +154,13 @@ constants() {
          O::mul<signed char>(-128, -1, out) && out == -128;
 }
 static_assert(constants());
+/*!
+  \brief Run the integeroverflowspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-001663
+*/
 int
 main() {
   const bool ok = type<char>() && type<signed char>() &&

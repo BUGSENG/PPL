@@ -510,6 +510,22 @@ left_shifts_translate_member_positions() {
 
 } // namespace
 
+/*!
+  \brief Run the bitrowspec1 contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000441
+  @verifies PPL-SPEC-000442
+  @verifies PPL-SPEC-000443
+  @verifies PPL-SPEC-000444
+  @verifies PPL-SPEC-000445
+  @verifies PPL-SPEC-000446
+  @verifies PPL-SPEC-000447
+  @verifies PPL-SPEC-000448
+  @verifies PPL-SPEC-000449
+  @verifies PPL-SPEC-000450
+  @verifies PPL-SPEC-001648
+*/
 int
 main() {
   struct Case {

@@ -130,6 +130,14 @@ fatal_time_arithmetic_overflow_calls_terminate() {
 
 } // namespace
 
+/*!
+  \brief Run the timedeathlegacy1 contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000823
+  @verifies PPL-SPEC-000827
+  @verifies PPL-SPEC-000829
+*/
 int
 main() {
   return fatal_time_arithmetic_overflow_calls_terminate() ? 0 : 1;

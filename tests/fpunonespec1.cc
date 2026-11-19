@@ -71,6 +71,12 @@ unsupported_backend_throws() {
   return caught == 7;
 }
 
+/*!
+  \brief Run the fpunonespec1 contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-001638
+*/
 int
 main() {
   const bool ok = unsupported_backend_throws();

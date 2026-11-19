@@ -638,6 +638,21 @@ valid_growth() {
 }
 } // namespace
 
+/*!
+  \brief Run the dimensionlimits1 contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-001147
+  @verifies PPL-SPEC-001148
+  @verifies PPL-SPEC-001149
+  @verifies PPL-SPEC-001151
+  @verifies PPL-SPEC-001152
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+  @verifies PPL-SPEC-001166
+*/
 int
 main() {
   bool okay = true;

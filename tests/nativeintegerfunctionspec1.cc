@@ -760,6 +760,14 @@ mixed_storage_forms() {
          check.template operator()<unsigned long long>();
 }
 
+/*!
+  \brief Run the nativeintegerfunctionspec1 contract controls and report
+    their outcome.
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -835,6 +843,16 @@ plain_character_product_ranges() {
 
 } // namespace
 
+/*!
+  \brief Run the nativeintegerfunctionspec1 contract controls and report
+    their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000840
+  @verifies PPL-SPEC-000841
+*/
 int
 main() {
   const Test tests[] = {

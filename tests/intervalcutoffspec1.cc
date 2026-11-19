@@ -442,6 +442,17 @@ explicit_slow_copy_factory_uses_existing_ownership_trait() {
 
 } // namespace
 
+/*!
+  \brief Run the intervalcutoffspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000681
+  @verifies PPL-SPEC-000682
+  @verifies PPL-SPEC-000683
+  @verifies PPL-SPEC-000684
+  @verifies PPL-SPEC-000685
+*/
 int
 main() {
 #define RUN_CASE(name)                                                       \

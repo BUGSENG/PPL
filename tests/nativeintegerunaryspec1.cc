@@ -520,6 +520,12 @@ mixed_storage_forms() {
          check.template operator()<unsigned long long>();
 }
 
+/*!
+  \brief Run the nativeintegerunaryspec1 contract controls and report their
+    outcome.
+  @verifies PPL-SPEC-000835
+  @verifies PPL-SPEC-000836
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -527,6 +533,14 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the nativeintegerunaryspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000835
+  @verifies PPL-SPEC-000836
+*/
 int
 main() {
   const Test tests[] = {

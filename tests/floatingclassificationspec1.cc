@@ -492,6 +492,14 @@ typed_special_assignment() {
 
 #endif
 
+/*!
+  \brief Run the floatingclassificationspec1 contract controls and report
+    their outcome.
+  @verifies PPL-SPEC-000321
+  @verifies PPL-SPEC-000322
+  @verifies PPL-SPEC-000323
+  @verifies PPL-SPEC-000324
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -499,6 +507,16 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the floatingclassificationspec1 contract controls and report
+    their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000321
+  @verifies PPL-SPEC-000322
+  @verifies PPL-SPEC-000323
+  @verifies PPL-SPEC-000324
+*/
 int
 main() {
 #if !PPL_SUPPORTED_FLOAT && !PPL_SUPPORTED_DOUBLE &&                         \

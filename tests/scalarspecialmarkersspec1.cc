@@ -654,6 +654,13 @@ supported_gmp_nan_is_representable() {
            Checked_Number<mpq_class, Debug_WRD_Extended_Number_Policy>>();
 }
 
+/*!
+  \brief Run the scalarspecialmarkersspec1 contract controls and report their
+    outcome.
+  @verifies PPL-SPEC-000121
+  @verifies PPL-SPEC-000844
+  @verifies PPL-SPEC-000845
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -661,6 +668,15 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the scalarspecialmarkersspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000121
+  @verifies PPL-SPEC-000844
+  @verifies PPL-SPEC-000845
+*/
 int
 main() {
   const Test tests[] = {{"marker_types", marker_types},

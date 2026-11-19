@@ -462,6 +462,12 @@ mixed_ordering() {
 
 #endif
 
+/*!
+  \brief Run the scalarorderingspec1 contract controls and report their
+    outcome.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -469,6 +475,14 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the scalarorderingspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 int
 main() {
   const Test tests[] = {

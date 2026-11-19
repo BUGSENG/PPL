@@ -436,6 +436,16 @@ representation_conversion_failures() {
 
 } // namespace
 
+/*!
+  \brief Run the linearexpressionfailure1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000071
+  @verifies PPL-SPEC-000072
+  @verifies PPL-SPEC-000073
+  @verifies PPL-SPEC-000074
+*/
 int
 main() {
   if (!install_gmp_observer()) {

@@ -735,6 +735,18 @@ uniqueness_failure_preserves_ownership_and_associations() {
 }
 } // namespace
 
+/*!
+  \brief Run the swappingsortspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000531
+  @verifies PPL-SPEC-000532
+  @verifies PPL-SPEC-000533
+  @verifies PPL-SPEC-000534
+  @verifies PPL-SPEC-000535
+  @verifies PPL-SPEC-000536
+*/
 int
 main() {
   struct Case {

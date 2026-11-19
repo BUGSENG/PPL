@@ -38,6 +38,13 @@ struct Case {
 };
 }
 
+/*!
+  \brief Run the numericexponentstatus1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000525
+*/
 int main() {
   const std::string zeros32(std::string::size_type{32}, '0');
   const std::string zeros33(std::string::size_type{33}, '0');

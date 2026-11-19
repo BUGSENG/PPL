@@ -331,12 +331,30 @@ virtual_deletion_releases_only_owned_wrappers() {
   return calls2 == before + 1 && flag.level == 3;
 }
 
+/*!
+  \brief Run the handlerspec1 contract controls and report their outcome.
+  @verifies PPL-SPEC-000815
+  @verifies PPL-SPEC-000816
+  @verifies PPL-SPEC-000817
+  @verifies PPL-SPEC-000818
+  @verifies PPL-SPEC-000819
+*/
 struct Test {
   const char* name;
   bool (*run)();
 };
 } // namespace
 
+/*!
+  \brief Run the handlerspec1 contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000815
+  @verifies PPL-SPEC-000816
+  @verifies PPL-SPEC-000817
+  @verifies PPL-SPEC-000818
+  @verifies PPL-SPEC-000819
+*/
 int
 main() {
   const Test tests[] = {

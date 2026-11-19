@@ -1087,6 +1087,18 @@ late_rounding_failure() {
 
 } // namespace
 
+/*!
+  \brief Run the initialization3 contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+  @verifies PPL-SPEC-000888
+  @verifies PPL-SPEC-000889
+*/
 int
 main() {
   if (!install_gmp_observer() || !install_signal_handlers()) {

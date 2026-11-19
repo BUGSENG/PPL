@@ -754,6 +754,17 @@ native_mpz_placement_construction_relations() {
 }
 #endif
 
+/*!
+  \brief Run the unboundedintegerconversionspec1 contract controls and report
+    their outcome.
+  @verifies PPL-SPEC-000261
+  @verifies PPL-SPEC-000262
+  @verifies PPL-SPEC-000263
+  @verifies PPL-SPEC-000264
+  @verifies PPL-SPEC-000265
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-001196
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -761,6 +772,19 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the unboundedintegerconversionspec1 contract controls and report
+    their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000261
+  @verifies PPL-SPEC-000262
+  @verifies PPL-SPEC-000263
+  @verifies PPL-SPEC-000264
+  @verifies PPL-SPEC-000265
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-001196
+*/
 int
 main() {
   const Test tests[] = {

@@ -549,6 +549,22 @@ stable_binding_flags() {
 }
 } // namespace
 
+/*!
+  \brief Run the relationvaluesspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000541
+  @verifies PPL-SPEC-000542
+  @verifies PPL-SPEC-000543
+  @verifies PPL-SPEC-000544
+  @verifies PPL-SPEC-000545
+  @verifies PPL-SPEC-000546
+  @verifies PPL-SPEC-000547
+  @verifies PPL-SPEC-000548
+  @verifies PPL-SPEC-000549
+  @verifies PPL-SPEC-000550
+*/
 int
 main() {
 #define RUN_CASE(name)                                                       \

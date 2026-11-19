@@ -142,6 +142,15 @@ installed_borrowed_generators_and_fractional_origins() {
 }
 } // namespace
 
+/*!
+  \brief Run the gridinsertionpublic1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-001271
+  @verifies PPL-SPEC-001272
+  @verifies PPL-SPEC-001273
+*/
 int
 main() {
   Initialization initialization;

@@ -638,6 +638,21 @@ profile_conversion() {
 }
 } // namespace
 
+/*!
+  \brief Run the boxvaluesspec1 contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000951
+  @verifies PPL-SPEC-000952
+  @verifies PPL-SPEC-000953
+  @verifies PPL-SPEC-000954
+  @verifies PPL-SPEC-000955
+  @verifies PPL-SPEC-000956
+  @verifies PPL-SPEC-000957
+  @verifies PPL-SPEC-000958
+  @verifies PPL-SPEC-000959
+  @verifies PPL-SPEC-000960
+*/
 int
 main() {
   const std::array<bool (*)(), 6> groups{

@@ -81,6 +81,13 @@ portable_bit_positions() {
          bit_type<unsigned long long>();
 }
 
+/*!
+  \brief Run the portablebitsspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-001630
+*/
 int
 main() {
   const bool ok = portable_bit_positions();

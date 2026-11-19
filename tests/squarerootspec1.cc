@@ -739,6 +739,12 @@ native_square_roots() {
 
 #endif
 
+/*!
+  \brief Run the squarerootspec1 contract controls and report their outcome.
+  @verifies PPL-SPEC-000501
+  @verifies PPL-SPEC-000502
+  @verifies PPL-SPEC-000503
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -861,6 +867,14 @@ selected_grid_exact_root_requests() {
 
 } // namespace
 
+/*!
+  \brief Run the squarerootspec1 contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000501
+  @verifies PPL-SPEC-000502
+  @verifies PPL-SPEC-000503
+*/
 int
 main() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE

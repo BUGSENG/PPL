@@ -1053,8 +1053,13 @@ nonnegative_residues() {
 }
 
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
-       // PPL_SUPPORTED_LONG_DOUBLE
-
+/*!
+  \brief PPL_SUPPORTED_LONG_DOUBLE
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -1062,6 +1067,16 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the floatingresiduesspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000506
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 int
 main() {
 #if !PPL_SUPPORTED_FLOAT && !PPL_SUPPORTED_DOUBLE &&                         \

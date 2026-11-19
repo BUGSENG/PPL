@@ -1729,6 +1729,32 @@ status_loading() {
 
 } // namespace
 
+/*!
+  \brief Run the statushelpersspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-001602
+  @verifies PPL-SPEC-001603
+  @verifies PPL-SPEC-001604
+  @verifies PPL-SPEC-001605
+  @verifies PPL-SPEC-001606
+  @verifies PPL-SPEC-001607
+  @verifies PPL-SPEC-001608
+  @verifies PPL-SPEC-001609
+  @verifies PPL-SPEC-001610
+  @verifies PPL-SPEC-001611
+  @verifies PPL-SPEC-001612
+  @verifies PPL-SPEC-001613
+  @verifies PPL-SPEC-001614
+  @verifies PPL-SPEC-001615
+  @verifies PPL-SPEC-001616
+  @verifies PPL-SPEC-001617
+  @verifies PPL-SPEC-001618
+  @verifies PPL-SPEC-001619
+  @verifies PPL-SPEC-001620
+  @verifies PPL-SPEC-001621
+*/
 int
 main() try {
   struct Test {

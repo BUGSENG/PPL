@@ -619,6 +619,15 @@ special_policy_inverse_controls() {
 
 } // namespace
 
+/*!
+  \brief Run the scalarutilitiesspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000913
+  @verifies PPL-SPEC-000914
+  @verifies PPL-SPEC-000915
+*/
 int
 main() {
   const int original = std::fegetround();

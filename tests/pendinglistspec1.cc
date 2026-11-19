@@ -682,12 +682,48 @@ new_node_allocation_failure_preserves_queue_and_retry() {
   return Deadline::live == before && calls == 0 && flag;
 }
 
+/*!
+  \brief Run the pendinglistspec1 contract controls and report their outcome.
+  @verifies PPL-SPEC-000801
+  @verifies PPL-SPEC-000802
+  @verifies PPL-SPEC-000803
+  @verifies PPL-SPEC-000804
+  @verifies PPL-SPEC-000805
+  @verifies PPL-SPEC-000806
+  @verifies PPL-SPEC-000807
+  @verifies PPL-SPEC-000808
+  @verifies PPL-SPEC-000809
+  @verifies PPL-SPEC-000810
+  @verifies PPL-SPEC-000811
+  @verifies PPL-SPEC-000812
+  @verifies PPL-SPEC-000813
+  @verifies PPL-SPEC-000814
+*/
 struct Test {
   const char* name;
   bool (*run)();
 };
 } // namespace
 
+/*!
+  \brief Run the pendinglistspec1 contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000801
+  @verifies PPL-SPEC-000802
+  @verifies PPL-SPEC-000803
+  @verifies PPL-SPEC-000804
+  @verifies PPL-SPEC-000805
+  @verifies PPL-SPEC-000806
+  @verifies PPL-SPEC-000807
+  @verifies PPL-SPEC-000808
+  @verifies PPL-SPEC-000809
+  @verifies PPL-SPEC-000810
+  @verifies PPL-SPEC-000811
+  @verifies PPL-SPEC-000812
+  @verifies PPL-SPEC-000813
+  @verifies PPL-SPEC-000814
+*/
 int
 main() {
   const Test tests[] = {

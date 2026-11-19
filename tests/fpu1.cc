@@ -397,6 +397,12 @@ bool selected_x87_status_bits_are_cleared() {
 
 } // namespace
 
+/*!
+  \brief Run the fpu1 contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-001638
+*/
 int
 main() {
   // Observe startup flags before a backend can change the control word.

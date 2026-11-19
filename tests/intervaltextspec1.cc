@@ -540,6 +540,17 @@ stream_failures() {
 }
 } // namespace
 
+/*!
+  \brief Run the intervaltextspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000724
+  @verifies PPL-SPEC-000725
+  @verifies PPL-SPEC-000726
+  @verifies PPL-SPEC-000727
+  @verifies PPL-SPEC-000728
+*/
 int
 main() {
   const std::array<bool (*)(), 7> groups{

@@ -49,6 +49,14 @@ scalar_helpers_without_initialization() {
   return false;
 }
 
+/*!
+  \brief Run the scalaradapterspreinit1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-001639
+  @verifies PPL-SPEC-001644
+*/
 int
 main() {
   return scalar_helpers_without_initialization() ? 0 : 1;

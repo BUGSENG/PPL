@@ -407,6 +407,13 @@ floating_ordering() {
 }
 } // namespace
 
+/*!
+  \brief Run the extendedorderingspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000920
+*/
 int
 main() {
   std::fenv_t original;

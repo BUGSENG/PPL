@@ -832,6 +832,13 @@ residue_reserved_endpoints() {
          check.template operator()<unsigned long long>();
 }
 
+/*!
+  \brief Run the nativeintegerdyadicspec1 contract controls and report their
+    outcome.
+  @verifies PPL-SPEC-000837
+  @verifies PPL-SPEC-000838
+  @verifies PPL-SPEC-000839
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -839,6 +846,15 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the nativeintegerdyadicspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000837
+  @verifies PPL-SPEC-000838
+  @verifies PPL-SPEC-000839
+*/
 int
 main() {
   const Test tests[] = {

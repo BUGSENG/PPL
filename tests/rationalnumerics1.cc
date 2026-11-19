@@ -700,6 +700,19 @@ finite_classification() {
   return true;
 }
 
+/*!
+  \brief Run the rationalnumerics1 contract controls and report their
+    outcome.
+  @verifies PPL-SPEC-000091
+  @verifies PPL-SPEC-000092
+  @verifies PPL-SPEC-000093
+  @verifies PPL-SPEC-000094
+  @verifies PPL-SPEC-000095
+  @verifies PPL-SPEC-000096
+  @verifies PPL-SPEC-000097
+  @verifies PPL-SPEC-000098
+  @verifies PPL-SPEC-000099
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -707,6 +720,21 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the rationalnumerics1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000091
+  @verifies PPL-SPEC-000092
+  @verifies PPL-SPEC-000093
+  @verifies PPL-SPEC-000094
+  @verifies PPL-SPEC-000095
+  @verifies PPL-SPEC-000096
+  @verifies PPL-SPEC-000097
+  @verifies PPL-SPEC-000098
+  @verifies PPL-SPEC-000099
+*/
 int
 main() {
   const Test tests[] = {

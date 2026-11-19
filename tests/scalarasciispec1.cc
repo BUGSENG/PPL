@@ -942,6 +942,13 @@ raw_character_input_failures() {
          character_input_failures_type<unsigned char>();
 }
 
+/*!
+  \brief Run the scalarasciispec1 contract controls and report their outcome.
+  @verifies PPL-SPEC-000571
+  @verifies PPL-SPEC-000572
+  @verifies PPL-SPEC-000573
+  @verifies PPL-SPEC-000574
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -949,6 +956,15 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the scalarasciispec1 contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000571
+  @verifies PPL-SPEC-000572
+  @verifies PPL-SPEC-000573
+  @verifies PPL-SPEC-000574
+*/
 int
 main() {
   const Test tests[] = {
