@@ -110,34 +110,82 @@ PPL::Thread_Init::old_rounding_direction;
 namespace {
 
 #if PPL_SUPPORTED_FLOAT
+/* @satisfies PPL-SPEC-000031
+   @satisfies PPL-SPEC-000033
+   @satisfies PPL-SPEC-001638 */
 const float nf1 = -3.0F;
+/* @satisfies PPL-SPEC-000031
+   @satisfies PPL-SPEC-000033
+   @satisfies PPL-SPEC-001638 */
 const float pf1 = 3.0F;
+/* @satisfies PPL-SPEC-000031
+   @satisfies PPL-SPEC-000033
+   @satisfies PPL-SPEC-001638 */
 const volatile float f2 = 5.0F;
 #endif // PPL_SUPPORTED_FLOAT
 #if PPL_SUPPORTED_DOUBLE
+/* @satisfies PPL-SPEC-000031
+   @satisfies PPL-SPEC-000033
+   @satisfies PPL-SPEC-001638 */
 const double nd1 = -7.0;
+/* @satisfies PPL-SPEC-000031
+   @satisfies PPL-SPEC-000033
+   @satisfies PPL-SPEC-001638 */
 const double pd1 = 7.0;
+/* @satisfies PPL-SPEC-000031
+   @satisfies PPL-SPEC-000033
+   @satisfies PPL-SPEC-001638 */
 const volatile double d2 = 11.0;
 #endif // PPL_SUPPORTED_DOUBLE
 #if PPL_SUPPORTED_LONG_DOUBLE
+/* @satisfies PPL-SPEC-000031
+   @satisfies PPL-SPEC-000033
+   @satisfies PPL-SPEC-001638 */
 const long double nl1 = -13.0L;
+/* @satisfies PPL-SPEC-000031
+   @satisfies PPL-SPEC-000033
+   @satisfies PPL-SPEC-001638 */
 const long double pl1 = 13.0L;
+/* @satisfies PPL-SPEC-000031
+   @satisfies PPL-SPEC-000033
+   @satisfies PPL-SPEC-001638 */
 const volatile long double l2 = 17.0L;
 #endif // PPL_SUPPORTED_LONG_DOUBLE
 
 #if PPL_SUPPORTED_FLOAT
+/* @satisfies PPL-SPEC-000031
+   @satisfies PPL-SPEC-000033
+   @satisfies PPL-SPEC-001638 */
 PPL_TLS float nf[2];
+/* @satisfies PPL-SPEC-000031
+   @satisfies PPL-SPEC-000033
+   @satisfies PPL-SPEC-001638 */
 PPL_TLS float pf[2];
 #endif // PPL_SUPPORTED_FLOAT
 #if PPL_SUPPORTED_DOUBLE
+/* @satisfies PPL-SPEC-000031
+   @satisfies PPL-SPEC-000033
+   @satisfies PPL-SPEC-001638 */
 PPL_TLS double nd[2];
+/* @satisfies PPL-SPEC-000031
+   @satisfies PPL-SPEC-000033
+   @satisfies PPL-SPEC-001638 */
 PPL_TLS double pd[2];
 #endif // PPL_SUPPORTED_DOUBLE
 #if PPL_SUPPORTED_LONG_DOUBLE
+/* @satisfies PPL-SPEC-000031
+   @satisfies PPL-SPEC-000033
+   @satisfies PPL-SPEC-001638 */
 PPL_TLS long double nl[2];
+/* @satisfies PPL-SPEC-000031
+   @satisfies PPL-SPEC-000033
+   @satisfies PPL-SPEC-001638 */
 PPL_TLS long double pl[2];
 #endif // PPL_SUPPORTED_LONG_DOUBLE
 
+/* @satisfies PPL-SPEC-000031
+   @satisfies PPL-SPEC-000033
+   @satisfies PPL-SPEC-001638 */
 int
 ppl_check_function() {
   int r = 0;
@@ -159,6 +207,9 @@ ppl_check_function() {
   return r;
 }
 
+/* @satisfies PPL-SPEC-000031
+   @satisfies PPL-SPEC-000033
+   @satisfies PPL-SPEC-001638 */
 int
 ppl_setround_function(int rounding_mode) {
   return fesetround(rounding_mode);
@@ -170,7 +221,13 @@ namespace Parma_Polyhedra_Library {
 
 namespace Implementation {
 
+/* @satisfies PPL-SPEC-000031
+   @satisfies PPL-SPEC-000033
+   @satisfies PPL-SPEC-001638 */
 PPL_TLS constinit int (* volatile ppl_check_function_p)() = ppl_check_function;
+/* @satisfies PPL-SPEC-000031
+   @satisfies PPL-SPEC-000033
+   @satisfies PPL-SPEC-001638 */
 PPL_TLS constinit int (* volatile ppl_setround_function_p)(int) = ppl_setround_function;
 
 } // namespace Implementation
@@ -179,6 +236,9 @@ PPL_TLS constinit int (* volatile ppl_setround_function_p)(int) = ppl_setround_f
 
 namespace {
 
+/* @satisfies PPL-SPEC-000031
+   @satisfies PPL-SPEC-000033
+   @satisfies PPL-SPEC-001638 */
 int
 ppl_test_rounding() {
   if ((*PPL::Implementation::ppl_setround_function_p)(FE_DOWNWARD) != 0) {

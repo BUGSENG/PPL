@@ -40,6 +40,7 @@ struct Integer_Interval_Info_Policy {
   static constexpr bool check_inexact = false;
 };
 
+/* @satisfies PPL-SPEC-000701 */
 typedef Interval_Info_Bitset<unsigned int, Integer_Interval_Info_Policy> Integer_Interval_Info;
 
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS

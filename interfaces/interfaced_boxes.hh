@@ -41,9 +41,12 @@ struct Z_Box_Interval_Info_Policy {
   static constexpr bool check_inexact = false;
 };
 
+/* @satisfies PPL-SPEC-000701 */
 typedef Interval_Info_Bitset<unsigned int,
                              Z_Box_Interval_Info_Policy> Z_Box_Interval_Info;
 
+/* @satisfies PPL-SPEC-000701
+   @satisfies PPL-SPEC-000951 */
 typedef Box<Interval<mpz_class, Z_Box_Interval_Info> > Z_Box;
 
 /*! \brief Selects the endpoint metadata used by the corresponding box aliases.
@@ -62,16 +65,23 @@ struct Floating_Point_Box_Interval_Info_Policy {
   static constexpr bool check_inexact = false;
 };
 
+/* @satisfies PPL-SPEC-000701 */
 typedef Interval_Info_Bitset <unsigned int,
                               Floating_Point_Box_Interval_Info_Policy> Floating_Point_Box_Interval_Info;
 
+/* @satisfies PPL-SPEC-000701
+   @satisfies PPL-SPEC-000951 */
 typedef
 Box<Interval<float, Floating_Point_Box_Interval_Info> >
 Float_Box;
 
+/* @satisfies PPL-SPEC-000701
+   @satisfies PPL-SPEC-000951 */
 typedef Box<Interval<double, Floating_Point_Box_Interval_Info> >
 Double_Box;
 
+/* @satisfies PPL-SPEC-000701
+   @satisfies PPL-SPEC-000951 */
 typedef Box<Interval<long double, Floating_Point_Box_Interval_Info> >
 Long_Double_Box;
 
@@ -91,23 +101,40 @@ struct Native_Integer_Box_Interval_Info_Policy {
   static constexpr bool check_inexact = false;
 };
 
+/* @satisfies PPL-SPEC-000701 */
 typedef Interval_Info_Bitset<unsigned int,
                              Native_Integer_Box_Interval_Info_Policy> Native_Integer_Box_Interval_Info;
 
+/* @satisfies PPL-SPEC-000701
+   @satisfies PPL-SPEC-000951 */
 typedef Box<Interval<int8_t, Native_Integer_Box_Interval_Info> > Int8_Box;
 
+/* @satisfies PPL-SPEC-000701
+   @satisfies PPL-SPEC-000951 */
 typedef Box<Interval<int16_t, Native_Integer_Box_Interval_Info> > Int16_Box;
 
+/* @satisfies PPL-SPEC-000701
+   @satisfies PPL-SPEC-000951 */
 typedef Box<Interval<int32_t, Native_Integer_Box_Interval_Info> > Int32_Box;
 
+/* @satisfies PPL-SPEC-000701
+   @satisfies PPL-SPEC-000951 */
 typedef Box<Interval<int64_t, Native_Integer_Box_Interval_Info> > Int64_Box;
 
+/* @satisfies PPL-SPEC-000701
+   @satisfies PPL-SPEC-000951 */
 typedef Box<Interval<uint8_t, Native_Integer_Box_Interval_Info> > Uint8_Box;
 
+/* @satisfies PPL-SPEC-000701
+   @satisfies PPL-SPEC-000951 */
 typedef Box<Interval<uint16_t, Native_Integer_Box_Interval_Info> > Uint16_Box;
 
+/* @satisfies PPL-SPEC-000701
+   @satisfies PPL-SPEC-000951 */
 typedef Box<Interval<uint32_t, Native_Integer_Box_Interval_Info> > Uint32_Box;
 
+/* @satisfies PPL-SPEC-000701
+   @satisfies PPL-SPEC-000951 */
 typedef Box<Interval<uint64_t, Native_Integer_Box_Interval_Info> > Uint64_Box;
 
 } // namespace Parma_Polyhedra_Library

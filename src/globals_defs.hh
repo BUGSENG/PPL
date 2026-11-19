@@ -268,12 +268,15 @@ private:
   //! Nonzero during evaluation of assertions in the calling thread.
   static PPL_TLS constinit unsigned int count;
 public:
+  /* @satisfies PPL-SPEC-000868 */
   In_Assert() {
     ++count;
   }
+  /* @satisfies PPL-SPEC-000868 */
   ~In_Assert() {
     --count;
   }
+  /* @satisfies PPL-SPEC-000868 */
   static bool asserting() {
     return count != 0;
   }
