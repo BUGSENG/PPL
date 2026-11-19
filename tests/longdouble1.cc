@@ -16,6 +16,13 @@ namespace {
 
 #if PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  \brief Check long-double integer conversion against exact rational bounds.
+  \param exponent Exponent of the exact power of two.
+  \return Exact reference value computed without the operation under test.
+  @verifies PPL-SPEC-000264
+  @verifies PPL-SPEC-000265
+*/
 mpq_class
 power_of_two(int exponent) {
   mpq_class result(1);
@@ -27,6 +34,14 @@ power_of_two(int exponent) {
   return result;
 }
 
+/*!
+  \brief Check long-double integer conversion against exact rational bounds.
+  \param source Numerical input whose value and preservation are checked.
+  \param exact Exact rational or integer reference value.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000264
+  @verifies PPL-SPEC-000265
+*/
 bool
 check_conversion(long double source, const mpq_class& exact) {
   const bool integer = exact.get_den() == 1;
@@ -97,6 +112,12 @@ check_conversion(long double source, const mpq_class& exact) {
 
 #endif
 
+/*!
+  \brief Check long-double integer conversion against exact rational bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000264
+  @verifies PPL-SPEC-000265
+*/
 bool
 finite_conversions() {
 #if PPL_SUPPORTED_LONG_DOUBLE
@@ -142,6 +163,12 @@ finite_conversions() {
   return true;
 }
 
+/*!
+  \brief Check long-double special conversion and destination
+    representability.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+*/
 bool
 special_conversions() {
 #if PPL_SUPPORTED_LONG_DOUBLE
@@ -194,6 +221,12 @@ special_conversions() {
   return true;
 }
 
+/*!
+  \brief Check exact long-double ordering at native integer limits.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000576
+*/
 template <typename T>
 bool
 check_limit_comparisons() {
@@ -205,6 +238,11 @@ check_limit_comparisons() {
          !PPL_LT_SILENT(low, low) && !PPL_GT_SILENT(high, high);
 }
 
+/*!
+  \brief Check exact long-double ordering at native integer limits.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000576
+*/
 bool
 integer_limit_comparisons() {
   int left = 0, right = 1;
@@ -223,15 +261,36 @@ integer_limit_comparisons() {
 
 #if PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  \brief Check full long-double significands in checked integer conversion.
+  @verifies PPL-SPEC-000264
+  @verifies PPL-SPEC-000265
+*/
 using Checked_Long_Double =
   Checked_Number<long double, Extended_Number_Policy>;
+/*!
+  \brief Check full long-double significands in checked integer conversion.
+  @verifies PPL-SPEC-000264
+  @verifies PPL-SPEC-000265
+*/
 using Finite_Checked_Integer =
   Checked_Number<mpz_class, Check_Overflow_Policy<mpz_class>>;
+/*!
+  \brief Check full long-double significands in checked integer conversion.
+  @verifies PPL-SPEC-000264
+  @verifies PPL-SPEC-000265
+*/
 using Extended_Checked_Integer =
   Checked_Number<mpz_class, Extended_Number_Policy>;
 
 #endif // PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  \brief Check full long-double significands in checked integer conversion.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000264
+  @verifies PPL-SPEC-000265
+*/
 bool
 checked_long_double_precision() {
 #if PPL_SUPPORTED_LONG_DOUBLE
@@ -265,6 +324,11 @@ checked_long_double_precision() {
   return true;
 }
 
+/*!
+  \brief Check long-double special conversions across destination policies.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+*/
 bool
 checked_long_double_special_destination_policies() {
 #if PPL_SUPPORTED_LONG_DOUBLE
@@ -322,6 +386,13 @@ checked_long_double_special_destination_policies() {
 
 #if PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  \brief Observe special conversion causes passed to numerical policy
+    handlers.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000128
+  @verifies PPL-SPEC-000551
+*/
 struct Long_Double_Exception_Policy : Extended_Number_Policy {
   static const bool check_div_zero = true;
   static const bool check_inf_div_inf = true;
@@ -332,6 +403,14 @@ struct Long_Double_Exception_Policy : Extended_Number_Policy {
   static constexpr Rounding_Dir ROUND_DEFAULT_FUNCTION = ROUND_IGNORE;
   static Result last_result;
 
+  /*!
+    \brief Observe special conversion causes passed to numerical policy
+      handlers.
+    \param result Numerical result code produced by the selected operation.
+    @verifies PPL-SPEC-001710
+    @verifies PPL-SPEC-000128
+    @verifies PPL-SPEC-000551
+  */
   static void
   handle_result(Result result) {
     last_result = result;
@@ -341,9 +420,24 @@ struct Long_Double_Exception_Policy : Extended_Number_Policy {
 
 Result Long_Double_Exception_Policy::last_result = V_EQ;
 
+/*!
+  \brief Observe special conversion causes passed to numerical policy
+    handlers.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000128
+  @verifies PPL-SPEC-000551
+*/
 struct Finite_Integer_Exception_Policy : Check_Overflow_Policy<mpz_class> {
   static Result last_result;
 
+  /*!
+    \brief Observe special conversion causes passed to numerical policy
+      handlers.
+    \param result Numerical result code produced by the selected operation.
+    @verifies PPL-SPEC-001710
+    @verifies PPL-SPEC-000128
+    @verifies PPL-SPEC-000551
+  */
   static void
   handle_result(Result result) {
     last_result = result;
@@ -355,6 +449,22 @@ struct Finite_Integer_Exception_Policy : Check_Overflow_Policy<mpz_class> {
 
 Result Finite_Integer_Exception_Policy::last_result = V_EQ;
 
+/*!
+  \brief Observe special conversion causes passed to numerical policy
+    handlers.
+  \tparam Policy Scalar or control type selected for this verification
+    family.
+  \tparam Exception Expected exception type for the policy-cause control.
+  \tparam Action Callable type applying the selected operation or independent
+    check.
+  \param action Callable whose result or exception is observed.
+  \param expected Independent expected value or diagnostic result.
+  \return Whether the action produces the expected conversion exception and
+    cause.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000128
+  @verifies PPL-SPEC-000551
+*/
 template <typename Policy, typename Exception, typename Action>
 bool
 has_long_double_policy_cause(Action action, Result expected) {
@@ -370,6 +480,14 @@ has_long_double_policy_cause(Action action, Result expected) {
 
 #endif // PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  \brief Observe special conversion causes passed to numerical policy
+    handlers.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000128
+  @verifies PPL-SPEC-000551
+*/
 bool
 checked_long_double_exception_routing() {
 #if PPL_SUPPORTED_LONG_DOUBLE
@@ -445,6 +563,11 @@ checked_long_double_exception_routing() {
   return true;
 }
 
+/*!
+  \brief Check exact long-double rational conversion beyond double precision.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000092
+*/
 bool
 checked_long_double_rational_precision() {
 #if PPL_SUPPORTED_LONG_DOUBLE
@@ -510,6 +633,15 @@ checked_long_double_rational_precision() {
 // neither representation padding nor the payload after a failed load is read.
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  \brief Check finite native scalar machine records and fresh parse recovery.
+  \tparam T Scalar or control type selected for this verification family.
+  \param actual Observed value to compare with the independent expectation.
+  \param expected Independent expected value or diagnostic result.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000572
+  @verifies PPL-SPEC-000573
+*/
 template <typename T>
 bool
 same_native_codec_value(const T actual, const T expected) {
@@ -522,6 +654,14 @@ same_native_codec_value(const T actual, const T expected) {
   return actual != T(0) || std::signbit(actual) == std::signbit(expected);
 }
 
+/*!
+  \brief Check finite native scalar machine records and fresh parse recovery.
+  \tparam T Scalar or control type selected for this verification family.
+  \param value Input value inspected or supplied by this control.
+  \return Complete controlled scalar record or representation.
+  @verifies PPL-SPEC-000572
+  @verifies PPL-SPEC-000573
+*/
 template <typename T>
 std::string
 native_machine_record(const T& value) {
@@ -530,6 +670,15 @@ native_machine_record(const T& value) {
   return out.str();
 }
 
+/*!
+  \brief Check finite native scalar machine records and fresh parse recovery.
+  \tparam T Scalar or control type selected for this verification family.
+  \param record Literal machine or metadata record supplied to the parser.
+  \param expected Independent expected value or diagnostic result.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000572
+  @verifies PPL-SPEC-000573
+*/
 template <typename T>
 bool
 load_native_machine_record(const std::string& record, const T expected) {
@@ -539,6 +688,14 @@ load_native_machine_record(const std::string& record, const T expected) {
          same_native_codec_value(actual, expected);
 }
 
+/*!
+  \brief Check finite native scalar machine records and fresh parse recovery.
+  \tparam T Scalar or control type selected for this verification family.
+  \param value Input value inspected or supplied by this control.
+  \return Complete controlled scalar record or representation.
+  @verifies PPL-SPEC-000572
+  @verifies PPL-SPEC-000573
+*/
 template <typename T>
 std::string
 native_machine_payload(const T& value) {
@@ -548,6 +705,13 @@ native_machine_payload(const T& value) {
   return payload;
 }
 
+/*!
+  \brief Check finite native scalar machine records and fresh parse recovery.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000572
+  @verifies PPL-SPEC-000573
+*/
 template <typename T>
 bool
 native_machine_codec_finite_payloads() {
@@ -565,6 +729,13 @@ native_machine_codec_finite_payloads() {
   return true;
 }
 
+/*!
+  \brief Check finite native scalar machine records and fresh parse recovery.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000572
+  @verifies PPL-SPEC-000573
+*/
 template <typename T>
 bool
 native_machine_codec_letter_cases() {
@@ -594,6 +765,13 @@ native_machine_codec_letter_cases() {
   return true;
 }
 
+/*!
+  \brief Check finite native scalar machine records and fresh parse recovery.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000572
+  @verifies PPL-SPEC-000573
+*/
 template <typename T>
 bool
 native_machine_codec_annotation_independence() {
@@ -610,6 +788,13 @@ native_machine_codec_annotation_independence() {
   return true;
 }
 
+/*!
+  \brief Check finite native scalar machine records and fresh parse recovery.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000572
+  @verifies PPL-SPEC-000573
+*/
 template <typename T>
 bool
 native_machine_codec_rejection_and_fresh_recovery() {
@@ -642,6 +827,13 @@ native_machine_codec_rejection_and_fresh_recovery() {
   return true;
 }
 
+/*!
+  \brief Check finite native scalar machine records and fresh parse recovery.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000572
+  @verifies PPL-SPEC-000573
+*/
 template <typename T>
 bool
 native_machine_codec_record_boundaries() {
@@ -666,6 +858,13 @@ native_machine_codec_record_boundaries() {
   return true;
 }
 
+/*!
+  \brief Check finite native scalar machine records and fresh parse recovery.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000572
+  @verifies PPL-SPEC-000573
+*/
 template <typename T>
 bool
 native_machine_codec_numeric_boundaries() {
@@ -709,8 +908,12 @@ native_machine_codec_numeric_boundaries() {
 }
 
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
-       // PPL_SUPPORTED_LONG_DOUBLE
-
+/*!
+  \brief PPL_SUPPORTED_LONG_DOUBLE
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000571
+  @verifies PPL-SPEC-000574
+*/
 bool
 gmp_integer_machine_codec_literal_histories() {
   const std::array<std::string, 6> literals = {
@@ -734,6 +937,12 @@ gmp_integer_machine_codec_literal_histories() {
   return true;
 }
 
+/*!
+  \brief Check exact GMP scalar machine-codec histories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000571
+  @verifies PPL-SPEC-000574
+*/
 bool
 gmp_rational_machine_codec_literal_histories() {
   const std::array<std::string, 7> literals = {

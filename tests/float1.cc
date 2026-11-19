@@ -136,6 +136,24 @@ every_binary128_fraction_bit_distinguishes_nan_from_infinity() {
   return ok;
 }
 
+/*!
+  \brief Check native scalar classification, output and exact rational
+    transfer.
+  \tparam T Scalar or control type selected for this verification family.
+  \param value Input value inspected or supplied by this control.
+  \param nan Whether NaN is expected or its classification is requested.
+  \param classification Independently expected value class and sign
+    information.
+  \param text Independent expected or supplied scalar text.
+  \param expected Independent expected value or diagnostic result.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000321
+  @verifies PPL-SPEC-000322
+  @verifies PPL-SPEC-000529
+  @verifies PPL-SPEC-000530
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000092
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 check_native_transfer(T value, bool nan, Result classification,
@@ -177,6 +195,17 @@ check_native_transfer(T value, bool nan, Result classification,
   return ok;
 }
 
+/*!
+  \brief Check native floating classes and selective classification fields.
+  \tparam T Scalar or control type selected for this verification family.
+  \param value Input value inspected or supplied by this control.
+  \param nan Whether NaN is expected or its classification is requested.
+  \param classification Independently expected value class and sign
+    information.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000321
+  @verifies PPL-SPEC-000322
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 check_native(T value, bool nan, Result classification) {
@@ -215,6 +244,13 @@ check_native(T value, bool nan, Result classification) {
   return !nan || check_native_transfer(value, true, V_NAN, "nan");
 }
 
+/*!
+  \brief Check native floating classes and selective classification fields.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000321
+  @verifies PPL-SPEC-000322
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 check_native_limits() {
@@ -254,6 +290,12 @@ check_native_limits() {
          ok;
 }
 
+/*!
+  \brief Check native floating classes and selective classification fields.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000321
+  @verifies PPL-SPEC-000322
+*/
 bool
 native_format_limits_preserve_classification_and_rational_transfer() {
   bool ok = true;
@@ -269,6 +311,13 @@ native_format_limits_preserve_classification_and_rational_transfer() {
   return ok;
 }
 
+/*!
+  \brief Compare native binary128 classification with its raw encoding model.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001585
+  @verifies PPL-SPEC-000321
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 check_native_quad() {
@@ -304,6 +353,12 @@ check_native_quad() {
   return true;
 }
 
+/*!
+  \brief Compare native binary128 classification with its raw encoding model.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001585
+  @verifies PPL-SPEC-000321
+*/
 bool
 native_binary128_encodings_match_the_raw_format_model() {
   bool ok = true;
@@ -321,6 +376,17 @@ native_binary128_encodings_match_the_raw_format_model() {
 
 #if PPL_SUPPORTED_FLOAT && PPL_SUPPORTED_DOUBLE && PPL_CAN_CONTROL_FPU
 
+/*!
+  \brief Check native narrowing against independently known adjacent bounds.
+  \param source Numerical input whose value and preservation are checked.
+  \param lower Lower endpoint of the reference interval.
+  \param upper Upper endpoint of the reference interval.
+  \param exact Exact rational or integer reference value.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 bool
 check_native_narrowing(double source, float lower, float upper,
                        bool exact = false) {
@@ -366,6 +432,13 @@ check_native_narrowing(double source, float lower, float upper,
 
 #endif
 
+/*!
+  \brief Check native narrowing against independently known adjacent bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 bool
 native_narrowing_rounding() {
 #if PPL_SUPPORTED_FLOAT && PPL_SUPPORTED_DOUBLE && PPL_CAN_CONTROL_FPU
@@ -408,6 +481,16 @@ native_narrowing_rounding() {
   return true;
 }
 
+/*!
+  \brief Check exact ordering across native floating formats.
+  \tparam T1 Scalar or control type selected for this verification family.
+  \tparam T2 Scalar or control type selected for this verification family.
+  \param x First source entry value in the independent comparison.
+  \param y Second source entry value in the independent comparison.
+  \param relation Independently expected ordering relation.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000576
+*/
 template <typename T1, typename T2>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 check_mixed_float_comparison(T1 x, T2 y, int relation) {
@@ -420,6 +503,11 @@ check_mixed_float_comparison(T1 x, T2 y, int relation) {
          less_or_equal(y, x) == (ordered && relation >= 0);
 }
 
+/*!
+  \brief Check exact ordering across native floating formats.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000576
+*/
 bool
 mixed_native_float_comparisons() {
   bool ok = true;
@@ -456,7 +544,12 @@ mixed_native_float_comparisons() {
   return ok;
 }
 
-// Format/error calculations use a zero-based bit position for nonzero inputs.
+/*!
+  \brief Format/error calculations use a zero-based bit position for nonzero
+    inputs.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001630
+*/
 bool
 most_significant_bit_positions() {
   const unsigned bits = std::numeric_limits<unsigned long long>::digits;
@@ -472,8 +565,15 @@ most_significant_bit_positions() {
          bits - 1;
 }
 
-// Record the result produced by real operations before the normal policy
-// translates an invalid arithmetic cause into an exception.
+/*!
+  \brief Record the result produced by real operations before the normal
+    policy translates an invalid arithmetic cause into an exception.
+  @verifies PPL-SPEC-000551
+  @verifies PPL-SPEC-000128
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+  @verifies PPL-SPEC-001715
+*/
 struct Trapping_Arithmetic_Policy : Extended_Number_Policy {
   PPL_TEST_UNUSED_WITHOUT_NATIVE_FP static const bool check_inf_add_inf =
     true;
@@ -494,6 +594,16 @@ struct Trapping_Arithmetic_Policy : Extended_Number_Policy {
     ROUND_DEFAULT_FUNCTION = ROUND_IGNORE;
   static Result last_result;
 
+  /*!
+    \brief Record enabled arithmetic causes and their policy exception
+      routing.
+    \param r Numerical result code being inspected.
+    @verifies PPL-SPEC-000551
+    @verifies PPL-SPEC-000128
+    @verifies PPL-SPEC-001712
+    @verifies PPL-SPEC-001713
+    @verifies PPL-SPEC-001715
+  */
   PPL_TEST_UNUSED_WITHOUT_NATIVE_FP static void
   handle_result(Result r) {
     last_result = r;
@@ -503,6 +613,20 @@ struct Trapping_Arithmetic_Policy : Extended_Number_Policy {
 
 Result Trapping_Arithmetic_Policy::last_result = V_EQ;
 
+/*!
+  \brief Record enabled arithmetic causes and their policy exception routing.
+  \tparam Action Callable type applying the selected operation or independent
+    check.
+  \param action Callable whose result or exception is observed.
+  \param cause Expected operation-specific diagnostic cause.
+  \return Whether the action throws the expected domain error with the
+    selected cause.
+  @verifies PPL-SPEC-000551
+  @verifies PPL-SPEC-000128
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+  @verifies PPL-SPEC-001715
+*/
 template <typename Action>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 has_domain_cause(Action action, Result cause) {
@@ -516,6 +640,16 @@ has_domain_cause(Action action, Result cause) {
   return false;
 }
 
+/*!
+  \brief Check invalid finite arithmetic causes reach the correct policy
+    handler.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+  @verifies PPL-SPEC-001715
+  @verifies PPL-SPEC-000128
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 finite_exception_causes_for_type() {
@@ -547,6 +681,15 @@ finite_exception_causes_for_type() {
            V_SQRT_NEG);
 }
 
+/*!
+  \brief Check invalid finite arithmetic causes reach the correct policy
+    handler.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+  @verifies PPL-SPEC-001715
+  @verifies PPL-SPEC-000128
+*/
 bool
 finite_checked_exception_causes() {
   bool ok = true;
@@ -559,6 +702,14 @@ finite_checked_exception_causes() {
   return ok;
 }
 
+/*!
+  \brief Check enabled nonfinite arithmetic causes through checked operators.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+  @verifies PPL-SPEC-000128
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 nonfinite_exception_causes_for_type() {
@@ -599,6 +750,13 @@ nonfinite_exception_causes_for_type() {
            V_INF_MOD);
 }
 
+/*!
+  \brief Check enabled nonfinite arithmetic causes through checked operators.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+  @verifies PPL-SPEC-000128
+*/
 bool
 nonfinite_checked_exception_causes() {
   bool ok = true;
@@ -611,6 +769,15 @@ nonfinite_checked_exception_causes() {
   return ok;
 }
 
+/*!
+  \brief Check invalid conversion causes and reusable checked destinations.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000528
+  @verifies PPL-SPEC-000551
+  @verifies PPL-SPEC-000128
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 invalid_conversion_causes_for_type() {
@@ -652,6 +819,14 @@ invalid_conversion_causes_for_type() {
   return true;
 }
 
+/*!
+  \brief Check invalid conversion causes and reusable checked destinations.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000528
+  @verifies PPL-SPEC-000551
+  @verifies PPL-SPEC-000128
+*/
 bool
 invalid_checked_conversion_causes() {
   bool ok = true;
@@ -666,18 +841,44 @@ invalid_checked_conversion_causes() {
 
 #if PPL_CAN_CONTROL_FPU
 
+/*!
+  \brief Check native integer conversion against literal directed bounds.
+  @verifies PPL-SPEC-000264
+  @verifies PPL-SPEC-000265
+*/
 struct Integer_Conversion_FPU_Mode {
   decltype(fpu_get_rounding_direction()) saved;
 
+  /*!
+    \brief Check native integer conversion against literal directed bounds.
+    @verifies PPL-SPEC-000264
+    @verifies PPL-SPEC-000265
+  */
   Integer_Conversion_FPU_Mode() : saved(fpu_get_rounding_direction()) {
     fpu_set_rounding_direction(round_fpu_dir(ROUND_UP));
   }
 
+  /*!
+    \brief Check native integer conversion against literal directed bounds.
+    @verifies PPL-SPEC-000264
+    @verifies PPL-SPEC-000265
+  */
   ~Integer_Conversion_FPU_Mode() {
     fpu_set_rounding_direction(saved);
   }
 };
 
+/*!
+  \brief Check native integer conversion against literal directed bounds.
+  \tparam T Scalar or control type selected for this verification family.
+  \param source Numerical input whose value and preservation are checked.
+  \param lower Lower endpoint of the reference interval.
+  \param upper Upper endpoint of the reference interval.
+  \param truncated Independent exact quotient truncated toward zero.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000264
+  @verifies PPL-SPEC-000265
+*/
 template <typename T>
 bool
 check_integer_conversion_bounds(T source, const mpz_class& lower,
@@ -720,6 +921,13 @@ check_integer_conversion_bounds(T source, const mpz_class& lower,
   return true;
 }
 
+/*!
+  \brief Check native integer conversion against literal directed bounds.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000264
+  @verifies PPL-SPEC-000265
+*/
 template <typename T>
 bool
 finite_integer_conversions_for_type() {
@@ -769,6 +977,12 @@ finite_integer_conversions_for_type() {
 
 #endif // PPL_CAN_CONTROL_FPU
 
+/*!
+  \brief Check native integer conversion against literal directed bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000264
+  @verifies PPL-SPEC-000265
+*/
 bool
 float_to_integer_literal_bounds() {
 #if PPL_CAN_CONTROL_FPU
@@ -789,14 +1003,28 @@ float_to_integer_literal_bounds() {
 #endif // PPL_CAN_CONTROL_FPU
 }
 
-// A nonrepresentable or invalid result does not supply an integer value.
-// Check that the destination remains usable by assigning a fresh exact value.
+/*!
+  \brief A nonrepresentable or invalid result does not supply an integer
+    value. Check that the destination remains usable by assigning a fresh
+    exact value.
+  \param value Input value inspected or supplied by this control.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000261
+*/
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 reuse_finite_integer(mpz_class& value) {
   const mpz_class seven(7);
   return assign_r(value, seven, ROUND_NOT_NEEDED) == V_EQ && value == seven;
 }
 
+/*!
+  \brief Check special native conversion and subsequent finite GMP reuse.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000261
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 nonfinite_integer_conversions_for_type() {
@@ -861,6 +1089,12 @@ nonfinite_integer_conversions_for_type() {
   return true;
 }
 
+/*!
+  \brief Check special native conversion and subsequent finite GMP reuse.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000261
+*/
 bool
 float_to_integer_special_policies() {
   bool ok = true;
@@ -873,8 +1107,17 @@ float_to_integer_special_policies() {
   return ok;
 }
 
-// The oracle uses exact rational floor division, independently of fmod and
-// of either checked remainder implementation. The signed cell is [-m/2,m/2).
+/*!
+  \brief The oracle uses exact rational floor division, independently of fmod
+    and of either checked remainder implementation. The signed cell is
+    [-m/2,m/2).
+  \param x First source entry value in the independent comparison.
+  \param exp Power-of-two exponent of the reference operation.
+  \param signed_cell Select the centered signed residue cell.
+  \return Exact reference value computed without the operation under test.
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP mpq_class
 dyadic_remainder_oracle(const mpq_class& x, unsigned exp, bool signed_cell) {
   mpz_class m(1);
@@ -890,6 +1133,18 @@ dyadic_remainder_oracle(const mpq_class& x, unsigned exp, bool signed_cell) {
   return x - mpq_class(periods * m);
 }
 
+/*!
+  \brief Check native dyadic residues against independent exact period
+    values.
+  \tparam T Scalar or control type selected for this verification family.
+  \param actual Observed value to compare with the independent expectation.
+  \param result Numerical result code produced by the selected operation.
+  \param expected Independent expected value or diagnostic result.
+  \param direction Rounding request passed to the numerical operation.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 check_dyadic_remainder_value(const T& actual, Result result,
@@ -910,6 +1165,16 @@ check_dyadic_remainder_value(const T& actual, Result result,
   return converted == V_EQ && rational == expected;
 }
 
+/*!
+  \brief Check native dyadic residues against independent exact period
+    values.
+  \tparam T Scalar or control type selected for this verification family.
+  \param x First source entry value in the independent comparison.
+  \param exp Power-of-two exponent of the reference operation.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 check_dyadic_remainder(const mpq_class& x, unsigned exp) {
@@ -956,6 +1221,15 @@ check_dyadic_remainder(const mpq_class& x, unsigned exp) {
   return true;
 }
 
+/*!
+  \brief Check native dyadic residues against independent exact period
+    values.
+  \tparam T Scalar or control type selected for this verification family.
+  \param group Selected subgroup of independently modeled cases.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 dyadic_remainder_case(unsigned group) {
@@ -1033,6 +1307,14 @@ dyadic_remainder_case(unsigned group) {
   return true;
 }
 
+/*!
+  \brief Check native dyadic residues against independent exact period
+    values.
+  \param group Selected subgroup of independently modeled cases.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 bool
 supported_dyadic_remainder_case(
   PPL_TEST_UNUSED_WITHOUT_NATIVE_FP unsigned group) {
@@ -1049,41 +1331,97 @@ supported_dyadic_remainder_case(
   return ok;
 }
 
+/*!
+  \brief Check native dyadic residues against independent exact period
+    values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 bool
 signed_dyadic_negative_centering() {
   return supported_dyadic_remainder_case(0);
 }
 
+/*!
+  \brief Check native dyadic residues against independent exact period
+    values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 bool
 signed_dyadic_positive_centering() {
   return supported_dyadic_remainder_case(1);
 }
 
+/*!
+  \brief Check native dyadic residues against independent exact period
+    values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 bool
 signed_dyadic_half_open_cutoffs() {
   return supported_dyadic_remainder_case(2);
 }
 
+/*!
+  \brief Check native dyadic residues against independent exact period
+    values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 bool
 signed_dyadic_centered_values() {
   return supported_dyadic_remainder_case(3);
 }
 
+/*!
+  \brief Check native dyadic residues against independent exact period
+    values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 bool
 signed_dyadic_unit_modulus() {
   return supported_dyadic_remainder_case(4);
 }
 
+/*!
+  \brief Check native dyadic residues against independent exact period
+    values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 bool
 signed_dyadic_translated_periods() {
   return supported_dyadic_remainder_case(5);
 }
 
+/*!
+  \brief Check native dyadic residues against independent exact period
+    values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 bool
 signed_dyadic_full_native_exponent() {
   return supported_dyadic_remainder_case(6);
 }
 
+/*!
+  \brief Check native dyadic residues against independent exact period
+    values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 bool
 signed_dyadic_nested_history() {
   return supported_dyadic_remainder_case(7);
@@ -1584,20 +1922,41 @@ raw_ieee_signed_zero_and_nonzero_classification() {
 }
 
 #if PPL_CAN_CONTROL_FPU
+/*!
+  \brief Preserve caller floating state for native unary controls.
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-000326
+*/
 struct Scoped_Arithmetic_FPU_Mode {
   std::fenv_t saved;
 
+  /*!
+    \brief Preserve caller floating state for native unary controls.
+    @verifies PPL-SPEC-000325
+    @verifies PPL-SPEC-000326
+  */
   Scoped_Arithmetic_FPU_Mode() {
     (void)std::fegetenv(&saved);
     fpu_set_rounding_direction(round_fpu_dir(ROUND_UP));
   }
 
+  /*!
+    \brief Preserve caller floating state for native unary controls.
+    @verifies PPL-SPEC-000325
+    @verifies PPL-SPEC-000326
+  */
   ~Scoped_Arithmetic_FPU_Mode() {
     (void)std::fesetenv(&saved);
   }
 };
 #endif // PPL_CAN_CONTROL_FPU
 
+/*!
+  \brief Check native integral rounding against literal finite results.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000325
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 native_integral_rounding_literals() {
@@ -1628,6 +1987,12 @@ native_integral_rounding_literals() {
   return true;
 }
 
+/*!
+  \brief Check native integral rounding against literal finite results.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000325
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 native_integral_rounding_signed_zeroes() {
@@ -1648,6 +2013,12 @@ native_integral_rounding_signed_zeroes() {
   return true;
 }
 
+/*!
+  \brief Check native unary and binary-scale NaN propagation.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001711
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 native_unary_nan_branches() {
@@ -1685,6 +2056,12 @@ native_unary_nan_branches() {
   return true;
 }
 
+/*!
+  \brief Check native unary and binary-scale NaN propagation.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001711
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 native_binary_scale_nan_branches() {
@@ -1716,6 +2093,12 @@ native_binary_scale_nan_branches() {
   return true;
 }
 
+/*!
+  \brief Check enabled nonfinite native dyadic modulus causes.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001713
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 native_dyadic_modulus_special_branches() {
@@ -1744,6 +2127,13 @@ native_dyadic_modulus_special_branches() {
   return true;
 }
 
+/*!
+  \brief Check exact rational conversion at native range and underflow seams.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000205
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 native_rational_overflow_branches() {
@@ -1782,6 +2172,13 @@ native_rational_overflow_branches() {
   return true;
 }
 
+/*!
+  \brief Check exact rational conversion at native range and underflow seams.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000205
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 native_half_subnormal_rational_branches() {
@@ -1813,6 +2210,17 @@ native_half_subnormal_rational_branches() {
   return true;
 }
 
+/*!
+  \brief Run native unary and conversion-boundary controls for supported
+    formats.
+  \param family Operation or scalar family selected by the driver.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-001711
+  @verifies PPL-SPEC-001713
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000205
+*/
 bool
 supported_native_new_branch_family(unsigned family) {
 #if PPL_CAN_CONTROL_FPU
@@ -1852,42 +2260,88 @@ supported_native_new_branch_family(unsigned family) {
   return ok;
 }
 
+/*!
+  \brief Check finite native integral rounding and signed zero.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000325
+*/
 bool
 native_floor_ceiling_truncation_literals() {
   return supported_native_new_branch_family(0);
 }
 
+/*!
+  \brief Check finite native integral rounding and signed zero.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000325
+*/
 bool
 native_integral_rounding_preserves_signed_zeroes() {
   return supported_native_new_branch_family(1);
 }
 
+/*!
+  \brief Check native special unary and binary-scale results.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001711
+*/
 bool
 native_unary_nan_causes_and_payload_classes() {
   return supported_native_new_branch_family(2);
 }
 
+/*!
+  \brief Check native special unary and binary-scale results.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001711
+*/
 bool
 native_binary_scaling_nan_causes() {
   return supported_native_new_branch_family(3);
 }
 
+/*!
+  \brief Check diagnosed nonfinite native modulus results.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001713
+*/
 bool
 native_dyadic_modulus_nonfinite_causes() {
   return supported_native_new_branch_family(4);
 }
 
+/*!
+  \brief Check rational conversion at native underflow and overflow
+    boundaries.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000205
+*/
 bool
 native_rational_directed_overflow_bounds() {
   return supported_native_new_branch_family(5);
 }
 
+/*!
+  \brief Check rational conversion at native underflow and overflow
+    boundaries.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000205
+*/
 bool
 native_half_subnormal_rational_bounds() {
   return supported_native_new_branch_family(6);
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  \brief Check checked NaN assignment across native floating formats.
+  \tparam To Scalar or control type selected for this verification family.
+  \tparam From Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+*/
 template <typename To, typename From>
 bool
 native_nan_assignment_pair() {
@@ -1907,6 +2361,13 @@ native_nan_assignment_pair() {
   return true;
 }
 
+/*!
+  \brief Check exact finite assignment across native floating formats.
+  \tparam To Scalar or control type selected for this verification family.
+  \tparam From Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000343
+*/
 template <typename To, typename From>
 bool
 native_finite_assignment_pair() {
@@ -1932,8 +2393,13 @@ native_finite_assignment_pair() {
 }
 
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
-       // PPL_SUPPORTED_LONG_DOUBLE
-
+/*!
+  \brief PPL_SUPPORTED_LONG_DOUBLE
+  \param nan Whether NaN is expected or its classification is requested.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000343
+*/
 bool
 native_assignment_type_matrix(bool nan) {
   bool ok = true;
@@ -1975,16 +2441,33 @@ native_assignment_type_matrix(bool nan) {
   return ok;
 }
 
+/*!
+  \brief Check checked NaN transfer across native formats.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+*/
 bool
 native_checked_nan_assignment_matrix() {
   return native_assignment_type_matrix(true);
 }
 
+/*!
+  \brief Check exact finite transfer across native formats.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000343
+*/
 bool
 native_exact_finite_assignment_matrix() {
   return native_assignment_type_matrix(false);
 }
 
+/*!
+  \brief Check native binary power offsets against literal exact answers.
+  \tparam T Scalar or control type selected for this verification family.
+  \param subtract Select subtraction rather than addition.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000504
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 native_finite_binary_offsets(bool subtract) {
@@ -2023,6 +2506,12 @@ native_finite_binary_offsets(bool subtract) {
   return true;
 }
 
+/*!
+  \brief Check native binary arithmetic propagates each NaN operand.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 native_binary_nan_result_causes() {
@@ -2060,6 +2549,12 @@ native_binary_nan_result_causes() {
   return true;
 }
 
+/*!
+  \brief Check native remainder propagates either NaN operand.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001713
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 native_remainder_nan_causes() {
@@ -2082,11 +2577,23 @@ native_remainder_nan_causes() {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  \brief Check finite native classification without special-value
+    capabilities.
+  @verifies PPL-SPEC-000322
+*/
 struct Finite_Classification_Policy : Trapping_Arithmetic_Policy {
   static constexpr bool has_infinity = false;
   static constexpr bool has_nan = false;
 };
 
+/*!
+  \brief Check finite native classification without special-value
+    capabilities.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000322
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 native_finite_classification_requests() {
@@ -2117,8 +2624,15 @@ native_finite_classification_requests() {
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
        // PPL_SUPPORTED_LONG_DOUBLE
 
-// Reconstruct a finite radix-two value one bit at a time. This independent
-// oracle neither calls PPL/GMP native conversion nor extracts machine words.
+/*!
+  \brief Reconstruct a finite radix-two value one bit at a time. This
+    independent oracle neither calls PPL/GMP native conversion nor extracts
+    machine words.
+  \tparam T Scalar or control type selected for this verification family.
+  \param value Input value inspected or supplied by this control.
+  \return Exact reference value computed without the operation under test.
+  @verifies PPL-SPEC-000506
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP mpq_class
 native_rational_bit_oracle(T value) {
@@ -2147,6 +2661,13 @@ native_rational_bit_oracle(T value) {
   return negative ? -exact : exact;
 }
 
+/*!
+  \brief Check full-significand native integer quotients with an exact bit
+    oracle.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000506
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 native_integral_quotient_significand_chunks() {
@@ -2200,6 +2721,16 @@ native_integral_quotient_significand_chunks() {
   return true;
 }
 
+/*!
+  \brief Run native arithmetic extension controls across supported formats.
+  \param family Operation or scalar family selected by the driver.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000504
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+  @verifies PPL-SPEC-000322
+  @verifies PPL-SPEC-000506
+*/
 bool
 supported_native_extension_family(unsigned family) {
   bool ok = true;
@@ -2241,31 +2772,61 @@ supported_native_extension_family(unsigned family) {
   return ok;
 }
 
+/*!
+  \brief Check exact native binary power offsets.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000504
+*/
 bool
 native_finite_binary_add_offsets() {
   return supported_native_extension_family(0);
 }
 
+/*!
+  \brief Check exact native binary power offsets.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000504
+*/
 bool
 native_finite_binary_subtract_offsets() {
   return supported_native_extension_family(1);
 }
 
+/*!
+  \brief Check native binary NaN result propagation.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+*/
 bool
 native_binary_nan_result_propagation() {
   return supported_native_extension_family(2);
 }
 
+/*!
+  \brief Check native remainder NaN result propagation.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001713
+*/
 bool
 native_remainder_nan_result_propagation() {
   return supported_native_extension_family(3);
 }
 
+/*!
+  \brief Check selective native classification under a finite policy.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000322
+*/
 bool
 native_finite_policy_classification_options() {
   return supported_native_extension_family(4);
 }
 
+/*!
+  \brief Check native truncated quotients preserve their full significands.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000506
+*/
 bool
 native_integral_quotient_full_significands() {
   return supported_native_extension_family(5);
@@ -2306,11 +2867,23 @@ format_finite_representability_pairs(bool binary_only) {
   return ok;
 }
 
+/*!
+  \brief Check finite floating format inclusion against its explicit
+    parameters.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001014
+*/
 bool
 format_finite_binary_comparison_contract() {
   return format_finite_representability_pairs(true);
 }
 
+/*!
+  \brief Check finite floating format inclusion against its explicit
+    parameters.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001014
+*/
 bool
 format_finite_hexadecimal_comparison_contract() {
   return format_finite_representability_pairs(false);
@@ -2414,9 +2987,20 @@ binary64_finite_exponents_ignore_significand_payload_for_nan_classification() {
   return true;
 }
 
-// A NaN-only call does not exercise the finite continuation of the same
-// checked native instantiation.  Use exact quarter integers on both sides
-// of each modulus seam, then reuse the actual destination after a fault.
+/*!
+  \brief A NaN-only call does not exercise the finite continuation of the
+    same checked native instantiation.  Use exact quarter integers on both
+    sides of each modulus seam, then reuse the actual destination after a
+    fault.
+  \tparam T Scalar or control type selected for this verification family.
+  \param operation Operation index selected by the independent model.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000505
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+  @verifies PPL-SPEC-001711
+  @verifies PPL-SPEC-001713
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 native_binary_scale_finite_recovery(unsigned operation) {
@@ -2504,6 +3088,16 @@ native_binary_scale_finite_recovery(unsigned operation) {
   return true;
 }
 
+/*!
+  \brief Run native binary-scale and residue recovery controls.
+  \param operation Operation index selected by the independent model.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000505
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+  @verifies PPL-SPEC-001711
+  @verifies PPL-SPEC-001713
+*/
 bool
 supported_binary_scale_recovery(unsigned operation) {
   bool good = true;
@@ -2520,32 +3114,66 @@ supported_binary_scale_recovery(unsigned operation) {
   return good;
 }
 
+/*!
+  \brief Check native binary scaling aliases and recovery after NaN.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000505
+  @verifies PPL-SPEC-001711
+*/
 bool
 checked_native_binary_multiplication_handles_finite_aliases_and_nan_recovery() {
   return supported_binary_scale_recovery(0);
 }
 
+/*!
+  \brief Check native binary scaling aliases and recovery after NaN.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000505
+  @verifies PPL-SPEC-001711
+*/
 bool
 checked_native_binary_division_handles_finite_aliases_and_nan_recovery() {
   return supported_binary_scale_recovery(1);
 }
 
+/*!
+  \brief Check native dyadic residue seams and reusable output aliases.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+  @verifies PPL-SPEC-001713
+*/
 bool
 checked_native_centered_modulus_handles_both_seams_aliases_and_nan_recovery() {
   return supported_binary_scale_recovery(2);
 }
 
+/*!
+  \brief Check native dyadic residue seams and reusable output aliases.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+  @verifies PPL-SPEC-001713
+*/
 bool
 checked_native_unsigned_modulus_handles_negative_inputs_aliases_and_nan_recovery() {
   return supported_binary_scale_recovery(3);
 }
 
-// Check_Overflow_Policy deliberately leaves check_div_zero disabled. For
-// IEC559 native arithmetic, nonzero finite / signed zero is a signed
-// infinity. Debug_WRD instead requests a checked fault. Neither path divides
-// integers.
+/*!
+  \brief Check_Overflow_Policy deliberately leaves check_div_zero disabled.
+    For IEC559 native arithmetic, nonzero finite / signed zero is a signed
+    infinity. Debug_WRD instead requests a checked fault. Neither path
+    divides integers.
+  @verifies PPL-SPEC-001712
+*/
 class Scoped_Nonstop_Quotient_Environment {
 public:
+  /*!
+    \brief Preserve the nontrapping environment for signed-zero quotient
+      checks.
+    @verifies PPL-SPEC-001712
+  */
   Scoped_Nonstop_Quotient_Environment()
     : saved(std::fegetenv(&original) == 0), held(false) {
     if (saved) {
@@ -2557,12 +3185,23 @@ public:
     }
   }
 
+  /*!
+    \brief Preserve the nontrapping environment for signed-zero quotient
+      checks.
+    @verifies PPL-SPEC-001712
+  */
   ~Scoped_Nonstop_Quotient_Environment() {
     if (saved) {
       (void)std::fesetenv(&original);
     }
   }
 
+  /*!
+    \brief Preserve the nontrapping environment for signed-zero quotient
+      checks.
+    \return Whether a nontrapping floating environment was established.
+    @verifies PPL-SPEC-001712
+  */
   bool
   ready() const {
     return held;
@@ -2574,6 +3213,17 @@ private:
   bool held;
 };
 
+/*!
+  \brief Check native signed-zero quotient policy choices and finite
+    recovery.
+  \tparam T Scalar or control type selected for this verification family.
+  \param negative_numerator Whether the finite quotient numerator is
+    negative.
+  \param checked Select enabled diagnostic checks rather than transparent
+    arithmetic.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 native_zero_quotient_policy_cells(bool negative_numerator, bool checked) {
@@ -2642,6 +3292,15 @@ native_zero_quotient_policy_cells(bool negative_numerator, bool checked) {
   return true;
 }
 
+/*!
+  \brief Check native signed-zero quotient policy choices and finite
+    recovery.
+  \param negative Select the negative input/sign case.
+  \param checked Select enabled diagnostic checks rather than transparent
+    arithmetic.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+*/
 bool
 native_zero_quotient_supported_types([[maybe_unused]] bool negative,
                                      [[maybe_unused]] bool checked) {
@@ -2659,22 +3318,46 @@ native_zero_quotient_supported_types([[maybe_unused]] bool negative,
   return ok;
 }
 
+/*!
+  \brief Check native signed-zero quotient policy choices and finite
+    recovery.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+*/
 bool
 native_integral_quotient_of_positive_values_respects_both_zero_signs() {
   return native_zero_quotient_supported_types(false, false);
 }
 
+/*!
+  \brief Check native signed-zero quotient policy choices and finite
+    recovery.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+*/
 bool
 native_integral_quotient_of_negative_values_respects_both_zero_signs() {
   return native_zero_quotient_supported_types(true, false);
 }
 
+/*!
+  \brief Check native signed-zero quotient policy choices and finite
+    recovery.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+*/
 bool
 checked_integral_quotient_faults_on_each_signed_zero_then_recovers() {
   return native_zero_quotient_supported_types(false, true) &&
          native_zero_quotient_supported_types(true, true);
 }
 
+/*!
+  \brief Check exact native integral quotients against literal divisibility.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000506
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 finite_integral_quotient_matrix_for() {
@@ -2701,6 +3384,11 @@ finite_integral_quotient_matrix_for() {
   return true;
 }
 
+/*!
+  \brief Check exact native integral quotients against literal divisibility.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000506
+*/
 bool
 finite_integral_quotients_match_literal_divisibility_in_every_sign() {
   bool ok = true;
