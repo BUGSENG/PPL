@@ -26,6 +26,7 @@ site: https://bugseng.com/ppl . */
 #include <ranges>
 #include <initializer_list>
 #include <cstring>
+#include "ppl_java_rounding.hh"
 
 namespace Parma_Polyhedra_Library {
 
@@ -181,7 +182,7 @@ require_java_iterator_owner(JNIEnv* env, jobject iterator, jobject owner) {
 
 // All opaque arguments are checked before any token is changed. Native
 // pointers already acquired for this call remain usable during the operation.
-inline void
+inline Java_FPU_Guard
 prepare_java_domain_call(JNIEnv* env, unsigned writable, bool stable,
                          std::initializer_list<jobject> objects) {
   unsigned bit = 1;
@@ -195,7 +196,7 @@ prepare_java_domain_call(JNIEnv* env, unsigned writable, bool stable,
     }
     bit <<= 1;
   }
-  if (stable) return;
+  if (stable) return Java_FPU_Guard();
   for (auto i = objects.begin(); i != objects.end(); ++i) {
     bool repeated = false;
     for (const auto& previous_object :
@@ -208,6 +209,7 @@ prepare_java_domain_call(JNIEnv* env, unsigned writable, bool stable,
       CHECK_EXCEPTION_THROW(env);
     }
   }
+  return Java_FPU_Guard();
 }
 
 // Clear fields even for a borrowed or already invalidated view. This releases

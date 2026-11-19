@@ -176,7 +176,7 @@ Java_parma_1polyhedra_1library_@1TOPOLOGY@@1CLASS@_drop_1disjunct
     if (itr == this_ptr->end()) {
       throw std::invalid_argument("Cannot drop a powerset end iterator.");
     }
-    prepare_java_domain_call(env, 1, false, {j_this, j_it});
+    const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this, j_it});
     itr = this_ptr->drop_disjunct(itr);
     bind_java_view(env, j_it, j_this);
     return j_it;
@@ -204,7 +204,7 @@ Java_parma_1polyhedra_1library_@1TOPOLOGY@@1CLASS@_drop_1disjuncts
   auto scan = *first_ptr;
   while (scan != *last_ptr && scan != this_ptr->end()) ++scan;
   if (scan != *last_ptr) throw std::invalid_argument("Invalid powerset iterator range.");
-  prepare_java_domain_call(env, 1, false, {j_this, j_first, j_last});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this, j_first, j_last});
   this_ptr->drop_disjuncts(*first_ptr, *last_ptr);
 }
 CATCH_ALL
@@ -220,7 +220,7 @@ Java_parma_1polyhedra_1library_@1TOPOLOGY@@1CLASS@_add_1disjunct
     = reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(get_domain_ptr(env, j_this));
   @DISJUNCT_TOPOLOGY@@A_DISJUNCT@* d_ptr
     = reinterpret_cast<@DISJUNCT_TOPOLOGY@@A_DISJUNCT@*>(get_domain_ptr(env, j_d));
-  prepare_java_domain_call(env, 1, false, {j_this, j_d});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this, j_d});
   this_ptr->add_disjunct(*d_ptr);
 }
 CATCH_ALL
@@ -237,6 +237,7 @@ Java_parma_1polyhedra_1library_@1TOPOLOGY@@1CLASS@_build_1cpp_1object__JLparma_1
     = env->CallIntMethod(j_degenerate_element,
                          cached_FMIDs.Degenerate_Element_ordinal_ID);
   CHECK_EXCEPTION_THROW(env);
+  Java_FPU_Guard rounding_guard;
   @TOPOLOGY@@CPP_CLASS@* this_ptr;
   switch (j_degenerate_element_int) {
   case 0:
@@ -262,7 +263,7 @@ Java_parma_1polyhedra_1library_@1TOPOLOGY@@1CLASS@_build_1cpp_1object__Lparma_1p
 (JNIEnv* env, jobject  j_this, jobject j_y) try {
   @B_FRIEND@* y_ptr
     = reinterpret_cast<@B_FRIEND@*>(get_domain_ptr(env, j_y));
-  prepare_java_domain_call(env, 0, false, {j_y});
+  const auto rounding_guard = prepare_java_domain_call(env, 0, false, {j_y});
   @TOPOLOGY@@CPP_CLASS@* this_ptr = new @TOPOLOGY@@CPP_CLASS@(*y_ptr);
   set_ptr(env, j_this, this_ptr);
 }
@@ -282,7 +283,7 @@ Java_parma_1polyhedra_1library_@1TOPOLOGY@@1CLASS@_build_1cpp_1object__Lparma_1p
                          cached_FMIDs.Complexity_Class_ordinal_ID);
   CHECK_EXCEPTION_THROW(env);
   @TOPOLOGY@@CPP_CLASS@* this_ptr;
-  prepare_java_domain_call(env, 0, false, {j_y});
+  const auto rounding_guard = prepare_java_domain_call(env, 0, false, {j_y});
   switch (j_complexity_int) {
   case 0:
     this_ptr = new @TOPOLOGY@@CPP_CLASS@(*y_ptr, POLYNOMIAL_COMPLEXITY);
@@ -310,6 +311,7 @@ Java_parma_1polyhedra_1library_@1TOPOLOGY@@1CLASS@_build_1cpp_1object__Lparma_1p
 (JNIEnv* env, jobject j_this, jobject j_iterable) try {
   @!BUILD_REPRESENT@_System cs
     = build_cxx_@BUILD_REPRESENT@_system(env, j_iterable);
+  Java_FPU_Guard rounding_guard;
   @TOPOLOGY@@CPP_CLASS@* this_ptr = new @TOPOLOGY@@CPP_CLASS@(std::move(cs));
   set_ptr(env, j_this, this_ptr);
 }
@@ -327,7 +329,7 @@ Java_parma_1polyhedra_1library_@1TOPOLOGY@@1CLASS@_@1UB_EXACT@
       = reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(get_domain_ptr(env, j_this));
     @TOPOLOGY@@CPP_CLASS@* y_ptr
       = reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(get_domain_ptr(env, j_y));
-    prepare_java_domain_call(env, 1, false, {j_this, j_y});
+    const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this, j_y});
     return this_ptr->@UB_EXACT@(*y_ptr);
   }
   CATCH_ALL;
@@ -367,7 +369,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_swap
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
   @CPP_CLASS@* y_ptr
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_y));
-  prepare_java_domain_call(env, 3, false, {j_this, j_y});
+  const auto rounding_guard = prepare_java_domain_call(env, 3, false, {j_this, j_y});
   swap(*this_ptr, *y_ptr);
 }
 CATCH_ALL
@@ -382,7 +384,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_@1DIMENSION@
   try {
     @CPP_CLASS@* this_ptr
       = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
-    prepare_java_domain_call(env, 0, std::strcmp("@DIMENSION@", "space_dimension") == 0, {j_this});
+    const auto rounding_guard = prepare_java_domain_call(env, 0, std::strcmp("@DIMENSION@", "space_dimension") == 0, {j_this});
     return java_unsigned_value(this_ptr->@DIMENSION@());
   }
   CATCH_ALL;
@@ -399,7 +401,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_@1CLASS_REPRESENT@s
   try {
     @CPP_CLASS@* this_ptr
       = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
-    prepare_java_domain_call(env, 0, false, {j_this});
+    const auto rounding_guard = prepare_java_domain_call(env, 0, false, {j_this});
     return build_java_@CLASS_REPRESENT@_system(env, this_ptr->@CLASS_REPRESENT@s());
   }
   CATCH_ALL;
@@ -417,7 +419,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_minimized_1@1CLASS_REPRESENT@s
   try {
     @CPP_CLASS@* this_ptr
       = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
-    prepare_java_domain_call(env, 0, false, {j_this});
+    const auto rounding_guard = prepare_java_domain_call(env, 0, false, {j_this});
     return build_java_@CLASS_REPRESENT@_system(env,
              this_ptr->minimized_@CLASS_REPRESENT@s());
   }
@@ -437,7 +439,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_relation_1with__Lparma_1polyhedra_1libra
     @CPP_CLASS@* this_ptr
       = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
     @!RELATION_REPRESENT@ c = build_cxx_@RELATION_REPRESENT@(env, j_c);
-    prepare_java_domain_call(env, 0, false, {j_this});
+    const auto rounding_guard = prepare_java_domain_call(env, 0, false, {j_this});
     Poly_@!A_RELATION_REPRESENT@_Relation pcr = this_ptr->relation_with(c);
     return build_java_poly_@A_RELATION_REPRESENT@_relation(env, pcr);
   }
@@ -456,7 +458,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_@1HAS_PROPERTY@
   try {
     @CPP_CLASS@* this_ptr
       = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
-    prepare_java_domain_call(env, 0, std::strcmp("@HAS_PROPERTY@", "size") == 0, {j_this});
+    const auto rounding_guard = prepare_java_domain_call(env, 0, std::strcmp("@HAS_PROPERTY@", "size") == 0, {j_this});
     return this_ptr->@HAS_PROPERTY@();
   }
   CATCH_ALL;
@@ -472,7 +474,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_@1SIMPLIFY@
 (JNIEnv* env, jobject j_this) try {
   @CPP_CLASS@* this_ptr
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
-  prepare_java_domain_call(env, 1, false, {j_this});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this});
   this_ptr->@SIMPLIFY@();
 }
 CATCH_ALL
@@ -487,7 +489,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_unconstrain_1space_1dimension
   @CPP_CLASS@* this_ptr
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
   Variable v = build_cxx_variable(env, j_var);
-  prepare_java_domain_call(env, 1, false, {j_this});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this});
   this_ptr->unconstrain(v);
 }
 CATCH_ALL
@@ -502,7 +504,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_unconstrain_1space_1dimensions
   @CPP_CLASS@* this_ptr
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
   Variables_Set v_set = build_cxx_variables_set(env, j_v_set);
-  prepare_java_domain_call(env, 1, false, {j_this});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this});
   this_ptr->unconstrain(v_set);
 }
 CATCH_ALL
@@ -518,7 +520,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_bounds_1from_1@1ABOVEBELOW@
     @CPP_CLASS@* this_ptr
       = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
     Linear_Expression le = build_cxx_linear_expression(env, j_le);
-    prepare_java_domain_call(env, 0, false, {j_this});
+    const auto rounding_guard = prepare_java_domain_call(env, 0, false, {j_this});
     return this_ptr->bounds_from_@ABOVEBELOW@(le);
   }
   CATCH_ALL;
@@ -542,7 +544,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_has_1@UPPERLOWER@_1bound
     num = build_cxx_coeff(env, j_num);
     den = build_cxx_coeff(env, j_den);
     bool b_value;
-    prepare_java_domain_call(env, 0, false, {j_this});
+    const auto rounding_guard = prepare_java_domain_call(env, 0, false, {j_this});
     if (this_ptr->has_@UPPERLOWER@_bound(var, num, den, b_value)) {
       set_coefficient(env, j_num, build_java_coeff(env, num));
       set_coefficient(env, j_den, build_java_coeff(env, den));
@@ -573,7 +575,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_@1MAXMIN@__Lparma_1polyhedra_1library_Li
     den = build_cxx_coeff(env, j_den);
     Linear_Expression le = build_cxx_linear_expression(env, j_le);
     bool b_value;
-    prepare_java_domain_call(env, 0, false, {j_this});
+    const auto rounding_guard = prepare_java_domain_call(env, 0, false, {j_this});
     if (this_ptr->@MAXMIN@(le, num, den, b_value)) {
       set_coefficient(env, j_num, build_java_coeff(env, num));
       set_coefficient(env, j_den, build_java_coeff(env, den));
@@ -605,7 +607,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_@1MAXMIN@__Lparma_1polyhedra_1library_Li
     Linear_Expression le = build_cxx_linear_expression(env, j_le);
     bool b_value;
     Generator g = point();
-    prepare_java_domain_call(env, 0, false, {j_this});
+    const auto rounding_guard = prepare_java_domain_call(env, 0, false, {j_this});
     if (this_ptr->@MAXMIN@(le, num, den, b_value, g)) {
       set_coefficient(env, j_num, build_java_coeff(env, num));
       set_coefficient(env, j_den, build_java_coeff(env, den));
@@ -641,7 +643,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_frequency
     valn = build_cxx_coeff(env, j_valn);
     vald = build_cxx_coeff(env, j_vald);
     Linear_Expression le = build_cxx_linear_expression(env, j_le);
-    prepare_java_domain_call(env, 0, false, {j_this});
+    const auto rounding_guard = prepare_java_domain_call(env, 0, false, {j_this});
     if (this_ptr->frequency(le, freqn, freqd, valn, vald)) {
       set_coefficient(env, j_freqn, build_java_coeff(env, freqn));
       set_coefficient(env, j_freqd, build_java_coeff(env, freqd));
@@ -667,7 +669,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_@1COMPARISON@
       = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
     @CPP_CLASS@* y_ptr
       = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_y));
-    prepare_java_domain_call(env, 0, false, {j_this, j_y});
+    const auto rounding_guard = prepare_java_domain_call(env, 0, false, {j_this, j_y});
     return this_ptr->@COMPARISON@(*y_ptr);
   }
   CATCH_ALL;
@@ -686,7 +688,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_equals
       = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
     @CPP_CLASS@* y_ptr
       = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_y));
-    prepare_java_domain_call(env, 0, false, {j_this, j_y});
+    const auto rounding_guard = prepare_java_domain_call(env, 0, false, {j_this, j_y});
     return *this_ptr == *y_ptr;
   }
   CATCH_ALL;
@@ -703,7 +705,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_hashCode
   try {
     @CPP_CLASS@* this_ptr
       = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
-    prepare_java_domain_call(env, 0, false, {j_this});
+    const auto rounding_guard = prepare_java_domain_call(env, 0, false, {j_this});
     return this_ptr->hash_code();
   }
   CATCH_ALL;
@@ -721,7 +723,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_OK
   try {
     @CPP_CLASS@* this_ptr
       = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
-    prepare_java_domain_call(env, 0, true, {j_this});
+    const auto rounding_guard = prepare_java_domain_call(env, 0, true, {j_this});
     return this_ptr->OK();
   }
   CATCH_ALL;
@@ -738,7 +740,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_add_1@1CLASS_REPRESENT@
   @CPP_CLASS@* this_ptr
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
   @!CLASS_REPRESENT@ c = build_cxx_@CLASS_REPRESENT@(env, j_c);
-  prepare_java_domain_call(env, 1, false, {j_this});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this});
   this_ptr->add_@CLASS_REPRESENT@(c);
 }
 CATCH_ALL
@@ -753,7 +755,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_refine_1with_1@1REFINE_REPRESENT@
   @CPP_CLASS@* this_ptr
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
   @!REFINE_REPRESENT@ c = build_cxx_@REFINE_REPRESENT@(env, j_c);
-  prepare_java_domain_call(env, 1, false, {j_this});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this});
   this_ptr->refine_with_@REFINE_REPRESENT@(c);
 }
 CATCH_ALL
@@ -768,7 +770,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_add_1@1CLASS_REPRESENT@s
   @CPP_CLASS@* this_ptr
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
   @!CLASS_REPRESENT@_System cs = build_cxx_@CLASS_REPRESENT@_system(env, j_cs);
-  prepare_java_domain_call(env, 1, false, {j_this});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this});
   this_ptr->add_@CLASS_REPRESENT@s(std::move(cs));
 }
 CATCH_ALL
@@ -784,7 +786,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_refine_1with_1@1REFINE_REPRESENT@s
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
   @!REFINE_REPRESENT@_System cs
     = build_cxx_@REFINE_REPRESENT@_system(env, j_cs);
-  prepare_java_domain_call(env, 1, false, {j_this});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this});
   this_ptr->refine_with_@REFINE_REPRESENT@s(cs);
 }
 CATCH_ALL
@@ -800,7 +802,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_@1BINOP@
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
   @CPP_CLASS@* y_ptr
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_y));
-  prepare_java_domain_call(env, 1, false, {j_this, j_y});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this, j_y});
   this_ptr->@BINOP@(*y_ptr);
 }
 CATCH_ALL
@@ -816,7 +818,7 @@ Java_parma_1polyhedra_1library_@1TOPOLOGY@@1CLASS@_positive_1time_1elapse_1assig
     = reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(get_domain_ptr(env, j_this));
   @TOPOLOGY@@CPP_CLASS@* y_ptr
     = reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(get_domain_ptr(env, j_y));
-  prepare_java_domain_call(env, 1, false, {j_this, j_y});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this, j_y});
   this_ptr->positive_time_elapse_assign(*y_ptr);
 }
 CATCH_ALL;
@@ -833,7 +835,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_simplify_1using_1context_1assign
       = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
     @CPP_CLASS@* y_ptr
       = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_y));
-    prepare_java_domain_call(env, 1, false, {j_this, j_y});
+    const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this, j_y});
     return this_ptr->simplify_using_context_assign(*y_ptr);
   }
   CATCH_ALL;
@@ -853,7 +855,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_@1AFFIMAGE@
   Linear_Expression le = build_cxx_linear_expression(env, j_le);
   PPL_DIRTY_TEMP_COEFFICIENT(c);
   c = build_cxx_coeff(env, j_c);
-  prepare_java_domain_call(env, 1, false, {j_this});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this});
   this_ptr->@AFFIMAGE@(v, le, c);
 }
 CATCH_ALL
@@ -871,7 +873,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_generalized_1@1AFFIMAGE@__Lparma_1polyhe
   Linear_Expression lhs = build_cxx_linear_expression(env, j_lhs);
   Linear_Expression rhs = build_cxx_linear_expression(env, j_rhs);
   Relation_Symbol relsym = build_cxx_relsym(env, j_relsym);
-  prepare_java_domain_call(env, 1, false, {j_this});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this});
   this_ptr->generalized_@AFFIMAGE@(lhs, relsym, rhs);
 }
 CATCH_ALL
@@ -891,7 +893,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_generalized_1@1AFFIMAGE@__Lparma_1polyhe
   Linear_Expression le = build_cxx_linear_expression(env, j_le);
   PPL_DIRTY_TEMP_COEFFICIENT(c);
   c = build_cxx_coeff(env, j_c);
-  prepare_java_domain_call(env, 1, false, {j_this});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this});
   this_ptr->generalized_@AFFIMAGE@(v, relsym, le, c);
 }
 CATCH_ALL
@@ -911,7 +913,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_generalized_1@1AFFIMAGE@_1lhs_1rhs_1with
   Relation_Symbol relsym = build_cxx_relsym(env, j_relsym);
   PPL_DIRTY_TEMP_COEFFICIENT(modulus);
   modulus = build_cxx_coeff(env, j_modulus);
-  prepare_java_domain_call(env, 1, false, {j_this});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this});
   this_ptr->generalized_@AFFIMAGE@(lhs, relsym, rhs, modulus);
 }
 CATCH_ALL
@@ -934,7 +936,7 @@ Java_parma_1polyhedra_1library_@CLASS@_generalized_1@1AFFIMAGE@_1with_1congruenc
   PPL_DIRTY_TEMP_COEFFICIENT(modulus);
   c = build_cxx_coeff(env, j_c);
   modulus = build_cxx_coeff(env, j_modulus);
-  prepare_java_domain_call(env, 1, false, {j_this});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this});
   this_ptr->generalized_@AFFIMAGE@(v, relsym, le, c, modulus);
 }
 CATCH_ALL
@@ -954,7 +956,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_bounded_1@1AFFIMAGE@
   Linear_Expression rhs = build_cxx_linear_expression(env, j_rhs);
   PPL_DIRTY_TEMP_COEFFICIENT(c);
   c = build_cxx_coeff(env, j_c);
-  prepare_java_domain_call(env, 1, false, {j_this});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this});
   this_ptr->bounded_@AFFIMAGE@(v, lhs, rhs, c);
 }
 CATCH_ALL
@@ -976,7 +978,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_wrap_1assign
   Bounded_Integer_Type_Overflow o = build_cxx_bounded_overflow(env, j_o);
   Constraint_System cs = build_cxx_constraint_system(env, j_cs);
   unsigned cx = jtype_to_unsigned<unsigned int>(j_cx);
-  prepare_java_domain_call(env, 1, false, {j_this});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this});
   this_ptr->wrap_assign(vars, w, r, o, &cs, cx, j_wrap_individually);
 }
 CATCH_ALL
@@ -992,7 +994,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_@1WIDEN@_1widening_1assign
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
   @CPP_CLASS@* y_ptr
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_y));
-  prepare_java_domain_call(env, 1, false, {j_this, j_y});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this, j_y});
   if (j_by_ref_int == nullptr) {
     this_ptr->@WIDEN@_widening_assign(*y_ptr);
   }
@@ -1018,7 +1020,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_widening_1assign
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
   @CPP_CLASS@* y_ptr
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_y));
-  prepare_java_domain_call(env, 1, false, {j_this, j_y});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this, j_y});
   if (j_by_ref_int == nullptr)
     this_ptr->widening_assign(*y_ptr);
   else {
@@ -1043,7 +1045,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_@1EXTRAPOLATION@_1extrapolation_1assign
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
   @CPP_CLASS@* y_ptr
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_y));
-  prepare_java_domain_call(env, 1, false, {j_this, j_y});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this, j_y});
   if (j_by_ref_int == nullptr)
     this_ptr->@EXTRAPOLATION@_extrapolation_assign(*y_ptr);
   else {
@@ -1068,7 +1070,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_@1EXTRAPOLATION@_1narrowing_1assign
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
   @CPP_CLASS@* y_ptr
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_y));
-  prepare_java_domain_call(env, 1, false, {j_this, j_y});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this, j_y});
   this_ptr->@EXTRAPOLATION@_narrowing_assign(*y_ptr);
 }
 CATCH_ALL
@@ -1086,7 +1088,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_@1LIMITEDBOUNDED@_1@1WIDENEXPN@_1extrapo
   @CPP_CLASS@* y_ptr
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_y));
   @!CONSTRAINER@_System cs = build_cxx_@CONSTRAINER@_system(env, j_cs);
-  prepare_java_domain_call(env, 1, false, {j_this, j_y});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this, j_y});
   if (j_by_ref_int == nullptr)
     this_ptr->@LIMITEDBOUNDED@_@WIDENEXPN@_extrapolation_assign(*y_ptr, cs);
   else {
@@ -1114,7 +1116,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_BGP99_1@1DISJUNCT_WIDEN@_1extrapolation_
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_y));
   unsigned int disjuncts =
     jtype_to_unsigned<unsigned int>(j_integer_to_j_int(env, j_disjuncts));
-  prepare_java_domain_call(env, 1, false, {j_this, j_y});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this, j_y});
   this_ptr->BGP99_extrapolation_assign
     (*y_ptr,
      widen_fun_ref(&@DISJUNCT_TOPOLOGY@@A_DISJUNCT@::@DISJUNCT_WIDEN@_widening_assign),
@@ -1133,7 +1135,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_BHZ03_1@1A_DISJUNCT_WIDEN@_1@1DISJUNCT_W
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
   @CPP_CLASS@* y_ptr
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_y));
-  prepare_java_domain_call(env, 1, false, {j_this, j_y});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this, j_y});
   this_ptr->BHZ03_widening_assign<@A_DISJUNCT_WIDEN@_Certificate>
     (*y_ptr,
      widen_fun_ref<@A_DISJUNCT@>(
@@ -1152,7 +1154,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_add_1space_1dimensions_1@1EMBEDPROJECT@
   dimension_type ppl_dim = jtype_to_unsigned<dimension_type>(dim);
   @CPP_CLASS@* this_ptr
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
-  prepare_java_domain_call(env, 1, false, {j_this});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this});
   this_ptr->add_space_dimensions_@EMBEDPROJECT@(ppl_dim);
 }
 CATCH_ALL
@@ -1167,7 +1169,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_remove_1space_1dimensions
   @CPP_CLASS@* this_ptr
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
   Variables_Set v_set = build_cxx_variables_set(env, j_v_set);
-  prepare_java_domain_call(env, 1, false, {j_this});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this});
   this_ptr->remove_space_dimensions(v_set);
 }
 CATCH_ALL
@@ -1182,7 +1184,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_remove_1higher_1space_1dimensions
   dimension_type ppl_dim = jtype_to_unsigned<dimension_type>(dim);
   @CPP_CLASS@* this_ptr
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
-  prepare_java_domain_call(env, 1, false, {j_this});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this});
   this_ptr->remove_higher_space_dimensions(ppl_dim);
 }
 CATCH_ALL
@@ -1198,7 +1200,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_expand_1space_1dimension
   @CPP_CLASS@* this_ptr
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
   Variable v = build_cxx_variable(env, j_variable);
-  prepare_java_domain_call(env, 1, false, {j_this});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this});
   this_ptr->expand_space_dimension(v, ppl_dim);
 }
 CATCH_ALL
@@ -1213,7 +1215,7 @@ JNIEXPORT void JNICALL Java_parma_1polyhedra_1library_@1CLASS@_fold_1space_1dime
   @CPP_CLASS@* this_ptr
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
   Variable v = build_cxx_variable(env, j_var);
-  prepare_java_domain_call(env, 1, false, {j_this});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this});
   this_ptr->fold_space_dimensions(v_set, v);
 }
 CATCH_ALL
@@ -1229,7 +1231,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_map_1space_1dimensions
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
   Partial_Function* p_func_ptr
     = reinterpret_cast<Partial_Function*>(get_domain_ptr(env, j_p_func));
-  prepare_java_domain_call(env, 1, false, {j_this, j_p_func});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this, j_p_func});
   this_ptr->map_space_dimensions(*p_func_ptr);
 }
 CATCH_ALL
@@ -1246,7 +1248,7 @@ JNIEXPORT void JNICALL Java_parma_1polyhedra_1library_@1CLASS@_drop_1some_1non_1
     = env->CallIntMethod(j_complexity,
                          cached_FMIDs.Complexity_Class_ordinal_ID);
   CHECK_EXCEPTION_THROW(env);
-  prepare_java_domain_call(env, 1, false, {j_this});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this});
   switch (j_complexity_int) {
   case 0:
     this_ptr->drop_some_non_integer_points(POLYNOMIAL_COMPLEXITY);
@@ -1277,7 +1279,7 @@ JNIEXPORT void JNICALL Java_parma_1polyhedra_1library_@1CLASS@_drop_1some_1non_1
     = env->CallIntMethod(j_complexity,
                          cached_FMIDs.Complexity_Class_ordinal_ID);
   CHECK_EXCEPTION_THROW(env);
-  prepare_java_domain_call(env, 1, false, {j_this});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {j_this});
   switch (j_complexity_int) {
   case 0:
     this_ptr->drop_some_non_integer_points(v_set, POLYNOMIAL_COMPLEXITY);
@@ -1307,7 +1309,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_toString
     @CPP_CLASS@* this_ptr
       = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
     std::ostringstream s;
-    prepare_java_domain_call(env, 0, false, {j_this});
+    const auto rounding_guard = prepare_java_domain_call(env, 0, false, {j_this});
     s << *this_ptr;
     std::string str = s.str();
     return env->NewStringUTF(str.c_str());
@@ -1326,7 +1328,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_@1MEMBYTES@
   try {
     @CPP_CLASS@* this_ptr
       = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
-    prepare_java_domain_call(env, 0, true, {j_this});
+    const auto rounding_guard = prepare_java_domain_call(env, 0, true, {j_this});
     return java_unsigned_value(this_ptr->@MEMBYTES@());
   }
   CATCH_ALL;
@@ -1344,7 +1346,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_constrains
     @CPP_CLASS@* this_ptr
       = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
     Variable v = build_cxx_variable(env, j_var);
-    prepare_java_domain_call(env, 0, false, {j_this});
+    const auto rounding_guard = prepare_java_domain_call(env, 0, false, {j_this});
     return this_ptr->constrains(v);
   }
   CATCH_ALL;
@@ -1363,7 +1365,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_ascii_1dump
     @CPP_CLASS@* this_ptr
       = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
     std::ostringstream s;
-    prepare_java_domain_call(env, 0, true, {j_this});
+    const auto rounding_guard = prepare_java_domain_call(env, 0, true, {j_this});
     this_ptr->ascii_dump(s);
     std::string str = s.str();
     return env->NewStringUTF(str.c_str());
@@ -1384,7 +1386,7 @@ Java_parma_1polyhedra_1library_@1TOPOLOGY@@1CLASS@_linear_1@PARTITION@
       = reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(get_domain_ptr(env, j_p));
     @TOPOLOGY@@CPP_CLASS@* q_ptr
       = reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(get_domain_ptr(env, j_q));
-      prepare_java_domain_call(env, 0, false, {j_p, j_q});
+      const auto rounding_guard = prepare_java_domain_call(env, 0, false, {j_p, j_q});
     std::pair<@TOPOLOGY@@CPP_CLASS@|COMMA|
               Pointset_Powerset<NNC_Polyhedron> >
       r = linear_partition(*p_ptr, *q_ptr);
@@ -1437,7 +1439,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_approximate_1@PARTITION@
     @CPP_CLASS@* q_ptr
       = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_q));
     bool b_finite_val;
-      prepare_java_domain_call(env, 0, false, {j_p, j_q});
+      const auto rounding_guard = prepare_java_domain_call(env, 0, false, {j_p, j_q});
     std::pair<@CPP_CLASS@|COMMA| Pointset_Powerset<Grid> >
       r = approximate_partition(*p_ptr, *q_ptr, b_finite_val);
 
@@ -1495,7 +1497,7 @@ Java_parma_1polyhedra_1library_Termination_termination_1test_1@TERMINATION_ID@_1
   try {
     @TOPOLOGY@@CPP_CLASS@* p_ptr
       = reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(get_domain_ptr(env, j_p));
-    prepare_java_domain_call(env, 0, false, {j_p});
+    const auto rounding_guard = prepare_java_domain_call(env, 0, false, {j_p});
     return termination_test_@TERMINATION_ID@(*p_ptr);
   }
   CATCH_ALL;
@@ -1517,7 +1519,7 @@ Java_parma_1polyhedra_1library_Termination_termination_1test_1@TERMINATION_ID@_1
       = reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(get_domain_ptr(env, j_p_before));
     @TOPOLOGY@@CPP_CLASS@* p_ptr_after
       = reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(get_domain_ptr(env, j_p_after));
-    prepare_java_domain_call(env, 0, false, {j_p_before, j_p_after});
+    const auto rounding_guard = prepare_java_domain_call(env, 0, false, {j_p_before, j_p_after});
     return termination_test_@TERMINATION_ID@_2(*p_ptr_before, *p_ptr_after);
   }
   CATCH_ALL;
@@ -1538,7 +1540,7 @@ Java_parma_1polyhedra_1library_Termination_one_1affine_1ranking_1function_1@TERM
     @TOPOLOGY@@CPP_CLASS@* p_ptr
       = reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(get_domain_ptr(env, j_p));
     Generator g(point());
-    prepare_java_domain_call(env, 0, false, {j_p});
+    const auto rounding_guard = prepare_java_domain_call(env, 0, false, {j_p});
     if (one_affine_ranking_function_@TERMINATION_ID@(*p_ptr, g)) {
       jobject j_g_result = build_java_generator(env, g);;
       set_generator(env, j_g, j_g_result);
@@ -1566,7 +1568,7 @@ Java_parma_1polyhedra_1library_Termination_one_1affine_1ranking_1function_1@TERM
     @TOPOLOGY@@CPP_CLASS@* p_ptr_after
       = reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(get_domain_ptr(env, j_p_after));
     Generator g(point());
-    prepare_java_domain_call(env, 0, false, {j_p_before, j_p_after});
+    const auto rounding_guard = prepare_java_domain_call(env, 0, false, {j_p_before, j_p_after});
     if (one_affine_ranking_function_@TERMINATION_ID@_2(*p_ptr_before, *p_ptr_after, g)) {
       jobject j_g_result = build_java_generator(env, g);;
       set_generator(env, j_g, j_g_result);
@@ -1591,7 +1593,7 @@ Java_parma_1polyhedra_1library_Termination_all_1affine_1ranking_1functions_1@TER
   try {
     @TOPOLOGY@@CPP_CLASS@* p_ptr
       = reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(get_domain_ptr(env, j_p));
-    prepare_java_domain_call(env, 2, false, {j_p, j_ph});
+    const auto rounding_guard = prepare_java_domain_call(env, 2, false, {j_p, j_ph});
     @A_TERMINATION_ID@Polyhedron result;
     all_affine_ranking_functions_@TERMINATION_ID@(*p_ptr, result);
     swap(result, *static_cast<Polyhedron*>(get_ptr(env, j_ph)));
@@ -1614,7 +1616,7 @@ Java_parma_1polyhedra_1library_Termination_all_1affine_1ranking_1functions_1@TER
       = reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(get_domain_ptr(env, j_p_before));
     @TOPOLOGY@@CPP_CLASS@* p_ptr_after
       = reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(get_domain_ptr(env, j_p_after));
-    prepare_java_domain_call(env, 4, false, {j_p_before, j_p_after, j_ph});
+    const auto rounding_guard = prepare_java_domain_call(env, 4, false, {j_p_before, j_p_after, j_ph});
     @A_TERMINATION_ID@Polyhedron result;
     all_affine_ranking_functions_@TERMINATION_ID@_2(*p_ptr_before, *p_ptr_after, result);
     swap(result, *static_cast<Polyhedron*>(get_ptr(env, j_ph)));
@@ -1636,7 +1638,7 @@ Java_parma_1polyhedra_1library_Termination_all_1affine_1quasi_1ranking_1function
   try {
     @TOPOLOGY@@CPP_CLASS@* p_ptr
       = reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(get_domain_ptr(env, j_p));
-    prepare_java_domain_call(env, 6, false, {j_p, j_ph_decreasing, j_ph_bounded});
+    const auto rounding_guard = prepare_java_domain_call(env, 6, false, {j_p, j_ph_decreasing, j_ph_bounded});
     auto& decreasing = Interfaces::closed_polyhedron_for_interfaces(
       *static_cast<Polyhedron*>(get_ptr(env, j_ph_decreasing)));
     auto& bounded = Interfaces::closed_polyhedron_for_interfaces(
@@ -1666,7 +1668,7 @@ Java_parma_1polyhedra_1library_Termination_all_1affine_1quasi_1ranking_1function
       = reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(get_domain_ptr(env, j_p_before));
     @TOPOLOGY@@CPP_CLASS@* p_ptr_after
       = reinterpret_cast<@TOPOLOGY@@CPP_CLASS@*>(get_domain_ptr(env, j_p_after));
-    prepare_java_domain_call(env, 12, false, {j_p_before, j_p_after, j_ph_decreasing, j_ph_bounded});
+    const auto rounding_guard = prepare_java_domain_call(env, 12, false, {j_p_before, j_p_after, j_ph_decreasing, j_ph_bounded});
     auto& decreasing = Interfaces::closed_polyhedron_for_interfaces(
       *static_cast<Polyhedron*>(get_ptr(env, j_ph_decreasing)));
     auto& bounded = Interfaces::closed_polyhedron_for_interfaces(
@@ -1689,7 +1691,7 @@ Java_parma_1polyhedra_1library_C_1@1CLASS@_HH95_1extrapolation_1assign
 (JNIEnv* env, jobject self, jobject rhs) try {
   C_Polyhedron& value = Interfaces::closed_polyhedron_for_interfaces(
     *reinterpret_cast<Polyhedron*>(get_domain_ptr(env, self)));
-  prepare_java_domain_call(env, 1, false, {self, rhs});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {self, rhs});
   value.HH95_extrapolation_assign(
     Interfaces::closed_polyhedron_for_interfaces(
       *reinterpret_cast<Polyhedron*>(get_domain_ptr(env, rhs))));
@@ -1706,7 +1708,7 @@ Java_parma_1polyhedra_1library_C_1@1CLASS@_HPW01_1extrapolation_1assign
 (JNIEnv* env, jobject self, jobject rhs) try {
   C_Polyhedron& value = Interfaces::closed_polyhedron_for_interfaces(
     *reinterpret_cast<Polyhedron*>(get_domain_ptr(env, self)));
-  prepare_java_domain_call(env, 1, false, {self, rhs});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {self, rhs});
   value.HPW01_extrapolation_assign(
     Interfaces::closed_polyhedron_for_interfaces(
       *reinterpret_cast<Polyhedron*>(get_domain_ptr(env, rhs))));
@@ -1723,7 +1725,7 @@ Java_parma_1polyhedra_1library_C_1@1CLASS@_refine_1with_1chvatal_1cuts
 (JNIEnv* env, jobject self, jlong budget) try {
   C_Polyhedron& value = Interfaces::closed_polyhedron_for_interfaces(
     *reinterpret_cast<Polyhedron*>(get_domain_ptr(env, self)));
-  prepare_java_domain_call(env, 1, false, {self});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {self});
   value.refine_with_chvatal_cuts(jtype_to_unsigned<dimension_type>(budget));
 }
 CATCH_ALL
@@ -1739,7 +1741,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_time_1elapse_1assign_1with_1generators
   Polyhedron& ph = *reinterpret_cast<Polyhedron*>(get_domain_ptr(env, self));
   Generator_System gs = build_cxx_generator_system(env, rates);
   Interfaces::complete_generator_space_for_interfaces(gs, ph.space_dimension());
-  prepare_java_domain_call(env, 1, false, {self});
+  const auto rounding_guard = prepare_java_domain_call(env, 1, false, {self});
   ph.time_elapse_assign(gs);
 }
 CATCH_ALL
@@ -1754,7 +1756,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_contains_1integer_1point_1in_1dimensions
 (JNIEnv* env, jobject self, jobject integers) {
   try {
     const Polyhedron& ph = *reinterpret_cast<Polyhedron*>(get_domain_ptr(env, self));
-    prepare_java_domain_call(env, 0, false, {self});
+    const auto rounding_guard = prepare_java_domain_call(env, 0, false, {self});
     return ph.contains_integer_point(build_cxx_variables_set(env, integers));
   }
   CATCH_ALL;

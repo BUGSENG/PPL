@@ -254,17 +254,26 @@ sub split_requirement_row {
 }
 
 sub split_requirement_table {
-    my ($begin, $body, $end) = @_;
+    my ($body) = @_;
     my @parts = split /(?=\\SetCell\{h\}(?:\\label\{requirements_|% PPL requirement relation continuation))/, $body;
-    my $header = shift @parts;
-    my $empty_heading = '\SetCell{bg=\tableheadbgcolor,font=\bfseries}';
-    $header =~ s/\Q$empty_heading\E(?=\\\\)/${empty_heading}Title/;
+    shift @parts; # The shared table environment supplies the heading.
     @parts or die "Unrecognized requirement table\n";
     my @rows = map { split_requirement_row($_) } @parts;
+    # tabularray's older l3regex parser cannot handle large requirement
+    # tables reliably, even with a bounded row count. Stream the same
+    # two-column rows through longtable instead; the shared manual style
+    # supplies a repeating header and fixed, wrapping column widths.
+    my $begin = "\\begin{PPLRequirementsTable}\n";
+    my $end = "\\end{PPLRequirementsTable}\n";
+    for my $row (@rows) {
+        $row =~ s/\A\\SetCell\{h\}//;
+        $row =~ s{(\\\\)\s*\z}{$1 . "\\hline\n"}e
+            or die "Unrecognized requirement table row\n";
+    }
     my @tables;
     while (@rows) {
         my @chunk = splice @rows, 0, 64;
-        push @tables, $begin . $header . join('', @chunk) . $end;
+        push @tables, $begin . join('', @chunk) . $end;
     }
     return join("\n\n", @tables);
 }
@@ -333,14 +342,13 @@ TEX
         $text{$file} =~ s/(?=\\begin\{DoxyTable\})/$context/;
     }
     if (basename($file) eq 'requirements.tex') {
-        # tabularray measures an entire table in memory. The native index
-        # can contain thousands of requirements; bound each table's size
-        # without changing row order, identities, titles or link targets.
+        # Retain every record and link while using a streaming table for
+        # the potentially very large native requirement index.
         $text{$file} =~ s{
-            (\\begin\{DoxyTable\}\{2\}\{\}\{\}\{1\}\n)
+            \\begin\{DoxyTable\}\{2\}\{\}\{\}\{1\}\n
             (.*?)
-            (\\end\{DoxyTable\})
-        }{split_requirement_table($1, $2, $3)}gsex;
+            \\end\{DoxyTable\}
+        }{split_requirement_table($1)}gsex;
     }
     # Very large incoming-reference lists can exceed TeX's physical input
     # line buffer after adding identifier breaks. A comment-newline before

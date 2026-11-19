@@ -72,8 +72,8 @@ if ENABLE_SHARED
 
 AM_CPPFLAGS = @JNIFLAGS@ -I$(srcdir)/../jni
 
-check_PROGRAMS = unsignedlimits1
-TESTS = unsignedlimits1 check-jni-utf-chars.sh check-native-publication.sh
+check_PROGRAMS = unsignedlimits1 jni_rounding1
+TESTS = unsignedlimits1 jni_rounding1 check-jni-utf-chars.sh check-native-publication.sh
 SH_LOG_COMPILER = $(SHELL)
 SH_LOG_DRIVER = $(LOG_DRIVER)
 # Keep class and native-module prerequisites visible to the parent make,
@@ -81,6 +81,10 @@ SH_LOG_DRIVER = $(LOG_DRIVER)
 check-jni-utf-chars.log: libjni_utf_chars_test.la classcheck.stamp
 check-native-publication.log: libjni_native_publication_test.la classcheck.stamp
 unsignedlimits1_SOURCES = unsignedlimits1.cc
+jni_rounding1_SOURCES = jni_rounding1.cc
+jni_rounding1_CPPFLAGS = $(AM_CPPFLAGS) \
+-I$(top_builddir)/src -I$(top_srcdir)/src -I$(top_srcdir)/interfaces @extra_includes@
+jni_rounding1_LDADD = $(top_builddir)/src/libppl.la @extra_libraries@
 
 check_JAVA = \
 ppl_java_generated_tests.java \

@@ -17,6 +17,7 @@ interfaces/C/tests/formatted_output	no	no
 interfaces/C/tests/ownership_allocations	yes	yes
 interfaces/Java/tests/check-jni-utf-chars.sh	yes	no
 interfaces/Java/tests/check-native-publication.sh	yes	no
+interfaces/Java/tests/jni_rounding1	yes	no
 interfaces/Java/tests/unsignedlimits1	yes	no
 interfaces/Prolog/SWI/pl_clpq	no	no
 interfaces/Prolog/SWI/pl_clpq2	no	no

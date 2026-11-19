@@ -75,9 +75,13 @@ EOF
 "$PERL" - "$work/manual/requirements.tex" <<'PERL'
 use strict; use warnings;
 open my $out, '>', shift or die $!;
-print {$out} "\\begin{DoxyTable}{2}{}{}{1}\nHeader\\\\\n";
+print {$out} "\\begin{DoxyTable}{2}{}{}{1}\n",
+    "\\SetCell{bg=\\tableheadbgcolor,font=\\bfseries}ID&",
+    "\\SetCell{bg=\\tableheadbgcolor,font=\\bfseries}Title\\\\\n";
 for my $i (1..130) {
-    printf {$out} "\\SetCell{h}\\label{requirements_PPL-SPEC-%06d}\n\\Hypertarget{requirements_PPL-SPEC-%06d}Title %d", $i, $i, $i;
+    printf {$out} "\\SetCell{h}\\label{requirements_PPL-SPEC-%06d}\n\\Hypertarget{requirements_PPL-SPEC-%06d}PPL-SPEC-%06d &Title %d. ", $i, $i, $i, $i;
+    # Fewer than 64 rows can already exceed the old regex register limit.
+    print {$out} 'Long requirement text with complete relation metadata. ' x 12;
     if ($i == 1) {
         print {$out} "~\\newline\n~\\newline\nSatisfied by ";
         print {$out} join(', ', map { "\\doxylink{classExample_member}{Relation$_}" } 1..20);
@@ -105,7 +109,7 @@ use strict; use warnings;
 my $dir = shift;
 sub read_file { open my $f, '<', "$dir/$_[0]" or die $!; local $/; return <$f>; }
 my $requirements = read_file('requirements.tex');
-my $tables = () = $requirements =~ /\\begin\{DoxyTable\}/g;
+my $tables = () = $requirements =~ /\\begin\{PPLRequirementsTable\}/g;
 $tables == 3 or die "Large requirement index not split into bounded tables\n";
 my $ids = () = $requirements =~ /\\Hypertarget\{requirements_PPL-SPEC-/g;
 $ids == 130 or die "Requirement index lost records\n";
@@ -117,10 +121,16 @@ my $single_relations = () = $requirements =~ /\\doxylink\{classExample_member\}\
 $single_relations == 20 or die "Single-break relation continuation lost or duplicated links\n";
 index($requirements, '\doxylink{classExample_member}{\texttt{café, λ}}') >= 0
     or die "UTF-8 payload or nested comma in a relation was changed\n";
-while ($requirements =~ /\\begin\{DoxyTable\}(.*?)\\end\{DoxyTable\}/gs) {
-    my $rows = () = $1 =~ /\\SetCell\{h\}/g;
+my $large = 0;
+while ($requirements =~ /\\begin\{PPLRequirementsTable\}(.*?)\\end\{PPLRequirementsTable\}/gs) {
+    my $body = $1;
+    my $rows = () = $body =~ /\\label\{requirements_|% PPL requirement relation continuation/g;
     $rows <= 64 or die "Continuation exceeded the table row budget\n";
+    $large = 1 if length($body) > 32768;
 }
+$large or die "The fixture did not exercise a table beyond the old register limit\n";
+$requirements !~ /\\SetCell|\\begin\{DoxyTable\}/
+    or die "Requirement index retained tabularray commands\n";
 my $long = read_file('longline.tex');
 length($_) <= 32768 or die "Generated input exceeds the line budget\n" for split /\n/, $long;
 $long =~ s/%\n//g;
@@ -231,6 +241,118 @@ EOF
       exit 1
     fi
   )
+
+  # Compile the large index, rather than only inspecting its rewritten TeX.
+  # This exercises the old TeX Live/tabularray failure without depending on
+  # Doxygen's other table environments or on a full library build.
+  cp "$work/manual/requirements.tex" "$work/index/requirements.tex"
+  cat >"$work/index/requirements-only.tex" <<'EOF'
+\documentclass{article}
+\usepackage[table]{xcolor}
+\usepackage{hyperref}
+\usepackage{makeidx}
+\newcommand{\doxymbox}[1]{#1}
+\providecommand{\+}{}
+\newcommand{\doxylink}[2]{\hyperlink{#1}{#2}}
+\newcommand{\Hypertarget}[1]{\hypertarget{#1}{}}
+\newcommand{\tableheadbgcolor}{gray!20}
+\usepackage{ppl-manual}
+\DeclareUnicodeCharacter{03BB}{\ensuremath{\lambda}}
+\begin{document}
+\hypertarget{classExample_member}{Relation target.}
+\input{requirements}
+\end{document}
+EOF
+  (
+    cd "$work/index"
+    TEXINPUTS=".:$source_dir:" pdflatex -halt-on-error -interaction=nonstopmode \
+      requirements-only >requirements-only-build.log || {
+        cat requirements-only-build.log
+        exit 1
+      }
+    test -s requirements-only.pdf
+  )
+
+  # Older tabularray uses fonts as table storage. A small process-local
+  # font limit reproduces exhaustion without generating a full API manual.
+  if command -v kpsewhich >/dev/null 2>&1 \
+      && test -n "$(kpsewhich tabularray.sty)"; then
+    cat >"$work/index/table-storage.tex" <<'EOF'
+\documentclass{article}
+\usepackage{tabularray}
+\usepackage{hyperref}
+\usepackage{makeidx}
+\newcommand{\doxymbox}[1]{#1}
+\providecommand{\+}{}
+\usepackage{ppl-manual}
+\newcommand{\pplremembertablekeys}{}
+\newcommand{\pplchecktablekeys}{}
+\ExplSyntaxOn
+\bool_lazy_and:nnT
+  { \cs_if_exist_p:N \g_tblr_level_int }
+  { \cs_if_exist_p:N \g__tblr_data_cell_count_tl }
+  {
+    \int_new:N \l__ppl_test_table_keys_int
+    \cs_new:Npn \__ppl_test_table_keys:
+      {
+        \clist_count:c { g__tblr_text_1_clist }
+        + \clist_count:c { g__tblr_hline_1_clist }
+        + \clist_count:c { g__tblr_vline_1_clist }
+        + \clist_count:c { g__tblr_outer_1_clist }
+      }
+    \cs_set_protected:Npn \pplremembertablekeys
+      { \int_set:Nn \l__ppl_test_table_keys_int { \__ppl_test_table_keys: } }
+    \cs_set_protected:Npn \pplchecktablekeys
+      {
+        \int_compare:nNnF { \__ppl_test_table_keys: }
+          = { \l__ppl_test_table_keys_int }
+          {
+            \PackageError{table-storage}{Per-table~bookkeeping~accumulated}
+              {Identical~tables~must~not~retain~keys~from~earlier~tables.}
+          }
+      }
+  }
+\ExplSyntaxOff
+\begin{document}
+\begin{tblr}{|l|l|}
+\SetCell[c=2]{l} Span &\\
+LeftBefore & RightBefore\\
+\end{tblr}\par
+\begin{tblr}{|l|l|}
+LeftAfter & RightAfter\\
+LowerLeft & LowerRight\\
+\end{tblr}\par
+\begin{tblr}{lll}
+Direction & Parameter & Description\\
+in & alpha & ThreeColumns\\
+\end{tblr}\par
+\begin{tblr}{|l|l|}
+OuterLeft & {\begin{tblr}{ll} InnerLeft & InnerRight\\ \end{tblr}}\\
+OuterLower & OuterRight\\
+\end{tblr}\par
+\begin{tblr}{ll}StorageProbe & Stable\\ \end{tblr}\par
+\pplremembertablekeys
+EOF
+    "$PERL" -e 'print "\\begin{tblr}{ll}parameter & description \\\\ \\end{tblr}\\par\n" x 100' \
+      >>"$work/index/table-storage.tex"
+    printf '%s\n' '\pplchecktablekeys' '\end{document}' >>"$work/index/table-storage.tex"
+    (
+      cd "$work/index"
+      font_max=100 TEXINPUTS=".:$source_dir:" \
+        pdflatex -halt-on-error -interaction=nonstopmode table-storage >table-storage-build.log || {
+          cat table-storage-build.log
+          exit 1
+        }
+      test -s table-storage.pdf
+      if command -v pdftotext >/dev/null 2>&1; then
+        pdftotext table-storage.pdf table-storage.txt
+        for marker in RightAfter ThreeColumns InnerRight OuterRight; do
+          $FGREP "$marker" table-storage.txt >/dev/null
+        done
+        test "$($FGREP -c description table-storage.txt)" = 100
+      fi
+    )
+  fi
 fi
 
 # Exercise the configured PDF recipe: the limits apply only to its process
