@@ -33,10 +33,14 @@ site: https://bugseng.com/ppl . */
 
 #include <sys/time.h>
 
+/* @verifies PPL-SPEC-001552 */
 static const char* program_name = 0;
+/* @verifies PPL-SPEC-001552 */
 static int last_error_code = 0;
+/* @verifies PPL-SPEC-001552 */
 static int error_mentions_long_max = 0;
 
+/* @verifies PPL-SPEC-001552 */
 static void
 my_exit(int status) {
   (void) ppl_finalize();
@@ -44,6 +48,7 @@ my_exit(int status) {
 }
 
 #if defined(__GNUC__)
+/* @verifies PPL-SPEC-001552 */
 static void fatal(const char* format, ...)
   __attribute__((__format__(__printf__, 1, 2)));
 #endif
@@ -59,6 +64,7 @@ fatal(const char* format, ...) {
   my_exit(1);
 }
 
+/* @verifies PPL-SPEC-001552 */
 static void
 error_handler(enum ppl_enum_error_code code,
               const char* description) {
@@ -88,6 +94,7 @@ check_timer(int expected_armed) {
           expected_armed ? "armed" : "disarmed");
 }
 
+/* @verifies PPL-SPEC-001552 */
 static void
 valid_timeout(unsigned csecs) {
   int status = ppl_set_timeout(csecs);
@@ -100,6 +107,7 @@ valid_timeout(unsigned csecs) {
   check_timer(0);
 }
 
+/* @verifies PPL-SPEC-001552 */
 static void
 invalid_timeout(unsigned csecs, int expect_long_max) {
   int status;
@@ -118,6 +126,7 @@ invalid_timeout(unsigned csecs, int expect_long_max) {
     fatal("cannot reset timeout after invalid input");
 }
 
+/* @verifies PPL-SPEC-001552 */
 static void
 timeout_boundaries(void) {
 #if UINT_MAX > LONG_MAX
@@ -145,6 +154,7 @@ timeout_boundaries(void) {
   valid_timeout(maximum);
 }
 
+/* @verifies PPL-SPEC-001552 */
 static void
 open_hypercube(int dimension, ppl_Polyhedron_t ph) {
   int i;
@@ -247,6 +257,7 @@ timeout_interrupts_generator_conversion(void) {
     fatal("cannot delete the source polyhedron");
 }
 
+/* @verifies PPL-SPEC-001552 */
 int
 main(int argc, char **argv) {
   program_name = argv[0];

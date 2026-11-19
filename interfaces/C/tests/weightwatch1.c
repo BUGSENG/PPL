@@ -28,8 +28,10 @@ site: https://bugseng.com/ppl . */
 
 #if defined(PPL_TEST_Polyhedron)
 
+/* @verifies PPL-SPEC-001553 */
 static const char* program_name = 0;
 
+/* @verifies PPL-SPEC-001553 */
 static void
 my_exit(int status) {
   (void) ppl_finalize();
@@ -37,6 +39,7 @@ my_exit(int status) {
 }
 
 #if defined(__GNUC__)
+/* @verifies PPL-SPEC-001553 */
 static void fatal(const char* format, ...)
   __attribute__((__format__(__printf__, 1, 2)));
 #endif
@@ -52,6 +55,7 @@ fatal(const char* format, ...) {
   my_exit(1);
 }
 
+/* @verifies PPL-SPEC-001553 */
 static void
 error_handler(enum ppl_enum_error_code code,
               const char* description) {
@@ -59,6 +63,7 @@ error_handler(enum ppl_enum_error_code code,
     fprintf(stderr, "PPL error code %d: %s\n", code, description);
 }
 
+/* @verifies PPL-SPEC-001553 */
 static void
 open_hypercube(int dimension, ppl_Polyhedron_t ph) {
   int i;
@@ -140,6 +145,7 @@ weighted_compute_open_hypercube_generators(unsigned long weight,
         max_dimension);
 }
 
+/* @verifies PPL-SPEC-001553 */
 static void
 invalid_deterministic_timeout(unsigned long weight, unsigned scale) {
   int status = ppl_set_deterministic_timeout(weight, scale);
@@ -152,6 +158,7 @@ invalid_deterministic_timeout(unsigned long weight, unsigned scale) {
           status);
 }
 
+/* @verifies PPL-SPEC-001553 */
 int
 main(int argc, char **argv) {
   program_name = argv[0];

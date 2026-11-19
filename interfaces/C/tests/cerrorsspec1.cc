@@ -34,9 +34,13 @@ using namespace Parma_Polyhedra_Library::Interfaces::C;
 
 namespace {
 
+/* @verifies PPL-SPEC-001516 */
 bool fail_new = false;
+/* @verifies PPL-SPEC-001516 */
 bool fail_strdup = false;
+/* @verifies PPL-SPEC-001516 */
 unsigned notifications = 0;
+/* @verifies PPL-SPEC-001516 */
 int notified = 0;
 
 #define CHECK(c)                                                             \
@@ -48,6 +52,7 @@ int notified = 0;
   } while (false)
 #define OK(c) CHECK((c) == 0)
 
+/* @verifies PPL-SPEC-001516 */
 void
 handler(ppl_enum_error_code code, const char* description) {
   CHECK(description != nullptr && *description != '\0');
@@ -57,6 +62,7 @@ handler(ppl_enum_error_code code, const char* description) {
   errno = EDOM;
 }
 
+/* @verifies PPL-SPEC-001516 */
 const char*
 failed_formatter(ppl_dimension_type) {
   errno = EIO;
@@ -65,6 +71,7 @@ failed_formatter(ppl_dimension_type) {
 } // namespace
 
 // Fail one allocation and disable injection before the error handler runs.
+/* @verifies PPL-SPEC-001516 */
 void*
 operator new(std::size_t n) {
   if (fail_new) {
@@ -77,10 +84,12 @@ operator new(std::size_t n) {
   throw std::bad_alloc();
 }
 
+/* @verifies PPL-SPEC-001516 */
 void*
 operator new[](std::size_t n) {
   return ::operator new(n);
 }
+/* @verifies PPL-SPEC-001516 */
 #if defined(__GNUC__)
 __attribute__((__noinline__))
 #endif
@@ -89,21 +98,24 @@ operator delete(void* p) noexcept {
   std::free(p);
 }
 
+/* @verifies PPL-SPEC-001516 */
 void
 operator delete[](void* p) noexcept {
   ::operator delete(p);
 }
+/* @verifies PPL-SPEC-001516 */
 void
 operator delete(void* p, std::size_t) noexcept {
   ::operator delete(p);
 }
 
+/* @verifies PPL-SPEC-001516 */
 void
 operator delete[](void* p, std::size_t) noexcept {
   ::operator delete(p);
 }
 
-extern "C" char*
+extern "C" /* @verifies PPL-SPEC-001516 */ char*
 strdup(const char* s) noexcept(noexcept(::strdup(s))) {
   if (fail_strdup) {
     fail_strdup = false;
@@ -305,6 +317,7 @@ unsupported_timers() {
 #endif
 
 #if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED && !defined(PPL_THREAD_SAFE)
+/* @verifies PPL-SPEC-001552 */
 bool
 signal_timer_armed() {
   struct itimerval timer;
@@ -381,6 +394,14 @@ finalization_cleanup() {
 }
 } // namespace
 
+/* @verifies PPL-SPEC-001515
+   @verifies PPL-SPEC-001516
+   @verifies PPL-SPEC-001519
+   @verifies PPL-SPEC-001520
+   @verifies PPL-SPEC-001521
+   @verifies PPL-SPEC-001522
+   @verifies PPL-SPEC-001552
+   @verifies PPL-SPEC-001553 */
 int
 main() {
   OK(ppl_initialize());

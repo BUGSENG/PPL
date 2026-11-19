@@ -45,18 +45,24 @@ namespace {
   } while (false)
 #define OK(c) CHECK((c) == 0)
 
+/* @verifies PPL-SPEC-001514 */
 template <typename T, auto release>
 struct Handle {
   T value = nullptr;
+  /* @verifies PPL-SPEC-001514 */
   Handle() = default;
+  /* @verifies PPL-SPEC-001514 */
   Handle(const Handle&) = delete;
+  /* @verifies PPL-SPEC-001514 */
   Handle&
   operator=(const Handle&) = delete;
 
+  /* @verifies PPL-SPEC-001514 */
   Handle(Handle&& other) noexcept
     : value(std::exchange(other.value, nullptr)) {
   }
 
+  /* @verifies PPL-SPEC-001514 */
   ~Handle() {
     if (value) {
       OK(release(value));
@@ -66,6 +72,7 @@ struct Handle {
 
 #define HANDLE(T, name) Handle<ppl_##T##_t, ppl_delete_##T> name
 
+/* @verifies PPL-SPEC-001523 */
 mpz_class
 integer(ppl_const_Coefficient_t c) {
   mpz_class result;
@@ -73,6 +80,7 @@ integer(ppl_const_Coefficient_t c) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001523 */
 Handle<ppl_Coefficient_t, ppl_delete_Coefficient>
 coefficient(long value) {
   HANDLE(Coefficient, result);
@@ -81,6 +89,7 @@ coefficient(long value) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001524 */
 Handle<ppl_Linear_Expression_t, ppl_delete_Linear_Expression>
 expression(const Linear_Expression& expected) {
   HANDLE(Linear_Expression, result);
@@ -99,9 +108,12 @@ expression(const Linear_Expression& expected) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001516 */
 unsigned notifications;
+/* @verifies PPL-SPEC-001516 */
 int notified;
 
+/* @verifies PPL-SPEC-001516 */
 void
 error_handler(ppl_enum_error_code code, const char* text) {
   CHECK(text != nullptr && *text != '\0');
@@ -109,6 +121,7 @@ error_handler(ppl_enum_error_code code, const char* text) {
   notified = code;
 }
 
+/* @verifies PPL-SPEC-001519 */
 const char*
 custom_variable(ppl_dimension_type) {
   return "coordinate";
@@ -481,6 +494,8 @@ mixed_integer() {
   CHECK(count == 1);
 }
 
+/* @verifies PPL-SPEC-001549
+   @verifies PPL-SPEC-001550 */
 mpz_class
 evaluate(ppl_const_Linear_Expression_t e,
          const std::vector<mpz_class>& values) {
@@ -667,6 +682,7 @@ parametric_integer() {
 
 // A singleton with small integral coordinates is represented exactly in every
 // selected domain, independently of coefficient rounding or complexity mode.
+/* @verifies PPL-SPEC-001554 */
 template <typename Target, typename Source, typename Create, typename Equal,
           typename Delete>
 void
@@ -678,6 +694,7 @@ check_conversion(Target expected, Source source, Create create, Equal equal,
   OK(destroy(result));
 }
 
+/* @verifies PPL-SPEC-001554 */
 template <typename Target, typename Source, typename Create, typename Equal,
           typename Delete>
 void
@@ -1887,6 +1904,8 @@ selected_domains() {
 }
 
 #ifdef PPL_TEST_Polyhedron
+/* @verifies PPL-SPEC-001526
+   @verifies PPL-SPEC-001557 */
 void
 constrain(ppl_Polyhedron_t ph, const Linear_Expression& e,
           ppl_enum_Constraint_Type relation) {
@@ -2020,6 +2039,7 @@ void mip_integral_strict_admission() {
   CHECK(ppl_Constraint_type(stored) == PPL_CONSTRAINT_TYPE_GREATER_OR_EQUAL);
 }
 
+/* @verifies PPL-SPEC-001515 */
 void
 library_sessions() {
   // Keep a native client alive while the C interface owns its own session.
@@ -2067,6 +2087,51 @@ library_sessions() {
 
 } // namespace
 
+/* @verifies PPL-SPEC-001514
+   @verifies PPL-SPEC-001515
+   @verifies PPL-SPEC-001516
+   @verifies PPL-SPEC-001517
+   @verifies PPL-SPEC-001518
+   @verifies PPL-SPEC-001519
+   @verifies PPL-SPEC-001520
+   @verifies PPL-SPEC-001521
+   @verifies PPL-SPEC-001522
+   @verifies PPL-SPEC-001523
+   @verifies PPL-SPEC-001524
+   @verifies PPL-SPEC-001525
+   @verifies PPL-SPEC-001526
+   @verifies PPL-SPEC-001527
+   @verifies PPL-SPEC-001528
+   @verifies PPL-SPEC-001529
+   @verifies PPL-SPEC-001530
+   @verifies PPL-SPEC-001531
+   @verifies PPL-SPEC-001532
+   @verifies PPL-SPEC-001533
+   @verifies PPL-SPEC-001534
+   @verifies PPL-SPEC-001535
+   @verifies PPL-SPEC-001536
+   @verifies PPL-SPEC-001537
+   @verifies PPL-SPEC-001538
+   @verifies PPL-SPEC-001539
+   @verifies PPL-SPEC-001540
+   @verifies PPL-SPEC-001541
+   @verifies PPL-SPEC-001542
+   @verifies PPL-SPEC-001543
+   @verifies PPL-SPEC-001544
+   @verifies PPL-SPEC-001545
+   @verifies PPL-SPEC-001546
+   @verifies PPL-SPEC-001547
+   @verifies PPL-SPEC-001548
+   @verifies PPL-SPEC-001549
+   @verifies PPL-SPEC-001550
+   @verifies PPL-SPEC-001551
+   @verifies PPL-SPEC-001554
+   @verifies PPL-SPEC-001555
+   @verifies PPL-SPEC-001557
+   @verifies PPL-SPEC-001560
+   @verifies PPL-SPEC-001563
+   @verifies PPL-SPEC-001564
+   @verifies PPL-SPEC-001565 */
 int
 main() {
   library_sessions();

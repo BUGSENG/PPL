@@ -30,8 +30,11 @@ site: https://bugseng.com/ppl . */
 using namespace Parma_Polyhedra_Library;
 using namespace Parma_Polyhedra_Library::Interfaces::C;
 namespace {
+/* @verifies PPL-SPEC-001553 */
 using Traits = Weightwatch_Traits;
+/* @verifies PPL-SPEC-001553 */
 static PPL_TLS unsigned local_calls = 0;
+/* @verifies PPL-SPEC-001553 */
 void require_at(bool ok, const char* expression, unsigned line) {
   if (!ok) {
     std::fprintf(stderr,
@@ -42,10 +45,14 @@ void require_at(bool ok, const char* expression, unsigned line) {
   }
 }
 #define require(ok) require_at((ok), #ok, __LINE__)
+/* @verifies PPL-SPEC-001553 */
 int checkpoint() try { maybe_abandon(); return 0; } CATCH_ALL
+/* @verifies PPL-SPEC-001553 */
 void local_expiry() { ++local_calls; }
-struct Foreign_Request : Throwable { void throw_me() const override {} };
+/* @verifies PPL-SPEC-001553 */
+struct Foreign_Request : Throwable { /* @verifies PPL-SPEC-001553 */ void throw_me() const override {} };
 
+/* @verifies PPL-SPEC-001553 */
 void local_lifecycle_and_mixed_module_queue() {
   Traits::weight = 0;
   local_calls = 0;
