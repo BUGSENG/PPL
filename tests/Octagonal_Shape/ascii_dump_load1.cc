@@ -30,7 +30,11 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
+/* @verifies PPL-SPEC-001619
+   @verifies PPL-SPEC-001618 */
 struct Octagonal_Shape_Status_Test_Access {
+  /* @verifies PPL-SPEC-001619
+     @verifies PPL-SPEC-001618 */
   template <typename Shape>
   static bool exhaustive_invariants() {
     typedef typename Shape::Status Status;
@@ -72,6 +76,8 @@ struct Octagonal_Shape_Status_Test_Access {
     return accepted == 3;
   }
 
+  /* @verifies PPL-SPEC-001619
+     @verifies PPL-SPEC-001618 */
   template <typename Shape>
   static bool conjunctions() {
     typedef typename Shape::Status Status;
@@ -108,6 +114,8 @@ struct Octagonal_Shape_Status_Test_Access {
     return true;
   }
 
+  /* @verifies PPL-SPEC-001619
+     @verifies PPL-SPEC-001618 */
   template <typename Shape>
   static bool reset_zero_dimensional_universe() {
     typedef typename Shape::Status Status;
@@ -147,17 +155,36 @@ struct Octagonal_Shape_Status_Test_Access {
 
 namespace {
 
+/*!
+  \brief Check private octagonal status checker enforces empty exclusivity.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001619
+  @verifies PPL-SPEC-001618
+*/
 bool
 private_octagonal_status_checker_enforces_empty_exclusivity() {
   return Octagonal_Shape_Status_Test_Access::exhaustive_invariants<TOctagonal_Shape>();
 }
 
 
+/*!
+  \brief Check private octagonal status tests conjunctions of legal flags.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001619
+  @verifies PPL-SPEC-001618
+*/
 bool
 private_octagonal_status_tests_conjunctions_of_legal_flags() {
   return Octagonal_Shape_Status_Test_Access::conjunctions<TOctagonal_Shape>();
 }
 
+/*!
+  \brief Check private octagonal status zero dimensional reset preserves
+  other states.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001619
+  @verifies PPL-SPEC-001618
+*/
 bool
 private_octagonal_status_zero_dimensional_reset_preserves_other_states() {
   return Octagonal_Shape_Status_Test_Access

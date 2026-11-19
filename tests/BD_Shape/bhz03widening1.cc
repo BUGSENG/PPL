@@ -73,8 +73,10 @@ powerset_widening_covers_expanding_horizontal_components() {
 
 
 // These histories have exact integer bounds for every normal BD instance.
+/* @verifies PPL-SPEC-001428 */
 typedef Pointset_Powerset<TBD_Shape> Certificate_BD_Set;
 
+/* @verifies PPL-SPEC-001428 */
 TBD_Shape
 certificate_interval(int lower, int upper) {
   const Variable A(0);
@@ -84,6 +86,7 @@ certificate_interval(int lower, int upper) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001428 */
 bool
 check_certificate_step(Certificate_BD_Set& current,
                        const Certificate_BD_Set& previous,
@@ -108,6 +111,11 @@ check_certificate_step(Certificate_BD_Set& current,
 // Two disconnected donors lose their moving upper endpoints; their
 // widened rays absorb one another. A separate previous value checks
 // the subsequent stationary step without aliasing the two operands.
+/*!
+  \brief Check separated rightward growth.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001428
+*/
 bool
 separated_rightward_growth() {
   const Variable A(0);
@@ -129,6 +137,11 @@ separated_rightward_growth() {
 // A point-to-segment step is certificate progress, whereas extending
 // the segment's upper endpoint invokes widening. The fixed B frame
 // must survive both steps and the following stationary ray step.
+/*!
+  \brief Check point segment ray history.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001428
+*/
 bool
 point_segment_ray_history() {
   const Variable A(0);
@@ -163,6 +176,11 @@ point_segment_ray_history() {
 
 // The hull stays [0,5], but merging only the last two components is
 // progress. The gap (1,2) remains, so taking the hull is not acceptable.
+/*!
+  \brief Check same hull fewer components.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001428
+*/
 bool
 same_hull_fewer_components() {
   Certificate_BD_Set previous(1, EMPTY);

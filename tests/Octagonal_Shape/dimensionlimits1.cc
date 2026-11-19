@@ -42,6 +42,9 @@ namespace {
   @verifies PPL-SPEC-001165
 */
 std::size_t large_requests = 0;
+/* @verifies PPL-SPEC-001147
+   @verifies PPL-SPEC-001198
+   @verifies PPL-SPEC-001199 */
 std::size_t largest_request = 0;
 /*!
   @verifies PPL-SPEC-001147
@@ -117,6 +120,9 @@ operator delete(void* p, std::size_t) noexcept {
   ::operator delete(p);
 }
 
+/* @verifies PPL-SPEC-001147
+   @verifies PPL-SPEC-001198
+   @verifies PPL-SPEC-001199 */
 void
 operator delete[](void* p, std::size_t) noexcept {
   ::operator delete(p);
@@ -538,6 +544,13 @@ ordinary_copy() {
   return true;
 }
 
+/*!
+  \brief Check growth rejections.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001147
+  @verifies PPL-SPEC-001198
+  @verifies PPL-SPEC-001199
+*/
 bool
 growth_rejections() {
   using Shape = Octagonal_Shape<mpq_class>;
@@ -571,6 +584,13 @@ growth_rejections() {
   return true;
 }
 
+/*!
+  \brief Check valid growth.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001147
+  @verifies PPL-SPEC-001198
+  @verifies PPL-SPEC-001199
+*/
 bool
 valid_growth() {
   using Shape = Octagonal_Shape<mpq_class>;

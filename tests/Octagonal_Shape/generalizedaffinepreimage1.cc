@@ -27,6 +27,7 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // Exact rational lower images recover additional donor facets.
+/* @verifies PPL-SPEC-001209 */
 using Octagonal_Coefficient = TOctagonal_Shape::coefficient_type_base;
 /*!
   @verifies PPL-SPEC-001209

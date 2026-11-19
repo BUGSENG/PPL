@@ -23,6 +23,13 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check integer refinement rounds fractional lower and relational
+  bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 bool
 integer_refinement_rounds_fractional_lower_and_relational_bounds() {
   Variable A(0);
@@ -52,6 +59,12 @@ integer_refinement_rounds_fractional_lower_and_relational_bounds() {
   return ok;
 }
 
+/*!
+  \brief Check integer refinement preserves empty and universe.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 bool
 integer_refinement_preserves_empty_and_universe() {
   Octagonal_Shape<mpq_class> os1;
@@ -81,6 +94,12 @@ integer_refinement_preserves_empty_and_universe() {
   return ok;
 }
 
+/*!
+  \brief Check integer refinement preserves an integral difference equality.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 bool
 integer_refinement_preserves_an_integral_difference_equality() {
   Variable A(0);
@@ -103,6 +122,12 @@ integer_refinement_preserves_an_integral_difference_equality() {
   return ok;
 }
 
+/*!
+  \brief Check integer refinement preserves an integral coordinate equality.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 bool
 integer_refinement_preserves_an_integral_coordinate_equality() {
   Variable A(0);
@@ -127,6 +152,12 @@ integer_refinement_preserves_an_integral_coordinate_equality() {
   return ok;
 }
 
+/*!
+  \brief Check fractional fixed coordinate has no integer refinement.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 bool
 fractional_fixed_coordinate_has_no_integer_refinement() {
   Variable A(0);
@@ -148,6 +179,13 @@ fractional_fixed_coordinate_has_no_integer_refinement() {
   return ok;
 }
 
+/*!
+  \brief Check integer refinement rounds fractional upper and difference
+  bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 bool
 integer_refinement_rounds_fractional_upper_and_difference_bounds() {
   Variable A(0);
@@ -174,6 +212,13 @@ integer_refinement_rounds_fractional_upper_and_difference_bounds() {
   return ok;
 }
 
+/*!
+  \brief Check selected integer refinement rounds only the selected unary
+  bound.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 bool
 selected_integer_refinement_rounds_only_the_selected_unary_bound() {
   Variable A(0);
@@ -204,6 +249,12 @@ selected_integer_refinement_rounds_only_the_selected_unary_bound() {
   return ok;
 }
 
+/*!
+  \brief Check selected integer refinement preserves empty and universe.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 bool
 selected_integer_refinement_preserves_empty_and_universe() {
   Variable A(0);
@@ -232,6 +283,13 @@ selected_integer_refinement_preserves_empty_and_universe() {
   return ok;
 }
 
+/*!
+  \brief Check one integral coordinate does not force a fractional difference
+  to be integral.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 bool
 one_integral_coordinate_does_not_force_a_fractional_difference_to_be_integral() {
   Variable A(0);
@@ -257,6 +315,13 @@ one_integral_coordinate_does_not_force_a_fractional_difference_to_be_integral() 
   return ok;
 }
 
+/*!
+  \brief Check selected integer refinement preserves an integral coordinate
+  equality.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 bool
 selected_integer_refinement_preserves_an_integral_coordinate_equality() {
   Variable A(0);
@@ -284,6 +349,12 @@ selected_integer_refinement_preserves_an_integral_coordinate_equality() {
   return ok;
 }
 
+/*!
+  \brief Check unselected fractional fixed coordinate remains unchanged.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 bool
 unselected_fractional_fixed_coordinate_remains_unchanged() {
   Variable A(0);
@@ -309,6 +380,13 @@ unselected_fractional_fixed_coordinate_remains_unchanged() {
   return ok;
 }
 
+/*!
+  \brief Check selected integer refinement does not round unselected
+  relations.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 bool
 selected_integer_refinement_does_not_round_unselected_relations() {
   Variable A(0);
@@ -342,6 +420,8 @@ selected_integer_refinement_does_not_round_unselected_relations() {
 // This operation has no optimality guarantee.  The independently computed
 // selected-lattice octagonal hull is a mandatory lower enclosure; retaining
 // that exact hull is reported separately as a precision observation.
+/* @verifies PPL-SPEC-001223
+   @verifies PPL-SPEC-001224 */
 bool
 check_selected_lattice_enclosure(Octagonal_Shape<mpq_class>& actual,
                                  const Variables_Set& selected,
@@ -362,6 +442,12 @@ check_selected_lattice_enclosure(Octagonal_Shape<mpq_class>& actual,
     && before.contains(actual) && actual.contains(lattice_hull);
 }
 
+/*!
+  \brief Check selected positive pair and fractional frame.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 bool
 selected_positive_pair_and_fractional_frame() {
   Variable A(0);
@@ -390,6 +476,12 @@ selected_positive_pair_and_fractional_frame() {
   return check_selected_lattice_enclosure(os, selected, lattice_hull);
 }
 
+/*!
+  \brief Check selected negative pair and middle frame.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 bool
 selected_negative_pair_and_middle_frame() {
   Variable A(0);
@@ -419,6 +511,12 @@ selected_negative_pair_and_middle_frame() {
   return check_selected_lattice_enclosure(os, selected, lattice_hull);
 }
 
+/*!
+  \brief Check selected three coordinate pair cuts.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 bool
 selected_three_coordinate_pair_cuts() {
   Variable A(0);
@@ -452,6 +550,12 @@ selected_three_coordinate_pair_cuts() {
   return check_selected_lattice_enclosure(os, selected, lattice_hull);
 }
 
+/*!
+  \brief Check selected nonadjacent coordinates with two frames.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 bool
 selected_nonadjacent_coordinates_with_two_frames() {
   Variable A(0);
@@ -485,6 +589,12 @@ selected_nonadjacent_coordinates_with_two_frames() {
   return check_selected_lattice_enclosure(os, selected, lattice_hull);
 }
 
+/*!
+  \brief Check selected singleton then pair history.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 bool
 selected_singleton_then_pair_history() {
   Variable A(0);
@@ -513,6 +623,12 @@ selected_singleton_then_pair_history() {
   return check_selected_lattice_enclosure(os, selected, lattice_hull) && ok;
 }
 
+/*!
+  \brief Check selected parity segment with fractional frame.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 bool
 selected_parity_segment_with_fractional_frame() {
   Variable A(0);
@@ -547,6 +663,12 @@ selected_parity_segment_with_fractional_frame() {
   return check_selected_lattice_enclosure(os, selected, lattice_hull);
 }
 
+/*!
+  \brief Check selected half integral binary contradiction.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 bool
 selected_half_integral_binary_contradiction() {
   Variable A(0);
@@ -567,6 +689,12 @@ selected_half_integral_binary_contradiction() {
   return check_selected_lattice_enclosure(os, selected, lattice_hull, true);
 }
 
+/*!
+  \brief Check selected empty set then unbounded pair history.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 bool
 selected_empty_set_then_unbounded_pair_history() {
   Variable A(0);
@@ -599,8 +727,19 @@ selected_empty_set_then_unbounded_pair_history() {
 
 
 namespace {
+/* @verifies PPL-SPEC-001223
+   @verifies PPL-SPEC-001224 */
 typedef TOctagonal_Shape Configured_Integer_Drop_Shape;
+/* @verifies PPL-SPEC-001223
+   @verifies PPL-SPEC-001224 */
 typedef Octagonal_Shape<mpq_class> Exact_Integer_Drop_Shape;
+/*!
+  \brief Check selected unary integer hull retains the fractional unselected
+  frame.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 bool
 selected_unary_integer_hull_retains_the_fractional_unselected_frame() {
   const Variable A(0),B(1),C(2);
@@ -623,6 +762,13 @@ selected_unary_integer_hull_retains_the_fractional_unselected_frame() {
   else envelope.add_constraint(2*B==1);
   return envelope.contains(actual) && (std::numeric_limits<Configured_Integer_Drop_Shape::coefficient_type_base>::is_integer || actual==integer_hull);
 }
+/*!
+  \brief Check joint integer difference rounding keeps the unselected
+  fractional axis.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 bool
 joint_integer_difference_rounding_keeps_the_unselected_fractional_axis() {
   const Variable A(0),B(1),C(2);
@@ -646,6 +792,13 @@ joint_integer_difference_rounding_keeps_the_unselected_fractional_axis() {
   else expected.add_constraint(2*B==1);
   return Exact_Integer_Drop_Shape(input)==expected && input.OK();
 }
+/*!
+  \brief Check unbounded selected integer axes cannot tighten their convex
+  hull.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 bool
 unbounded_selected_integer_axes_cannot_tighten_their_convex_hull() {
   const Variable A(0),B(1),C(2);
@@ -661,6 +814,13 @@ unbounded_selected_integer_axes_cannot_tighten_their_convex_hull() {
   }
   return true;
 }
+/*!
+  \brief Check fractional selected singletons and all axis rounding keep the
+  lattice contract.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 bool
 fractional_selected_singletons_and_all_axis_rounding_keep_the_lattice_contract() {
   const Variable A(0),B(1);
@@ -682,6 +842,13 @@ fractional_selected_singletons_and_all_axis_rounding_keep_the_lattice_contract()
   if (!actual.contains(integer_hull) || !bounded.OK())return false;
   return std::numeric_limits<Configured_Integer_Drop_Shape::coefficient_type_base>::is_integer || actual==integer_hull;
 }
+/*!
+  \brief Check integer drop dimension rejections precede policy and empty
+  shortcuts.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001223
+  @verifies PPL-SPEC-001224
+*/
 bool
 integer_drop_dimension_rejections_precede_policy_and_empty_shortcuts() {
   for (dimension_type dim : {0U,1U,3U}) for (Degenerate_Element kind : {EMPTY,UNIVERSE}) {

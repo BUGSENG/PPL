@@ -26,6 +26,12 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check failed strong closure allocations preserve the octagon for
+  retry.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001146
+*/
 bool
 failed_strong_closure_allocations_preserve_the_octagon_for_retry() {
   const Variable x(0);
@@ -61,7 +67,19 @@ failed_strong_closure_allocations_preserve_the_octagon_for_retry() {
 }
 
 
+/* @verifies PPL-SPEC-000778
+   @verifies PPL-SPEC-000779
+   @verifies PPL-SPEC-000780
+   @verifies PPL-SPEC-000781
+   @verifies PPL-SPEC-000782
+   @verifies PPL-SPEC-000783 */
 typedef Checked_Number<int, Extended_Number_Policy> Iterator_Number;
+/* @verifies PPL-SPEC-000778
+   @verifies PPL-SPEC-000779
+   @verifies PPL-SPEC-000780
+   @verifies PPL-SPEC-000781
+   @verifies PPL-SPEC-000782
+   @verifies PPL-SPEC-000783 */
 typedef OR_Matrix<Iterator_Number> Iterator_Matrix;
 
 static_assert(std::is_same<
@@ -70,6 +88,12 @@ static_assert(std::is_same<
                 std::random_access_iterator_tag>::value,
               "OR matrix rows advertise random access");
 
+/* @verifies PPL-SPEC-000778
+   @verifies PPL-SPEC-000779
+   @verifies PPL-SPEC-000780
+   @verifies PPL-SPEC-000781
+   @verifies PPL-SPEC-000782
+   @verifies PPL-SPEC-000783 */
 void
 fill_literal_matrix(Iterator_Matrix& matrix) {
   for (dimension_type row = 0; row < matrix.num_rows(); ++row) {
@@ -82,6 +106,12 @@ fill_literal_matrix(Iterator_Matrix& matrix) {
   }
 }
 
+/* @verifies PPL-SPEC-000778
+   @verifies PPL-SPEC-000779
+   @verifies PPL-SPEC-000780
+   @verifies PPL-SPEC-000781
+   @verifies PPL-SPEC-000782
+   @verifies PPL-SPEC-000783 */
 template <typename Iterator>
 bool
 has_literal_matrix_row(const Iterator_Matrix& matrix,
@@ -99,6 +129,12 @@ has_literal_matrix_row(const Iterator_Matrix& matrix,
   return true;
 }
 
+/*!
+  \brief Check constructed mutable end predecessor.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000780
+  @verifies PPL-SPEC-000782
+*/
 bool
 constructed_mutable_end_predecessor() {
   for (dimension_type dimensions : {1U, 2U, 3U}) {
@@ -115,6 +151,12 @@ constructed_mutable_end_predecessor() {
   return true;
 }
 
+/*!
+  \brief Check constructed const end and mutable conversion.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000780
+  @verifies PPL-SPEC-000782
+*/
 bool
 constructed_const_end_and_mutable_conversion() {
   for (dimension_type dimensions : {1U, 2U, 3U}) {
@@ -140,6 +182,12 @@ constructed_const_end_and_mutable_conversion() {
   return true;
 }
 
+/*!
+  \brief Check constructed end minus valid offsets.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000782
+  @verifies PPL-SPEC-000783
+*/
 bool
 constructed_end_minus_valid_offsets() {
   for (dimension_type dimensions : {1U, 2U, 3U}) {
@@ -164,6 +212,12 @@ constructed_end_minus_valid_offsets() {
   return true;
 }
 
+/*!
+  \brief Check forward reached end bidirectional history.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000782
+  @verifies PPL-SPEC-000783
+*/
 bool
 forward_reached_end_bidirectional_history() {
   for (dimension_type dimensions : {1U, 2U, 3U}) {
@@ -192,8 +246,12 @@ forward_reached_end_bidirectional_history() {
   return true;
 }
 
+/* @verifies PPL-SPEC-000777
+   @verifies PPL-SPEC-000779 */
 const dimension_type literal_row_widths[] = {2, 2, 4, 4, 6, 6};
 
+/* @verifies PPL-SPEC-000777
+   @verifies PPL-SPEC-000779 */
 template <typename Row>
 bool
 has_expected_live_row(const Row& row, dimension_type row_number) {
@@ -206,6 +264,12 @@ has_expected_live_row(const Row& row, dimension_type row_number) {
   return true;
 }
 
+/*!
+  \brief Check mutable row subscripts.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000777
+  @verifies PPL-SPEC-000779
+*/
 bool
 mutable_row_subscripts() {
   for (dimension_type dimensions : {1U, 2U, 3U}) {
@@ -238,6 +302,12 @@ mutable_row_subscripts() {
   return true;
 }
 
+/*!
+  \brief Check const row subscripts.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000777
+  @verifies PPL-SPEC-000779
+*/
 bool
 const_row_subscripts() {
   for (dimension_type dimensions : {1U, 2U, 3U}) {
@@ -266,6 +336,11 @@ const_row_subscripts() {
   return true;
 }
 
+/*!
+  \brief Check signed offsets preserve full live rows.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000783
+*/
 bool
 signed_offsets_preserve_full_live_rows() {
   for (dimension_type dimensions : {1U, 2U, 3U}) {
@@ -294,6 +369,11 @@ signed_offsets_preserve_full_live_rows() {
   return true;
 }
 
+/*!
+  \brief Check unsigned offsets preserve full live rows.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000783
+*/
 bool
 unsigned_offsets_preserve_full_live_rows() {
   for (dimension_type dimensions : {1U, 2U, 3U}) {
@@ -319,6 +399,12 @@ unsigned_offsets_preserve_full_live_rows() {
   return true;
 }
 
+/*!
+  \brief Check mutable cached views and independent copies.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000778
+  @verifies PPL-SPEC-000781
+*/
 bool
 mutable_cached_views_and_independent_copies() {
   for (dimension_type dimensions : {1U, 2U, 3U}) {
@@ -351,6 +437,12 @@ mutable_cached_views_and_independent_copies() {
   return true;
 }
 
+/*!
+  \brief Check const cached views and independent copies.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000778
+  @verifies PPL-SPEC-000781
+*/
 bool
 const_cached_views_and_independent_copies() {
   for (dimension_type dimensions : {1U, 2U, 3U}) {
@@ -385,6 +477,12 @@ const_cached_views_and_independent_copies() {
   return true;
 }
 
+/*!
+  \brief Check value views from temporary cursors.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000778
+  @verifies PPL-SPEC-000781
+*/
 bool
 value_views_from_temporary_cursors() {
   for (dimension_type dimensions : {1U, 2U, 3U}) {

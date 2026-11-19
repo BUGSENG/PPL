@@ -28,7 +28,7 @@ namespace {
 // This oracle uses rational constraint intersection/projection, independently
 // of every BD affine transformer.
 /*!
-  @verifies PPL-SPEC-001112
+  @verifies PPL-SPEC-001118
 */
 Rational_Reference::Polyhedron
 project_transition(const Constraint_System& post, Variable target,
@@ -50,7 +50,7 @@ project_transition(const Constraint_System& post, Variable target,
   return relation;
 }
 
-/*! @verifies PPL-SPEC-001112 */
+/*! @verifies PPL-SPEC-001118 */
 bool
 negative_self_preimage(dimension_type target_id, int post_lower,
                        int post_upper, int denominator, bool closed_history) {
@@ -116,31 +116,61 @@ negative_self_preimage(dimension_type target_id, int post_lower,
   return oracle && sound && retained && preserved && invariants;
 }
 
+/*!
+  \brief Check first target negative self singleton.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001118
+*/
 bool
 first_target_negative_self_singleton() {
   return negative_self_preimage(0, 3, 3, 1, false);
 }
 
+/*!
+  \brief Check middle target negative denominator.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001118
+*/
 bool
 middle_target_negative_denominator() {
   return negative_self_preimage(1, 3, 3, -1, false);
 }
 
+/*!
+  \brief Check last target scaled negative self.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001118
+*/
 bool
 last_target_scaled_negative_self() {
   return negative_self_preimage(3, 3, 3, 2, false);
 }
 
+/*!
+  \brief Check first target closed negative self window.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001118
+*/
 bool
 first_target_closed_negative_self_window() {
   return negative_self_preimage(0, 1, 3, -3, true);
 }
 
+/*!
+  \brief Check middle target closed negative self window.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001118
+*/
 bool
 middle_target_closed_negative_self_window() {
   return negative_self_preimage(1, 1, 3, 3, true);
 }
 
+/*!
+  \brief Check last target closed negative post target.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001118
+*/
 bool
 last_target_closed_negative_post_target() {
   return negative_self_preimage(3, -1, -1, -2, true);

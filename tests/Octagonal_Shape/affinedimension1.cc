@@ -479,6 +479,7 @@ queried_class_then_fixed_dimension() {
 
 // These literal dyadic polyhedra have full affine dimension. Query both
 // orders on independent owners, including repeated queries after closure.
+/* @verifies PPL-SPEC-001153 */
 template <typename T>
 [[maybe_unused]] bool
 check_binary128_affine_histories(const Octagonal_Shape<T>& source,

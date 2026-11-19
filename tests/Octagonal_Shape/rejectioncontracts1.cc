@@ -25,13 +25,17 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001146 */
 const Variable A(0);
+/* @verifies PPL-SPEC-001146 */
 const Variable B(1);
+/* @verifies PPL-SPEC-001146 */
 const Variable outside(2);
 
 // Both the finite frame and a marked-empty receiver must reject the invalid
 // argument before an empty-state shortcut or any partial refinement.
 // Compare through an exact polyhedron rather than rounded shape containment.
+/* @verifies PPL-SPEC-001146 */
 template <typename Shape, typename Exception = std::invalid_argument,
           typename Action>
 bool
@@ -67,6 +71,11 @@ rejects_without_changing_receiver(Action action) {
   return ok;
 }
 
+/*!
+  \brief Check refinement rejects outside constraint.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001169
+*/
 bool
 refinement_rejects_outside_constraint() {
   const Constraint constraint(outside >= 0);
@@ -78,6 +87,11 @@ refinement_rejects_outside_constraint() {
   return rejected && constraint.is_equal_to(original);
 }
 
+/*!
+  \brief Check refinement rejects outside constraint system.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001169
+*/
 bool
 refinement_rejects_outside_constraint_system() {
   Constraint_System constraints;
@@ -91,6 +105,11 @@ refinement_rejects_outside_constraint_system() {
   return rejected && constraints == original;
 }
 
+/*!
+  \brief Check refinement rejects outside congruence.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001170
+*/
 bool
 refinement_rejects_outside_congruence() {
   const Congruence congruence((outside %= 1) / 2);
@@ -102,6 +121,11 @@ refinement_rejects_outside_congruence() {
   return rejected && congruence == original;
 }
 
+/*!
+  \brief Check refinement rejects outside congruence system.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001170
+*/
 bool
 refinement_rejects_outside_congruence_system() {
   Congruence_System congruences;
@@ -115,6 +139,11 @@ refinement_rejects_outside_congruence_system() {
   return rejected && congruences == original;
 }
 
+/*!
+  \brief Check generalized image rejects outside target.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001208
+*/
 bool
 generalized_image_rejects_outside_target() {
   const Linear_Expression expression(A + 1);
@@ -127,6 +156,11 @@ generalized_image_rejects_outside_target() {
   return rejected && expression.is_equal_to(original);
 }
 
+/*!
+  \brief Check integer exact join rejects mismatched dimensions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001174
+*/
 bool
 integer_exact_join_rejects_mismatched_dimensions() {
   // The integer-only operation is instantiated for an integral bound type,
@@ -145,6 +179,11 @@ integer_exact_join_rejects_mismatched_dimensions() {
          C_Polyhedron(donor) == original;
 }
 
+/*!
+  \brief Check oversized expansion throws length error.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001203
+*/
 bool
 oversized_expansion_throws_length_error() {
   // The existing variable is valid.  With n=2 and m=M=max_space_dimension(),
@@ -157,6 +196,11 @@ oversized_expansion_throws_length_error() {
     });
 }
 
+/*!
+  \brief Check zero expansion preserves bounded and empty receivers.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001203
+*/
 bool
 zero_expansion_preserves_bounded_and_empty_receivers() {
   Constraint_System frame;
@@ -180,6 +224,11 @@ zero_expansion_preserves_bounded_and_empty_receivers() {
 
 // All dimensions and denominators are valid. These actions reach the
 // separate documented disequality check rather than an earlier guard.
+/*!
+  \brief Check generalized variable image rejects disequality.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001208
+*/
 bool
 generalized_variable_image_rejects_disequality() {
   const Linear_Expression expression(A - B + 1);
@@ -198,6 +247,11 @@ generalized_variable_image_rejects_disequality() {
   return expression.is_equal_to(original) && ok;
 }
 
+/*!
+  \brief Check generalized expression image rejects disequality.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001210
+*/
 bool
 generalized_expression_image_rejects_disequality() {
   const Linear_Expression lhs(A + B), rhs(A - B + 1);
@@ -209,6 +263,11 @@ generalized_expression_image_rejects_disequality() {
   return lhs.is_equal_to(original_lhs) && rhs.is_equal_to(original_rhs) && ok;
 }
 
+/*!
+  \brief Check generalized expression preimage rejects disequality.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001211
+*/
 bool
 generalized_expression_preimage_rejects_disequality() {
   const Linear_Expression lhs(A + B), rhs(A - B + 1);

@@ -147,6 +147,11 @@ refinement_rejects_outside_congruence_system() {
   return rejected && congruences == original;
 }
 
+/*!
+  \brief Check generalized image rejects outside target.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001113
+*/
 bool
 generalized_image_rejects_outside_target() {
   const Linear_Expression expression(A + 1);
@@ -159,6 +164,11 @@ generalized_image_rejects_outside_target() {
   return rejected && expression.is_equal_to(original);
 }
 
+/*!
+  \brief Check affine preimage rejects outside target.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001112
+*/
 bool
 affine_preimage_rejects_outside_target() {
   const Linear_Expression expression(A + 1);

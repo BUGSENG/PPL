@@ -701,6 +701,7 @@ projected_hidden_empty_input_is_detected_in_both_operand_orders() {
 // Keep these operands unqueried until simplify_using_context_assign(): the
 // target uses full closure, whereas selected constraints enter the context
 // through incremental closure. Their rounded histories may differ.
+/* @verifies PPL-SPEC-001101 */
 template <typename T>
 bool
 rounded_context_constants(Coefficient& large) {
@@ -758,6 +759,7 @@ rounded_context_literal(const Constraint_System& input,
     && (result || empty);
 }
 
+/* @verifies PPL-SPEC-001101 */
 template <typename T>
 bool
 rounded_context_cycle_certification() {
@@ -785,6 +787,7 @@ rounded_context_cycle_certification() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001101 */
 template <typename T>
 bool
 rounded_context_selected_chain(bool common_axis) {
@@ -811,12 +814,14 @@ rounded_context_selected_chain(bool common_axis) {
                                     common_axis ? 5 : 4, false);
 }
 
+/* @verifies PPL-SPEC-001101 */
 template <typename T>
 bool
 rounded_context_all_selected_chain() {
   return rounded_context_selected_chain<T>(false);
 }
 
+/* @verifies PPL-SPEC-001101 */
 template <typename T>
 bool
 rounded_context_common_axis_is_implied() {

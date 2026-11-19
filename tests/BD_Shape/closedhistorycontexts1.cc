@@ -23,8 +23,18 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
-const Variable A(0), B(1), C(2), D(3), E(4);
+/* @verifies PPL-SPEC-001101 */
+const Variable A(0);
+/* @verifies PPL-SPEC-001101 */
+const Variable B(1);
+/* @verifies PPL-SPEC-001101 */
+const Variable C(2);
+/* @verifies PPL-SPEC-001101 */
+const Variable D(3);
+/* @verifies PPL-SPEC-001101 */
+const Variable E(4);
 
+/* @verifies PPL-SPEC-001101 */
 bool
 literal_shape(const TBD_Shape& actual, const Constraint_System& constraints,
               dimension_type dimension) {
@@ -34,6 +44,11 @@ literal_shape(const TBD_Shape& actual, const Constraint_System& constraints,
   return actual.OK() && C_Polyhedron(actual) == expected;
 }
 
+/*!
+  \brief Check reduced assignment owns bounded equality classes.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001058
+*/
 bool
 reduced_assignment_owns_bounded_equality_classes() {
   Constraint_System constraints;
@@ -58,6 +73,11 @@ reduced_assignment_owns_bounded_equality_classes() {
   return literal_shape(actual, constraints, 4);
 }
 
+/*!
+  \brief Check reduced assignment owns unbounded difference chain.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001058
+*/
 bool
 reduced_assignment_owns_unbounded_difference_chain() {
   Constraint_System constraints;
@@ -80,6 +100,11 @@ reduced_assignment_owns_unbounded_difference_chain() {
   return literal_shape(actual, constraints, 5);
 }
 
+/*!
+  \brief Check closed product recovers cross block bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001104
+*/
 bool
 closed_product_recovers_cross_block_bounds() {
   TBD_Shape left(1), right(2);
@@ -106,6 +131,11 @@ closed_product_recovers_cross_block_bounds() {
            .implies(Poly_Con_Relation::is_included());
 }
 
+/*!
+  \brief Check closed product preserves free and fixed axes.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001104
+*/
 bool
 closed_product_preserves_free_and_fixed_axes() {
   TBD_Shape left(2), right(3);
@@ -122,6 +152,7 @@ closed_product_preserves_free_and_fixed_axes() {
   return literal_shape(left, expected, 5);
 }
 
+/* @verifies PPL-SPEC-001101 */
 bool
 context_result(const Constraint_System& input,
                const Constraint_System& context,
@@ -150,6 +181,11 @@ context_result(const Constraint_System& input,
          (result || expected.is_empty());
 }
 
+/*!
+  \brief Check context supplies one bounded equality class.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001101
+*/
 bool
 context_supplies_one_bounded_equality_class() {
   Constraint_System input, context;
@@ -165,6 +201,11 @@ context_supplies_one_bounded_equality_class() {
   return context_result(input, context, input);
 }
 
+/*!
+  \brief Check contextual difference cycle proves empty intersection.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001101
+*/
 bool
 contextual_difference_cycle_proves_empty_intersection() {
   Constraint_System input, context, empty;
@@ -177,6 +218,11 @@ contextual_difference_cycle_proves_empty_intersection() {
   return context_result(input, context, empty, true);
 }
 
+/*!
+  \brief Check unary context fixes an entire difference class.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001101
+*/
 bool
 unary_context_fixes_an_entire_difference_class() {
   Constraint_System input, context, expected;
@@ -191,6 +237,11 @@ unary_context_fixes_an_entire_difference_class() {
   return context_result(input, context, expected);
 }
 
+/*!
+  \brief Check bounded context tightens a nonleader coordinate.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001101
+*/
 bool
 bounded_context_tightens_a_nonleader_coordinate() {
   Constraint_System input, context, expected;

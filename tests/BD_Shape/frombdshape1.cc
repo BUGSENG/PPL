@@ -24,6 +24,12 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check copy construct constraint shape.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001058
+  @verifies PPL-SPEC-001059
+*/
 bool
 copy_construct_constraint_shape() {
   Variable A(0);
@@ -46,6 +52,12 @@ copy_construct_constraint_shape() {
   return ok;
 }
 
+/*!
+  \brief Check copy initialize constraint shape.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001058
+  @verifies PPL-SPEC-001059
+*/
 bool
 copy_initialize_constraint_shape() {
   Variable A(0);
@@ -68,6 +80,12 @@ copy_initialize_constraint_shape() {
   return ok;
 }
 
+/*!
+  \brief Check assignment resizes constraint shape.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001058
+  @verifies PPL-SPEC-001059
+*/
 bool
 assignment_resizes_constraint_shape() {
   Variable A(0);
@@ -91,6 +109,12 @@ assignment_resizes_constraint_shape() {
   return ok;
 }
 
+/*!
+  \brief Check convert coefficient type preserves constraints.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001058
+  @verifies PPL-SPEC-001059
+*/
 bool
 convert_coefficient_type_preserves_constraints() {
   Variable A(0);
@@ -113,6 +137,12 @@ convert_coefficient_type_preserves_constraints() {
   return ok;
 }
 
+/*!
+  \brief Check rational to integer conversion preserves emptiness.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001058
+  @verifies PPL-SPEC-001059
+*/
 bool
 rational_to_integer_conversion_preserves_emptiness() {
   Variable A(0);

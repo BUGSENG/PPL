@@ -250,6 +250,11 @@ check_collective_wrap(dimension_type dim, unsigned threshold,
   return ok;
 }
 
+/*!
+  \brief Check collective wrap has required native range.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001225
+*/
 bool
 collective_wrap_has_required_native_range() {
   typedef TOctagonal_Shape PSET;

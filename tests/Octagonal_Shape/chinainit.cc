@@ -23,6 +23,7 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001200 */
 TOctagonal_Shape
 init(dimension_type num_vars) {
   TOctagonal_Shape oc(num_vars);
@@ -38,6 +39,12 @@ init(dimension_type num_vars) {
   return oc;
 }
 
+/*!
+  \brief Check sparse projection of initialized octagons is dimension
+  independent.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001200
+*/
 bool
 sparse_projection_of_initialized_octagons_is_dimension_independent(){
   Partial_Function function;

@@ -391,6 +391,13 @@ C_Polyhedron closed_ownership_literal_segment() {
   result.add_generator(line(D));
   return result;
 }
+/*!
+  \brief Check octagonal recycled equalities outlive donors in closed
+  segment.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001152
+  @verifies PPL-SPEC-001216
+*/
 bool octagonal_recycled_equalities_outlive_donors_in_closed_segment() {
   TOctagonal_Shape result = closed_ownership_shape(2);
   // Every represented halfspace is non-strict; its finite intersection is
@@ -439,6 +446,13 @@ bool octagonal_recycling_capabilities_and_degenerate_closure_lifetimes() {
     }
   return true;
 }
+/*!
+  \brief Check octagonal default widening preserves stable closed models and
+  growth soundness.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001152
+  @verifies PPL-SPEC-001216
+*/
 bool octagonal_default_widening_preserves_stable_closed_models_and_growth_soundness() {
   const TOctagonal_Shape old = closed_ownership_shape(2), saved(old);
   TOctagonal_Shape stable(old);

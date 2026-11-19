@@ -23,6 +23,12 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check oversized empty constraint systems are rejected.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001090
+  @verifies PPL-SPEC-001091
+*/
 bool
 oversized_empty_constraint_systems_are_rejected() {
   bool all = true;
@@ -51,6 +57,12 @@ oversized_empty_constraint_systems_are_rejected() {
   return all;
 }
 
+/*!
+  \brief Check oversized empty congruence systems are rejected.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001090
+  @verifies PPL-SPEC-001091
+*/
 bool
 oversized_empty_congruence_systems_are_rejected() {
   bool all = true;

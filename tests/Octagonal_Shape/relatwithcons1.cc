@@ -249,6 +249,11 @@ fixed_axis_saturates_excluded_strict_halfspace() {
   return rel == known_result;
 }
 
+/*!
+  \brief Check sparse high dimensional octagon crosses large axis bound.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001157
+*/
 bool
 sparse_high_dimensional_octagon_crosses_large_axis_bound() {
   Variable A(0);

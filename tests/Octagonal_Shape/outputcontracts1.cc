@@ -31,6 +31,7 @@ namespace {
 // Read only the documented human constraint notation needed below.  This is
 // deliberately separate from ascii_load(), whose input is a machine dump.
 // Fractions and finite decimals are converted to exact rational coefficients.
+/* @verifies PPL-SPEC-001234 */
 bool
 read_bound(const std::string& text, mpq_class& value) {
   const std::string::size_type dot = text.find('.');
@@ -52,6 +53,7 @@ read_bound(const std::string& text, mpq_class& value) {
   return true;
 }
 
+/* @verifies PPL-SPEC-001234 */
 bool
 add_printed_constraint(C_Polyhedron& parsed, const std::string& text) {
   std::istringstream words(text);
@@ -99,6 +101,7 @@ add_printed_constraint(C_Polyhedron& parsed, const std::string& text) {
   return true;
 }
 
+/* @verifies PPL-SPEC-001234 */
 bool
 output_means(const Constraint_System& constraints) {
   TOctagonal_Shape octagon(4);
@@ -126,6 +129,11 @@ output_means(const Constraint_System& constraints) {
          C_Polyhedron(octagon) == expected && parsed == expected;
 }
 
+/*!
+  \brief Check half integral equalities.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001234
+*/
 bool
 half_integral_equalities() {
   const Variable A(0), B(1);
@@ -136,6 +144,11 @@ half_integral_equalities() {
   return output_means(cs);
 }
 
+/*!
+  \brief Check half integral lower bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001234
+*/
 bool
 half_integral_lower_bounds() {
   const Variable A(0), B(1);
@@ -146,6 +159,11 @@ half_integral_lower_bounds() {
   return output_means(cs);
 }
 
+/*!
+  \brief Check half integral upper bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001234
+*/
 bool
 half_integral_upper_bounds() {
   const Variable A(0), B(1);
@@ -156,6 +174,11 @@ half_integral_upper_bounds() {
   return output_means(cs);
 }
 
+/*!
+  \brief Check signed difference equalities.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001234
+*/
 bool
 signed_difference_equalities() {
   const Variable A(0), B(1), C(2), D(3);
@@ -164,6 +187,11 @@ signed_difference_equalities() {
   return output_means(cs);
 }
 
+/*!
+  \brief Check signed sum equalities.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001234
+*/
 bool
 signed_sum_equalities() {
   const Variable A(0), B(1), C(2), D(3);
@@ -172,6 +200,11 @@ signed_sum_equalities() {
   return output_means(cs);
 }
 
+/*!
+  \brief Check signed difference upper bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001234
+*/
 bool
 signed_difference_upper_bounds() {
   const Variable A(0), B(1), C(2), D(3);
@@ -180,6 +213,11 @@ signed_difference_upper_bounds() {
   return output_means(cs);
 }
 
+/*!
+  \brief Check signed difference lower bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001234
+*/
 bool
 signed_difference_lower_bounds() {
   const Variable A(0), B(1), C(2), D(3);
@@ -188,6 +226,11 @@ signed_difference_lower_bounds() {
   return output_means(cs);
 }
 
+/*!
+  \brief Check signed sum bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001234
+*/
 bool
 signed_sum_bounds() {
   const Variable A(0), B(1), C(2), D(3);

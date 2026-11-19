@@ -192,6 +192,12 @@ free_coordinate_prevents_a_difference_frequency() {
   return ok;
 }
 
+/*!
+  \brief Check difference and fixed coordinate determine a constant
+  expression.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001161
+*/
 bool
 difference_and_fixed_coordinate_determine_a_constant_expression() {
   Variable A(0);

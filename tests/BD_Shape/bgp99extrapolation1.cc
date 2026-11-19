@@ -89,8 +89,10 @@ bounded_powerset_extrapolation_widens_newest_strip() {
 }
 
 
+/* @verifies PPL-SPEC-001427 */
 typedef Pointset_Powerset<TBD_Shape> Extrapolation_BD_Set;
 
+/* @verifies PPL-SPEC-001427 */
 TBD_Shape
 extrapolation_interval(int lower, int upper) {
   const Variable A(0);
@@ -100,6 +102,7 @@ extrapolation_interval(int lower, int upper) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001427 */
 bool
 check_extrapolation_step(Extrapolation_BD_Set& current,
                          const Extrapolation_BD_Set& previous,
@@ -125,6 +128,11 @@ check_extrapolation_step(Extrapolation_BD_Set& current,
 // With no budget, three separated intervals remain separate. A budget
 // of one first joins them; widening against the interior donor drops
 // both endpoints, so the resulting union is the whole line.
+/*!
+  \brief Check unlimited and single component budgets.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001427
+*/
 bool
 unlimited_and_single_component_budgets() {
   Extrapolation_BD_Set previous(1, EMPTY);
@@ -142,6 +150,11 @@ unlimited_and_single_component_budgets() {
 
 // Only B=0 has an old donor. Its upper A bound moves, while the newly
 // introduced B=1 component has no donor and retains both endpoints.
+/*!
+  \brief Check matched growth and unmatched row.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001427
+*/
 bool
 matched_growth_and_unmatched_row() {
   const Variable A(0);
@@ -171,6 +184,11 @@ matched_growth_and_unmatched_row() {
 
 // One current rectangle contains two separated donors. Widening against
 // them independently gives opposite quadrants, not their convex hull.
+/*!
+  \brief Check one rectangle two donors.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001427
+*/
 bool
 one_rectangle_two_donors() {
   const Variable A(0);

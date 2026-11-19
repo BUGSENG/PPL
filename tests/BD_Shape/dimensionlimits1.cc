@@ -45,7 +45,9 @@ namespace {
   @verifies PPL-SPEC-001107
 */
 std::size_t large_requests = 0;
+/* @verifies PPL-SPEC-001057 */
 std::size_t largest_request = 0;
+/* @verifies PPL-SPEC-001057 */
 const std::size_t allocation_limit = std::size_t(1) << 20;
 } // namespace
 
@@ -91,6 +93,7 @@ operator delete(void* p, std::size_t) noexcept {
   ::operator delete(p);
 }
 
+/* @verifies PPL-SPEC-001057 */
 void
 operator delete[](void* p, std::size_t) noexcept {
   ::operator delete(p);

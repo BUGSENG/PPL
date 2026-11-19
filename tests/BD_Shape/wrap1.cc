@@ -690,12 +690,14 @@ collective_wrap_respects_the_same_sparse_guard_dependencies() {
 // Forward every numerical operation to a real domain. Count only the joins
 // performed by the generic collective helper's leaves, without timing limits
 // or instrumentation in the library.
+/* @verifies PPL-SPEC-001131 */
 template <typename Base>
 class Counting_Wrap_Pointset : public Base {
 public:
   using Base::Base;
   static std::uint64_t joins;
 
+  /* @verifies PPL-SPEC-001131 */
   void upper_bound_assign(const Counting_Wrap_Pointset& other) {
     ++joins;
     Base::upper_bound_assign(other);
@@ -705,6 +707,7 @@ public:
 template <typename Base>
 std::uint64_t Counting_Wrap_Pointset<Base>::joins = 0;
 
+/* @verifies PPL-SPEC-001131 */
 template <typename Base>
 bool
 check_bounded_collective_fallback(const char* name) {
@@ -745,6 +748,11 @@ check_bounded_collective_fallback(const char* name) {
   return ok;
 }
 
+/*!
+  \brief Check fallback work is bounded on real numerical domains.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001131
+*/
 bool
 fallback_work_is_bounded_on_real_numerical_domains() {
   // Invoke every domain control even when an earlier domain fails.
@@ -759,6 +767,7 @@ fallback_work_is_bounded_on_real_numerical_domains() {
   return ok;
 }
 
+/* @verifies PPL-SPEC-001131 */
 template <typename Base>
 bool
 check_retained_collective_enumeration(const char* name) {
@@ -790,6 +799,11 @@ check_retained_collective_enumeration(const char* name) {
     && source.OK() && source == initial && variables == saved_variables;
 }
 
+/*!
+  \brief Check below threshold retains all necessary collective leaves.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001131
+*/
 bool
 below_threshold_retains_all_necessary_collective_leaves() {
   bool ok = check_retained_collective_enumeration<Rational_Box>("Rational_Box");

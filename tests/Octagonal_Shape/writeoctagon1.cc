@@ -25,6 +25,11 @@ using namespace IO_Operators;
 
 namespace {
 
+/*!
+  \brief Check format difference before positive sum equality.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001234
+*/
 bool
 format_difference_before_positive_sum_equality() {
   Variable x(0);
@@ -42,6 +47,11 @@ format_difference_before_positive_sum_equality() {
   return s.str() == "A - B = 4, A + B = 3";
 }
 
+/*!
+  \brief Check format negative sum equality after difference.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001234
+*/
 bool
 format_negative_sum_equality_after_difference() {
   Variable x(0);
@@ -59,6 +69,11 @@ format_negative_sum_equality_after_difference() {
   return s.str() == "A - B = 5, A + B = -1";
 }
 
+/*!
+  \brief Check format reversed difference and sum lower bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001234
+*/
 bool
 format_reversed_difference_and_sum_lower_bounds() {
   Variable x(0);
@@ -76,6 +91,11 @@ format_reversed_difference_and_sum_lower_bounds() {
   return s.str() == "B - A <= 4, A + B >= -3";
 }
 
+/*!
+  \brief Check format difference and sum upper bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001234
+*/
 bool
 format_difference_and_sum_upper_bounds() {
   Variable x(0);
@@ -93,6 +113,11 @@ format_difference_and_sum_upper_bounds() {
   return s.str() == "A - B <= 3, A + B <= 4";
 }
 
+/*!
+  \brief Check format opposing difference bounds as equality.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001234
+*/
 bool
 format_opposing_difference_bounds_as_equality() {
   Variable x(0);
@@ -111,6 +136,11 @@ format_opposing_difference_bounds_as_equality() {
   return s.str() == "A - B = 4";
 }
 
+/*!
+  \brief Check format opposing sum bounds as equality.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001234
+*/
 bool
 format_opposing_sum_bounds_as_equality() {
   Variable x(0);
@@ -129,6 +159,11 @@ format_opposing_sum_bounds_as_equality() {
   return s.str() == "A + B = 3";
 }
 
+/*!
+  \brief Check format high dimensional universe.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001234
+*/
 bool
 format_high_dimensional_universe() {
   TOctagonal_Shape oc(32, UNIVERSE);
@@ -141,6 +176,11 @@ format_high_dimensional_universe() {
   return s.str() == "true";
 }
 
+/*!
+  \brief Check format high dimensional empty octagon.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001234
+*/
 bool
 format_high_dimensional_empty_octagon() {
   TOctagonal_Shape oc(32, EMPTY);
@@ -153,6 +193,12 @@ format_high_dimensional_empty_octagon() {
   return s.str() == "false";
 }
 
+/*!
+  \brief Check format integral coefficients with fractional fixed
+  coordinates.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001234
+*/
 bool
 format_integral_coefficients_with_fractional_fixed_coordinates() {
   Variable x(0);
@@ -173,6 +219,12 @@ format_integral_coefficients_with_fractional_fixed_coordinates() {
   return s.str() == "2*A = 3, 2*B = 1, A - B = 1, A + B = 2";
 }
 
+/*!
+  \brief Check format rational coefficients with fractional fixed
+  coordinates.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001234
+*/
 bool
 format_rational_coefficients_with_fractional_fixed_coordinates() {
   Variable x(0);

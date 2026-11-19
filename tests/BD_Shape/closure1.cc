@@ -27,12 +27,18 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001056
+   @verifies PPL-SPEC-001090
+   @verifies PPL-SPEC-001064 */
 struct Edge {
   unsigned int from;
   unsigned int to;
   unsigned long distance;
 };
 
+/* @verifies PPL-SPEC-001056
+   @verifies PPL-SPEC-001090
+   @verifies PPL-SPEC-001064 */
 Edge hawaii[] = {
   { 0, 1, 6191 },
   { 1, 0, 6191 },
@@ -316,6 +322,9 @@ Edge hawaii[] = {
   { 119, 91, 7911 },
 };
 
+/* @verifies PPL-SPEC-001056
+   @verifies PPL-SPEC-001090
+   @verifies PPL-SPEC-001064 */
 const mpq_class&
 perturbate(unsigned long a) {
   static mpq_class q;
@@ -324,6 +333,9 @@ perturbate(unsigned long a) {
   return q;
 }
 
+/* @verifies PPL-SPEC-001056
+   @verifies PPL-SPEC-001090
+   @verifies PPL-SPEC-001064 */
 template <typename T>
 void
 add_edges(BD_Shape<T>& bds, const Edge* edges, unsigned n) {
@@ -341,6 +353,13 @@ add_edges(BD_Shape<T>& bds, const Edge* edges, unsigned n) {
   }
 }
 
+/*!
+  \brief Check hawaii graph closure contains rational reference.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001056
+  @verifies PPL-SPEC-001090
+  @verifies PPL-SPEC-001064
+*/
 bool
 hawaii_graph_closure_contains_rational_reference() {
   BD_Shape<mpq_class> qbds1(126);
@@ -665,6 +684,9 @@ rounded_floyd_closure_can_tighten_on_third_pass() {
   }
 }
 
+/* @verifies PPL-SPEC-001056
+   @verifies PPL-SPEC-001090
+   @verifies PPL-SPEC-001064 */
 bool
 check_rounded_closure_state(const std::array<int, 3>& order,
                             int sign, const Coefficient& k,
@@ -731,6 +753,13 @@ check_rounded_closure_state(const std::array<int, 3>& order,
     && query_state_ok && rebuilt_ok;
 }
 
+/*!
+  \brief Check rounded closure is sound across variable orders.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001056
+  @verifies PPL-SPEC-001090
+  @verifies PPL-SPEC-001064
+*/
 bool
 rounded_closure_is_sound_across_variable_orders() {
   typedef TBD_Shape::coefficient_type Coeff;

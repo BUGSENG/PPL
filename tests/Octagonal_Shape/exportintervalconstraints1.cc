@@ -51,6 +51,7 @@ public:
     LOWER
   };
 
+  /* @verifies PPL-SPEC-001240 */
   struct Bound {
     dimension_type variable;
     bool is_lower;
