@@ -33,6 +33,12 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  \brief Run the selected checked-scalar contract controls.
+  \param direction Rounding request passed to the numerical operation.
+  \return Rounding request with strict relation checking enabled.
+  @verifies PPL-SPEC-000124
+*/
 constexpr Rounding_Dir
 strict(Rounding_Dir direction) {
   return static_cast<Rounding_Dir>(
@@ -1013,6 +1019,14 @@ postfix_floating_snapshots() {
   return good;
 }
 #endif
+/*!
+  \brief Run the selected checked-scalar contract controls.
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000904
+  @verifies PPL-SPEC-000905
+  @verifies PPL-SPEC-000906
+  @verifies PPL-SPEC-001195
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -1020,6 +1034,16 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the selected checked-scalar contract controls.
+  \return Independent sign, classification or size selected by this reference
+    model.
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000904
+  @verifies PPL-SPEC-000905
+  @verifies PPL-SPEC-000906
+  @verifies PPL-SPEC-001195
+*/
 int
 main() {
   const int original = std::fegetround();

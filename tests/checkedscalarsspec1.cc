@@ -1100,6 +1100,14 @@ free_construction_retains_raw_scalar_routes() {
   });
 }
 
+/*!
+  \brief Run the selected checked-scalar contract controls.
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000558
+  @verifies PPL-SPEC-000559
+  @verifies PPL-SPEC-000560
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -1107,6 +1115,16 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the selected checked-scalar contract controls.
+  \return Independent sign, classification or size selected by this reference
+    model.
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000558
+  @verifies PPL-SPEC-000559
+  @verifies PPL-SPEC-000560
+*/
 int
 main() {
   const Test tests[] = {

@@ -1509,6 +1509,14 @@ unsigned_to_signed_narrowing_endpoints() {
     && unsigned_to_signed_narrowing_cells<long long, unsigned long long>();
 }
 
+/*!
+  \brief Check diagnosed native integer zero-divisor arithmetic.
+  \tparam T Scalar or control type selected for this verification family.
+  \param negative_root Select the negative square-root diagnostic case.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+*/
 template <typename T>
 bool
 checked_invalid_integer_operation(bool negative_root) {
@@ -1529,6 +1537,12 @@ checked_invalid_integer_operation(bool negative_root) {
     && zero.raw_value() == 0;
 }
 
+/*!
+  \brief Check diagnosed native integer zero-divisor arithmetic.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+*/
 bool
 checked_native_zero_divisor_causes() {
   return checked_invalid_integer_operation<signed char>(false)
@@ -1538,6 +1552,11 @@ checked_native_zero_divisor_causes() {
     && checked_invalid_integer_operation<long long>(false);
 }
 
+/*!
+  \brief Check diagnosed negative native integer square roots.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001715
+*/
 bool
 checked_native_negative_square_root_causes() {
   return checked_invalid_integer_operation<signed char>(true)
@@ -1677,11 +1696,24 @@ unsigned_directed_dyadic_residues() {
     && unsigned_directed_binary_quotients<unsigned long long>();
 }
 
+/*!
+  \brief Check diagnosed unsigned native zero-divisor arithmetic.
+  \tparam T Scalar or control type selected for this verification family.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+*/
 template <typename T>
 struct Checked_Zero_Divisor_Policy : Check_Overflow_Policy<T> {
   static constexpr bool check_div_zero = true;
 };
 
+/*!
+  \brief Check diagnosed unsigned native zero-divisor arithmetic.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+*/
 template <typename T>
 bool
 unsigned_zero_divisor_operations() {
@@ -1707,6 +1739,12 @@ unsigned_zero_divisor_operations() {
   return true;
 }
 
+/*!
+  \brief Check diagnosed unsigned native zero-divisor arithmetic.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+*/
 bool
 unsigned_checked_zero_divisor_causes() {
   return unsigned_zero_divisor_operations<unsigned char>()
@@ -3631,12 +3669,24 @@ bool smod_zero_alias_histories_preserve_positive_neighbor_operations() {
       mpz_class(-large), mpz_class(-3), mpz_class(0), mpz_class(3), large}});
 }
 
-// Zero divisors are deliberately handled by the selected checked policy.
-// A failure result carries a cause, not a usable numerical output; restore
-// the destination before observing its payload or doing more arithmetic.
+/*!
+  \brief Zero divisors are deliberately handled by the selected checked
+    policy. A failure result carries a cause, not a usable numerical output;
+    restore the destination before observing its payload or doing more
+    arithmetic.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+*/
 using Checked_GMP_Zero = Checked_Number<mpz_class,
   Checked_Zero_Divisor_Policy<mpz_class>>;
 
+/*!
+  \brief Check GMP zero-divisor causes and reusable destination storage.
+  \param operation Operation index selected by the independent model.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+*/
 bool
 gmp_checked_zero_divisor_recovery(unsigned operation) {
   const mpz_class big = (mpz_class(1) << 130) + 17;
@@ -3667,16 +3717,34 @@ gmp_checked_zero_divisor_recovery(unsigned operation) {
   return true;
 }
 
+/*!
+  \brief Check GMP zero-divisor causes and reusable destination storage.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+*/
 bool
 gmp_checked_remainder_zero_divisor_recovery() {
   return gmp_checked_zero_divisor_recovery(0);
 }
 
+/*!
+  \brief Check GMP zero-divisor causes and reusable destination storage.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+*/
 bool
 gmp_checked_division_zero_divisor_recovery() {
   return gmp_checked_zero_divisor_recovery(1);
 }
 
+/*!
+  \brief Check GMP zero-divisor causes and reusable destination storage.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+*/
 bool
 gmp_checked_integer_division_zero_divisor_recovery() {
   return gmp_checked_zero_divisor_recovery(2);
@@ -3965,6 +4033,13 @@ bool native_idiv_positive_overflow_recovery() {
   return true;
 }
 
+/*!
+  \brief Check native integer quotient faults and subsequent finite recovery.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-000833
+*/
 template <typename Raw>
 bool native_idiv_checked_zero_recovery() {
   using Number = Checked_Number<Raw, Debug_WRD_Extended_Number_Policy>;
@@ -4147,6 +4222,12 @@ bool signed_native_integer_quotient_overflow_recovery() {
     && native_idiv_positive_overflow_recovery<long>()
     && native_idiv_positive_overflow_recovery<long long>();
 }
+/*!
+  \brief Check native integer quotient faults and subsequent finite recovery.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-000833
+*/
 bool checked_native_integer_quotient_zero_recovery() {
   return signed_idiv_family(4) && unsigned_idiv_family(4);
 }
@@ -4289,6 +4370,12 @@ struct Infinity_Only_Policy : Extended_Number_Policy {
   static constexpr bool has_nan = false;
 };
 
+/*!
+  \brief Checked bounded carrier for exact finite least-common-multiple
+    controls.
+  \tparam P Scalar or control type selected for this verification family.
+  @verifies PPL-SPEC-000841
+*/
 template <typename P>
 using Small_LCM_Number = Checked_Number<signed char, P>;
 

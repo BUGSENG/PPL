@@ -374,6 +374,10 @@ floating_wrappers() {
   return passed;
 }
 
+/*!
+  \brief Run the selected checked-scalar contract controls.
+  @verifies PPL-SPEC-000848
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -576,6 +580,12 @@ bool remainder_diagnostic_calls_do_not_dispatch_handlers() {
 
 } // namespace
 
+/*!
+  \brief Run the selected checked-scalar contract controls.
+  \return Independent sign, classification or size selected by this reference
+    model.
+  @verifies PPL-SPEC-000848
+*/
 int
 main() {
   const Test tests[] = {{"mixed_policy_infinite_divisor_remainders", mixed_policy_infinite_divisor_remainders},

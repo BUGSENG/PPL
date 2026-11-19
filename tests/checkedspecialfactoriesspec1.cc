@@ -339,6 +339,12 @@ standard_handler() {
 
 } // namespace
 
+/*!
+  \brief Run the selected checked-scalar contract controls.
+  \return Independent sign, classification or size selected by this reference
+    model.
+  @verifies PPL-SPEC-000916
+*/
 int
 main() {
   const int original = std::fegetround();

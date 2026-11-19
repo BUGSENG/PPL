@@ -345,6 +345,10 @@ absent_policy_capabilities() {
   return passed;
 }
 
+/*!
+  \brief Run the selected checked-scalar contract controls.
+  @verifies PPL-SPEC-000850
+*/
 struct Test {
   const char* name;
   bool (*function)();
@@ -352,6 +356,12 @@ struct Test {
 
 } // namespace
 
+/*!
+  \brief Run the selected checked-scalar contract controls.
+  \return Independent sign, classification or size selected by this reference
+    model.
+  @verifies PPL-SPEC-000850
+*/
 int
 main() {
   const Test tests[] = {

@@ -1023,6 +1023,12 @@ transparent_unsigned_gmp_endpoints() {
   return true;
 }
 
+/*!
+  \brief Check unbounded-to-native assignment at all unsigned endpoints.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 bool
 transparent_unsigned_gmp_sources_preserve_every_native_endpoint() {
   return transparent_unsigned_gmp_endpoints<unsigned char>() &&
@@ -1424,6 +1430,17 @@ native_outside_integer_range_cells() {
   return std::fesetenv(&original) == 0 && good;
 }
 
+/*!
+  \brief Check native special conversions at finite and reserved destination
+    bounds.
+  \tparam To Scalar or control type selected for this verification family.
+  \tparam From Scalar or control type selected for this verification family.
+  \tparam Extended Whether the policy admits the tested special
+    representations.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000844
+*/
 template <typename To, typename From, bool Extended>
 bool
 native_special_integer_conversion_cells() {
@@ -1497,6 +1514,19 @@ native_special_integer_conversion_cells() {
   return std::fesetenv(&original) == 0 && good;
 }
 
+/*!
+  \brief Check native special conversions at finite and reserved destination
+    bounds.
+  \tparam To Scalar or control type selected for this verification family.
+  \tparam From Scalar or control type selected for this verification family.
+  \tparam Extended Whether the policy admits the tested special
+    representations.
+  \tparam Special Scalar or control type selected for this verification
+    family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000844
+*/
 template <typename To, typename From, bool Extended, bool Special>
 bool
 native_integer_boundary_cell() {
@@ -1507,6 +1537,20 @@ native_integer_boundary_cell() {
   }
 }
 
+/*!
+  \brief Check native special conversions at finite and reserved destination
+    bounds.
+  \tparam From Scalar or control type selected for this verification family.
+  \tparam Extended Whether the policy admits the tested special
+    representations.
+  \tparam Special Scalar or control type selected for this verification
+    family.
+  \param unsigned_targets Select unsigned rather than signed native
+    destinations.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000844
+*/
 template <typename From, bool Extended, bool Special>
 bool
 native_integer_boundary_targets(bool unsigned_targets) {
@@ -1530,8 +1574,18 @@ native_integer_boundary_targets(bool unsigned_targets) {
          native_integer_boundary_cell<long long, From, Extended, Special>();
 }
 #endif // PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
-       // || PPL_SUPPORTED_LONG_DOUBLE)
-
+/*!
+  \brief || PPL_SUPPORTED_LONG_DOUBLE)
+  \tparam Extended Whether the policy admits the tested special
+    representations.
+  \tparam Special Scalar or control type selected for this verification
+    family.
+  \param unsigned_targets Select unsigned rather than signed native
+    destinations.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000844
+*/
 template <bool Extended, bool Special>
 bool
 native_integer_boundary_sources(bool unsigned_targets) {
@@ -1581,11 +1635,25 @@ native_finite_overflow_selects_finite_unsigned_integer_bounds_and_recovers() {
   return native_integer_boundary_sources<false, false>(true);
 }
 
+/*!
+  \brief Check native special conversions at finite and reserved destination
+    bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000844
+*/
 bool
 native_special_symbols_select_finite_signed_integer_bounds_and_recovers() {
   return native_integer_boundary_sources<false, true>(false);
 }
 
+/*!
+  \brief Check native special conversions at finite and reserved destination
+    bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000844
+*/
 bool
 native_special_symbols_select_finite_unsigned_integer_bounds_and_recovers() {
   return native_integer_boundary_sources<false, true>(true);
@@ -1617,11 +1685,25 @@ native_finite_overflow_selects_extended_unsigned_integer_bounds_and_recovers() {
   return native_integer_boundary_sources<true, false>(true);
 }
 
+/*!
+  \brief Check native special conversions at finite and reserved destination
+    bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000844
+*/
 bool
 native_special_symbols_select_extended_signed_integer_bounds_and_recovers() {
   return native_integer_boundary_sources<true, true>(false);
 }
 
+/*!
+  \brief Check native special conversions at finite and reserved destination
+    bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000844
+*/
 bool
 native_special_symbols_select_extended_unsigned_integer_bounds_and_recovers() {
   return native_integer_boundary_sources<true, true>(true);
