@@ -124,7 +124,7 @@ send_more_money_has_unique_digit_solution() {
           std::copy(gs.begin(), gs.end(),
                     std::ostream_iterator<Generator>(nout, "\n"));
           if (solution_found)
-            return true;
+            return false;
           solution_found = true;
 
           C_Polyhedron expected(8);
@@ -140,7 +140,7 @@ send_more_money_has_unique_digit_solution() {
           if (ph != expected)
             return false;
         }
-  return true;
+  return solution_found;
 }
 
 } // namespace
