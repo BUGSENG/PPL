@@ -147,17 +147,45 @@ cutoffs() {
   return result;
 }
 
+/*!
+  \brief Cutoff control that detects reading an absent boundary value.
+  @verifies PPL-SPEC-000686
+  @verifies PPL-SPEC-000687
+  @verifies PPL-SPEC-000688
+*/
 struct Absent_Cutoff : I_Constraint_Common<Absent_Cutoff> {
   Result relation;
 
+  /*!
+    \brief Cutoff control that detects reading an absent boundary value.
+    \param value Value supplied to this contract check.
+    @verifies PPL-SPEC-000686
+    @verifies PPL-SPEC-000687
+    @verifies PPL-SPEC-000688
+  */
   explicit Absent_Cutoff(Result value) : relation(value) {
   }
 
+  /*!
+    \brief Cutoff control that detects reading an absent boundary value.
+    \return Reference value produced by this independent control.
+    @verifies PPL-SPEC-000686
+    @verifies PPL-SPEC-000687
+    @verifies PPL-SPEC-000688
+  */
   Result
   rel() const {
     return relation;
   }
 
+  /*!
+    \brief Cutoff control that detects reading an absent boundary value.
+    \return Borrowed control value or assigned target, retaining the fixture
+      lifetime.
+    @verifies PPL-SPEC-000686
+    @verifies PPL-SPEC-000687
+    @verifies PPL-SPEC-000688
+  */
   const mpq_class&
   value() const {
     throw std::logic_error("unused cutoff was read");

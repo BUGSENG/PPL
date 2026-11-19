@@ -33,7 +33,15 @@ site: https://bugseng.com/ppl . */
 using namespace Parma_Polyhedra_Library;
 
 namespace {
+/*!
+  \brief Compile-time interval-source classification control.
+  @verifies PPL-SPEC-000701
+*/
 struct Interval_Test_Singleton {};
+/*!
+  \brief Compile-time interval-source classification control.
+  @verifies PPL-SPEC-000701
+*/
 struct Interval_Test_Custom {};
 }
 namespace Parma_Polyhedra_Library {
@@ -47,31 +55,113 @@ template <> struct Is_Interval<Interval_Test_Custom> {
 
 namespace {
 
+/*!
+  \brief Compile-time interval-source classification control.
+  @verifies PPL-SPEC-000701
+*/
 struct Plain_Interval_Source {};
+/*!
+  \brief Compile-time interval-source classification control.
+  @verifies PPL-SPEC-000701
+*/
 enum class Unrelated_Interval_Enum { value };
+/*!
+  \brief Compile-time interval-source classification control.
+  @verifies PPL-SPEC-000701
+*/
 struct Public_Interval_Source : Interval_Base {};
+/*!
+  \brief Compile-time interval-source classification control.
+  @verifies PPL-SPEC-000701
+*/
 struct Private_Interval_Source : private Interval_Base {};
 struct Other_Interval_Source : Interval_Base {};
+/*!
+  \brief Compile-time interval-source classification control.
+  @verifies PPL-SPEC-000701
+*/
 struct Ambiguous_Interval_Source
   : Public_Interval_Source, Other_Interval_Source {};
+/*!
+  \brief Compile-time interval-source classification control.
+  @verifies PPL-SPEC-000701
+*/
 struct Implicit_Interval_Source {
+  /*!
+    \brief Compile-time interval-source classification control.
+    \return Reference type used only by the compile-time conversion/admission
+      check.
+    @verifies PPL-SPEC-000701
+  */
   operator const Interval_Base&() const;
 };
+/*!
+  \brief Compile-time interval-source classification control.
+  @verifies PPL-SPEC-000701
+*/
 struct Explicit_Interval_Source {
+  /*!
+    \brief Compile-time interval-source classification control.
+    \return Reference type used only by the compile-time conversion/admission
+      check.
+    @verifies PPL-SPEC-000701
+  */
   explicit operator const Interval_Base&() const;
 };
+/*!
+  \brief Compile-time interval-constraint source conversion control.
+  @verifies PPL-SPEC-000718
+*/
 struct Public_Constraint_Source : I_Constraint_Base {};
+/*!
+  \brief Compile-time interval-constraint source conversion control.
+  @verifies PPL-SPEC-000718
+*/
 struct Private_Constraint_Source : private I_Constraint_Base {};
 struct Other_Constraint_Source : I_Constraint_Base {};
+/*!
+  \brief Compile-time interval-constraint source conversion control.
+  @verifies PPL-SPEC-000718
+*/
 struct Ambiguous_Constraint_Source
   : Public_Constraint_Source, Other_Constraint_Source {};
+/*!
+  \brief Compile-time interval-constraint source conversion control.
+  @verifies PPL-SPEC-000718
+*/
 struct Implicit_Constraint_Source {
+  /*!
+    \brief Compile-time interval-constraint source conversion control.
+    \return Reference type used only by the compile-time conversion/admission
+      check.
+    @verifies PPL-SPEC-000718
+  */
   operator const I_Constraint_Base&() const;
 };
+/*!
+  \brief Compile-time interval-constraint source conversion control.
+  @verifies PPL-SPEC-000718
+*/
 struct Explicit_Constraint_Source {
+  /*!
+    \brief Compile-time interval-constraint source conversion control.
+    \return Reference type used only by the compile-time conversion/admission
+      check.
+    @verifies PPL-SPEC-000718
+  */
   explicit operator const I_Constraint_Base&() const;
 };
+/*!
+  \brief Compile-time interval-source classification control.
+  @verifies PPL-SPEC-000701
+*/
 struct Empty_Interval_Source {
+  /*!
+    \brief Compile-time interval-source classification control.
+    \return Reference type used only by the compile-time conversion/admission
+      check.
+    @verifies PPL-SPEC-000701
+  */
   operator Degenerate_Element() const { return EMPTY; }
 };
 
@@ -161,6 +251,11 @@ struct Closed_Policy : Rational_Interval_Info_Policy {
 using Closed =
   Interval<mpq_class, Interval_Info_Bitset<unsigned, Closed_Policy>>;
 
+/*!
+  \brief Closed native interval metadata for value and default-state checks.
+  @verifies PPL-SPEC-000701
+  @verifies PPL-SPEC-000702
+*/
 struct Native_Closed_Policy : Closed_Policy {
   static constexpr bool store_special = false;
 };

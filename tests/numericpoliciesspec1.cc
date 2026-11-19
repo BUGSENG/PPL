@@ -503,20 +503,40 @@ operation_capabilities() {
          rational.raw_value() == fraction;
 }
 
+/*!
+  \brief Policy flag-shape control for checked scalar conversion admission.
+  @verifies PPL-SPEC-000558
+*/
 struct Conversion_Forbidden {
   static constexpr bool convertible = false;
 };
 
+/*!
+  \brief Policy flag-shape control for checked scalar conversion admission.
+  @verifies PPL-SPEC-000558
+*/
 struct Conversion_Unspecified {};
 
+/*!
+  \brief Policy flag-shape control for checked scalar conversion admission.
+  @verifies PPL-SPEC-000558
+*/
 struct Conversion_Integral_Flag {
   static constexpr int convertible = 2;
 };
 
+/*!
+  \brief Policy flag-shape control for checked scalar conversion admission.
+  @verifies PPL-SPEC-000558
+*/
 struct Conversion_Runtime_Flag {
   static inline bool convertible = true;
 };
 
+/*!
+  \brief Policy flag-shape control for checked scalar conversion admission.
+  @verifies PPL-SPEC-000558
+*/
 class Conversion_Private_Flag {
   template <typename, typename> friend class
     Parma_Polyhedra_Library::Checked_Number;

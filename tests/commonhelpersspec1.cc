@@ -91,24 +91,97 @@ struct Invariant {
   }
 };
 
+/*!
+  \brief Compile-time member-detection control for transfer and invariant
+    dispatch.
+  @verifies PPL-SPEC-001633
+*/
 struct Wrong_Member_Signatures {
+  /*!
+    \brief Compile-time member-detection control for transfer and invariant
+      dispatch.
+    @verifies PPL-SPEC-001633
+  */
   [[maybe_unused]] void assign_or_swap(const Wrong_Member_Signatures&);
+  /*!
+    \brief Compile-time member-detection control for transfer and invariant
+      dispatch.
+    \return Whether the observation satisfies the independent expected
+      result.
+    @verifies PPL-SPEC-001633
+  */
   [[maybe_unused]] bool OK();
 };
 
+/*!
+  \brief Compile-time member-detection control for transfer and invariant
+    dispatch.
+  @verifies PPL-SPEC-001633
+*/
 struct Overloaded_Members {
+  /*!
+    \brief Compile-time member-detection control for transfer and invariant
+      dispatch.
+    @verifies PPL-SPEC-001633
+  */
   [[maybe_unused]] void assign_or_swap(Overloaded_Members&);
+  /*!
+    \brief Compile-time member-detection control for transfer and invariant
+      dispatch.
+    @verifies PPL-SPEC-001633
+  */
   [[maybe_unused]] void assign_or_swap(int);
+  /*!
+    \brief Compile-time member-detection control for transfer and invariant
+      dispatch.
+    \return Whether the observation satisfies the independent expected
+      result.
+    @verifies PPL-SPEC-001633
+  */
   [[maybe_unused]] bool OK() const;
+  /*!
+    \brief Compile-time member-detection control for transfer and invariant
+      dispatch.
+    \return Whether the observation satisfies the independent expected
+      result.
+    @verifies PPL-SPEC-001633
+  */
   [[maybe_unused]] bool OK(int) const;
 };
 
+/*!
+  \brief Compile-time member-detection control for transfer and invariant
+    dispatch.
+  @verifies PPL-SPEC-001633
+*/
 class Private_Members {
+  /*!
+    \brief Compile-time member-detection control for transfer and invariant
+      dispatch.
+    @verifies PPL-SPEC-001633
+  */
   [[maybe_unused]] void assign_or_swap(Private_Members&);
+  /*!
+    \brief Compile-time member-detection control for transfer and invariant
+      dispatch.
+    \return Whether the observation satisfies the independent expected
+      result.
+    @verifies PPL-SPEC-001633
+  */
   [[maybe_unused]] bool OK() const;
 };
 
+/*!
+  \brief Implicit interval-base view used only for classification checks.
+  @verifies PPL-SPEC-000701
+*/
 struct Interval_Base_View {
+  /*!
+    \brief Implicit interval-base view used only for classification checks.
+    \return Reference type used only by the compile-time conversion/admission
+      check.
+    @verifies PPL-SPEC-000701
+  */
   [[maybe_unused]] operator const Interval_Base&() const;
 };
 
@@ -165,6 +238,10 @@ static_assert(!Is_Native<int&>::value);
 
 namespace Parma_Polyhedra_Library {
 
+/*!
+  \brief Select swap-based transfer for the instrumented slow-copy value.
+  @verifies PPL-SPEC-001633
+*/
 template <>
 struct Slow_Copy<Slow_Transfer> : std::true_type {};
 } // namespace Parma_Polyhedra_Library
@@ -439,16 +516,71 @@ representation_records() {
 } // namespace
 
 namespace {
+/*!
+  \brief Trait-shape control for native classification and checked adapters.
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000558
+*/
 struct Concept_Enum_Native { int value; };
+/*!
+  \brief Trait-shape control for native classification and checked adapters.
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000558
+*/
 struct Concept_Missing_Native {};
+/*!
+  \brief Trait-shape control for dirty-temporary strategy selection.
+  @verifies PPL-SPEC-000899
+*/
 struct Concept_Enum_Slow {};
+/*!
+  \brief Trait-shape control for dirty-temporary strategy selection.
+  @verifies PPL-SPEC-000899
+*/
 struct Concept_Missing_Slow {};
+/*!
+  \brief Unsupported cutoff criterion used to test constrained storage
+    admission.
+  @verifies PPL-SPEC-000682
+*/
 struct Concept_Unknown_Criterion {};
 }
 namespace Parma_Polyhedra_Library {
-template <> struct Is_Native<Concept_Enum_Native> { enum { value = 1 }; };
+/*!
+  \brief Trait-shape control for native classification and checked adapters.
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000558
+*/
+template <> struct Is_Native<Concept_Enum_Native> {
+  /*!
+    \brief Trait-shape control for native classification and checked
+      adapters.
+    @verifies PPL-SPEC-000556
+    @verifies PPL-SPEC-000558
+  */
+  enum { value = 1 };
+};
+/*!
+  \brief Trait-shape control for native classification and checked adapters.
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000558
+*/
 template <> struct Is_Native<Concept_Missing_Native> {};
-template <> struct Slow_Copy<Concept_Enum_Slow> { enum { value = 1 }; };
+/*!
+  \brief Trait-shape control for dirty-temporary strategy selection.
+  @verifies PPL-SPEC-000899
+*/
+template <> struct Slow_Copy<Concept_Enum_Slow> {
+  /*!
+    \brief Trait-shape control for dirty-temporary strategy selection.
+    @verifies PPL-SPEC-000899
+  */
+  enum { value = 1 };
+};
+/*!
+  \brief Trait-shape control for dirty-temporary strategy selection.
+  @verifies PPL-SPEC-000899
+*/
 template <> struct Slow_Copy<Concept_Missing_Slow> {};
 }
 namespace {
@@ -543,16 +675,65 @@ numeric_dispatch_constraints() {
 }
 
 namespace {
+/*!
+  \brief Adapter-conversion control for affine-expression constructor
+    admission.
+  @verifies PPL-SPEC-000072
+*/
 struct Constraint_Plain {};
+/*!
+  \brief Adapter-conversion control for affine-expression constructor
+    admission.
+  @verifies PPL-SPEC-000072
+*/
 struct Constraint_Public_Source : Expression_Adapter_Base {};
+/*!
+  \brief Adapter-conversion control for affine-expression constructor
+    admission.
+  @verifies PPL-SPEC-000072
+*/
 struct Constraint_Private_Source : private Expression_Adapter_Base {};
+/*!
+  \brief Adapter-conversion control for affine-expression constructor
+    admission.
+  @verifies PPL-SPEC-000072
+*/
 struct Constraint_Other_Source : Expression_Adapter_Base {};
+/*!
+  \brief Adapter-conversion control for affine-expression constructor
+    admission.
+  @verifies PPL-SPEC-000072
+*/
 struct Constraint_Ambiguous_Source
   : Constraint_Public_Source, Constraint_Other_Source {};
+/*!
+  \brief Adapter-conversion control for affine-expression constructor
+    admission.
+  @verifies PPL-SPEC-000072
+*/
 struct Constraint_Implicit_Source {
+  /*!
+    \brief Adapter-conversion control for affine-expression constructor
+      admission.
+    \return Reference type used only by the compile-time conversion/admission
+      check.
+    @verifies PPL-SPEC-000072
+  */
   operator const Expression_Adapter_Base&() const;
 };
+/*!
+  \brief Adapter-conversion control for affine-expression constructor
+    admission.
+  @verifies PPL-SPEC-000072
+*/
 struct Constraint_Explicit_Source {
+  /*!
+    \brief Adapter-conversion control for affine-expression constructor
+      admission.
+    \return Reference type used only by the compile-time conversion/admission
+      check.
+    @verifies PPL-SPEC-000072
+  */
   explicit operator const Expression_Adapter_Base&() const;
 };
 
