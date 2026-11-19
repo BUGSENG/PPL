@@ -115,13 +115,13 @@ DB_Matrix<T>::const_iterator::operator==(const const_iterator& y) const {
 
 template <typename T>
 inline typename DB_Matrix<T>::const_iterator
-DB_Matrix<T>::begin() const {
+DB_Matrix<T>::begin() const & {
   return const_iterator(rows.begin());
 }
 
 template <typename T>
 inline typename DB_Matrix<T>::const_iterator
-DB_Matrix<T>::end() const {
+DB_Matrix<T>::end() const & {
   return const_iterator(rows.end());
 }
 
@@ -139,14 +139,14 @@ DB_Matrix<T>::~DB_Matrix() = default;
 
 template <typename T>
 inline DB_Row<T>&
-DB_Matrix<T>::operator[](const dimension_type k) {
+DB_Matrix<T>::operator[](const dimension_type k) & {
   PPL_ASSERT(k < rows.size());
   return rows[k];
 }
 
 template <typename T>
 inline const DB_Row<T>&
-DB_Matrix<T>::operator[](const dimension_type k) const {
+DB_Matrix<T>::operator[](const dimension_type k) const & {
   PPL_ASSERT(k < rows.size());
   return rows[k];
 }
@@ -199,6 +199,24 @@ DB_Matrix<T>::operator=(const DB_Matrix& y) {
   @satisfies PPL-SPEC-000770
 
   \endif
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The matrix operand.
+  \param y
+  The matrix operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \param tmp0
+  Scratch storage for intermediate arithmetic.
+  \param tmp1
+  Scratch storage for intermediate arithmetic.
+  \param tmp2
+  Scratch storage for intermediate arithmetic.
+  \return
+  \c true if the distance is defined for the admitted operands and was
+  computed; \c false otherwise.
 */
 template <typename Specialization, typename Temp, typename To, typename T>
 inline bool
@@ -270,6 +288,24 @@ l_m_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
     @satisfies PPL-SPEC-000770
 
   \endif
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The matrix operand.
+  \param y
+  The matrix operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \param tmp0
+  Scratch storage for intermediate arithmetic.
+  \param tmp1
+  Scratch storage for intermediate arithmetic.
+  \param tmp2
+  Scratch storage for intermediate arithmetic.
+  \return
+  \c true if the distance is defined for the admitted operands and was
+  computed; \c false otherwise.
 */
 template <typename Temp, typename To, typename T>
 inline bool
@@ -297,6 +333,24 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
     @satisfies PPL-SPEC-000770
 
   \endif
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The matrix operand.
+  \param y
+  The matrix operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \param tmp0
+  Scratch storage for intermediate arithmetic.
+  \param tmp1
+  Scratch storage for intermediate arithmetic.
+  \param tmp2
+  Scratch storage for intermediate arithmetic.
+  \return
+  \c true if the distance is defined for the admitted operands and was
+  computed; \c false otherwise.
 */
 template <typename Temp, typename To, typename T>
 inline bool
@@ -323,6 +377,24 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
     @satisfies PPL-SPEC-000770
 
   \endif
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The matrix operand.
+  \param y
+  The matrix operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \param tmp0
+  Scratch storage for intermediate arithmetic.
+  \param tmp1
+  Scratch storage for intermediate arithmetic.
+  \param tmp2
+  Scratch storage for intermediate arithmetic.
+  \return
+  \c true if the distance is defined for the admitted operands and was
+  computed; \c false otherwise.
 */
 template <typename Temp, typename To, typename T>
 inline bool

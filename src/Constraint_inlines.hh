@@ -371,13 +371,29 @@ Constraint::strong_normalize() {
   sign_normalize();
 }
 
-/*! \relates Constraint */
+/*! \relates Constraint
+
+  \param x
+  The constraint operand.
+  \param y
+  The constraint operand.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
+*/
 inline bool
 operator==(const Constraint& x, const Constraint& y) {
   return x.is_equivalent_to(y);
 }
 
-/*! \relates Constraint */
+/*! \relates Constraint
+
+  \param e1
+  The linear expression operand.
+  \param e2
+  The linear expression operand.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
+*/
 inline Constraint
 operator==(const Linear_Expression& e1, const Linear_Expression& e2) {
   Linear_Expression diff(e1,
@@ -387,7 +403,15 @@ operator==(const Linear_Expression& e1, const Linear_Expression& e2) {
   return Constraint(diff, Constraint::EQUALITY, NECESSARILY_CLOSED);
 }
 
-/*! \relates Constraint */
+/*! \relates Constraint
+
+  \param v1
+  The first selected variable.
+  \param v2
+  The second selected variable.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
+*/
 inline Constraint
 operator==(Variable v1, Variable v2) {
   // Order the variables by dimension before forming their difference. Reversing
@@ -402,7 +426,16 @@ operator==(Variable v1, Variable v2) {
   return Constraint(diff, Constraint::EQUALITY, NECESSARILY_CLOSED);
 }
 
-/*! \relates Constraint */
+/*! \relates Constraint
+
+  \param e1
+  The linear expression operand.
+  \param e2
+  The linear expression operand.
+  \return
+  \c true if the operands compare in nonincreasing order; \c false
+  otherwise.
+*/
 inline Constraint
 operator>=(const Linear_Expression& e1, const Linear_Expression& e2) {
   Linear_Expression diff(e1,
@@ -427,7 +460,16 @@ operator>=(const Variable v1, const Variable v2) {
   return Constraint(diff, Constraint::NONSTRICT_INEQUALITY, NECESSARILY_CLOSED);
 }
 
-/*! \relates Constraint */
+/*! \relates Constraint
+
+  \param e1
+  The linear expression operand.
+  \param e2
+  The linear expression operand.
+  \return
+  \c true if the operands compare in strictly decreasing order; \c false
+  otherwise.
+*/
 inline Constraint
 operator>(const Linear_Expression& e1, const Linear_Expression& e2) {
   // Represent the strict comparison by an NNC inequality whose negative
@@ -463,7 +505,15 @@ operator>(const Variable v1, const Variable v2) {
   return c;
 }
 
-/*! \relates Constraint */
+/*! \relates Constraint
+
+  \param n
+  The scalar coefficient used by the operation.
+  \param e
+  The linear expression operand.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
+*/
 inline Constraint
 operator==(Coefficient_traits::const_reference n, const Linear_Expression& e) {
   Linear_Expression diff(e, Constraint::default_representation);
@@ -472,7 +522,16 @@ operator==(Coefficient_traits::const_reference n, const Linear_Expression& e) {
   return Constraint(diff, Constraint::EQUALITY, NECESSARILY_CLOSED);
 }
 
-/*! \relates Constraint */
+/*! \relates Constraint
+
+  \param n
+  The scalar coefficient used by the operation.
+  \param e
+  The linear expression operand.
+  \return
+  \c true if the operands compare in nonincreasing order; \c false
+  otherwise.
+*/
 inline Constraint
 operator>=(Coefficient_traits::const_reference n, const Linear_Expression& e) {
   Linear_Expression diff(e, Constraint::default_representation);
@@ -481,7 +540,16 @@ operator>=(Coefficient_traits::const_reference n, const Linear_Expression& e) {
   return Constraint(diff, Constraint::NONSTRICT_INEQUALITY, NECESSARILY_CLOSED);
 }
 
-/*! \relates Constraint */
+/*! \relates Constraint
+
+  \param n
+  The scalar coefficient used by the operation.
+  \param e
+  The linear expression operand.
+  \return
+  \c true if the operands compare in strictly decreasing order; \c false
+  otherwise.
+*/
 inline Constraint
 operator>(Coefficient_traits::const_reference n, const Linear_Expression& e) {
   // Orient the affine difference for this strict comparison, then use the
@@ -498,7 +566,15 @@ operator>(Coefficient_traits::const_reference n, const Linear_Expression& e) {
   return c;
 }
 
-/*! \relates Constraint */
+/*! \relates Constraint
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
+*/
 inline Constraint
 operator==(const Linear_Expression& e, Coefficient_traits::const_reference n) {
   Linear_Expression diff(e, Constraint::default_representation);
@@ -506,7 +582,16 @@ operator==(const Linear_Expression& e, Coefficient_traits::const_reference n) {
   return Constraint(diff, Constraint::EQUALITY, NECESSARILY_CLOSED);
 }
 
-/*! \relates Constraint */
+/*! \relates Constraint
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  \c true if the operands compare in nonincreasing order; \c false
+  otherwise.
+*/
 inline Constraint
 operator>=(const Linear_Expression& e, Coefficient_traits::const_reference n) {
   Linear_Expression diff(e, Constraint::default_representation);
@@ -514,7 +599,16 @@ operator>=(const Linear_Expression& e, Coefficient_traits::const_reference n) {
   return Constraint(diff, Constraint::NONSTRICT_INEQUALITY, NECESSARILY_CLOSED);
 }
 
-/*! \relates Constraint */
+/*! \relates Constraint
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  \c true if the operands compare in strictly decreasing order; \c false
+  otherwise.
+*/
 inline Constraint
 operator>(const Linear_Expression& e, Coefficient_traits::const_reference n) {
   // Orient the affine difference for this strict comparison, then use the
@@ -530,7 +624,16 @@ operator>(const Linear_Expression& e, Coefficient_traits::const_reference n) {
   return c;
 }
 
-/*! \relates Constraint */
+/*! \relates Constraint
+
+  \param e1
+  The linear expression operand.
+  \param e2
+  The linear expression operand.
+  \return
+  \c true if the operands compare in nondecreasing order; \c false
+  otherwise.
+*/
 inline Constraint
 operator<=(const Linear_Expression& e1, const Linear_Expression& e2) {
   return e2 >= e1;
@@ -544,19 +647,46 @@ operator<=(const Variable v1, const Variable v2) {
   return v2 >= v1;
 }
 
-/*! \relates Constraint */
+/*! \relates Constraint
+
+  \param n
+  The scalar coefficient used by the operation.
+  \param e
+  The linear expression operand.
+  \return
+  \c true if the operands compare in nondecreasing order; \c false
+  otherwise.
+*/
 inline Constraint
 operator<=(Coefficient_traits::const_reference n, const Linear_Expression& e) {
   return e >= n;
 }
 
-/*! \relates Constraint */
+/*! \relates Constraint
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  \c true if the operands compare in nondecreasing order; \c false
+  otherwise.
+*/
 inline Constraint
 operator<=(const Linear_Expression& e, Coefficient_traits::const_reference n) {
   return n >= e;
 }
 
-/*! \relates Constraint */
+/*! \relates Constraint
+
+  \param e1
+  The linear expression operand.
+  \param e2
+  The linear expression operand.
+  \return
+  \c true if the operands compare in strictly increasing order; \c false
+  otherwise.
+*/
 inline Constraint
 operator<(const Linear_Expression& e1, const Linear_Expression& e2) {
   return e2 > e1;
@@ -570,13 +700,31 @@ operator<(const Variable v1, const Variable v2) {
   return v2 > v1;
 }
 
-/*! \relates Constraint */
+/*! \relates Constraint
+
+  \param n
+  The scalar coefficient used by the operation.
+  \param e
+  The linear expression operand.
+  \return
+  \c true if the operands compare in strictly increasing order; \c false
+  otherwise.
+*/
 inline Constraint
 operator<(Coefficient_traits::const_reference n, const Linear_Expression& e) {
   return e > n;
 }
 
-/*! \relates Constraint */
+/*! \relates Constraint
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  \c true if the operands compare in strictly increasing order; \c false
+  otherwise.
+*/
 inline Constraint
 operator<(const Linear_Expression& e, Coefficient_traits::const_reference n) {
   return n > e;
@@ -626,7 +774,13 @@ Constraint::set_epsilon_coefficient(Coefficient_traits::const_reference n) {
   expr.set_coefficient(Variable(expr.space_dimension() - 1), n);
 }
 
-/*! \relates Constraint */
+/*! \relates Constraint
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 inline void
 swap(Constraint& x, Constraint& y) noexcept {
   x.m_swap(y);

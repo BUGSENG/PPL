@@ -44,6 +44,18 @@ namespace Checked {
   @satisfies PPL-SPEC-000847
 
   \endif
+
+  \param v
+  The rational operand.
+  \param nan
+  Whether to report NaN classification.
+  \param inf
+  Whether to report infinity classification.
+  \param sign
+  Whether to report the sign of a finite value.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename Policy>
 inline Result
@@ -131,7 +143,13 @@ PPL_SPECIALIZE_IS_PINF(is_pinf_mpq, mpq_class)
 /*!
   @satisfies PPL-SPEC-000099 Classifies finite canonical rational integrality.
     @satisfies PPL-SPEC-000847 Recognizes admitted signed infinities and
-    excludes admitted NaNs from extended rational integrality. */
+    excludes admitted NaNs from extended rational integrality.
+
+  \param v
+  The rational operand.
+  \return
+  \c true if the value is integral; \c false otherwise.
+*/
 template <typename Policy>
 inline bool
 is_int_mpq(const mpq_class& v) {
@@ -163,6 +181,14 @@ PPL_SPECIALIZE_IS_INT(is_int_mpq, mpq_class)
   @satisfies PPL-SPEC-000845
 
   \endif
+
+  \param v
+  The rational operand.
+  \param c
+  The numeric class to assign or inspect.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename Policy>
 inline Result
@@ -268,6 +294,16 @@ PPL_SPECIALIZE_CONSTRUCT(construct_mpq_base, mpq_class, unsigned long)
   @satisfies PPL-SPEC-001636
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
@@ -353,6 +389,16 @@ PPL_SPECIALIZE_ASSIGN(assign_exact, mpq_class, unsigned long)
   @satisfies PPL-SPEC-000092
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
@@ -397,6 +443,14 @@ PPL_SPECIALIZE_ASSIGN(assign_mpq_float, mpq_class, long double)
   @satisfies PPL-SPEC-000091
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
@@ -436,6 +490,14 @@ PPL_SPECIALIZE_ASSIGN(assign_mpq_signed_int, mpq_class, signed long long)
   @satisfies PPL-SPEC-000091
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
@@ -570,6 +632,16 @@ PPL_SPECIALIZE_MUL(mul_mpq, mpq_class, mpq_class, mpq_class)
   @satisfies PPL-SPEC-000093
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The rational operand.
+  \param y
+  The rational operand.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
@@ -598,6 +670,18 @@ PPL_SPECIALIZE_DIV(div_mpq, mpq_class, mpq_class, mpq_class)
   @satisfies PPL-SPEC-000095
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The rational operand.
+  \param y
+  The rational operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
@@ -627,6 +711,16 @@ PPL_SPECIALIZE_IDIV(idiv_mpq, mpq_class, mpq_class, mpq_class)
   @satisfies PPL-SPEC-000095
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The rational operand.
+  \param y
+  The rational operand.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy>
 inline Result
@@ -657,6 +751,16 @@ PPL_SPECIALIZE_REM(rem_mpq, mpq_class, mpq_class, mpq_class)
   @satisfies PPL-SPEC-000096
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The rational operand.
+  \param exp
+  The exponent of the power of two.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy>
 inline Result
@@ -685,6 +789,16 @@ PPL_SPECIALIZE_ADD_2EXP(add_2exp_mpq, mpq_class, mpq_class)
   @satisfies PPL-SPEC-000096
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The rational operand.
+  \param exp
+  The exponent of the power of two.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy>
 inline Result
@@ -712,6 +826,16 @@ PPL_SPECIALIZE_SUB_2EXP(sub_2exp_mpq, mpq_class, mpq_class)
   @satisfies PPL-SPEC-000096
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The rational operand.
+  \param exp
+  The exponent of the power of two.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy>
 inline Result
@@ -738,6 +862,16 @@ PPL_SPECIALIZE_MUL_2EXP(mul_2exp_mpq, mpq_class, mpq_class)
   @satisfies PPL-SPEC-000096
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The rational operand.
+  \param exp
+  The exponent of the power of two.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy>
 inline Result
@@ -767,6 +901,16 @@ PPL_SPECIALIZE_DIV_2EXP(div_2exp_mpq, mpq_class, mpq_class)
   @satisfies PPL-SPEC-000096
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The rational operand.
+  \param exp
+  The exponent of the power of two.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy>
 inline Result
@@ -807,6 +951,16 @@ PPL_SPECIALIZE_SMOD_2EXP(smod_2exp_mpq, mpq_class, mpq_class)
   @satisfies PPL-SPEC-000096
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The rational operand.
+  \param exp
+  The exponent of the power of two.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy>
 inline Result
@@ -884,6 +1038,16 @@ extern PPL_TLS unsigned irrational_precision;
   @satisfies PPL-SPEC-000502
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy>
 inline Result
@@ -951,6 +1115,16 @@ PPL_SPECIALIZE_SQRT(sqrt_mpq, mpq_class, mpq_class)
   @satisfies PPL-SPEC-000526
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param is
+  The stream from which the representation is read.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename Policy>
 inline Result
@@ -995,7 +1169,11 @@ PPL_SPECIALIZE_OUTPUT(output_mpq, mpq_class)
 
 //! Returns the precision parameter used for irrational calculations.
 /*!
-  @satisfies PPL-SPEC-000503 Reads the calling context's rational precision. */
+  @satisfies PPL-SPEC-000503 Reads the calling context's rational precision.
+
+  \return
+  The precision parameter used for irrational calculations.
+*/
 inline unsigned
 irrational_precision() {
   return Checked::irrational_precision;
@@ -1011,6 +1189,9 @@ irrational_precision() {
 
   \exception std::invalid_argument
   Thrown if \p p is greater than <CODE>INT_MAX</CODE>.
+
+  \param p
+  The precision parameter limiting irrational rational calculations.
 */
 inline void
 set_irrational_precision(const unsigned p) {

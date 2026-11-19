@@ -732,7 +732,13 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
     ::l_infinity_distance_assign<To, To, ITV>(r, x, y, dir);
 }
 
-/*! \relates Box */
+/*! \relates Box
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 template <typename ITV>
 inline void
 swap(Box<ITV>& x, Box<ITV>& y) {

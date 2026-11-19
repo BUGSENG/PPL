@@ -581,6 +581,11 @@ all_affine_quasi_ranking_functions_MS_2(const PSET& pset_before,
     \brief
   Like termination_test_MS() but using the method by Podelski and
   Rybalchenko \ref BMPZ10 "[BMPZ10]".
+
+  \param pset
+  The pointset operand.
+  \return
+  \c true if the selected method proves termination; \c false otherwise.
 */
 /*!
   @satisfies PPL-SPEC-001466
@@ -595,6 +600,13 @@ termination_test_PR(const PSET& pset);
     \brief
   Like termination_test_MS_2() but using an alternative formalization
   of the method by Podelski and Rybalchenko \ref BMPZ10 "[BMPZ10]".
+
+  \param pset_before
+  The set describing states before the transition.
+  \param pset_after
+  The set describing states after the transition.
+  \return
+  \c true if the selected method proves termination; \c false otherwise.
 */
 /*!
   @satisfies PPL-SPEC-001466
@@ -609,6 +621,14 @@ termination_test_PR_2(const PSET& pset_before, const PSET& pset_after);
     \brief
   Like one_affine_ranking_function_MS() but using the method by Podelski
   and Rybalchenko \ref BMPZ10 "[BMPZ10]".
+
+  \param pset
+  The pointset operand.
+  \param mu
+  The linear form defining the ranking-function coefficients.
+  \return
+  \c true if an affine ranking function was found and stored; \c false
+  otherwise.
 */
 /*!
   @satisfies PPL-SPEC-001466
@@ -624,6 +644,16 @@ one_affine_ranking_function_PR(const PSET& pset, Generator& mu);
   Like one_affine_ranking_function_MS_2() but using an alternative
   formalization of the method by Podelski and Rybalchenko
   \ref BMPZ10 "[BMPZ10]".
+
+  \param pset_before
+  The set describing states before the transition.
+  \param pset_after
+  The set describing states after the transition.
+  \param mu
+  The linear form defining the ranking-function coefficients.
+  \return
+  \c true if an affine ranking function was found and stored; \c false
+  otherwise.
 */
 /*!
   @satisfies PPL-SPEC-001466
@@ -643,6 +673,11 @@ one_affine_ranking_function_PR_2(const PSET& pset_before,
   The functions have a uniformly positive decrease and a finite lower bound;
   the unit decrease and nonnegative normalization of the MS space are not
   required.  The additive constant is unrestricted.
+
+  \param pset
+  The pointset operand.
+  \param mu_space
+  The space of admissible ranking coefficients.
 */
 /*!
   @satisfies PPL-SPEC-001466
@@ -661,6 +696,13 @@ all_affine_ranking_functions_PR(const PSET& pset, NNC_Polyhedron& mu_space);
   The functions have a uniformly positive decrease and a finite lower bound;
   the unit decrease and nonnegative normalization of the MS space are not
   required.  The additive constant is unrestricted.
+
+  \param pset_before
+  The set describing states before the transition.
+  \param pset_after
+  The set describing states after the transition.
+  \param mu_space
+  The space of admissible ranking coefficients.
 */
 /*!
   @satisfies PPL-SPEC-001466

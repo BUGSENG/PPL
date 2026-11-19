@@ -46,19 +46,17 @@ actual_p_@CLASS@_val(value v) {
 /** @satisfies PPL-SPEC-001693 Deletes owned domain pointers and preserves borrowed storage. */
 inline void
 custom_@CLASS@_finalize(value v) {
-   if (!marked(actual_p_@CLASS@_val(v)))
-      delete actual_p_@CLASS@_val(v);
+  // A custom finalizer receives the native custom block.
+  auto* pointer = *reinterpret_cast<@CPP_CLASS@**>(Data_custom_val(v));
+  if (!marked(pointer)) delete pointer;
 }
 
+/** @satisfies PPL-SPEC-001693 Allocates the complete managed owner before native construction. */
 inline value
-unregistered_value_p_@CLASS@(const @CPP_CLASS@& ph) {
+allocate_owned_@CLASS@() {
   extern struct custom_operations @CLASS@_custom_operations;
-  CAMLparam0();
-  CAMLlocal1(v);
-  v = caml_alloc_custom(&@CLASS@_custom_operations,
-                        sizeof(@CPP_CLASS@*), 0, 1);
-  actual_p_@CLASS@_val(v) = const_cast<@CPP_CLASS@*>(&ph);
-  CAMLreturn(wrap_owned_ocaml_domain(v, &ph));
+  return allocate_owned_ocaml_domain(&@CLASS@_custom_operations,
+                                     static_cast<const @CPP_CLASS@*>(nullptr));
 }
 
 } // namespace OCaml

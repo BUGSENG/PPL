@@ -281,7 +281,13 @@ Congruence_System::total_memory_in_bytes() const {
   return rows.external_memory_in_bytes() + sizeof(*this);
 }
 
-/*! \relates Congruence_System */
+/*! \relates Congruence_System
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 inline void
 swap(Congruence_System& x, Congruence_System& y) noexcept {
   x.m_swap(y);

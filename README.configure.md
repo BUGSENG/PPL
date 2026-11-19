@@ -162,13 +162,19 @@ among others, the option
 --with-gmp=<GMP prefix>
 ```
 
-If you use shared libraries, consult the documentation of your dynamic
-linker/loader (`man ld.so` will do on most Un\*x-like systems) to see
-how to make sure that GMP's shared library will be found at run-time
-(setting the environment variable `LD_LIBRARY_PATH` to
-"\<GMP prefix\>/lib:`$LD_LIBRARY_PATH`" or
-"\<GMP prefix\>/lib64:`$LD_LIBRARY_PATH`" is the most commonly used
-solution).
+For installed GMP, `--with-gmp` and `--with-gmp-lib` also add the selected
+library directory to the runtime search path when the platform supports
+it.  This applies to configure's tests, the PPL build and the library flags
+exported by `ppl-config`.  `--with-gmp-lib` overrides the library directory from
+`--with-gmp`.  A compiler's `-L` option alone only selects libraries at
+link time: the runtime loader can otherwise load another installed GMP
+with the same shared-library name.
+
+Loader environment variables can override the embedded search path.
+If you select GMP using your own compiler/linker flags, or your platform
+does not support embedded runtime paths, consult the dynamic loader's
+documentation (`man ld.so` on Linux).  For example, `LD_LIBRARY_PATH` can
+include the selected GMP library directory.
 
 It is also possible to use a non-installed build of GMP.  In order to
 do that you should configure the PPL with, among others, the option
@@ -284,30 +290,35 @@ Build/loader failures remain `unknown`, with their diagnostics in config.log.
 The cache variable is `ppl_cv_cxx_new_interposition` (`yes`, `no`, `unknown`,
 `not-needed`); discard a stale cache after changing compiler/link settings.
 
-When shared interception is unavailable, the following complete programs
-remain selected and built but report explicit SKIP (exit 77):
+The source-controlled inventory `tests/test-capabilities.tsv` records the
+requirements of each native test by its full project-relative path. It replaces
+basename lists, which could miss a newly added fixture or collide across
+directories. The inventory includes conditional targets, reversed instantiations,
+and test-owned quoted include dependencies. Expected-overflow `DO_TEST_*`
+variants are included even when the catch is hidden in the generic harness. The maintenance regression
+`tests/check_test_capabilities.py` checks the inventory against the whole source
+tree and verifies the serial and parallel test-driver wiring, including all four
+recursive profile scripts. Automake serial tests use `TESTS_ENVIRONMENT`; the
+profile scripts preserve that gate and forward an explicit checker as `CHECKER`. After reviewing a
+source or linkage change, regenerate it with `--write-inventory`.
 
-* variablesset1, boxqueriesspec1, boxrefinementspec1
-* bdshapetextspec1, gridpersistencespec1
-* CO_Tree/cotreespec1, CO_Tree/cotreemutationspec1
-* MIP_Problem/integralstrict1
-* PIP_Problem/bulkconstraints1, PIP_Problem/compatibilityworkspace1
-* PIP_Problem/ownedconstraints1
-* PIP_Problem/integerrowsallocations1 (GMP coefficients only)
-* interfaces/C/tests/cerrorsspec1
-* demos/ppl_pips/check_output_cache
+A global replacement allocator in a test linked against potentially shared PPL
+is conservatively classified as needing shared interception. Targets explicitly
+linked with `-static`, and standalone models with no PPL library linkage, do not
+need the shared-library probe. A mixed test containing local operations and
+potential shared-library ownership checks is guarded as a complete program;
+this can skip more than the particular subcases needing interception. The JNI
+fixtures retain their existing conditional allocation injection and still run
+their non-injection branches when shared interception is unavailable.
 
-The exact integer-row numerical, persistence and deterministic-interruption
-cases remain in `PIP_Problem/integerrows1` and still execute when shared
-allocation interception is unavailable. Only its separate allocation-injection
-fixture, `integerrowsallocations1`, requires that capability. The common
-small-problem oracle and all supported injection/retry assertions are retained.
-
-These are coverage gaps, including nonallocation subcases in those programs.
-No failed injection is accepted as PASS, and the original recovery, retry,
-accounting and cleanup assertions are unchanged on supported configurations.
-The guard does not prove PPL rollback correctness or rule out an independent
-library defect. Other fixtures keep their original execution and results.
+When a required capability is `no` or `unknown`, the test remains selected and
+built but reports SKIP (exit 77). These are coverage gaps, including every other
+subcase in a skipped program. No unconsumed injection or failed recovery is
+accepted as PASS. Numerical, ownership, retry, accounting and cleanup assertions
+remain unchanged on supported configurations. The guard does not prove rollback
+correctness or establish that a platform runtime caused any particular failure.
+The separate `PIP_Problem/integerrows1` numerical and deterministic-interruption
+cases remain runnable without shared allocation interception.
 
 ### PowerPC64 ELFv2 Exception Runtime
 
@@ -325,32 +336,31 @@ nonvolatile vector register v20 through v31, using the configured flags.
 Other targets report `not-needed` for this architecture-specific check.
 The existing memory-limiting and runtime-linkage checks remain separate.
 
-If the probe fails, `make check` reports SKIP, with a reason in each log,
-for these eight affected tests without executing their programs:
+If the probe is unavailable, `make check` reports SKIP, with the full test
+identity and capability reason in each log, for the exception-path programs
+classified in `tests/test-capabilities.tsv`. This includes the deterministic
+Watchdog fixtures and test-owned indirect exception helpers, not just the
+programs which first exposed the runtime problem. Existing conditional build
+and static-library selection rules remain intact.
 
-* bdshapeaffineallocationsspec1
-* bdshapeevolutionfailure1
-* octagonalshapeevolutionfailure1
-* polyhedronconstraintconversionfailure1
-* affinecontractmatrix1
-* checkedscalarsspec1
-* checkedarithmeticoperatorsspec1
-* Polyhedron/saturationgroupsfailure1
+The inventory is conservative: test-authored throw/catch is evidence that a
+program may exercise the exception ABI, not proof that a particular optimized
+execution holds a vector register live. Both source conditional branches are
+included. Production headers and the generic test-harness catch are excluded
+from classification so ordinary numerical tests are not all classified merely
+because their implementation can report an error. This source scan is not a
+C++ preprocessor or a proof that every possible exception path has been found.
+Generated-language suites retain their own result handling; the two native JNI
+fault fixtures now use Automake PASS/FAIL/SKIP records. OCaml's Libtool loader,
+Perl tests and compile-only checks retain their original interpreters.
 
-Their build and existing static-library selection rules remain intact.
-The affine admission and checked-scalar/operator fixtures also exercise
-throw/catch and handler exceptions. Their complete programs are skipped only
-when the independent ABI witness is unavailable. The original scalar logs
-do not identify the first failing value/status assertion; this guard does
-not establish that every observed failure has the same cause.
-The saturation-groups fixture injects allocation and checkpoint exceptions.
-Its original SIGSEGV occurred while destroying constraints, but the exact
-corrupting write and phase were not recorded. Its guard is conservative;
-it does not prove the runtime caused that crash. Phase diagnostics remain
-enabled when the independent capability permits execution.
-Other tests retain their ordinary results. These SKIPs are explicit coverage gaps;
-they do not establish that exception recovery works on the platform.
-PPL does not patch, replace, or select another runtime as part of this check.
+These SKIPs are explicit coverage gaps, including previously passing programs
+and all non-exception subcases in a skipped program. They do not establish that
+exception recovery works on the platform or that a library defect is absent.
+PPL does not patch, replace, or select an external runtime as part of this check.
+The runtime gate uses only POSIX shell and awk. Python 3 is needed only for the
+maintenance inventory and regression check, which is configured with the other
+Python maintenance tests; it is not a new requirement for running native tests.
 
 Cross-compilation and selected compiler flags without a usable AltiVec
 witness report `unknown` and skip the same tests. An unavailable witness

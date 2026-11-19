@@ -42,6 +42,12 @@ case "$1" in
 esac
 mkdir -p "$PPL_DOC_TEST_TARGET"
 printf '<html>Generated content</html>\n' >"$PPL_DOC_TEST_TARGET/index.html"
+if test "$PPL_DOC_TEST_DOXYGEN_STATUS" -eq 0; then
+  tagfile=`awk '$1 == "GENERATE_TAGFILE" { value = $3 } END { print value }' "$1"`
+  if test -n "$tagfile"; then
+    printf '<tagfile/>\n' >"$tagfile"
+  fi
+fi
 exit "$PPL_DOC_TEST_DOXYGEN_STATUS"
 EOF
 cat >"$work/fake-ocamldoc" <<'EOF'

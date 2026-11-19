@@ -52,6 +52,9 @@ public:
     Builds an independent copy of \p source.
 
     @satisfies PPL-SPEC-000007 Provides independent copy construction.
+
+    \param source
+    The source object to copy or transfer.
   */
   Partial_Function(const Partial_Function& source) = default;
 
@@ -62,6 +65,11 @@ public:
     preserves the map. Returns a reference to \p *this.
 
     @satisfies PPL-SPEC-000007 Provides strong copy assignment.
+
+    \param source
+    The source object to copy or transfer.
+    \return
+    A reference to \p *this after the update.
   */
   Partial_Function& operator=(const Partial_Function& source) &;
 
@@ -72,6 +80,9 @@ public:
     remains unchanged.
 
     @satisfies PPL-SPEC-000009 Provides move construction and source reuse.
+
+    \param source
+    The source object to copy or transfer.
   */
   Partial_Function(Partial_Function&& source)
     noexcept(noexcept(std::vector<dimension_type>())
@@ -86,6 +97,11 @@ public:
     Self-move-assignment preserves the map. Returns a reference to \p *this.
 
     @satisfies PPL-SPEC-000010 Provides move assignment and source reuse.
+
+    \param source
+    The source object to copy or transfer.
+    \return
+    A reference to \p *this after the update.
   */
   Partial_Function& operator=(Partial_Function&& source) & noexcept;
 
@@ -94,6 +110,10 @@ public:
     has an empty codomain (i.e., it is always undefined).
 
     @satisfies PPL-SPEC-000005 Provides the exact empty-codomain query.
+
+    \return
+    \c true if and only if the represented partial function has an empty
+    codomain (i.e., it is always undefined).
   */
   bool has_empty_codomain() const;
 
@@ -104,6 +124,9 @@ public:
     Thrown if called when \p *this has an empty codomain.
 
     @satisfies PPL-SPEC-000006 Provides maximum-image and empty-map outcomes.
+
+    \return
+    The greatest value in the nonempty codomain.
   */
   dimension_type max_in_codomain() const;
 
@@ -112,6 +135,14 @@ public:
     returns \c true; otherwise, \p j is unchanged and \c false is returned.
 
     @satisfies PPL-SPEC-000004 Provides lookup with unchanged output on absence.
+
+    \param i
+    The index of the selected element or space dimension.
+    \param j
+    The index of the selected element or space dimension.
+    \return
+    If \p *this maps \p i to a value \c k, assigns \c k to \p j and returns
+    \c true; otherwise, \p j is unchanged and \c false is returned.
   */
   bool maps(dimension_type i, dimension_type& j) const;
 
@@ -119,6 +150,9 @@ public:
     Writes a diagnostic representation of the map to \p s.
 
     @satisfies PPL-SPEC-000008 Provides diagnostic printing.
+
+    \param s
+    The stream to which the representation is written.
   */
   void print(std::ostream& s) const;
 
@@ -135,6 +169,11 @@ public:
     Storage-capacity or allocation failure leaves the map unchanged.
 
     @satisfies PPL-SPEC-000003 Provides injective insertion.
+
+    \param i
+    The index of the selected element or space dimension.
+    \param j
+    The index of the selected element or space dimension.
   */
   void insert(dimension_type i, dimension_type j);
 

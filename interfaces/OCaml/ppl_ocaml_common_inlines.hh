@@ -28,8 +28,26 @@ namespace Interfaces {
 
 namespace OCaml {
 
+/** @satisfies PPL-SPEC-001693 Selects the native custom block of an owner or view. */
+inline value
+ocaml_domain_native_block(value domain) {
+  if (Tag_val(domain) == Custom_tag) return domain;
+  return Field(domain, 0);
+}
+
+/** @satisfies PPL-SPEC-001693 Checks retained owner generations before native access. */
+inline void
+check_ocaml_domain_view(value domain) {
+  if (Tag_val(domain) == Custom_tag || Wosize_val(domain) == 2) return;
+  value owner = Field(domain, 1);
+  if (Field(domain, 2) == Val_unit
+      || Field(domain, 2) != Field(owner, 1)) {
+    throw_invalid_ocaml_domain_view();
+  }
+}
+
 template <typename U_Int>
-U_Int
+inline U_Int
 value_to_unsigned(value v) {
   static_assert(std::numeric_limits<U_Int>::is_integer
                 && !std::numeric_limits<U_Int>::is_signed,
@@ -37,19 +55,19 @@ value_to_unsigned(value v) {
   if (!Is_long(v)) {
     const char* what = "PPL OCaml interface invalid argument error:\n"
       "argument is not an integer (expecting a non-negative integer).";
-    throw std::invalid_argument(what);
+    throw_ocaml_unsigned_argument_error(what);
   }
   intnat vv = Long_val(v);
   if (vv < 0) {
     const char* what = "PPL OCaml interface invalid argument error:\n"
       "argument is negative (expecting a non-negative integer).";
-    throw std::invalid_argument(what);
+    throw_ocaml_unsigned_argument_error(what);
   }
   const U_Int u_max = std::numeric_limits<U_Int>::max();
   if (static_cast<uintnat>(vv) > u_max) {
     const char* what = "PPL OCaml interface invalid argument:\n"
       "argument value is too big (expecting a smaller non-negative integer).";
-    throw std::invalid_argument(what);
+    throw_ocaml_unsigned_argument_error(what);
   }
   return static_cast<U_Int>(vv);
 }

@@ -35,21 +35,41 @@ public class Poly_Gen_Relation {
     private int mask_value;
 
     //! Constructs from a integer value.
+    /*!
+      \param val
+      The bit mask encoding the relation.
+    */
     public Poly_Gen_Relation(int val) {
         mask_value = val;
     }
 
     //! The assertion that says nothing.
+    /*!
+      \return
+      The relation containing no established properties.
+    */
     public static Poly_Gen_Relation nothing() {
         return new Poly_Gen_Relation(Poly_Gen_Relation.NOTHING);
     }
 
     //! Adding the generator would not change the polyhedron.
+    /*!
+      \return
+      The relation flag asserting that adding the generator preserves the
+      represented set.
+    */
     public static Poly_Gen_Relation subsumes() {
         return new  Poly_Gen_Relation(Poly_Gen_Relation.SUBSUMES);
     }
 
     //! True if and only if \p this implies \p y.
+    /*!
+      \param y
+      The other input value.
+      \return
+      \c true if this relation implies the supplied relation; \c false
+      otherwise.
+    */
     public boolean implies(Poly_Gen_Relation y) {
         return (this.mask_value & y.mask_value) ==  y.mask_value;
     }

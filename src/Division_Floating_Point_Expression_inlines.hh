@@ -68,7 +68,13 @@ Division_Floating_Point_Expression<FP_Interval_Type, FP_Format>
   swap(second_operand, y.second_operand);
 }
 
-/*! \relates Division_Floating_Point_Expression */
+/*! \relates Division_Floating_Point_Expression
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 template <typename FP_Interval_Type, typename FP_Format>
 inline void
 swap(Division_Floating_Point_Expression<FP_Interval_Type, FP_Format>& x,

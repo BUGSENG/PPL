@@ -45,6 +45,13 @@ struct Parma_Polyhedra_Library::Rectilinear_Distance_Specialization {
 
     @satisfies PPL-SPEC-000796
     @satisfies PPL-SPEC-000767
+
+    \param running
+    The accumulated distance, updated with the current contribution.
+    \param current
+    The current distance contribution.
+    \param dir
+    The rounding direction and associated checking flags.
   */
   static void combine(Temp& running, const Temp& current, Rounding_Dir dir);
 
@@ -77,6 +84,13 @@ struct Parma_Polyhedra_Library::Euclidean_Distance_Specialization {
 
     @satisfies PPL-SPEC-000797
     @satisfies PPL-SPEC-000768
+
+    \param running
+    The accumulated distance, updated with the current contribution.
+    \param current
+    The current distance contribution.
+    \param dir
+    The rounding direction and associated checking flags.
   */
   static void combine(Temp& running, Temp& current, Rounding_Dir dir);
 
@@ -85,6 +99,11 @@ struct Parma_Polyhedra_Library::Euclidean_Distance_Specialization {
 
     @satisfies PPL-SPEC-000797
     @satisfies PPL-SPEC-000768
+
+    \param running
+    The accumulated distance, updated with the current contribution.
+    \param dir
+    The rounding direction and associated checking flags.
   */
   static void finalize(Temp& running, Rounding_Dir dir);
 };
@@ -110,6 +129,11 @@ struct Parma_Polyhedra_Library::L_Infinity_Distance_Specialization {
 
     @satisfies PPL-SPEC-000798
     @satisfies PPL-SPEC-000769
+
+    \param running
+    The accumulated distance, updated with the current contribution.
+    \param current
+    The current distance contribution.
   */
   static void combine(Temp& running, const Temp& current, Rounding_Dir);
 

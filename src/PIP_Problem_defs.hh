@@ -44,6 +44,13 @@ namespace IO_Operators {
   Output operator.
 
   \relates Parma_Polyhedra_Library::PIP_Problem
+
+  \param s
+  The stream to which the representation is written.
+  \param pip
+  The parametric integer programming problem owning the state.
+  \return
+  The output stream, after insertion.
 */
 /*!
   @satisfies PPL-SPEC-001493
@@ -57,6 +64,11 @@ operator<<(std::ostream& s, const PIP_Problem& pip);
   Swaps \p x with \p y.
 
   \relates PIP_Problem
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
 */
 /*!
   @satisfies PPL-SPEC-001485
@@ -577,6 +589,9 @@ public:
     Ordinary copy-constructor.
 
     @satisfies PPL-SPEC-001485
+
+    \param y
+    The source value used to initialize this object.
   */
   PIP_Problem(const PIP_Problem& y);
 
@@ -591,6 +606,11 @@ public:
     Assignment operator.
 
     @satisfies PPL-SPEC-001485
+
+    \param y
+    The parametric integer programming problem operand.
+    \return
+    A reference to \p *this after the update.
   */
   PIP_Problem& operator=(const PIP_Problem& y) &;
 
@@ -598,6 +618,9 @@ public:
     Returns the maximum space dimension a PIP_Problem can handle.
 
     @satisfies PPL-SPEC-001484
+
+    \return
+    The maximum space dimension a PIP_Problem can handle.
   */
   static dimension_type max_space_dimension();
 
@@ -605,12 +628,19 @@ public:
     Returns the space dimension of the PIP problem.
 
     @satisfies PPL-SPEC-001484
+
+    \return
+    The space dimension of the PIP problem.
   */
   dimension_type space_dimension() const;
 
   /*! \brief
     Returns a set containing all the variables' indexes representing
     the parameters of the PIP problem.
+
+    \return
+    A set containing all the variables' indexes representing the parameters
+    of the PIP problem.
   */
   /*!
     @satisfies PPL-SPEC-001487
@@ -634,6 +664,10 @@ public:
   /*! \brief
     Returns a read-only iterator to the first constraint defining
     the feasible region.
+
+    \return
+    A read-only iterator to the first constraint defining the feasible
+    region.
   */
   /*!
     @satisfies PPL-SPEC-001487
@@ -643,6 +677,10 @@ public:
   /*! \brief
     Returns a past-the-end read-only iterator to the sequence of
     constraints defining the feasible region.
+
+    \return
+    A past-the-end read-only iterator to the sequence of constraints
+    defining the feasible region.
   */
   /*!
     @satisfies PPL-SPEC-001487
@@ -701,6 +739,9 @@ public:
   */
   /*!
     @satisfies PPL-SPEC-001487
+
+    \param p_vars
+    The set of parameter dimensions.
   */
   void add_to_parameter_space_dimensions(const Variables_Set& p_vars);
 
@@ -713,6 +754,9 @@ public:
   */
   /*!
     @satisfies PPL-SPEC-001488
+
+    \param c
+    The constraint operand.
   */
   void add_constraint(const Constraint& c);
 
@@ -725,6 +769,9 @@ public:
   */
   /*!
     @satisfies PPL-SPEC-001488
+
+    \param cs
+    The constraint system operand.
   */
   void add_constraints(const Constraint_System& cs);
 
@@ -738,6 +785,10 @@ public:
     cancellation failures are not successful mathematical conclusions.
 
     @satisfies PPL-SPEC-001489
+
+    \return
+    \c true if any admitted parameter assignment has a feasible decision
+    tuple; \c false otherwise.
   */
   bool is_satisfiable() const;
 
@@ -766,6 +817,13 @@ public:
     derived views.
 
     @satisfies PPL-SPEC-001490
+
+    \return
+    Null for global infeasibility. Under nonnegative parameter assignments
+    satisfying the initial context, a reached feasible leaf supplies the
+    least decision tuple; a missing branch or failed local guard means
+    infeasibility for that subcontext. Mutation, replacement, destruction or
+    a cache-replacing query can invalidate the tree and derived views.
   */
   PIP_Tree solution() const;
 
@@ -780,6 +838,10 @@ public:
     replacement or destruction.
 
     @satisfies PPL-SPEC-001490
+
+    \return
+    The borrowed solution-tree handle describing the context-relative
+    optimum.
   */
   PIP_Tree optimizing_solution() const;
 
@@ -794,6 +856,10 @@ public:
     ownership.
 
     @satisfies PPL-SPEC-001495
+
+    \return
+    \c true if the checked representation invariants hold; \c false
+    otherwise.
   */
   bool OK() const;
 
@@ -845,6 +911,11 @@ public:
     coefficient/format configuration are required.
 
     @satisfies PPL-SPEC-001494
+
+    \param s
+    The stream from which the representation is read.
+    \return
+    \c true if a complete valid representation was read; \c false otherwise.
   */
   bool ascii_load(std::istream& s);
 
@@ -852,6 +923,9 @@ public:
     Returns the total size in bytes of the memory occupied by \p *this.
 
     @satisfies PPL-SPEC-001495
+
+    \return
+    The total size in bytes of the memory occupied by \p *this.
   */
   memory_size_type total_memory_in_bytes() const;
 
@@ -863,6 +937,9 @@ public:
     This is not a process-memory or allocator-overhead measurement.
 
     @satisfies PPL-SPEC-001495
+
+    \return
+    The number of bytes managed by the object.
   */
   memory_size_type external_memory_in_bytes() const;
 
@@ -875,6 +952,9 @@ public:
   */
   /*!
     @satisfies PPL-SPEC-001485
+
+    \param y
+    The object whose value is exchanged with the other operand.
   */
   void m_swap(PIP_Problem& y) noexcept;
 
@@ -925,6 +1005,11 @@ public:
   /*! \brief Returns the value of control parameter \p name.
 
     @satisfies PPL-SPEC-001491
+
+    \param name
+    The name used in the diagnostic or textual representation.
+    \return
+    The value of control parameter \p name.
   */
   Control_Parameter_Value
   get_control_parameter(Control_Parameter_Name name) const;
@@ -933,6 +1018,9 @@ public:
     Sets control parameter \p value.
 
     @satisfies PPL-SPEC-001491
+
+    \param value
+    The value to assign or inspect.
   */
   void set_control_parameter(Control_Parameter_Value value);
 
@@ -945,6 +1033,9 @@ public:
     must satisfy the resulting asymptotic sign conditions.
 
     @satisfies PPL-SPEC-001492
+
+    \param big_dim
+    The dimension designated as the big parameter.
   */
   void set_big_parameter_dimension(dimension_type big_dim);
 
@@ -955,6 +1046,9 @@ public:
   */
   /*!
     @satisfies PPL-SPEC-001492
+
+    \return
+    The space dimension for the big parameter.
   */
   dimension_type get_big_parameter_dimension() const;
 
@@ -979,7 +1073,7 @@ private:
 
     @satisfies PPL-SPEC-001489
   */
-  enum Status {
+  enum class Status : unsigned int {
     //! The PIP problem is unsatisfiable.
     UNSATISFIABLE,
     //! The PIP problem is optimized; the solution tree has been computed.
@@ -991,6 +1085,7 @@ private:
     */
     PARTIALLY_SATISFIABLE
   };
+  using enum Status;
 
   //! The internal state of the PIP problem.
   mutable Status status;

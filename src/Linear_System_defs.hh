@@ -296,21 +296,36 @@ public:
 
     @satisfies PPL-SPEC-000406
   */
-  const Row& operator[](dimension_type k) const;
+  const Row& operator[](dimension_type k) const &;
+
+  /*! @satisfies PPL-SPEC-000406 Requires a live lvalue owner for the borrowed result. */
+  const Row& operator[](dimension_type k) const && = delete;
   //@} // Subscript operators
 
   /*!
     @satisfies PPL-SPEC-000406 */
-  iterator begin();
+  iterator begin() &;
+
+  /*! @satisfies PPL-SPEC-000406 Requires a live lvalue owner for the borrowed result. */
+  iterator begin() && = delete;
   /*!
     @satisfies PPL-SPEC-000406 */
-  iterator end();
+  iterator end() &;
+
+  /*! @satisfies PPL-SPEC-000406 Requires a live lvalue owner for the borrowed result. */
+  iterator end() && = delete;
   /*!
     @satisfies PPL-SPEC-000406 */
-  const_iterator begin() const;
+  const_iterator begin() const &;
+
+  /*! @satisfies PPL-SPEC-000406 Requires a live lvalue owner for the borrowed result. */
+  const_iterator begin() const && = delete;
   /*!
     @satisfies PPL-SPEC-000406 */
-  const_iterator end() const;
+  const_iterator end() const &;
+
+  /*! @satisfies PPL-SPEC-000406 Requires a live lvalue owner for the borrowed result. */
+  const_iterator end() const && = delete;
 
   /*!
     @satisfies PPL-SPEC-000406 */
@@ -929,6 +944,13 @@ namespace Parma_Polyhedra_Library {
 /*!
   @satisfies PPL-SPEC-000422
   Inequality expressions negate this comparison through C++20 rewriting.
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
 */
 template <typename Row>
 bool operator==(const Linear_System<Row>& x, const Linear_System<Row>& y);

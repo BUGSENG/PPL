@@ -44,6 +44,13 @@ namespace Parma_Polyhedra_Library {
   @satisfies PPL-SPEC-000919
 
   \endif
+
+  \param from
+  The source value to convert or copy.
+  \param numer
+  The numerator of the rational value.
+  \param denom
+  The denominator of the rational value.
 */
 template <Native_Or_Checked_Number T>
 void
@@ -63,6 +70,13 @@ numer_denom(const T& from, Coefficient& numer, Coefficient& denom);
   @satisfies PPL-SPEC-000918
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The coefficient operand.
+  \param y
+  The coefficient operand.
 */
 template <Native_Or_Checked_Number T>
 void
@@ -113,6 +127,13 @@ is_even(const T& x);
   @satisfies PPL-SPEC-000914
 
   \endif
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the value is additive inverse; \c false otherwise.
 */
 template <Native_Or_Checked_Number T>
 bool
@@ -130,6 +151,15 @@ is_additive_inverse(const T& x, const T& y);
   @satisfies PPL-SPEC-000058
 
   \endif
+
+  \param x
+  The coefficient operand.
+  \param y
+  The coefficient operand.
+  \param n_x
+  The number of dimensions of the first operand.
+  \param n_y
+  The number of dimensions of the second operand.
 */
 void
 normalize2(Coefficient_traits::const_reference x,
@@ -147,6 +177,11 @@ normalize2(Coefficient_traits::const_reference x,
   @satisfies PPL-SPEC-000098
 
   \endif
+
+  \param x
+  The rational operand.
+  \return
+  \c true if the value is canonical; \c false otherwise.
 */
 bool
 is_canonical(const mpq_class& x);

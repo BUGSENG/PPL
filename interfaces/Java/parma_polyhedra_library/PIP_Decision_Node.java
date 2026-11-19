@@ -28,6 +28,12 @@ public class PIP_Decision_Node extends PIP_Tree_Node {
     /*! \brief
       Returns the true branch (if \p branch is true)
       or the false branch (if \p branch is false) of \p this.
+
+      \param branch
+      True to select the true branch; false to select the false branch.
+      \return
+      The true branch (if \p branch is true) or the false branch (if \p
+      branch is false) of \p this.
     */
     public native PIP_Tree_Node child_node(boolean branch);
 }

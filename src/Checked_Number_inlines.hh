@@ -53,7 +53,16 @@ rounding_dir(const Rounding_Dir dir) {
 }
 
 /*! @satisfies PPL-SPEC-000127 Preserves result codes and diagnoses
-    reported relations that contradict the caller's exactness precondition. */
+    reported relations that contradict the caller's exactness precondition.
+
+  \param r
+  The arithmetic result or relation flags to inspect.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
+*/
 inline Result
 check_result(const Result r, const Rounding_Dir dir) {
   if (dir == ROUND_NOT_NEEDED) {
@@ -292,7 +301,13 @@ struct Checked_Number_Construct {
 template <typename T, typename Policy>
 struct Checked_Number_Construct<Checked_Number<T, Policy>> {
   /*! \brief Returns a directly constructed admitted floating representation.
-      @satisfies PPL-SPEC-000578 */
+      @satisfies PPL-SPEC-000578
+
+    \param source
+    The source object to copy or transfer.
+    \return
+    A directly constructed admitted floating representation.
+  */
   static Checked_Number<T, Policy>
   from_representation(const T& source)
     requires std::is_floating_point_v<T> {
@@ -497,7 +512,18 @@ external_memory_in_bytes(const Checked_Number<T, Policy>& x) {
 }
 
 
-/*! \relates Parma_Polyhedra_Library::Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
+*/
 template <Native_Or_Checked_Number To>
 inline Result
 assign_r(To& to, const char* x, Rounding_Dir dir) {
@@ -781,6 +807,13 @@ PPL_DEFINE_BINARY_OP(operator %, rem_assign_r)
 
     Returns a same-policy checked arithmetic value.
     @satisfies PPL-SPEC-000904
+
+  \param x
+  The first input value.
+  \param y
+  The checked number operand.
+  \return
+  A same-policy checked arithmetic value.
 */
 
 /*! @fn Checked_Number<T, Policy> Parma_Polyhedra_Library::operator+(const Type& x, const Checked_Number<T, Policy>& y)
@@ -788,6 +821,13 @@ PPL_DEFINE_BINARY_OP(operator %, rem_assign_r)
 
     Converts the native left operand before checked arithmetic.
     @satisfies PPL-SPEC-000905
+
+  \param x
+  The checked number operand.
+  \param y
+  The other input value.
+  \return
+  The sum.
 */
 
 /*! @fn Checked_Number<T, Policy> Parma_Polyhedra_Library::operator+(const Checked_Number<T, Policy>& x, const Type& y)
@@ -795,6 +835,13 @@ PPL_DEFINE_BINARY_OP(operator %, rem_assign_r)
 
     Converts the native right operand before checked arithmetic.
     @satisfies PPL-SPEC-000905
+
+  \param x
+  The checked number operand.
+  \param y
+  The checked number operand.
+  \return
+  The sum.
 */
 
 /*! @fn Checked_Number<T, Policy> Parma_Polyhedra_Library::operator-(const Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y)
@@ -802,6 +849,13 @@ PPL_DEFINE_BINARY_OP(operator %, rem_assign_r)
 
     Returns a same-policy checked arithmetic value.
     @satisfies PPL-SPEC-000904
+
+  \param x
+  The first input value.
+  \param y
+  The checked number operand.
+  \return
+  A same-policy checked arithmetic value.
 */
 
 /*! @fn Checked_Number<T, Policy> Parma_Polyhedra_Library::operator-(const Type& x, const Checked_Number<T, Policy>& y)
@@ -809,6 +863,13 @@ PPL_DEFINE_BINARY_OP(operator %, rem_assign_r)
 
     Converts the native left operand before checked arithmetic.
     @satisfies PPL-SPEC-000905
+
+  \param x
+  The checked number operand.
+  \param y
+  The other input value.
+  \return
+  The difference.
 */
 
 /*! @fn Checked_Number<T, Policy> Parma_Polyhedra_Library::operator-(const Checked_Number<T, Policy>& x, const Type& y)
@@ -816,6 +877,13 @@ PPL_DEFINE_BINARY_OP(operator %, rem_assign_r)
 
     Converts the native right operand before checked arithmetic.
     @satisfies PPL-SPEC-000905
+
+  \param x
+  The checked number operand.
+  \param y
+  The checked number operand.
+  \return
+  The difference.
 */
 
 /*! @fn Checked_Number<T, Policy> Parma_Polyhedra_Library::operator*(const Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y)
@@ -823,6 +891,13 @@ PPL_DEFINE_BINARY_OP(operator %, rem_assign_r)
 
     Returns a same-policy checked arithmetic value.
     @satisfies PPL-SPEC-000904
+
+  \param x
+  The first input value.
+  \param y
+  The checked number operand.
+  \return
+  A same-policy checked arithmetic value.
 */
 
 /*! @fn Checked_Number<T, Policy> Parma_Polyhedra_Library::operator*(const Type& x, const Checked_Number<T, Policy>& y)
@@ -830,6 +905,13 @@ PPL_DEFINE_BINARY_OP(operator %, rem_assign_r)
 
     Converts the native left operand before checked arithmetic.
     @satisfies PPL-SPEC-000905
+
+  \param x
+  The checked number operand.
+  \param y
+  The other input value.
+  \return
+  The product of the operands.
 */
 
 /*! @fn Checked_Number<T, Policy> Parma_Polyhedra_Library::operator*(const Checked_Number<T, Policy>& x, const Type& y)
@@ -837,6 +919,13 @@ PPL_DEFINE_BINARY_OP(operator %, rem_assign_r)
 
     Converts the native right operand before checked arithmetic.
     @satisfies PPL-SPEC-000905
+
+  \param x
+  The checked number operand.
+  \param y
+  The checked number operand.
+  \return
+  The product of the operands.
 */
 
 /*! @fn Checked_Number<T, Policy> Parma_Polyhedra_Library::operator/(const Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y)
@@ -844,6 +933,13 @@ PPL_DEFINE_BINARY_OP(operator %, rem_assign_r)
 
     Returns a same-policy checked arithmetic value.
     @satisfies PPL-SPEC-000904
+
+  \param x
+  The first input value.
+  \param y
+  The checked number operand.
+  \return
+  A same-policy checked arithmetic value.
 */
 
 /*! @fn Checked_Number<T, Policy> Parma_Polyhedra_Library::operator/(const Type& x, const Checked_Number<T, Policy>& y)
@@ -851,6 +947,13 @@ PPL_DEFINE_BINARY_OP(operator %, rem_assign_r)
 
     Converts the native left operand before checked arithmetic.
     @satisfies PPL-SPEC-000905
+
+  \param x
+  The checked number operand.
+  \param y
+  The other input value.
+  \return
+  The quotient.
 */
 
 /*! @fn Checked_Number<T, Policy> Parma_Polyhedra_Library::operator/(const Checked_Number<T, Policy>& x, const Type& y)
@@ -858,6 +961,13 @@ PPL_DEFINE_BINARY_OP(operator %, rem_assign_r)
 
     Converts the native right operand before checked arithmetic.
     @satisfies PPL-SPEC-000905
+
+  \param x
+  The checked number operand.
+  \param y
+  The checked number operand.
+  \return
+  The quotient.
 */
 
 /*! @fn Checked_Number<T, Policy> Parma_Polyhedra_Library::operator%(const Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y)
@@ -865,6 +975,13 @@ PPL_DEFINE_BINARY_OP(operator %, rem_assign_r)
 
     Returns a same-policy checked arithmetic value.
     @satisfies PPL-SPEC-000904
+
+  \param x
+  The first input value.
+  \param y
+  The checked number operand.
+  \return
+  A same-policy checked arithmetic value.
 */
 
 /*! @fn Checked_Number<T, Policy> Parma_Polyhedra_Library::operator%(const Type& x, const Checked_Number<T, Policy>& y)
@@ -872,6 +989,13 @@ PPL_DEFINE_BINARY_OP(operator %, rem_assign_r)
 
     Converts the native left operand before checked arithmetic.
     @satisfies PPL-SPEC-000905
+
+  \param x
+  The checked number operand.
+  \param y
+  The other input value.
+  \return
+  The remainder.
 */
 
 /*! @fn Checked_Number<T, Policy> Parma_Polyhedra_Library::operator%(const Checked_Number<T, Policy>& x, const Type& y)
@@ -879,6 +1003,13 @@ PPL_DEFINE_BINARY_OP(operator %, rem_assign_r)
 
     Converts the native right operand before checked arithmetic.
     @satisfies PPL-SPEC-000905
+
+  \param x
+  The checked number operand.
+  \param y
+  The checked number operand.
+  \return
+  The remainder.
 */
 
 #define PPL_DEFINE_COMPARE_OP(f, fun)                                          \
@@ -1140,6 +1271,13 @@ PPL_DEFINE_ASSIGN_2EXP(div_2exp_assign, div_2exp_assign_r)
 /*!
   @satisfies PPL-SPEC-000053
   @satisfies PPL-SPEC-000908
+
+  \param x
+  The checked number operand.
+  \param y
+  The checked number operand.
+  \param z
+  The checked number operand.
 */
 template <typename T, typename Policy>
 inline void

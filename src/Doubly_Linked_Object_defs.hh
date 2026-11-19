@@ -51,6 +51,11 @@ public:
     Creates a chain element with forward link \p f and backward link \p b.
 
     @satisfies PPL-SPEC-000643 Stores the supplied forward/backward links without updating neighboring objects.
+
+    \param f
+    The next object in the linked sequence.
+    \param b
+    The previous object in the linked sequence.
   */
   Doubly_Linked_Object(Doubly_Linked_Object* f, Doubly_Linked_Object* b);
 
@@ -58,6 +63,9 @@ public:
     Inserts \p y before \p *this.
 
     @satisfies PPL-SPEC-000644 Links an unlinked donor immediately before this live chain position.
+
+    \param y
+    The other input value.
   */
   void insert_before(Doubly_Linked_Object& y);
 
@@ -65,6 +73,9 @@ public:
     Inserts \p y after \p *this.
 
     @satisfies PPL-SPEC-000644 Links an unlinked donor immediately after this live chain position.
+
+    \param y
+    The other input value.
   */
   void insert_after(Doubly_Linked_Object& y);
 
@@ -74,6 +85,9 @@ public:
 
     @satisfies PPL-SPEC-000645 Unlinks this node and returns its former successor.
     @satisfies PPL-SPEC-000648
+
+    \return
+    A borrowed pointer to the following node after this node is unlinked.
   */
   Doubly_Linked_Object* erase();
 

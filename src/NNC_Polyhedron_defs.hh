@@ -217,6 +217,12 @@ public:
 
   //! Ordinary copy constructor.
   //! @satisfies PPL-SPEC-001322
+  /*!
+    \param y
+    The source value used to initialize this object.
+    \param complexity
+    The requested complexity bound for the conversion.
+  */
   NNC_Polyhedron(const NNC_Polyhedron& y,
                  Complexity_Class complexity = ANY_COMPLEXITY);
 
@@ -225,6 +231,11 @@ public:
     (\p *this and \p y can be dimension-incompatible.)
 
     @satisfies PPL-SPEC-001322
+
+    \param y
+    The not-necessarily-closed polyhedron operand.
+    \return
+    A reference to \p *this after the update.
   */
   NNC_Polyhedron& operator=(const NNC_Polyhedron& y) &;
 
@@ -234,6 +245,12 @@ public:
     Returns the receiver. Preserves the source value and permits a change in
     ambient dimension.
     @satisfies PPL-SPEC-001322
+
+    \param y
+    The closed polyhedron operand.
+    \return
+    The receiver. Preserves the source value and permits a change in ambient
+    dimension.
   */
   NNC_Polyhedron& operator=(const C_Polyhedron& y) &;
 
@@ -250,12 +267,25 @@ public:
     Thrown if \p *this and \p y are dimension-incompatible.
 
     @satisfies PPL-SPEC-001342
+
+    \param y
+    The not-necessarily-closed polyhedron operand.
+    \return
+    If the poly-hull of \p *this and \p y is exact it is assigned to \p
+    *this and <CODE>true</CODE> is returned, otherwise <CODE>false</CODE> is
+    returned.
   */
   [[nodiscard("check whether the requested update succeeded")]]
   bool poly_hull_assign_if_exact(const NNC_Polyhedron& y);
 
   //! Same as poly_hull_assign_if_exact(y).
   //! @satisfies PPL-SPEC-001342
+  /*!
+    \param y
+    The not-necessarily-closed polyhedron operand.
+    \return
+    \c true if the exact upper bound was assigned; \c false otherwise.
+  */
   [[nodiscard("check whether the requested update succeeded")]]
   bool upper_bound_assign_if_exact(const NNC_Polyhedron& y);
 
@@ -269,6 +299,9 @@ public:
     Thrown if \p *this and \p y are dimension-incompatible.
 
     @satisfies PPL-SPEC-001361
+
+    \param y
+    The polyhedron operand.
   */
   void positive_time_elapse_assign(const Polyhedron& y);
 private:

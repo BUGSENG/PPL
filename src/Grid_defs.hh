@@ -57,6 +57,13 @@ namespace IO_Operators {
   if \p gr is a universe grid; a minimized system of congruences
   defining \p gr is written otherwise, all congruences in one row
   separated by ", "s.
+
+  \param s
+  The stream to which the representation is written.
+  \param gr
+  The grid operand.
+  \return
+  The output stream, after insertion.
 */
 std::ostream&
 operator<<(std::ostream& s, const Grid& gr);
@@ -64,7 +71,13 @@ operator<<(std::ostream& s, const Grid& gr);
 } // namespace IO_Operators
 
 //! Swaps \p x with \p y.
-/*! \relates Grid */
+/*! \relates Grid
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 void swap(Grid& x, Grid& y) noexcept;
 
 /*! \brief
@@ -77,6 +90,13 @@ void swap(Grid& x, Grid& y) noexcept;
 
   Inequality expressions negate this comparison through C++20 rewriting.
   @satisfies PPL-SPEC-001251
+
+  \param x
+  The grid operand.
+  \param y
+  The grid operand.
+  \return
+  <CODE>true</CODE> if and only if \p x and \p y are the same grid.
 */
 bool operator==(const Grid& x, const Grid& y);
 
@@ -358,17 +378,29 @@ public:
   typedef Coefficient coefficient_type;
 
   //! Returns the maximum space dimension all kinds of Grid can handle.
+  /*!
+    \return
+    The maximum space dimension all kinds of Grid can handle.
+  */
   static dimension_type max_space_dimension();
 
   /*! \brief
     Returns true indicating that this domain has methods that
     can recycle congruences.
+
+    \return
+    True indicating that this domain has methods that can recycle
+    congruences.
   */
   static bool can_recycle_congruence_systems();
 
   /*! \brief
     Returns true indicating that this domain has methods that
     can recycle constraints.
+
+    \return
+    True indicating that this domain has methods that can recycle
+    constraints.
   */
   static bool can_recycle_constraint_systems();
 
@@ -571,6 +603,11 @@ public:
   //! Ordinary copy constructor.
   /*!
     The complexity argument is ignored.
+
+    \param y
+    The source value used to initialize this object.
+    \param complexity
+    The requested complexity bound for the conversion.
   */
   Grid(const Grid& y,
        Complexity_Class complexity = ANY_COMPLEXITY);
@@ -578,6 +615,11 @@ public:
   /*! \brief
     The assignment operator.  (\p *this and \p y can be
     dimension-incompatible.)
+
+    \param y
+    The grid operand.
+    \return
+    A reference to \p *this after the update.
   */
   Grid& operator=(const Grid& y) &;
 
@@ -585,11 +627,19 @@ public:
   //@{
 
   //! Returns the dimension of the vector space enclosing \p *this.
+  /*!
+    \return
+    The dimension of the vector space enclosing \p *this.
+  */
   dimension_type space_dimension() const;
 
   /*! \brief
     Returns \f$0\f$, if \p *this is empty; otherwise, returns
     the \ref Grid_Affine_Dimension "affine dimension" of \p *this.
+
+    \return
+    \f$0\f$, if \p *this is empty; otherwise, returns the \ref
+    Grid_Affine_Dimension "affine dimension" of \p *this.
   */
   dimension_type affine_dimension() const;
 
@@ -597,6 +647,10 @@ public:
     Returns a system of equality constraints satisfied by \p *this
     with the same affine dimension as \p *this.
     @satisfies PPL-SPEC-001280
+
+    \return
+    A system of equality constraints satisfied by \p *this with the same
+    affine dimension as \p *this.
   */
   Constraint_System constraints() const;
 
@@ -604,6 +658,10 @@ public:
     Returns a minimal system of equality constraints satisfied by
     \p *this with the same affine dimension as \p *this.
     @satisfies PPL-SPEC-001280
+
+    \return
+    A minimal system of equality constraints satisfied by \p *this with the
+    same affine dimension as \p *this.
   */
   Constraint_System minimized_constraints() const;
 
@@ -615,6 +673,9 @@ public:
     usable only while the receiver is live and no operation replaces or
     normalizes this storage. Copy the returned system for an independent
     value.
+
+    \return
+    A borrowed reference to the congruences describing the object.
   */
   const Congruence_System& congruences() const &;
 
@@ -627,6 +688,9 @@ public:
     Has the ownership and invalidation conditions of congruences(). The
     triangular representation may include administrative integrality rows;
     equivalent grids need not have byte-identical storage.
+
+    \return
+    A borrowed reference to the minimized congruences describing the object.
   */
   const Congruence_System& minimized_congruences() const &;
 
@@ -640,6 +704,9 @@ public:
     or ambient dimension. The reference, its rows and iterators require a
     live receiver and no intervening replacement or normalization of this
     storage. Copy the returned system for independent ownership.
+
+    \return
+    A borrowed reference to the grid generators describing the object.
   */
   const Grid_Generator_System& grid_generators() const &;
 
@@ -652,6 +719,10 @@ public:
     Has the ownership and invalidation conditions of grid_generators().
     Returns the corresponding minimized triangular description without
     promising a unique physical row order.
+
+    \return
+    A borrowed reference to the minimized grid generators describing the
+    object.
   */
   const Grid_Generator_System& minimized_grid_generators() const &;
 
@@ -666,6 +737,11 @@ public:
     Poly_Con_Relation describes inclusion, disjointness, intersection and
     saturation independently of the domain. Its historical name is kept
     for API compatibility.
+
+    \param cg
+    The congruence operand.
+    \return
+    The relations holding between \p *this and \p cg.
   */
   Poly_Con_Relation relation_with(const Congruence& cg) const;
 
@@ -676,6 +752,11 @@ public:
 
     Poly_Gen_Relation describes generator subsumption across domains;
     its historical name does not restrict it to polyhedra.
+
+    \param g
+    The grid generator operand.
+    \return
+    The relations holding between \p *this and \p g.
   */
   Poly_Gen_Relation
   relation_with(const Grid_Generator& g) const;
@@ -686,6 +767,11 @@ public:
     Thrown if \p *this and generator \p g are dimension-incompatible.
 
     The domain-independent Poly_Gen_Relation type also applies to grids.
+
+    \param g
+    The generator operand.
+    \return
+    The relations holding between \p *this and \p g.
   */
   Poly_Gen_Relation
   relation_with(const Generator& g) const;
@@ -696,13 +782,26 @@ public:
     Thrown if \p *this and constraint \p c are dimension-incompatible.
 
     The domain-independent Poly_Con_Relation type also applies to grids.
+
+    \param c
+    The constraint operand.
+    \return
+    The relations holding between \p *this and \p c.
   */
   Poly_Con_Relation relation_with(const Constraint& c) const;
 
   //! Returns \c true if and only if \p *this is an empty grid.
+  /*!
+    \return
+    \c true if and only if \p *this is an empty grid.
+  */
   bool is_empty() const;
 
   //! Returns \c true if and only if \p *this is a universe grid.
+  /*!
+    \return
+    \c true if and only if \p *this is a universe grid.
+  */
   bool is_universe() const;
 
   /*! \brief
@@ -710,6 +809,10 @@ public:
     topologically closed subset of the vector space.
 
     A grid is always topologically closed.
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is a topologically closed
+    subset of the vector space.
   */
   bool is_topologically_closed() const;
 
@@ -719,6 +822,11 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p x and \p y are dimension-incompatible.
+
+    \param y
+    The grid operand.
+    \return
+    <CODE>true</CODE> if and only if \p *this and \p y are disjoint.
   */
   bool is_disjoint_from(const Grid& y) const;
 
@@ -727,10 +835,17 @@ public:
     A grid is discrete if it can be defined by a generator system which
     contains only points and parameters.  This includes the empty grid
     and any grid in dimension zero.
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is discrete.
   */
   bool is_discrete() const;
 
   //! Returns <CODE>true</CODE> if and only if \p *this is bounded.
+  /*!
+    \return
+    <CODE>true</CODE> if and only if \p *this is bounded.
+  */
   bool is_bounded() const;
 
   /*! \brief
@@ -740,6 +855,10 @@ public:
     Every coordinate must be integral simultaneously.  The zero-dimensional
     universe contains the unique empty tuple; an empty grid contains no
     integer point.  This query does not change the represented grid.
+
+    \return
+    \c true if a finite integer belongs to the represented set; \c false
+    otherwise.
   */
   bool contains_integer_point() const;
 
@@ -755,6 +874,11 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p var is not a space dimension of \p *this.
+
+    \param var
+    The variable whose coefficient or dimension is selected.
+    \return
+    <CODE>true</CODE> if and only if \p var is constrained in \p *this.
   */
   bool constrains(Variable var) const;
 
@@ -764,6 +888,11 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
+
+    \param expr
+    The linear expression operand.
+    \return
+    <CODE>true</CODE> if and only if \p expr is bounded in \p *this.
   */
   bool bounds_from_above(const Linear_Expression& expr) const;
 
@@ -773,6 +902,11 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
+
+    \param expr
+    The linear expression operand.
+    \return
+    <CODE>true</CODE> if and only if \p expr is bounded in \p *this.
   */
   bool bounds_from_below(const Linear_Expression& expr) const;
 
@@ -802,6 +936,11 @@ public:
     If \p *this is empty or \p expr is not bounded by \p *this,
     <CODE>false</CODE> is returned and \p sup_n, \p sup_d and \p
     maximum are left untouched.
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is not empty and \p expr is
+    bounded from above in \p *this, in which case the supremum value is
+    computed.
   */
   bool maximize(const Linear_Expression& expr,
                 Coefficient& sup_n, Coefficient& sup_d, bool& maximum) const;
@@ -836,6 +975,11 @@ public:
     If \p *this is empty or \p expr is not bounded by \p *this,
     <CODE>false</CODE> is returned and \p sup_n, \p sup_d, \p maximum
     and \p point are left untouched.
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is not empty and \p expr is
+    bounded from above in \p *this, in which case the supremum value and a
+    point where \p expr reaches it are computed.
   */
   bool maximize(const Linear_Expression& expr,
                 Coefficient& sup_n, Coefficient& sup_d, bool& maximum,
@@ -867,6 +1011,11 @@ public:
     If \p *this is empty or \p expr is not bounded from below,
     <CODE>false</CODE> is returned and \p inf_n, \p inf_d
     and \p minimum are left untouched.
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is not empty and \p expr is
+    bounded from below in \p *this, in which case the infimum value is
+    computed.
   */
   bool minimize(const Linear_Expression& expr,
                 Coefficient& inf_n, Coefficient& inf_d, bool& minimum) const;
@@ -901,6 +1050,11 @@ public:
     If \p *this is empty or \p expr is not bounded from below,
     <CODE>false</CODE> is returned and \p inf_n, \p inf_d, \p minimum
     and \p point are left untouched.
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is not empty and \p expr is
+    bounded from below in \p *this, in which case the infimum value and a
+    point where \p expr reaches it are computed.
   */
   bool minimize(const Linear_Expression& expr,
                 Coefficient& inf_n, Coefficient& inf_d, bool& minimum,
@@ -935,6 +1089,12 @@ public:
     If \p *this is empty or frequency is undefined with respect to \p expr,
     then <CODE>false</CODE> is returned and \p freq_n, \p freq_d,
     \p val_n and \p val_d are left untouched.
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is not empty and \ref
+    Grid_Frequency "frequency" for \p *this with respect to \p expr is
+    defined, in which case the frequency and the value for \p expr that is
+    closest to zero are computed.
   */
   bool frequency(const Linear_Expression& expr,
                  Coefficient& freq_n, Coefficient& freq_d,
@@ -944,6 +1104,12 @@ public:
   /*!
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+
+    \param y
+    The grid operand.
+    \return
+    \c true if this represented set includes the other operand; \c false
+    otherwise.
   */
   bool contains(const Grid& y) const;
 
@@ -953,6 +1119,12 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
+
+    \param y
+    The grid operand.
+    \return
+    \c true if this represented set properly includes the other operand; \c
+    false otherwise.
   */
   bool strictly_contains(const Grid& y) const;
 
@@ -986,6 +1158,9 @@ public:
     Thrown if \p *this and congruence \p cg are
     dimension-incompatible.
     @satisfies PPL-SPEC-001274
+
+    \param cg
+    The congruence operand.
   */
   void add_congruence(const Congruence& cg);
 
@@ -996,6 +1171,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and generator \p g are dimension-incompatible,
     or if \p *this is an empty grid and \p g is not a point.
+
+    \param g
+    The grid generator operand.
   */
   void add_grid_generator(const Grid_Generator& g);
 
@@ -1219,6 +1397,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
     @satisfies PPL-SPEC-001281
+
+    \param y
+    The grid operand.
   */
   void intersection_assign(const Grid& y);
 
@@ -1228,6 +1409,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
     @satisfies PPL-SPEC-001282
+
+    \param y
+    The grid operand.
   */
   void upper_bound_assign(const Grid& y);
 
@@ -1239,6 +1423,13 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
     @satisfies PPL-SPEC-001283
+
+    \param y
+    The grid operand.
+    \return
+    If the upper bound of \p *this and \p y is exact it is assigned to \p
+    *this and <CODE>true</CODE> is returned, otherwise <CODE>false</CODE> is
+    returned.
   */
   [[nodiscard("check whether the requested update succeeded")]]
   bool upper_bound_assign_if_exact(const Grid& y);
@@ -1253,6 +1444,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
     @satisfies PPL-SPEC-001284
+
+    \param y
+    The grid operand.
   */
   void difference_assign(const Grid& y);
 
@@ -1265,6 +1459,13 @@ public:
     Thrown if \p *this and \p y are topology-incompatible or
     dimension-incompatible.
     @satisfies PPL-SPEC-001285
+
+    \param y
+    The grid operand.
+    \return
+    Assigns to \p *this a \ref Meet_Preserving_Simplification
+    "meet-preserving simplification" of \p *this with respect to \p y. If \c
+    false is returned, then the intersection is empty.
   */
   bool simplify_using_context_assign(const Grid& y);
 
@@ -1629,6 +1830,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
     @satisfies PPL-SPEC-001303
+
+    \param y
+    The grid operand.
   */
   void time_elapse_assign(const Grid& y);
 
@@ -1933,6 +2137,9 @@ public:
     Thrown if the concatenation would cause the vector space
     to exceed dimension <CODE>max_space_dimension()</CODE>.
     @satisfies PPL-SPEC-001297
+
+    \param y
+    The grid operand.
   */
   void concatenate_assign(const Grid& y);
 
@@ -1958,6 +2165,9 @@ public:
     Thrown if \p new_dimensions is greater than the space dimension of
     \p *this.
     @satisfies PPL-SPEC-001299
+
+    \param new_dimension
+    The new dimension of the enclosing vector space.
   */
   void remove_higher_space_dimensions(dimension_type new_dimension);
 
@@ -2081,6 +2291,9 @@ public:
   /*! \brief
     Swaps \p *this with grid \p y.  (\p *this and \p y can be
     dimension-incompatible.)
+
+    \param y
+    The object whose value is exchanged with the other operand.
   */
   void m_swap(Grid& y) noexcept;
 
@@ -2094,13 +2307,30 @@ public:
     rebuilt under the current reduction rules. Returns false on rejected or
     incomplete input; after false or an exception, only destruction is
     guaranteed. Human-readable grid output is a different format.
+
+    \param s
+    The stream from which the representation is read.
+    \return
+    True after replacing the dimension, status and stored dual descriptions
+    and checking their invariants. Cached reduced forms may be rebuilt under
+    the current reduction rules. Returns false on rejected or incomplete
+    input; after false or an exception, only destruction is guaranteed.
+    Human-readable grid output is a different format.
   */
   bool ascii_load(std::istream& s);
 
   //! Returns the total size in bytes of the memory occupied by \p *this.
+  /*!
+    \return
+    The total size in bytes of the memory occupied by \p *this.
+  */
   memory_size_type total_memory_in_bytes() const;
 
   //! Returns the size in bytes of the memory managed by \p *this.
+  /*!
+    \return
+    The size in bytes of the memory managed by \p *this.
+  */
   memory_size_type external_memory_in_bytes() const;
 
   /*! \brief
@@ -2108,6 +2338,9 @@ public:
 
     If \p x and \p y are such that <CODE>x == y</CODE>,
     then <CODE>x.hash_code() == y.hash_code()</CODE>.
+
+    \return
+    A 32-bit hash code for \p *this.
   */
   int32_t hash_code() const;
 
@@ -2154,7 +2387,7 @@ private:
     @satisfies PPL-SPEC-001248
     @satisfies PPL-SPEC-001250
   */
-  enum Dimension_Kind : int {
+  enum class Dimension_Kind : int {
     PARAMETER = 0,
     LINE = 1,
     GEN_VIRTUAL = 2,
@@ -2162,6 +2395,7 @@ private:
     CON_VIRTUAL = LINE,
     EQUALITY = GEN_VIRTUAL
   };
+  using enum Dimension_Kind;
 
   typedef std::vector<Dimension_Kind> Dimension_Kinds;
 
@@ -2314,11 +2548,12 @@ private:
   /*!
     @satisfies PPL-SPEC-001251
   */
-  enum Three_Valued_Boolean {
+  enum class Three_Valued_Boolean : unsigned int {
     TVB_TRUE,
     TVB_FALSE,
     TVB_DONT_KNOW
   };
+  using enum Three_Valued_Boolean;
 
   //! Polynomial but incomplete equivalence test between grids.
   Three_Valued_Boolean quick_equivalence_test(const Grid& y) const;

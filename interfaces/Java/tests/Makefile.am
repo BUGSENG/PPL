@@ -19,9 +19,12 @@
 # For the most up-to-date information see the Parma Polyhedra Library
 # site: https://bugseng.com/ppl .
 
-include $(top_srcdir)/tests/configured_tools.am
+include $(top_srcdir)/tests/test_driver.am
+AM_TESTS_ENVIRONMENT += PPL_TEST_MAKE="$(MAKE)"; export PPL_TEST_MAKE;
 
 JAVAROOT = .
+
+TEST_EXTENSIONS = .sh
 
 interface_generator_files = \
 ppl_interface_generator_java_test_java.m4 \
@@ -41,6 +44,7 @@ ppl_java_tests_common
 # we need to include them to invoke the Automake Java build system.
 EXTRA_DIST = \
 $(interface_generator_files) \
+check-jni-utf-chars.sh check-native-publication.sh \
 check-test-schemas \
 Test_Executor.java \
 Termination_test1.java \
@@ -51,6 +55,7 @@ PPL_Test_Reflection.java \
 Reflection_Overloads_test1.java \
 Native_Handle_test1.java \
 JNI_UTF_Chars_test1.java \
+Native_Publication_test1.java \
 C_Polyhedron_test1.java \
 NNC_Polyhedron_test1.java \
 MIP_Problem_test1.java \
@@ -67,9 +72,19 @@ if ENABLE_SHARED
 
 AM_CPPFLAGS = @JNIFLAGS@ -I$(srcdir)/../jni
 
-check_PROGRAMS = unsignedlimits1
-TESTS = unsignedlimits1
+check_PROGRAMS = unsignedlimits1 jni_rounding1
+TESTS = unsignedlimits1 jni_rounding1 check-jni-utf-chars.sh check-native-publication.sh
+SH_LOG_COMPILER = $(SHELL)
+SH_LOG_DRIVER = $(LOG_DRIVER)
+# Keep class and native-module prerequisites visible to the parent make,
+# including direct check-TESTS and parallel test-log requests.
+check-jni-utf-chars.log: libjni_utf_chars_test.la classcheck.stamp
+check-native-publication.log: libjni_native_publication_test.la classcheck.stamp
 unsignedlimits1_SOURCES = unsignedlimits1.cc
+jni_rounding1_SOURCES = jni_rounding1.cc
+jni_rounding1_CPPFLAGS = $(AM_CPPFLAGS) \
+-I$(top_builddir)/src -I$(top_srcdir)/src -I$(top_srcdir)/interfaces @extra_includes@
+jni_rounding1_LDADD = $(top_builddir)/src/libppl.la @extra_libraries@
 
 check_JAVA = \
 ppl_java_generated_tests.java \
@@ -82,6 +97,7 @@ PPL_Test_Reflection.java \
 Reflection_Overloads_test1.java \
 Native_Handle_test1.java \
 JNI_UTF_Chars_test1.java \
+Native_Publication_test1.java \
 Parma_Polyhedra_Library_test1.java \
 Custom_Variable_Stringifier.java \
 Variable_Output_thread_safe1.java \
@@ -147,7 +163,7 @@ check_thread_safety:
 
 endif !THREAD_SAFE
 
-check_LTLIBRARIES = libjni_utf_chars_test.la
+check_LTLIBRARIES = libjni_utf_chars_test.la libjni_native_publication_test.la
 libjni_utf_chars_test_la_SOURCES = jni_utf_chars_test.cc
 libjni_utf_chars_test_la_CPPFLAGS = $(AM_CPPFLAGS) \
 -I$(top_builddir)/src -I$(top_srcdir)/src @extra_includes@
@@ -174,7 +190,33 @@ check-jni-utf-chars: libjni_utf_chars_test.la classcheck.stamp
 	    "-Dppl.jni_utf_test_library=$$jni_test_library" \
 	    "-Dppl.inject_cpp_allocations=$$jni_test_inject" JNI_UTF_Chars_test1
 
-check-local: ppl_java_generated_tests.java check_thread_safety check-test-schemas-local check-jni-utf-chars
+libjni_native_publication_test_la_SOURCES = jni_native_publication_test.cc
+libjni_native_publication_test_la_CPPFLAGS = $(AM_CPPFLAGS) \
+-I$(top_builddir)/src -I$(top_srcdir)/src @extra_includes@
+libjni_native_publication_test_la_LIBADD = $(top_builddir)/src/libppl.la @extra_libraries@
+libjni_native_publication_test_la_LDFLAGS = -avoid-version -rpath $(abs_builddir)
+if HOST_OS_DARWIN
+libjni_native_publication_test_la_LDFLAGS += -shrext .jnilib
+endif HOST_OS_DARWIN
+if HOST_OS_MINGW
+libjni_native_publication_test_la_CPPFLAGS += -D_JNI_IMPLEMENTATION_
+libjni_native_publication_test_la_LDFLAGS += -no-undefined -Wl,--kill-at
+endif HOST_OS_MINGW
+
+check-native-publication: libjni_native_publication_test.la classcheck.stamp
+	$(AM_V_at)jni_test_dlname=`$(SED) -n "s/^dlname='\(.*\)'/\1/p" libjni_native_publication_test.la`; \
+	  jni_test_library="$(abs_builddir)/.libs/$$jni_test_dlname"; \
+	  jni_test_inject=false; jni_test_preload=; \
+	  case '@host_os@:@PPL_CXX_NEW_INTERPOSITION_RESULT@' in \
+	    darwin*:yes) jni_test_preload="DYLD_INSERT_LIBRARIES=$$jni_test_library"; jni_test_inject=true ;; \
+	    linux*:yes) jni_test_preload="LD_PRELOAD=$$jni_test_library"; jni_test_inject=true ;; \
+	  esac; \
+	  $(java_test_launcher) env $(java_test_loader_environment) \
+	    $${jni_test_preload:+"$$jni_test_preload"} $(java_test_command) \
+	    "-Dppl.native_publication_test_library=$$jni_test_library" \
+	    "-Dppl.inject_cpp_allocations=$$jni_test_inject" Native_Publication_test1
+
+check-local: ppl_java_generated_tests.java check_thread_safety check-test-schemas-local
 	$(AM_V_at)$(java_test_environment) ppl_java_generated_tests
 	$(AM_V_at)$(java_test_environment) Termination_test1
 	$(AM_V_at)$(java_test_environment) Linear_Expression_test1
@@ -208,7 +250,7 @@ endif ENABLE_SHARED
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
 
-.PHONY: check-test-schemas-local check-jni-utf-chars
+.PHONY: check-test-schemas-local check-jni-utf-chars check-native-publication
 check-test-schemas-local:
 	$(AM_V_at)$(ppl_shell) "$(srcdir)/check-test-schemas" "$(srcdir)/ppl_interface_generator_java_test_java_code.m4" \
 	  "$(top_srcdir)/interfaces/ppl_interface_generator_common_procedure_generators.m4" \

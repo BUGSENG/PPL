@@ -54,6 +54,10 @@ struct Property {
   //! An unsupported property query reports false.
   static constexpr Value unsupported_value = false;
   //! Constructs a key retaining the named property type.
+  /*!
+    \param t
+    The property key selected by this object.
+  */
   constexpr Property(const Type t)
     : type(t) {
   }
@@ -79,13 +83,9 @@ inline constexpr Property OPEN(Property::OPEN_);
   \endif
 */
 enum Boundary_Type : int {
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   //! Lower endpoint, with downward outward rounding.
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
   LOWER = ROUND_DOWN,
-#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   //! Upper endpoint, with upward outward rounding.
-#endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
   UPPER = ROUND_UP
 };
 
@@ -99,6 +99,13 @@ enum Boundary_Type : int {
   @satisfies PPL-SPEC-000661
 
   \endif
+
+  \param t
+  The lower or upper endpoint side selected by the operation.
+  \param check
+  Whether the strict relation must be checked.
+  \return
+  The side's rounding direction, optionally requesting a strict relation.
 */
 constexpr Rounding_Dir
 round_dir_check(const Boundary_Type t, const bool check = false) {
@@ -120,6 +127,14 @@ round_dir_check(const Boundary_Type t, const bool check = false) {
   @satisfies PPL-SPEC-001079
 
   \endif
+
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param info
+  The metadata associated with the source endpoint.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename T, typename Info>
 inline Result
@@ -138,6 +153,10 @@ special_set_boundary_infinity(const Boundary_Type type, T&, Info& info) {
   @satisfies PPL-SPEC-001078
 
   \endif
+
+  \return
+  \c true if a metadata-infinite endpoint excludes infinity; \c false
+  otherwise.
 */
 template <typename T, typename Info>
 inline bool
@@ -156,6 +175,15 @@ special_is_open(const Boundary_Type, const T&, const Info&) {
   @satisfies PPL-SPEC-001078
 
   \endif
+
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param x
+  The first input value.
+  \param info
+  The metadata associated with the source endpoint.
+  \return
+  \c true if the admitted normal endpoint is open; \c false otherwise.
 */
 template <typename T, typename Info>
 inline bool
@@ -179,6 +207,15 @@ normal_is_open(const Boundary_Type type, const T& x, const Info& info) {
   @satisfies PPL-SPEC-001078
 
   \endif
+
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param x
+  The first input value.
+  \param info
+  The metadata associated with the source endpoint.
+  \return
+  \c true if the value is open; \c false otherwise.
 */
 template <typename T, typename Info>
 inline bool
@@ -204,6 +241,16 @@ is_open(const Boundary_Type type, const T& x, const Info& info) {
   @satisfies PPL-SPEC-001079
 
   \endif
+
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param x
+  The first input value.
+  \param info
+  The metadata associated with the source endpoint.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename T, typename Info>
 inline Result
@@ -240,6 +287,18 @@ set_unbounded(const Boundary_Type type, T& x, Info& info) {
   @satisfies PPL-SPEC-001079
 
   \endif
+
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param x
+  The first input value.
+  \param info
+  The metadata associated with the source endpoint.
+  \param open
+  Whether the endpoint is excluded.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename T, typename Info>
 inline Result
@@ -277,6 +336,18 @@ set_minus_infinity(const Boundary_Type type, T& x, Info& info, bool open = false
   @satisfies PPL-SPEC-001079
 
   \endif
+
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param x
+  The first input value.
+  \param info
+  The metadata associated with the source endpoint.
+  \param open
+  Whether the endpoint is excluded.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename T, typename Info>
 inline Result
@@ -313,6 +384,18 @@ set_plus_infinity(const Boundary_Type type, T& x, Info& info, bool open = false)
   @satisfies PPL-SPEC-001079
 
   \endif
+
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param x
+  The first input value.
+  \param info
+  The metadata associated with the source endpoint.
+  \param open
+  Whether the endpoint is excluded.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename T, typename Info>
 inline Result
@@ -346,6 +429,16 @@ set_boundary_infinity(const Boundary_Type type, T& x, Info& info,
   @satisfies PPL-SPEC-001077
 
   \endif
+
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param x
+  The first input value.
+  \param info
+  The metadata associated with the source endpoint.
+  \return
+  \c true if a lower endpoint is the minimum of its declared domain; \c
+  false otherwise.
 */
 template <typename T, typename Info>
 inline bool
@@ -374,6 +467,16 @@ is_domain_inf(const Boundary_Type type, const T& x, const Info& info) {
   @satisfies PPL-SPEC-001077
 
   \endif
+
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param x
+  The first input value.
+  \param info
+  The metadata associated with the source endpoint.
+  \return
+  \c true if an upper endpoint is the maximum of its declared domain; \c
+  false otherwise.
 */
 template <typename T, typename Info>
 inline bool
@@ -401,6 +504,14 @@ is_domain_sup(const Boundary_Type type, const T& x, const Info& info) {
   @satisfies PPL-SPEC-001077
 
   \endif
+
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param x
+  The first input value.
+  \return
+  \c true if the value is the selected side's natural infinity; \c false
+  otherwise.
 */
 template <typename T, typename Info>
 inline bool
@@ -428,6 +539,15 @@ normal_is_boundary_infinity(const Boundary_Type type, const T& x, const Info&) {
   @satisfies PPL-SPEC-001077
 
   \endif
+
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param x
+  The first input value.
+  \param info
+  The metadata associated with the source endpoint.
+  \return
+  \c true if the value is boundary infinity; \c false otherwise.
 */
 template <typename T, typename Info>
 inline bool
@@ -449,6 +569,13 @@ is_boundary_infinity(const Boundary_Type type, const T& x, const Info& info) {
   @satisfies PPL-SPEC-001077
 
   \endif
+
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param x
+  The first input value.
+  \return
+  \c true if the value is the opposite side's infinity; \c false otherwise.
 */
 template <typename T, typename Info>
 inline bool
@@ -473,6 +600,15 @@ normal_is_reverse_infinity(const Boundary_Type type, const T& x, const Info&) {
   @satisfies PPL-SPEC-001077
 
   \endif
+
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param x
+  The first input value.
+  \param info
+  The metadata associated with the source endpoint.
+  \return
+  \c true if the value is minus infinity; \c false otherwise.
 */
 template <typename T, typename Info>
 inline bool
@@ -499,6 +635,15 @@ is_minus_infinity(const Boundary_Type type, const T& x, const Info& info) {
   @satisfies PPL-SPEC-001077
 
   \endif
+
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param x
+  The first input value.
+  \param info
+  The metadata associated with the source endpoint.
+  \return
+  \c true if the value is plus infinity; \c false otherwise.
 */
 template <typename T, typename Info>
 inline bool
@@ -525,6 +670,15 @@ is_plus_infinity(const Boundary_Type type, const T& x, const Info& info) {
   @satisfies PPL-SPEC-001077
 
   \endif
+
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param x
+  The first input value.
+  \param info
+  The metadata associated with the source endpoint.
+  \return
+  \c true if the value is reverse infinity; \c false otherwise.
 */
 template <typename T, typename Info>
 inline bool
@@ -541,6 +695,15 @@ is_reverse_infinity(const Boundary_Type type, const T& x, const Info& info) {
   @satisfies PPL-SPEC-001077
 
   \endif
+
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param x
+  The first input value.
+  \param info
+  The metadata associated with the source endpoint.
+  \return
+  -1 or +1 for an infinite endpoint, and zero for a finite one.
 */
 template <typename T, typename Info>
 inline int
@@ -566,6 +729,15 @@ infinity_sign(const Boundary_Type type, const T& x, const Info& info) {
   @satisfies PPL-SPEC-001078
 
   \endif
+
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param x
+  The first input value.
+  \param info
+  The metadata associated with the source endpoint.
+  \return
+  \c true if the side's natural infinity is included; \c false otherwise.
 */
 template <typename T, typename Info>
 inline bool
@@ -587,6 +759,14 @@ is_boundary_infinity_closed(const Boundary_Type type, const T& x, const Info& in
   @satisfies PPL-SPEC-001084
 
   \endif
+
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param info
+  The metadata associated with the source endpoint.
+  \return
+  \c true if the natural infinite endpoint excludes infinity; \c false
+  otherwise.
 */
 template <typename Info>
 inline bool
@@ -606,6 +786,15 @@ boundary_infinity_is_open(const Boundary_Type type, const Info& info) {
   @satisfies PPL-SPEC-001080
 
   \endif
+
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param x
+  The first input value.
+  \param info
+  The metadata associated with the source endpoint.
+  \return
+  The numerical sign of the endpoint, independently of openness.
 */
 template <typename T, typename Info>
 inline int
@@ -629,6 +818,21 @@ sgn_b(const Boundary_Type type, const T& x, const Info& info) {
   @satisfies PPL-SPEC-001081
 
   \endif
+
+  \param type1
+  The side of the first source interval endpoint.
+  \param x1
+  The first source endpoint value.
+  \param info1
+  The metadata of the first source endpoint.
+  \param type2
+  The side of the second source interval endpoint.
+  \param x2
+  The second source endpoint value.
+  \param info2
+  The metadata of the second source endpoint.
+  \return
+  \c true if the first operand is equal to the second; \c false otherwise.
 */
 template <typename T1, typename Info1, typename T2, typename Info2>
 inline bool
@@ -673,6 +877,21 @@ eq(const Boundary_Type type1, const T1& x1, const Info1& info1,
   @satisfies PPL-SPEC-001081
 
   \endif
+
+  \param type1
+  The side of the first source interval endpoint.
+  \param x1
+  The first source endpoint value.
+  \param info1
+  The metadata of the first source endpoint.
+  \param type2
+  The side of the second source interval endpoint.
+  \param x2
+  The second source endpoint value.
+  \param info2
+  The metadata of the second source endpoint.
+  \return
+  \c true if the first operand is less than the second; \c false otherwise.
 */
 template <typename T1, typename Info1, typename T2, typename Info2>
 inline bool
@@ -726,6 +945,22 @@ lt(const Boundary_Type type1, const T1& x1, const Info1& info1,
   @satisfies PPL-SPEC-001081
 
   \endif
+
+  \param type1
+  The side of the first source interval endpoint.
+  \param x1
+  The first source endpoint value.
+  \param info1
+  The metadata of the first source endpoint.
+  \param type2
+  The side of the second source interval endpoint.
+  \param x2
+  The second source endpoint value.
+  \param info2
+  The metadata of the second source endpoint.
+  \return
+  \c true if the first cut follows the second in cut order; \c false
+  otherwise.
 */
 template <typename T1, typename Info1, typename T2, typename Info2>
 inline bool
@@ -743,6 +978,22 @@ gt(const Boundary_Type type1, const T1& x1, const Info1& info1,
   @satisfies PPL-SPEC-001081
 
   \endif
+
+  \param type1
+  The side of the first source interval endpoint.
+  \param x1
+  The first source endpoint value.
+  \param info1
+  The metadata of the first source endpoint.
+  \param type2
+  The side of the second source interval endpoint.
+  \param x2
+  The second source endpoint value.
+  \param info2
+  The metadata of the second source endpoint.
+  \return
+  \c true if the first operand is less than or equal to the second; \c false
+  otherwise.
 */
 template <typename T1, typename Info1, typename T2, typename Info2>
 inline bool
@@ -760,6 +1011,21 @@ le(const Boundary_Type type1, const T1& x1, const Info1& info1,
   @satisfies PPL-SPEC-001081
 
   \endif
+
+  \param type1
+  The side of the first source interval endpoint.
+  \param x1
+  The first source endpoint value.
+  \param info1
+  The metadata of the first source endpoint.
+  \param type2
+  The side of the second source interval endpoint.
+  \param x2
+  The second source endpoint value.
+  \param info2
+  The metadata of the second source endpoint.
+  \return
+  \c true if the first cut follows or equals the second; \c false otherwise.
 */
 template <typename T1, typename Info1, typename T2, typename Info2>
 inline bool
@@ -781,6 +1047,23 @@ ge(const Boundary_Type type1, const T1& x1, const Info1& info1,
   @satisfies PPL-SPEC-001082
 
   \endif
+
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param x
+  The first input value.
+  \param info
+  The metadata associated with the source endpoint.
+  \param open
+  Whether the endpoint is excluded.
+  \param r
+  The arithmetic result or relation flags to inspect.
+  \return
+  Strict outward relations require OPEN. A natural infinity can become
+  metadata SPECIAL, in which case the return is V_EQ; otherwise the result
+  is its relation/class projection. Existing true properties are retained.
+  The payload is unchanged. NaN and contradictory rounding directions are
+  not admissible endpoint results.
 */
 template <typename T, typename Info>
 inline Result
@@ -874,6 +1157,22 @@ adjust_boundary(const Boundary_Type type, T& x, Info& info,
   @satisfies PPL-SPEC-001084
 
   \endif
+
+  \param to_type
+  The side of the destination interval endpoint.
+  \param to
+  The destination value, updated by the operation.
+  \param to_info
+  The destination endpoint metadata, updated with the value.
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param x
+  The first input value.
+  \param info
+  The metadata associated with the source endpoint.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result
@@ -906,6 +1205,24 @@ complement(const Boundary_Type to_type, To& to, To_Info& to_info,
   @satisfies PPL-SPEC-001083
 
   \endif
+
+  \param to_type
+  The side of the destination interval endpoint.
+  \param to
+  The destination value, updated by the operation.
+  \param to_info
+  The destination endpoint metadata, updated with the value.
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param x
+  The first input value.
+  \param info
+  The metadata associated with the source endpoint.
+  \param should_shrink
+  Whether unused storage should be released.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result
@@ -934,6 +1251,22 @@ assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   @satisfies PPL-SPEC-001085
 
   \endif
+
+  \param to_type
+  The side of the destination interval endpoint.
+  \param to
+  The destination value, updated by the operation.
+  \param to_info
+  The destination endpoint metadata, updated with the value.
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param x
+  The first input value.
+  \param info
+  The metadata associated with the source endpoint.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result
@@ -958,6 +1291,28 @@ min_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   @satisfies PPL-SPEC-001085
 
   \endif
+
+  \param to_type
+  The side of the destination interval endpoint.
+  \param to
+  The destination value, updated by the operation.
+  \param to_info
+  The destination endpoint metadata, updated with the value.
+  \param type1
+  The side of the first source interval endpoint.
+  \param x1
+  The first source endpoint value.
+  \param info1
+  The metadata of the first source endpoint.
+  \param type2
+  The side of the second source interval endpoint.
+  \param x2
+  The second source endpoint value.
+  \param info2
+  The metadata of the second source endpoint.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To, typename To_Info, typename T1, typename Info1, typename T2, typename Info2>
 inline Result
@@ -982,6 +1337,22 @@ min_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   @satisfies PPL-SPEC-001085
 
   \endif
+
+  \param to_type
+  The side of the destination interval endpoint.
+  \param to
+  The destination value, updated by the operation.
+  \param to_info
+  The destination endpoint metadata, updated with the value.
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param x
+  The first input value.
+  \param info
+  The metadata associated with the source endpoint.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result
@@ -1006,6 +1377,28 @@ max_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   @satisfies PPL-SPEC-001085
 
   \endif
+
+  \param to_type
+  The side of the destination interval endpoint.
+  \param to
+  The destination value, updated by the operation.
+  \param to_info
+  The destination endpoint metadata, updated with the value.
+  \param type1
+  The side of the first source interval endpoint.
+  \param x1
+  The first source endpoint value.
+  \param info1
+  The metadata of the first source endpoint.
+  \param type2
+  The side of the second source interval endpoint.
+  \param x2
+  The second source endpoint value.
+  \param info2
+  The metadata of the second source endpoint.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To, typename To_Info, typename T1, typename Info1, typename T2, typename Info2>
 inline Result
@@ -1030,6 +1423,22 @@ max_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   @satisfies PPL-SPEC-001084
 
   \endif
+
+  \param to_type
+  The side of the destination interval endpoint.
+  \param to
+  The destination value, updated by the operation.
+  \param to_info
+  The destination endpoint metadata, updated with the value.
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param x
+  The first input value.
+  \param info
+  The metadata associated with the source endpoint.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result
@@ -1059,6 +1468,28 @@ neg_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   @satisfies PPL-SPEC-001086
 
   \endif
+
+  \param to_type
+  The side of the destination interval endpoint.
+  \param to
+  The destination value, updated by the operation.
+  \param to_info
+  The destination endpoint metadata, updated with the value.
+  \param type1
+  The side of the first source interval endpoint.
+  \param x1
+  The first source endpoint value.
+  \param info1
+  The metadata of the first source endpoint.
+  \param type2
+  The side of the second source interval endpoint.
+  \param x2
+  The second source endpoint value.
+  \param info2
+  The metadata of the second source endpoint.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To, typename To_Info, typename T1, typename Info1, typename T2, typename Info2>
 inline Result
@@ -1104,6 +1535,28 @@ add_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   @satisfies PPL-SPEC-001086
 
   \endif
+
+  \param to_type
+  The side of the destination interval endpoint.
+  \param to
+  The destination value, updated by the operation.
+  \param to_info
+  The destination endpoint metadata, updated with the value.
+  \param type1
+  The side of the first source interval endpoint.
+  \param x1
+  The first source endpoint value.
+  \param info1
+  The metadata of the first source endpoint.
+  \param type2
+  The side of the second source interval endpoint.
+  \param x2
+  The second source endpoint value.
+  \param info2
+  The metadata of the second source endpoint.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To, typename To_Info, typename T1, typename Info1, typename T2, typename Info2>
 inline Result
@@ -1145,6 +1598,28 @@ sub_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   @satisfies PPL-SPEC-001087
 
   \endif
+
+  \param to_type
+  The side of the destination interval endpoint.
+  \param to
+  The destination value, updated by the operation.
+  \param to_info
+  The destination endpoint metadata, updated with the value.
+  \param type1
+  The side of the first source interval endpoint.
+  \param x1
+  The first source endpoint value.
+  \param info1
+  The metadata of the first source endpoint.
+  \param type2
+  The side of the second source interval endpoint.
+  \param x2
+  The second source endpoint value.
+  \param info2
+  The metadata of the second source endpoint.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To, typename To_Info, typename T1, typename Info1, typename T2, typename Info2>
 inline Result
@@ -1184,6 +1659,18 @@ mul_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   @satisfies PPL-SPEC-001087
 
   \endif
+
+  \param to_type
+  The side of the destination interval endpoint.
+  \param to
+  The destination value, updated by the operation.
+  \param to_info
+  The destination endpoint metadata, updated with the value.
+  \param should_shrink
+  Whether unused storage should be released.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To, typename To_Info>
 inline Result
@@ -1205,6 +1692,32 @@ set_zero(const Boundary_Type to_type, To& to, To_Info& to_info, bool should_shri
   @satisfies PPL-SPEC-001087
 
   \endif
+
+  \param to_type
+  The side of the destination interval endpoint.
+  \param to
+  The destination value, updated by the operation.
+  \param to_info
+  The destination endpoint metadata, updated with the value.
+  \param type1
+  The side of the first source interval endpoint.
+  \param x1
+  The first source endpoint value.
+  \param info1
+  The metadata of the first source endpoint.
+  \param x1s
+  The values of the first source expression.
+  \param type2
+  The side of the second source interval endpoint.
+  \param x2
+  The second source endpoint value.
+  \param info2
+  The metadata of the second source endpoint.
+  \param x2s
+  The values of the second source expression.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To, typename To_Info, typename T1, typename Info1, typename T2, typename Info2>
 inline Result
@@ -1241,6 +1754,28 @@ mul_assign_z(const Boundary_Type to_type, To& to, To_Info& to_info,
   @satisfies PPL-SPEC-001088
 
   \endif
+
+  \param to_type
+  The side of the destination interval endpoint.
+  \param to
+  The destination value, updated by the operation.
+  \param to_info
+  The destination endpoint metadata, updated with the value.
+  \param type1
+  The side of the first source interval endpoint.
+  \param x1
+  The first source endpoint value.
+  \param info1
+  The metadata of the first source endpoint.
+  \param type2
+  The side of the second source interval endpoint.
+  \param x2
+  The second source endpoint value.
+  \param info2
+  The metadata of the second source endpoint.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To, typename To_Info, typename T1, typename Info1, typename T2, typename Info2>
 inline Result
@@ -1282,6 +1817,32 @@ div_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   @satisfies PPL-SPEC-001088
 
   \endif
+
+  \param to_type
+  The side of the destination interval endpoint.
+  \param to
+  The destination value, updated by the operation.
+  \param to_info
+  The destination endpoint metadata, updated with the value.
+  \param type1
+  The side of the first source interval endpoint.
+  \param x1
+  The first source endpoint value.
+  \param info1
+  The metadata of the first source endpoint.
+  \param x1s
+  The values of the first source expression.
+  \param type2
+  The side of the second source interval endpoint.
+  \param x2
+  The second source endpoint value.
+  \param info2
+  The metadata of the second source endpoint.
+  \param x2s
+  The values of the second source expression.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To, typename To_Info, typename T1, typename Info1, typename T2, typename Info2>
 inline Result
@@ -1318,6 +1879,24 @@ div_assign_z(const Boundary_Type to_type, To& to, To_Info& to_info,
   @satisfies PPL-SPEC-001089
 
   \endif
+
+  \param to_type
+  The side of the destination interval endpoint.
+  \param to
+  The destination value, updated by the operation.
+  \param to_info
+  The destination endpoint metadata, updated with the value.
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param x
+  The first input value.
+  \param info
+  The metadata associated with the source endpoint.
+  \param exp
+  The exponent of the power of two.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result
@@ -1348,6 +1927,24 @@ umod_2exp_assign(const Boundary_Type to_type, To& to, To_Info& to_info,
   @satisfies PPL-SPEC-001089
 
   \endif
+
+  \param to_type
+  The side of the destination interval endpoint.
+  \param to
+  The destination value, updated by the operation.
+  \param to_info
+  The destination endpoint metadata, updated with the value.
+  \param type
+  The lower or upper endpoint side selected by the operation.
+  \param x
+  The first input value.
+  \param info
+  The metadata associated with the source endpoint.
+  \param exp
+  The exponent of the power of two.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To, typename To_Info, typename T, typename Info>
 inline Result

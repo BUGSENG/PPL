@@ -236,6 +236,10 @@ Grid_Generator::is_parameter_or_point() const {
 
 /*! \brief Replaces a point or parameter divisor, rejecting lines.
     @satisfies PPL-SPEC-000230
+
+  \param d
+  The divisor interpreting the expression coefficients as rational
+  coordinates.
 */
 inline void
 Grid_Generator::set_divisor(Coefficient_traits::const_reference d) {
@@ -328,57 +332,136 @@ Grid_Generator::m_swap(Grid_Generator& y) noexcept {
   swap(kind_, y.kind_);
 }
 
-/*! \relates Grid_Generator */
+/*! \relates Grid_Generator
+
+  \param x
+  The grid generator operand.
+  \param y
+  The grid generator operand.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
+*/
 inline bool
 operator==(const Grid_Generator& x, const Grid_Generator& y) {
   return x.is_equivalent_to(y);
 }
 
-/*! \relates Grid_Generator */
+/*! \relates Grid_Generator
+
+  \param e
+  The linear expression operand.
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The grid line described by the supplied expression and, where applicable,
+  divisor.
+*/
 inline Grid_Generator
 grid_line(const Linear_Expression& e, const Representation r) {
   return Grid_Generator::grid_line(e, r);
 }
 
-/*! \relates Grid_Generator */
+/*! \relates Grid_Generator
+
+  \param e
+  The linear expression operand.
+  \param d
+  The divisor interpreting the expression coefficients as rational
+  coordinates.
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The parameter described by the supplied expression and, where applicable,
+  divisor.
+*/
 inline Grid_Generator
 parameter(const Linear_Expression& e,
           Coefficient_traits::const_reference d, const Representation r) {
   return Grid_Generator::parameter(e, d, r);
 }
 
-/*! \relates Grid_Generator */
+/*! \relates Grid_Generator
+
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The parameter described by the supplied expression and, where applicable,
+  divisor.
+*/
 inline Grid_Generator
 parameter(const Representation r) {
   return Grid_Generator::parameter(r);
 }
 
-/*! \relates Grid_Generator */
+/*! \relates Grid_Generator
+
+  \param e
+  The linear expression operand.
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The parameter described by the supplied expression and, where applicable,
+  divisor.
+*/
 inline Grid_Generator
 parameter(const Linear_Expression& e, const Representation r) {
   return Grid_Generator::parameter(e, r);
 }
 
-/*! \relates Grid_Generator */
+/*! \relates Grid_Generator
+
+  \param e
+  The linear expression operand.
+  \param d
+  The divisor interpreting the expression coefficients as rational
+  coordinates.
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The grid point described by the supplied expression and, where applicable,
+  divisor.
+*/
 inline Grid_Generator
 grid_point(const Linear_Expression& e,
            Coefficient_traits::const_reference d, const Representation r) {
   return Grid_Generator::grid_point(e, d, r);
 }
 
-/*! \relates Grid_Generator */
+/*! \relates Grid_Generator
+
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The grid point described by the supplied expression and, where applicable,
+  divisor.
+*/
 inline Grid_Generator
 grid_point(const Representation r) {
   return Grid_Generator::grid_point(r);
 }
 
-/*! \relates Grid_Generator */
+/*! \relates Grid_Generator
+
+  \param e
+  The linear expression operand.
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The grid point described by the supplied expression and, where applicable,
+  divisor.
+*/
 inline Grid_Generator
 grid_point(const Linear_Expression& e, const Representation r) {
   return Grid_Generator::grid_point(e, r);
 }
 
-/*! \relates Grid_Generator */
+/*! \relates Grid_Generator
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 inline void
 swap(Grid_Generator& x, Grid_Generator& y) noexcept {
   x.m_swap(y);

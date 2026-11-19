@@ -65,6 +65,13 @@ public:
     epsilon slots.
 
     @satisfies PPL-SPEC-000562
+
+    \param z
+    The coefficient operand.
+    \param x
+    The linear expression operand.
+    \param y
+    The linear expression operand.
   */
   static void assign(Coefficient& z,
                      const Linear_Expression& x, const Linear_Expression& y);
@@ -73,6 +80,13 @@ public:
     Computes the scalar product of \p c and \p g and assigns it to \p z.
 
     @satisfies PPL-SPEC-000562 Computes the specified coefficient-position sum or its exact sign.
+
+    \param z
+    The coefficient operand.
+    \param c
+    The constraint operand.
+    \param g
+    The generator operand.
   */
   static void assign(Coefficient& z, const Constraint& c, const Generator& g);
 
@@ -80,6 +94,13 @@ public:
     Computes the scalar product of \p g and \p c and assigns it to \p z.
 
     @satisfies PPL-SPEC-000562 Computes the specified coefficient-position sum or its exact sign.
+
+    \param z
+    The coefficient operand.
+    \param g
+    The generator operand.
+    \param c
+    The constraint operand.
   */
   static void assign(Coefficient& z, const Generator& g, const Constraint& c);
 
@@ -87,6 +108,13 @@ public:
     Computes the scalar product of \p c and \p gg and assigns it to \p z.
 
     @satisfies PPL-SPEC-000563 Computes the specified coefficient-position sum or its exact sign.
+
+    \param z
+    The coefficient operand.
+    \param c
+    The constraint operand.
+    \param gg
+    The grid generator operand.
   */
   static void assign(Coefficient& z,
                      const Constraint& c, const Grid_Generator& gg);
@@ -95,6 +123,13 @@ public:
     Computes the scalar product of \p gg and \p cg and assigns it to \p z.
 
     @satisfies PPL-SPEC-000563 Computes the specified coefficient-position sum or its exact sign.
+
+    \param z
+    The coefficient operand.
+    \param gg
+    The grid generator operand.
+    \param cg
+    The congruence operand.
   */
   static void assign(Coefficient& z,
                      const Grid_Generator& gg, const Congruence& cg);
@@ -103,6 +138,13 @@ public:
     Computes the scalar product of \p cg and \p gg and assigns it to \p z.
 
     @satisfies PPL-SPEC-000563 Computes the specified coefficient-position sum or its exact sign.
+
+    \param z
+    The coefficient operand.
+    \param cg
+    The congruence operand.
+    \param gg
+    The grid generator operand.
   */
   static void assign(Coefficient& z,
                      const Congruence& cg, const Grid_Generator& gg);
@@ -111,6 +153,13 @@ public:
     Returns the sign of the scalar product between \p x and \p y.
 
     @satisfies PPL-SPEC-000562 Computes the specified coefficient-position sum or its exact sign.
+
+    \param x
+    The linear expression operand.
+    \param y
+    The linear expression operand.
+    \return
+    The sign of the scalar product between \p x and \p y.
   */
   static int sign(const Linear_Expression& x, const Linear_Expression& y);
 
@@ -118,6 +167,13 @@ public:
     Returns the sign of the scalar product between \p c and \p g.
 
     @satisfies PPL-SPEC-000562 Computes the specified coefficient-position sum or its exact sign.
+
+    \param c
+    The constraint operand.
+    \param g
+    The generator operand.
+    \return
+    The sign of the scalar product between \p c and \p g.
   */
   static int sign(const Constraint& c, const Generator& g);
 
@@ -125,6 +181,13 @@ public:
     Returns the sign of the scalar product between \p g and \p c.
 
     @satisfies PPL-SPEC-000562 Computes the specified coefficient-position sum or its exact sign.
+
+    \param g
+    The generator operand.
+    \param c
+    The constraint operand.
+    \return
+    The sign of the scalar product between \p g and \p c.
   */
   static int sign(const Generator& g, const Constraint& c);
 
@@ -132,6 +195,13 @@ public:
     Returns the sign of the scalar product between \p c and \p g.
 
     @satisfies PPL-SPEC-000563 Computes the specified coefficient-position sum or its exact sign.
+
+    \param c
+    The constraint operand.
+    \param g
+    The grid generator operand.
+    \return
+    The sign of the scalar product between \p c and \p g.
   */
   static int sign(const Constraint& c, const Grid_Generator& g);
 
@@ -144,6 +214,13 @@ public:
     omitted slot epsilon; the raw expression overload has no topology
     metadata.
     @satisfies PPL-SPEC-000564
+
+    \param z
+    The coefficient operand.
+    \param x
+    The linear expression operand.
+    \param y
+    The linear expression operand.
   */
   static void reduced_assign(Coefficient& z,
                              const Linear_Expression& x,
@@ -156,7 +233,15 @@ public:
     NNC topology.
   */
   /*!
-    @satisfies PPL-SPEC-000564 Computes the specified coefficient-position sum or its exact sign. */
+    @satisfies PPL-SPEC-000564 Computes the specified coefficient-position sum or its exact sign.
+
+    \param z
+    The coefficient operand.
+    \param c
+    The constraint operand.
+    \param g
+    The generator operand.
+  */
   static void reduced_assign(Coefficient& z,
                              const Constraint& c, const Generator& g);
 
@@ -167,7 +252,15 @@ public:
     NNC topology.
   */
   /*!
-    @satisfies PPL-SPEC-000564 Computes the specified coefficient-position sum or its exact sign. */
+    @satisfies PPL-SPEC-000564 Computes the specified coefficient-position sum or its exact sign.
+
+    \param z
+    The coefficient operand.
+    \param g
+    The generator operand.
+    \param c
+    The constraint operand.
+  */
   static void reduced_assign(Coefficient& z,
                              const Generator& g, const Constraint& c);
 
@@ -180,6 +273,13 @@ public:
     coordinate. The modulus is not multiplied.
 
     @satisfies PPL-SPEC-000563
+
+    \param z
+    The coefficient operand.
+    \param gg
+    The grid generator operand.
+    \param cg
+    The congruence operand.
   */
   static void reduced_assign(Coefficient& z,
                              const Grid_Generator& gg, const Congruence& cg);
@@ -187,6 +287,14 @@ public:
   /*! \brief
     Returns the sign of the \e reduced scalar product of \p x and \p y,
     where the \f$\epsilon\f$ coefficient of \p x is ignored.
+
+    \param x
+    The linear expression operand.
+    \param y
+    The linear expression operand.
+    \return
+    The sign of the \e reduced scalar product of \p x and \p y, where the
+    \f$\epsilon\f$ coefficient of \p x is ignored.
   */
   /*!
     @satisfies PPL-SPEC-000564 Computes the specified coefficient-position sum or its exact sign. */
@@ -196,6 +304,14 @@ public:
   /*! \brief
     Returns the sign of the \e reduced scalar product of \p c and \p g,
     where the \f$\epsilon\f$ coefficient of \p c is ignored.
+
+    \param c
+    The constraint operand.
+    \param g
+    The generator operand.
+    \return
+    The sign of the \e reduced scalar product of \p c and \p g, where the
+    \f$\epsilon\f$ coefficient of \p c is ignored.
   */
   /*!
     @satisfies PPL-SPEC-000564 Computes the specified coefficient-position sum or its exact sign. */
@@ -205,6 +321,15 @@ public:
     Returns the sign of the \e reduced scalar product of \p g and \p c,
     where the \f$\epsilon\f$ coefficient of \p g is ignored.
     The first operand \p g must have NNC topology.
+
+    \param g
+    The generator operand.
+    \param c
+    The constraint operand.
+    \return
+    The sign of the \e reduced scalar product of \p g and \p c, where the
+    \f$\epsilon\f$ coefficient of \p g is ignored. The first operand \p g
+    must have NNC topology.
   */
   /*!
     @satisfies PPL-SPEC-000564 Computes the specified coefficient-position sum or its exact sign. */
@@ -218,6 +343,13 @@ public:
     selected position. A zero-dimensional x gives zero. Grid-specific
     overloads also exclude the hidden parameter divisor.
     @satisfies PPL-SPEC-000565
+
+    \param z
+    The coefficient operand.
+    \param x
+    The linear expression operand.
+    \param y
+    The linear expression operand.
   */
   static void homogeneous_assign(Coefficient& z,
                                  const Linear_Expression& x,
@@ -228,7 +360,15 @@ public:
     Ignores the inhomogeneous terms.
   */
   /*!
-    @satisfies PPL-SPEC-000565 Computes the specified coefficient-position sum or its exact sign. */
+    @satisfies PPL-SPEC-000565 Computes the specified coefficient-position sum or its exact sign.
+
+    \param z
+    The coefficient operand.
+    \param e
+    The linear expression operand.
+    \param g
+    The generator operand.
+  */
   static void homogeneous_assign(Coefficient& z,
                                  const Linear_Expression& e,
                                  const Generator& g);
@@ -238,6 +378,13 @@ public:
     inhomogeneous terms are ignored, and assigns the result to \p z.
 
     @satisfies PPL-SPEC-000565 Computes the specified coefficient-position sum or its exact sign.
+
+    \param z
+    The coefficient operand.
+    \param gg
+    The grid generator operand.
+    \param c
+    The constraint operand.
   */
   static void homogeneous_assign(Coefficient& z,
                                  const Grid_Generator& gg,
@@ -248,6 +395,13 @@ public:
     inhomogeneous terms are ignored, and assigns the result to \p z.
 
     @satisfies PPL-SPEC-000565 Computes the specified coefficient-position sum or its exact sign.
+
+    \param z
+    The coefficient operand.
+    \param gg
+    The grid generator operand.
+    \param cg
+    The congruence operand.
   */
   static void homogeneous_assign(Coefficient& z,
                                  const Grid_Generator& gg,
@@ -258,6 +412,13 @@ public:
     inhomogeneous terms are ignored, and assigns the result to \p z.
 
     @satisfies PPL-SPEC-000565 Computes the specified coefficient-position sum or its exact sign.
+
+    \param z
+    The coefficient operand.
+    \param e
+    The linear expression operand.
+    \param g
+    The grid generator operand.
   */
   static void homogeneous_assign(Coefficient& z,
                                  const Linear_Expression& e,
@@ -266,6 +427,14 @@ public:
   /*! \brief
     Returns the sign of the \e homogeneous scalar product of \p x and \p y,
     where the inhomogeneous terms are ignored.
+
+    \param x
+    The linear expression operand.
+    \param y
+    The linear expression operand.
+    \return
+    The sign of the \e homogeneous scalar product of \p x and \p y, where
+    the inhomogeneous terms are ignored.
   */
   /*!
     @satisfies PPL-SPEC-000565 Computes the specified coefficient-position sum or its exact sign. */
@@ -275,6 +444,14 @@ public:
   /*! \brief
     Returns the sign of the \e homogeneous scalar product of \p e and \p g,
     where the inhomogeneous terms are ignored.
+
+    \param e
+    The linear expression operand.
+    \param g
+    The generator operand.
+    \return
+    The sign of the \e homogeneous scalar product of \p e and \p g, where
+    the inhomogeneous terms are ignored.
   */
   /*!
     @satisfies PPL-SPEC-000565 Computes the specified coefficient-position sum or its exact sign. */
@@ -285,6 +462,14 @@ public:
     where the inhomogeneous terms are ignored.
 
     @satisfies PPL-SPEC-000565 Computes the specified coefficient-position sum or its exact sign.
+
+    \param e
+    The linear expression operand.
+    \param g
+    The grid generator operand.
+    \return
+    The sign of the \e homogeneous scalar product of \p e and \p g, where
+    the inhomogeneous terms are ignored.
   */
   static int homogeneous_sign(const Linear_Expression& e,
                               const Grid_Generator& g);
@@ -294,6 +479,14 @@ public:
     where the inhomogeneous terms are ignored.
 
     @satisfies PPL-SPEC-000565 Computes the specified coefficient-position sum or its exact sign.
+
+    \param g
+    The grid generator operand.
+    \param c
+    The constraint operand.
+    \return
+    The sign of the \e homogeneous scalar product of \p g and \p c, where
+    the inhomogeneous terms are ignored.
   */
   static int homogeneous_sign(const Grid_Generator& g, const Constraint& c);
 };
@@ -313,6 +506,9 @@ public:
     Constructs the function object according to the topology of \p c.
 
     @satisfies PPL-SPEC-000566 Selects or invokes the topology-adjusted exact sign.
+
+    \param c
+    The source constraint used to construct the object.
   */
   Topology_Adjusted_Scalar_Product_Sign(const Constraint& c);
 
@@ -320,6 +516,9 @@ public:
     Constructs the function object according to the topology of \p g.
 
     @satisfies PPL-SPEC-000566 Selects or invokes the topology-adjusted exact sign.
+
+    \param g
+    The source generator used to construct the object.
   */
   Topology_Adjusted_Scalar_Product_Sign(const Generator& g);
 
@@ -333,6 +532,13 @@ public:
     object borrows no original descriptor.
 
     @satisfies PPL-SPEC-000566
+
+    \param c
+    The constraint operand.
+    \param g
+    The generator operand.
+    \return
+    The full or reduced sign selected by the first operand's topology.
   */
   int operator()(const Constraint&, const Generator&) const;
 
@@ -346,6 +552,13 @@ public:
     object borrows no original descriptor.
 
     @satisfies PPL-SPEC-000566
+
+    \param g
+    The generator operand.
+    \param c
+    The constraint operand.
+    \return
+    The full or reduced sign selected by the first operand's topology.
   */
   int operator()(const Generator&, const Constraint&) const;
 

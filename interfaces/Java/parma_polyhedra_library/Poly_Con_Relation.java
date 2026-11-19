@@ -38,11 +38,19 @@ public class Poly_Con_Relation {
     private int mask_value;
 
     //! Constructs from a integer value.
+    /*!
+      \param val
+      The bit mask encoding the relation.
+    */
     public Poly_Con_Relation(int val) {
         mask_value = val;
     }
 
     //! The assertion that says nothing.
+    /*!
+      \return
+      The relation containing no established properties.
+    */
     public static Poly_Con_Relation nothing() {
         return new Poly_Con_Relation(Poly_Con_Relation.NOTHING);
     }
@@ -50,6 +58,10 @@ public class Poly_Con_Relation {
     /*! \brief
       The polyhedron and the set of points satisfying
       the constraint are disjoint.
+
+      \return
+      The relation flag asserting disjointness from the constraint's
+      satisfying set.
     */
     public static Poly_Con_Relation is_disjoint() {
         return new  Poly_Con_Relation(Poly_Con_Relation.IS_DISJOINT);
@@ -58,6 +70,9 @@ public class Poly_Con_Relation {
     /*! \brief
       The polyhedron intersects the set of points satisfying
       the constraint, but it is not included in it.
+
+      \return
+      The relation flag asserting intersection without inclusion.
     */
     public static Poly_Con_Relation strictly_intersects() {
         return new Poly_Con_Relation(Poly_Con_Relation.STRICTLY_INTERSECTS);
@@ -66,6 +81,10 @@ public class Poly_Con_Relation {
     /*! \brief
       The polyhedron is included in the set of points satisfying
       the constraint.
+
+      \return
+      The relation flag asserting inclusion in the constraint's satisfying
+      set.
     */
     public static Poly_Con_Relation is_included() {
         return new Poly_Con_Relation(Poly_Con_Relation.IS_INCLUDED);
@@ -74,12 +93,22 @@ public class Poly_Con_Relation {
     /*! \brief
       The polyhedron is included in the set of points saturating
       the constraint.
+
+      \return
+      The relation flag asserting that the constraint is saturated.
     */
     public static Poly_Con_Relation saturates() {
         return new Poly_Con_Relation(Poly_Con_Relation.SATURATES);
     }
 
     //! True if and only if \p this implies \p y.
+    /*!
+      \param y
+      The other input value.
+      \return
+      \c true if this relation implies the supplied relation; \c false
+      otherwise.
+    */
     public boolean implies(Poly_Con_Relation y) {
         return (this.mask_value & y.mask_value) ==  y.mask_value;
     }

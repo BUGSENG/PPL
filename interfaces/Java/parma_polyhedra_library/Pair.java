@@ -34,11 +34,19 @@ public class Pair<K, V>  {
     private V second;
 
     //! Returns the object of type K.
+    /*!
+      \return
+      The object of type K.
+    */
     public K getFirst() {
         return first;
     }
 
     //! Returns the object of type V.
+    /*!
+      \return
+      The object of type V.
+    */
     public V getSecond() {
         return second;
     }

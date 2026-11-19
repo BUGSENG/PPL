@@ -171,6 +171,11 @@ public:
   /*! \brief
     Constructor: if not reset, the watchdog will trigger after \p csecs
     centiseconds, invoking handler \p function.
+
+    \param csecs
+    The timeout duration in centiseconds.
+    \param function
+    The callable applied to the selected operands.
   */
 /*!
   @satisfies PPL-SPEC-000873

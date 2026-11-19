@@ -49,6 +49,13 @@ namespace IO_Operators {
   \p s the constraints of \p cs, all in one row and separated by ", ".
 
   @satisfies PPL-SPEC-000112
+
+  \param s
+  The stream to which the representation is written.
+  \param cs
+  The constraint system operand.
+  \return
+  The output stream, after insertion.
 */
 std::ostream& operator<<(std::ostream& s, const Constraint_System& cs);
 
@@ -155,6 +162,9 @@ public:
     Default constructor: builds an empty system of constraints.
 
     @satisfies PPL-SPEC-000114
+
+    \param r
+    The sparse or dense storage representation to use.
   */
   explicit Constraint_System(Representation r = default_representation);
 
@@ -162,6 +172,11 @@ public:
     Builds the singleton system containing only constraint \p c.
 
     @satisfies PPL-SPEC-000114
+
+    \param c
+    The source constraint used to construct the object.
+    \param r
+    The sparse or dense storage representation to use.
   */
   explicit Constraint_System(const Constraint& c,
                              Representation r = default_representation);
@@ -170,6 +185,11 @@ public:
     Builds a system containing copies of any equalities in \p cgs.
 
     @satisfies PPL-SPEC-000120
+
+    \param cgs
+    The source congruence system used to construct the object.
+    \param r
+    The sparse or dense storage representation to use.
   */
   explicit Constraint_System(const Congruence_System& cgs,
                              Representation r = default_representation);
@@ -181,6 +201,9 @@ public:
           indistinguishable from \c cs.
 
     @satisfies PPL-SPEC-000115
+
+    \param cs
+    The source constraint system used to construct the object.
   */
   Constraint_System(const Constraint_System& cs);
 
@@ -188,6 +211,11 @@ public:
     Copy constructor with specified representation.
 
     @satisfies PPL-SPEC-000115
+
+    \param cs
+    The source constraint system used to construct the object.
+    \param r
+    The sparse or dense storage representation to use.
   */
   Constraint_System(const Constraint_System& cs, Representation r);
 
@@ -206,6 +234,11 @@ public:
     so failed copying preserves the target.
 
     @satisfies PPL-SPEC-000115
+
+    \param y
+    The constraint system operand.
+    \return
+    A reference to \p *this after the update.
   */
   Constraint_System& operator=(const Constraint_System& y) &;
 
@@ -213,6 +246,9 @@ public:
     Returns the current representation of *this.
 
     @satisfies PPL-SPEC-000115
+
+    \return
+    The current representation of *this.
   */
   Representation representation() const;
 
@@ -221,6 +257,9 @@ public:
     dimension or the mathematical meaning of the constraints.
 
     @satisfies PPL-SPEC-000115
+
+    \param r
+    The sparse or dense storage representation to use.
   */
   void set_representation(Representation r);
 
@@ -228,6 +267,9 @@ public:
     Returns the maximum space dimension a Constraint_System can handle.
 
     @satisfies PPL-SPEC-000116
+
+    \return
+    The maximum space dimension a Constraint_System can handle.
   */
   static dimension_type max_space_dimension();
 
@@ -235,6 +277,9 @@ public:
     Returns the dimension of the vector space enclosing \p *this.
 
     @satisfies PPL-SPEC-000116
+
+    \return
+    The dimension of the vector space enclosing \p *this.
   */
   dimension_type space_dimension() const;
 
@@ -242,6 +287,9 @@ public:
     Sets the space dimension of the rows in the system to \p space_dim .
 
     @satisfies PPL-SPEC-000116
+
+    \param space_dim
+    The dimension of the enclosing vector space.
   */
   void set_space_dimension(dimension_type space_dim);
 
@@ -250,6 +298,10 @@ public:
     contains one or more equality constraints.
 
     @satisfies PPL-SPEC-000117
+
+    \return
+    <CODE>true</CODE> if and only if \p *this contains one or more equality
+    constraints.
   */
   bool has_equalities() const;
 
@@ -258,6 +310,10 @@ public:
     contains one or more strict inequality constraints.
 
     @satisfies PPL-SPEC-000117
+
+    \return
+    <CODE>true</CODE> if and only if \p *this contains one or more strict
+    inequality constraints.
   */
   bool has_strict_inequalities() const;
 
@@ -266,6 +322,9 @@ public:
     increasing the number of space dimensions if needed.
 
     @satisfies PPL-SPEC-000116
+
+    \param c
+    The constraint operand.
   */
   void insert(const Constraint& c);
 
@@ -277,6 +336,9 @@ public:
     The source remains valid with an unspecified value.
 
     @satisfies PPL-SPEC-000116
+
+    \param c
+    The constraint operand.
   */
   void insert(Constraint&& c);
 
@@ -295,6 +357,9 @@ public:
     Returns the singleton system containing only Constraint::zero_dim_false().
 
     @satisfies PPL-SPEC-000114
+
+    \return
+    The singleton system containing only Constraint::zero_dim_false().
   */
   static const Constraint_System& zero_dim_empty();
 
@@ -304,6 +369,9 @@ public:
     Returns <CODE>true</CODE> if and only if \p *this has no constraints.
 
     @satisfies PPL-SPEC-000117
+
+    \return
+    <CODE>true</CODE> if and only if \p *this has no constraints.
   */
   bool empty() const;
 
@@ -321,6 +389,10 @@ public:
     otherwise, returns the past-the-end const_iterator.
 
     @satisfies PPL-SPEC-000118
+
+    \return
+    The const_iterator pointing to the first constraint, if \p *this is not
+    empty; otherwise, returns the past-the-end const_iterator.
   */
   const_iterator begin() const;
 
@@ -328,6 +400,9 @@ public:
     Returns the past-the-end const_iterator.
 
     @satisfies PPL-SPEC-000118
+
+    \return
+    The past-the-end const_iterator.
   */
   const_iterator end() const;
 
@@ -340,6 +415,10 @@ public:
     nonemptiness.
 
     @satisfies PPL-SPEC-000113
+
+    \return
+    \c true if the checked representation invariants hold; \c false
+    otherwise.
   */
   bool OK() const;
 
@@ -356,6 +435,11 @@ public:
 
     @satisfies PPL-SPEC-000119
     @satisfies PPL-SPEC-000112
+
+    \param s
+    The stream from which the representation is read.
+    \return
+    \c true if a complete valid representation was read; \c false otherwise.
   */
   bool ascii_load(std::istream& s);
 
@@ -363,6 +447,9 @@ public:
     Returns the total size in bytes of the memory occupied by \p *this.
 
     @satisfies PPL-SPEC-000113
+
+    \return
+    The total size in bytes of the memory occupied by \p *this.
   */
   memory_size_type total_memory_in_bytes() const;
 
@@ -370,6 +457,9 @@ public:
     Returns the size in bytes of the memory managed by \p *this.
 
     @satisfies PPL-SPEC-000113
+
+    \return
+    The size in bytes of the memory managed by \p *this.
   */
   memory_size_type external_memory_in_bytes() const;
 
@@ -377,6 +467,9 @@ public:
     Swaps \p *this with \p y.
 
     @satisfies PPL-SPEC-000115
+
+    \param y
+    The object whose value is exchanged with the other operand.
   */
   void m_swap(Constraint_System& y) noexcept;
 
@@ -758,6 +851,9 @@ public:
     Ordinary copy constructor.
 
     @satisfies PPL-SPEC-000118
+
+    \param y
+    The source value used to initialize this object.
   */
   Constraint_System_const_iterator(const Constraint_System_const_iterator& y);
 
@@ -772,6 +868,11 @@ public:
     Assignment operator.
 
     @satisfies PPL-SPEC-000118
+
+    \param y
+    The constraint system operand.
+    \return
+    A reference to \p *this after the update.
   */
   Constraint_System_const_iterator&
   operator=(const Constraint_System_const_iterator& y) &;
@@ -780,6 +881,9 @@ public:
     Dereference operator.
 
     @satisfies PPL-SPEC-000118
+
+    \return
+    The element designated by the iterator.
   */
   const Constraint& operator*() const;
 
@@ -787,6 +891,9 @@ public:
     Indirect member selector.
 
     @satisfies PPL-SPEC-000118
+
+    \return
+    A pointer to the element designated by the iterator.
   */
   const Constraint* operator->() const;
 
@@ -794,6 +901,9 @@ public:
     Prefix increment operator.
 
     @satisfies PPL-SPEC-000118
+
+    \return
+    A reference to the updated iterator.
   */
   Constraint_System_const_iterator& operator++() &;
 
@@ -801,6 +911,9 @@ public:
     Postfix increment operator.
 
     @satisfies PPL-SPEC-000118
+
+    \return
+    The iterator value before the update.
   */
   Constraint_System_const_iterator operator++(int);
 
@@ -809,6 +922,11 @@ public:
     \p *this and \p y are identical.
 
     @satisfies PPL-SPEC-000118
+
+    \param y
+    The constraint system operand.
+    \return
+    <CODE>true</CODE> if and only if \p *this and \p y are identical.
   */
   bool operator==(const Constraint_System_const_iterator& y) const;
 
@@ -817,6 +935,11 @@ public:
     \p *this and \p y are different.
 
     @satisfies PPL-SPEC-000118
+
+    \param y
+    The constraint system operand.
+    \return
+    <CODE>true</CODE> if and only if \p *this and \p y are different.
   */
   bool operator!=(const Constraint_System_const_iterator& y) const;
 

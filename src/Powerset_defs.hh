@@ -36,6 +36,11 @@ namespace Parma_Polyhedra_Library {
 
   \relates Powerset
   @satisfies PPL-SPEC-001380
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
 */
 template <typename D>
 
@@ -48,6 +53,13 @@ void swap(Powerset<D>& x, Powerset<D>& y);
   @satisfies PPL-SPEC-001381
 
   Inequality expressions negate this comparison through C++20 rewriting.
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  <CODE>true</CODE> if and only if \p x and \p y are equivalent.
 */
 template <typename D>
 bool
@@ -60,6 +72,13 @@ namespace IO_Operators {
 
   \relates Parma_Polyhedra_Library::Powerset
   @satisfies PPL-SPEC-001387
+
+  \param s
+  The stream to which the representation is written.
+  \param x
+  The first input value.
+  \return
+  The output stream, after insertion.
 */
 template <typename D>
 std::ostream&
@@ -182,6 +201,9 @@ public:
     Copy constructor.
 
     @satisfies PPL-SPEC-001380
+
+    \param y
+    The source value used to initialize this object.
   */
   Powerset(const Powerset& y);
 
@@ -190,6 +212,9 @@ public:
     Builds the empty powerset otherwise.
 
   @satisfies PPL-SPEC-001380
+
+    \param d
+    The index of the selected element or space dimension.
   */
 
   explicit Powerset(const D& d);
@@ -213,6 +238,13 @@ public:
     not be decided).
 
   @satisfies PPL-SPEC-001381
+
+    \param y
+    The other input value.
+    \return
+    <CODE>true</CODE> if \p *this definitely entails \p y. Returns
+    <CODE>false</CODE> if \p *this may not entail \p y (i.e., if \p *this
+    does not entail \p y or if entailment could not be decided).
   */
 
   bool definitely_entails(const Powerset& y) const;
@@ -225,6 +257,9 @@ public:
     space.
 
     @satisfies PPL-SPEC-001381
+
+    \return
+    \c true if the object is top; \c false otherwise.
   */
 
   bool is_top() const;
@@ -235,6 +270,10 @@ public:
     the empty set).
 
   @satisfies PPL-SPEC-001381
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is the bottom element of the
+    powerset constraint system (i.e., it represents the empty set).
   */
 
   bool is_bottom() const;
@@ -244,6 +283,10 @@ public:
     occupied by \p *this.
 
   @satisfies PPL-SPEC-001387
+
+    \return
+    A lower bound to the total size in bytes of the memory occupied by \p
+    *this.
   */
 
   memory_size_type total_memory_in_bytes() const;
@@ -253,6 +296,9 @@ public:
     managed by \p *this.
 
   @satisfies PPL-SPEC-001387
+
+    \return
+    A lower bound to the size in bytes of the memory managed by \p *this.
   */
 
   memory_size_type external_memory_in_bytes() const;
@@ -270,6 +316,10 @@ public:
       with either value of this parameter.
 
     @satisfies PPL-SPEC-001387
+
+    \return
+    \c true if the checked representation invariants hold; \c false
+    otherwise.
   */
 
   bool OK(bool disallow_bottom = false) const;
@@ -343,6 +393,9 @@ public:
     Returns the number of disjuncts.
 
     @satisfies PPL-SPEC-001382
+
+    \return
+    The number of disjuncts.
   */
   size_type size() const;
 
@@ -353,6 +406,9 @@ public:
     semantic bottom test; size() likewise reports raw stored cardinality.
 
   @satisfies PPL-SPEC-001382
+
+    \return
+    \c true if the represented sequence or set is empty; \c false otherwise.
   */
 
   bool empty() const;
@@ -362,6 +418,10 @@ public:
     is not empty; otherwise, returns the past-the-end iterator.
 
   @satisfies PPL-SPEC-001382
+
+    \return
+    An iterator pointing to the first disjunct, if \p *this is not empty;
+    otherwise, returns the past-the-end iterator.
   */
 
   iterator begin();
@@ -370,6 +430,9 @@ public:
     Returns the past-the-end iterator.
 
     @satisfies PPL-SPEC-001382
+
+    \return
+    The past-the-end iterator.
   */
   iterator end();
 
@@ -378,6 +441,10 @@ public:
     is not empty; otherwise, returns the past-the-end const_iterator.
 
   @satisfies PPL-SPEC-001382
+
+    \return
+    A const_iterator pointing to the first disjunct, if \p *this is not
+    empty; otherwise, returns the past-the-end const_iterator.
   */
 
   const_iterator begin() const;
@@ -386,6 +453,9 @@ public:
     Returns the past-the-end const_iterator.
 
     @satisfies PPL-SPEC-001382
+
+    \return
+    The past-the-end const_iterator.
   */
   const_iterator end() const;
 
@@ -394,6 +464,10 @@ public:
     is not empty; otherwise, returns the before-the-start reverse_iterator.
 
   @satisfies PPL-SPEC-001382
+
+    \return
+    A reverse_iterator pointing to the last disjunct, if \p *this is not
+    empty; otherwise, returns the before-the-start reverse_iterator.
   */
 
   reverse_iterator rbegin();
@@ -402,6 +476,9 @@ public:
     Returns the before-the-start reverse_iterator.
 
     @satisfies PPL-SPEC-001382
+
+    \return
+    The before-the-start reverse_iterator.
   */
   reverse_iterator rend();
 
@@ -411,6 +488,11 @@ public:
     const_reverse_iterator.
 
   @satisfies PPL-SPEC-001382
+
+    \return
+    A const_reverse_iterator pointing to the last disjunct, if \p *this is
+    not empty; otherwise, returns the before-the-start
+    const_reverse_iterator.
   */
 
   const_reverse_iterator rbegin() const;
@@ -419,6 +501,9 @@ public:
     Returns the before-the-start const_reverse_iterator.
 
     @satisfies PPL-SPEC-001382
+
+    \return
+    The before-the-start const_reverse_iterator.
   */
   const_reverse_iterator rend() const;
 
@@ -426,6 +511,9 @@ public:
     Adds to \p *this the disjunct \p d.
 
     @satisfies PPL-SPEC-001384
+
+    \param d
+    The index of the selected element or space dimension.
   */
   void add_disjunct(const D& d);
 
@@ -434,6 +522,11 @@ public:
     an iterator to the disjunct following \p position.
 
   @satisfies PPL-SPEC-001382
+
+    \param position
+    The position at which the operation is performed.
+    \return
+    The iterator identifying the resulting position in the sequence.
   */
 
   iterator drop_disjunct(iterator position);
@@ -442,6 +535,11 @@ public:
     Drops all the disjuncts from \p first to \p last (excluded).
 
     @satisfies PPL-SPEC-001382
+
+    \param first
+    The iterator at the beginning of the input range.
+    \param last
+    The past-the-end iterator of the input range.
   */
   void drop_disjuncts(iterator first, iterator last);
 
@@ -461,6 +559,11 @@ public:
     The assignment operator.
 
     @satisfies PPL-SPEC-001380
+
+    \param y
+    The other input value.
+    \return
+    A reference to \p *this after the update.
   */
   Powerset& operator=(const Powerset& y);
 
@@ -468,6 +571,9 @@ public:
     Swaps \p *this with \p y.
 
     @satisfies PPL-SPEC-001380
+
+    \param y
+    The object whose value is exchanged with the other operand.
   */
   void m_swap(Powerset& y);
 
@@ -475,6 +581,9 @@ public:
     Assigns to \p *this the least upper bound of \p *this and \p y.
 
     @satisfies PPL-SPEC-001384
+
+    \param y
+    The other input value.
   */
   void least_upper_bound_assign(const Powerset& y);
 
@@ -484,6 +593,9 @@ public:
     The result will be the least upper bound of \p *this and \p y.
 
     @satisfies PPL-SPEC-001384
+
+    \param y
+    The other input value.
   */
 
   void upper_bound_assign(const Powerset& y);
@@ -496,6 +608,11 @@ public:
     provides no separate ambient-dimension validation.
 
     @satisfies PPL-SPEC-001384
+
+    \param y
+    The other input value.
+    \return
+    Assigns the exact disjunctive union with y and returns true.
   */
 
   bool upper_bound_assign_if_exact(const Powerset& y);
@@ -504,6 +621,9 @@ public:
     Assigns to \p *this the meet of \p *this and \p y.
 
     @satisfies PPL-SPEC-001385
+
+    \param y
+    The other input value.
   */
   void meet_assign(const Powerset& y);
 
@@ -531,6 +651,10 @@ protected:
     introduce a bottom or comparable pair.
 
     @satisfies PPL-SPEC-001383
+
+    \return
+    \c true if the cached or freshly checked disjunct collection is
+    omega-reduced; \c false otherwise.
   */
 
   bool is_omega_reduced() const;
@@ -541,6 +665,9 @@ protected:
     position by their upper-bound.
 
   @satisfies PPL-SPEC-001386
+
+    \param max_disjuncts
+    The upper limit on the number of retained disjuncts.
   */
 
   void collapse(unsigned max_disjuncts);
@@ -554,7 +681,15 @@ protected:
     not the inserted position. To preserve a global reduced claim, d must
     also be incomparable with retained elements outside the compared range.
 
-
+    \param d
+    The non-bottom disjunct to add.
+    \param first
+    The iterator at the beginning of the input range.
+    \param last
+    The past-the-end iterator of the input range.
+    \return
+    The updated beginning of the compared range, which need not identify the
+    inserted disjunct.
   */
   iterator add_non_bottom_disjunct_preserve_reduction(const D& d,
                                                       iterator first,
@@ -566,6 +701,9 @@ protected:
 
     If \p *this is reduced before an invocation of this method,
     it will be reduced upon successful return from the method.
+
+    \param d
+    The non-bottom disjunct to add.
   */
   void add_non_bottom_disjunct_preserve_reduction(const D& d);
 
@@ -579,6 +717,11 @@ protected:
     aliases.
 
     @satisfies PPL-SPEC-001385
+
+    \param y
+    The other input value.
+    \param op_assign
+    The callable that updates the destination component.
   */
   template <typename Binary_Operator_Assign>
 

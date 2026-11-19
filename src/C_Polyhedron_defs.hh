@@ -243,6 +243,11 @@ public:
     The complexity argument is ignored.
 
     @satisfies PPL-SPEC-001318
+
+    \param y
+    The source value used to initialize this object.
+    \param complexity
+    The requested complexity bound for the conversion.
   */
   C_Polyhedron(const C_Polyhedron& y,
                Complexity_Class complexity = ANY_COMPLEXITY);
@@ -252,6 +257,11 @@ public:
     (\p *this and \p y can be dimension-incompatible.)
 
     @satisfies PPL-SPEC-001318
+
+    \param y
+    The closed polyhedron operand.
+    \return
+    A reference to \p *this after the update.
   */
   C_Polyhedron& operator=(const C_Polyhedron& y) &;
 
@@ -261,6 +271,12 @@ public:
     Returns the receiver. Preserves the source value and permits a change in
     ambient dimension.
     @satisfies PPL-SPEC-001322
+
+    \param y
+    The not-necessarily-closed polyhedron operand.
+    \return
+    The receiver. Preserves the source value and permits a change in ambient
+    dimension.
   */
   C_Polyhedron& operator=(const NNC_Polyhedron& y) &;
 
@@ -277,12 +293,25 @@ public:
     Thrown if \p *this and \p y are dimension-incompatible.
 
     @satisfies PPL-SPEC-001342
+
+    \param y
+    The closed polyhedron operand.
+    \return
+    If the poly-hull of \p *this and \p y is exact it is assigned to \p
+    *this and <CODE>true</CODE> is returned, otherwise <CODE>false</CODE> is
+    returned.
   */
   [[nodiscard("check whether the requested update succeeded")]]
   bool poly_hull_assign_if_exact(const C_Polyhedron& y);
 
   //! Same as poly_hull_assign_if_exact(y).
   //! @satisfies PPL-SPEC-001342
+  /*!
+    \param y
+    The closed polyhedron operand.
+    \return
+    \c true if the exact upper bound was assigned; \c false otherwise.
+  */
   [[nodiscard("check whether the requested update succeeded")]]
   bool upper_bound_assign_if_exact(const C_Polyhedron& y);
 
@@ -296,6 +325,9 @@ public:
     Thrown if \p *this and \p y are dimension-incompatible.
 
     @satisfies PPL-SPEC-001361
+
+    \param y
+    The polyhedron operand.
   */
   void positive_time_elapse_assign(const Polyhedron& y);
 
@@ -313,6 +345,9 @@ public:
     Thrown for incompatible ambient dimensions, before value updates.
 
     @satisfies PPL-SPEC-001667
+
+    \param y
+    The closed polyhedron operand.
   */
   void HH95_extrapolation_assign(const C_Polyhedron& y);
 
@@ -333,6 +368,9 @@ public:
     promised. Zero budget performs only the existing tightening.
 
     @satisfies PPL-SPEC-001666
+
+    \param max_pair_tests
+    The maximum number of pairwise disjunct tests to perform.
   */
   void refine_with_chvatal_cuts(dimension_type max_pair_tests);
 
@@ -349,6 +387,9 @@ public:
     Thrown for incompatible ambient dimensions, before value updates.
 
     @satisfies PPL-SPEC-001665
+
+    \param y
+    The closed polyhedron operand.
   */
   void HPW01_extrapolation_assign(const C_Polyhedron& y);
 private:

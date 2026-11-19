@@ -362,6 +362,16 @@ public class Parma_Polyhedra_Library {
     /*! Tests exact strict mixed-integer feasibility in the given dimension.
         Inputs are preserved; indices/constraints outside that space are errors.
         @satisfies PPL-SPEC-001669
+
+      \param dimension
+      The dimension of the enclosing vector space.
+      \param constraints
+      The constraints defining the feasible region.
+      \param integers
+      The dimensions whose coordinates must be integer.
+      \return
+      \c true if the constraints admit a point with integer coordinates in
+      the selected dimensions; \c false otherwise.
     */
     public static native boolean is_mixed_integer_satisfiable
         (long dimension, Constraint_System constraints, Variables_Set integers);
@@ -427,18 +437,38 @@ public class Parma_Polyhedra_Library {
     //@{
 
     //! Returns the major number of the PPL version.
+    /*!
+      \return
+      The major number of the PPL version.
+    */
     public static native int version_major();
 
     //! Returns the minor number of the PPL version.
+    /*!
+      \return
+      The minor number of the PPL version.
+    */
     public static native int version_minor();
 
     //! Returns the revision number of the PPL version.
+    /*!
+      \return
+      The revision number of the PPL version.
+    */
     public static native int version_revision();
 
     //! Returns the beta number of the PPL version.
+    /*!
+      \return
+      The beta number of the PPL version.
+    */
     public static native int version_beta();
 
     //! Returns a string containing the PPL version.
+    /*!
+      \return
+      A string containing the PPL version.
+    */
     public static native String version();
 
     //! Returns a string containing the PPL banner.
@@ -447,6 +477,9 @@ public class Parma_Polyhedra_Library {
       the lack of any warranty whatsoever, the C++ compiler used to build
       the library, where to report bugs and where to look for further
       information.
+
+      \return
+      A string containing the PPL banner.
     */
     public static native String banner();
 
@@ -476,6 +509,10 @@ public class Parma_Polyhedra_Library {
     public static native void restore_pre_PPL_rounding();
 
     //! Returns the precision parameter for irrational calculations.
+    /*!
+      \return
+      The precision parameter for irrational calculations.
+    */
     public static native int irrational_precision();
 
     //! Sets the precision parameter used for irrational calculations.
@@ -485,6 +522,9 @@ public class Parma_Polyhedra_Library {
       Then, in the irrational calculations returning an unbounded rational,
       (e.g., when computing a square root), the lesser between numerator
       and denominator will be limited to 2**\p p.
+
+      \param p
+      The precision parameter limiting irrational rational calculations.
     */
     public static native void set_irrational_precision(int p);
 

@@ -33,34 +33,65 @@ public class Linear_Expression_Times
     protected Linear_Expression lin_expr;
 
     //! Builds an object cloning the input arguments.
+    /*!
+      \param c
+      The source coefficient used to construct the object.
+      \param v
+      The value to inspect or modify.
+    */
     public Linear_Expression_Times(Coefficient c, Variable v) {
         coeff = new Coefficient(c);
         lin_expr = new Linear_Expression_Variable(v);
     }
 
     //! Builds an object cloning the input arguments.
+    /*!
+      \param c
+      The source coefficient used to construct the object.
+      \param l
+      The source integer or linear expression to copy.
+    */
     public Linear_Expression_Times(Coefficient c, Linear_Expression l) {
         coeff = new Coefficient(c);
         lin_expr = l.clone();
     }
 
     //! Builds an object cloning the input arguments.
+    /*!
+      \param l
+      The source integer or linear expression to copy.
+      \param c
+      The source coefficient used to construct the object.
+    */
     public Linear_Expression_Times(Linear_Expression l, Coefficient c) {
         coeff = new Coefficient(c);
         lin_expr = l.clone();
     }
 
     //! Returns the coefficient of \p this.
+    /*!
+      \return
+      The coefficient of \p this.
+    */
     public Coefficient coefficient() {
         return coeff;
     }
 
     //! Returns the linear expression subobject of \p this.
+    /*!
+      \return
+      The linear expression subobject of \p this.
+    */
     public Linear_Expression linear_expression() {
         return lin_expr;
     }
 
     //! Builds a copy of this.
+    /*!
+      \return
+      A newly allocated copy of this node and its owned subtree; ownership
+      passes to the caller.
+    */
     public Linear_Expression_Times clone() {
         return new Linear_Expression_Times(coeff, lin_expr);
     }

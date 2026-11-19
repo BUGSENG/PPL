@@ -66,6 +66,19 @@ constant_relation(const Coefficient& value, const Coefficient& modulus) {
 
   @satisfies PPL-SPEC-001158
   @satisfies PPL-SPEC-001068
+
+  \param min_numer
+  Receives the numerator of the lower extremum.
+  \param min_denom
+  Receives the denominator of the lower extremum.
+  \param max_numer
+  Receives the numerator of the upper extremum.
+  \param max_denom
+  Receives the denominator of the upper extremum.
+  \param modulus
+  The modulus defining the congruence or residue class.
+  \return
+  The relation flags established between the operands.
 */
 inline Poly_Con_Relation
 bounded_relation(const Coefficient& min_numer, const Coefficient& min_denom,
@@ -95,6 +108,19 @@ bounded_relation(const Coefficient& min_numer, const Coefficient& min_denom,
     the negated variable expression. Halving is requested only for an
     octagonal unary expression and must be exact in this fast path.
     The magnitude is positive and both stored bounds are finite.
+
+  \param expr
+  The linear expression operand.
+  \param magnitude
+  The nonnegative magnitude of the value.
+  \param neg_lower
+  The negation of the lower bound.
+  \param upper
+  The upper bound.
+  \param modulus
+  The modulus defining the congruence or residue class.
+  \return
+  The relation flags established between the operands.
 */
 template <bool Halve, typename N>
 Poly_Con_Relation
@@ -149,6 +175,13 @@ native_interval_relation(const Linear_Expression& expr,
 
   @satisfies PPL-SPEC-001066
   @satisfies PPL-SPEC-001156
+
+  \param size
+  The number of elements.
+  \param get_bound
+  The callable supplying the bound for a selected pair of indices.
+  \return
+  \c true if the object has feasible potential; \c false otherwise.
 */
 template <typename N, typename Get_Bound>
 bool
@@ -198,6 +231,18 @@ has_feasible_potential(dimension_type size, const Get_Bound& get_bound) {
 
   @satisfies PPL-SPEC-001068
   @satisfies PPL-SPEC-001158
+
+  \param size
+  The number of elements.
+  \param get_bound
+  The callable supplying the bound for a selected pair of indices.
+  \param from
+  The source value to convert or copy.
+  \param to
+  The destination value, updated by the operation.
+  \return
+  \c true if both cached finite bounds are attained by feasible potentials;
+  \c false otherwise.
 */
 template <bool octagonal, typename N, typename Get_Bound>
 bool
@@ -295,6 +340,15 @@ cached_bounds_attained(dimension_type size, const Get_Bound& get_bound,
 
   @satisfies PPL-SPEC-001158
   @satisfies PPL-SPEC-001068
+
+  \param shape
+  The shape whose constraints are queried.
+  \param expr
+  The linear expression operand.
+  \param modulus
+  The modulus defining the congruence or residue class.
+  \return
+  The relation flags established between the operands.
 */
 template <typename Shape>
 Poly_Con_Relation
@@ -397,6 +451,14 @@ relax_exact_feasible_potential(dimension_type size,
 
   @satisfies PPL-SPEC-001066
   @satisfies PPL-SPEC-001156
+
+  \param size
+  The number of elements.
+  \param get_bound
+  The callable supplying the bound for a selected pair of indices.
+  \return
+  The exact graph-feasibility classification and, when feasible, its
+  potential.
 */
 template <typename Get_Bound>
 Exact_Feasibility

@@ -78,6 +78,12 @@ public:
     //! Returns a copy of *this.
     //! This returns a pointer to dynamic-allocated memory. The caller has the
     //! duty to free the memory when it's not needed anymore.
+    /*!
+      \return
+      A copy of *this. This returns a pointer to dynamic-allocated memory.
+      The caller has the duty to free the memory when it's not needed
+      anymore.
+    */
     [[nodiscard("the caller owns the allocated iterator")]]
     virtual const_iterator_interface* clone() const = 0;
 
@@ -94,6 +100,10 @@ public:
     virtual void operator--() = 0;
 
     //! Returns the current element.
+    /*!
+      \return
+      The current element.
+    */
     virtual reference operator*() const = 0;
 
     //! Returns the variable of the coefficient pointed to by \c *this.
@@ -103,12 +113,19 @@ public:
     virtual Variable variable() const = 0;
 
     //! Returns the index of the coefficient pointed to by \c *this.
+    /*!
+      \return
+      The index of the coefficient pointed to by \c *this.
+    */
     virtual dimension_type index() const = 0;
 
     //! Compares \p *this with x .
     /*!
       \param x
       The %iterator that will be compared with *this.
+
+      \return
+      \c true if the operands compare equal; \c false otherwise.
     */
     virtual bool operator==(const const_iterator_interface& x) const = 0;
   };

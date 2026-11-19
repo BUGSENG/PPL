@@ -26,6 +26,10 @@ package parma_polyhedra_library;
 /*! \ingroup PPL_Java_interface */
 public class Invalid_Argument_Exception extends RuntimeException {
     //! Constructor.
+    /*!
+      \param s
+      The diagnostic message.
+    */
     public Invalid_Argument_Exception(String s) {
         super(s);
     }

@@ -472,6 +472,12 @@ require :math:`0\leq j<w(k)`. Mutable coefficient views shall permit
 updates through const view wrappers; const coefficient views shall
 provide read-only references. The operations shall not copy or allocate
 coefficients, and views shall retain [LINK: PPL-SPEC-000778].
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
 <<<
 INTERFACE: >>>
 Internal source header: ``OR_Matrix_defs.hh``. Names belong to
@@ -481,21 +487,25 @@ Nested aliases retain their source-declared dependent types.
 
 .. code-block:: cpp
 
-   row_reference_type operator[](dimension_type k);
-   const_row_reference_type operator[](dimension_type k) const;
+   row_reference_type operator[](dimension_type k) &;
+   const_row_reference_type operator[](dimension_type k) const &;
    // The following member applies to the nested Pseudo_Row<U> type.
-   U& operator[](dimension_type j) const;
+   U& operator[](dimension_type j) const &;
 <<<
 RATIONALE: >>>
 Row-value and flat storage access must select the same actual coefficient at every admitted physical coordinate.
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare actual references with independent flattened offsets, exercise all mutable cells and verify const-reference types and retained copied views.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
 ``src/OR_Matrix_templates.hh``; ``tests/ormatrixspec1.cc``;
 ``tests/ormatrixiteratorhistories1.cc``.
+``tests/rowstoragespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -530,6 +540,10 @@ separate cached row view without coefficient copying or allocation.
 Compatible mutable-to-const construction and assignment shall be
 supported. All storage-backed cursors shall retain the single-allocation
 lifetime and valid-position conditions of [LINK: PPL-SPEC-000771].
+
+Borrowing iterator constructors shall reject temporary backing owners.
+Copying temporary iterator values shall remain admitted when their backing
+storage remains alive.
 <<<
 INTERFACE: >>>
 Internal source header: ``OR_Matrix_defs.hh``. Names belong to
@@ -550,11 +564,15 @@ An endpoint carrying only an index and a cursor carrying live storage have diffe
 <<<
 VERIFICATION_CRITERIA: >>>
 Check explicit storage binding, zero/nonzero count-only queries, ordinary copies/assignments and mutable-to-const copies/assignments at every live and end position.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
 ``src/OR_Matrix_templates.hh``; ``tests/ormatrixspec1.cc``;
 ``tests/ormatrixiteratorhistories1.cc``.
+``tests/rowstoragespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -833,6 +851,12 @@ index zero; they shall not be navigated or dereferenced.
 Const overloads shall return read-only coefficient cursors. Shape changes
 shall require obtaining new endpoints before traversing the new shape;
 coefficient borrows shall retain their own lifetime rules.
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
 <<<
 INTERFACE: >>>
 Internal source header: ``OR_Matrix_defs.hh``. Names belong to
@@ -842,21 +866,25 @@ Nested aliases retain their source-declared dependent types.
 
 .. code-block:: cpp
 
-   row_iterator row_begin();
-   row_iterator row_end();
-   const_row_iterator row_begin() const;
-   const_row_iterator row_end() const;
+   row_iterator row_begin() &;
+   row_iterator row_end() &;
+   const_row_iterator row_begin() const &;
+   const_row_iterator row_end() const &;
 <<<
 RATIONALE: >>>
 Empty row ranges must avoid manufacturing references to nonexistent storage, while nonempty ends must support reverse member traversal.
 <<<
 VERIFICATION_CRITERIA: >>>
 Check mutable/const begin/end for all small dimensions, exact row count/widths, reverse traversal from nonempty ends and fresh ranges after clear and resizing.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
 ``src/OR_Matrix_templates.hh``; ``tests/ormatrixspec1.cc``;
 ``tests/ormatrixiteratorhistories1.cc``.
+``tests/rowstoragespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -888,6 +916,12 @@ valid element range. For every live coordinate, the flat coefficient
 reference shall be identical to matrix/row-view subscripting at that
 coordinate. Shape/owner changes shall retain the actual coefficient
 lifetime and invalidation rules.
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
 <<<
 INTERFACE: >>>
 Internal source header: ``OR_Matrix_defs.hh``. Names belong to
@@ -899,21 +933,25 @@ Nested aliases retain their source-declared dependent types.
 
    using element_iterator = DB_Row<T>::iterator;
    using const_element_iterator = DB_Row<T>::const_iterator;
-   element_iterator element_begin();
-   element_iterator element_end();
-   const_element_iterator element_begin() const;
-   const_element_iterator element_end() const;
+   element_iterator element_begin() &;
+   element_iterator element_end() &;
+   const_element_iterator element_begin() const &;
+   const_element_iterator element_end() const &;
 <<<
 RATIONALE: >>>
 Flat numeric algorithms and row-based algorithms must visit exactly the same physical entries in a shared deterministic order.
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare flattened values and actual addresses with independent ragged-prefix offsets, mutate through both access forms, and check empty/const ranges.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/OR_Matrix_defs.hh``; ``src/OR_Matrix_inlines.hh``;
 ``src/OR_Matrix_templates.hh``; ``tests/ormatrixspec1.cc``;
 ``tests/ormatrixiteratorhistories1.cc``.
+``tests/rowstoragespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

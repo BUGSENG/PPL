@@ -360,6 +360,12 @@ Equality shall mean equal square dimensions and pairwise equal values
 at every coordinate under the selected ``T`` comparison. Inequality
 shall negate it. Capacity, independent copies and row-owner addresses
 shall not affect that result. These queries shall not modify entries.
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
 <<<
 INTERFACE: >>>
 Internal source header: ``DB_Matrix_defs.hh``. Names belong to
@@ -370,8 +376,8 @@ source-declared types.
 .. code-block:: cpp
 
    dimension_type num_rows() const;
-   DB_Row<T>& operator[](dimension_type i);
-   const DB_Row<T>& operator[](dimension_type i) const;
+   DB_Row<T>& operator[](dimension_type i) &;
+   const DB_Row<T>& operator[](dimension_type i) const &;
    template <typename T> bool operator==(const DB_Matrix<T>& x, const DB_Matrix<T>& y);
    // Inequality uses C++20 rewriting of operator==.
 <<<
@@ -382,6 +388,9 @@ VERIFICATION_CRITERIA: >>>
 Check Boolean inequality expressions in both operand orders through C++20
 equality rewriting, retaining the stated equality and mismatch behavior.
 Check every indexed row/entry address, empty dimensions, unequal dimensions, equal copies and a changed cell at each coordinate against independent arrays.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/DB_Matrix_defs.hh``; ``src/DB_Matrix_inlines.hh``;
@@ -389,6 +398,7 @@ SOURCE: >>>
 ``src/distances_inlines.hh``; ``tests/dbmatrixspec1.cc``;
 ``tests/dbmatrixgrowth1.cc``; ``tests/dbmatrixconstrows1.cc``;
 ``tests/rawmatrixmetricshistories1.cc``.
+``tests/rowstoragespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -426,6 +436,12 @@ Array endpoints shall be queried from their owner; empty begin/end shall
 compare equal. Element access shall exclude end, and advancement shall
 stay within the live range. Clients shall reacquire row iterators after
 container-replacing or size-changing mutations.
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
 <<<
 INTERFACE: >>>
 Internal source header: ``DB_Matrix_defs.hh``. Names belong to
@@ -436,8 +452,8 @@ source-declared types.
 .. code-block:: cpp
 
    class const_iterator;
-   const_iterator begin() const;
-   const_iterator end() const;
+   const_iterator begin() const &;
+   const_iterator end() const &;
    // Members of DB_Matrix<T>::const_iterator:
    const_iterator();
    explicit const_iterator(const typename std::vector<DB_Row<T>>::const_iterator& b);
@@ -457,6 +473,9 @@ VERIFICATION_CRITERIA: >>>
 Check Boolean inequality expressions in both operand orders through C++20
 equality rewriting, retaining the stated equality and mismatch behavior.
 Check forward iterator traits, every row address, copied multipass positions, prefix/postfix return identities, default binding/assignment, empty ranges and an explicit adapter over an independent row vector.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/DB_Matrix_defs.hh``; ``src/DB_Matrix_inlines.hh``;
@@ -464,6 +483,7 @@ SOURCE: >>>
 ``src/distances_inlines.hh``; ``tests/dbmatrixspec1.cc``;
 ``tests/dbmatrixgrowth1.cc``; ``tests/dbmatrixconstrows1.cc``;
 ``tests/rawmatrixmetricshistories1.cc``.
+``tests/rowstoragespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

@@ -110,7 +110,11 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 //! Returns a value that does not designate a valid dimension.
-/*! @satisfies PPL-SPEC-000011 Returns the reserved maximum index value. */
+/*! @satisfies PPL-SPEC-000011 Returns the reserved maximum index value.
+
+  \return
+  A value that does not designate a valid dimension.
+*/
 dimension_type
 not_a_dimension();
 
@@ -360,7 +364,7 @@ struct Recycle_Input {
 #define PPL_OUTPUT_DECLARATIONS                                         \
   /*! \brief Writes to \c std::cerr an ASCII representation of \p *this. */ \
   void ascii_dump() const;                                              \
-  /*! \brief Writes to \p s an ASCII representation of \p *this. */     \
+  /*! \brief Writes to \p s an ASCII representation of \p *this. \param s The destination stream. */     \
   void ascii_dump(std::ostream& s) const;                               \
   /*! \brief Prints \p *this to \c std::cerr using \c operator<<. */    \
   void print() const;

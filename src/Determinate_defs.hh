@@ -36,6 +36,11 @@ namespace Parma_Polyhedra_Library {
 
   \relates Determinate
   @satisfies PPL-SPEC-001388
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
 */
 template <typename PSET>
 
@@ -48,7 +53,15 @@ void swap(Determinate<PSET>& x, Determinate<PSET>& y);
   \relates Determinate
 
   @satisfies PPL-SPEC-001389
-  */
+
+  \param x
+  The disjunct operand.
+  \param y
+  The disjunct operand.
+  \return
+  <CODE>true</CODE> if and only if \p x and \p y are the same COW-wrapped
+  pointset.
+*/
 template <typename PSET>
 
 bool operator==(const Determinate<PSET>& x, const Determinate<PSET>& y);
@@ -60,7 +73,15 @@ bool operator==(const Determinate<PSET>& x, const Determinate<PSET>& y);
   \relates Determinate
 
   @satisfies PPL-SPEC-001389
-  */
+
+  \param x
+  The disjunct operand.
+  \param y
+  The disjunct operand.
+  \return
+  <CODE>true</CODE> if and only if \p x and \p y are different COW-wrapped
+  pointsets.
+*/
 template <typename PSET>
 
 bool operator!=(const Determinate<PSET>& x, const Determinate<PSET>& y);
@@ -73,6 +94,9 @@ namespace IO_Operators {
   \relates Parma_Polyhedra_Library::Determinate
 
   @satisfies PPL-SPEC-001391
+
+  \return
+  The output stream, after insertion.
 */
 template <typename PSET>
 std::ostream&
@@ -106,6 +130,9 @@ public:
     Constructs a COW-wrapped object corresponding to the pointset \p pset.
 
   @satisfies PPL-SPEC-001388
+
+    \param pset
+    The source pointset used to construct the object.
   */
   Determinate(const PSET& pset);
 
@@ -114,6 +141,9 @@ public:
     defined by \p cs.
 
   @satisfies PPL-SPEC-001388
+
+    \param cs
+    The source constraint system used to construct the object.
   */
   Determinate(const Constraint_System& cs);
 
@@ -122,6 +152,9 @@ public:
     defined by \p cgs.
 
   @satisfies PPL-SPEC-001388
+
+    \param cgs
+    The source congruence system used to construct the object.
   */
   Determinate(const Congruence_System& cgs);
 
@@ -129,6 +162,9 @@ public:
     Copy constructor.
 
     @satisfies PPL-SPEC-001388
+
+    \param y
+    The source value used to initialize this object.
   */
   Determinate(const Determinate& y);
 
@@ -152,6 +188,9 @@ public:
     association with this owner.
 
     @satisfies PPL-SPEC-001388
+
+    \return
+    A borrowed reference to the pointset represented by this disjunct.
   */
   const PSET& pointset() const &;
 
@@ -163,6 +202,10 @@ public:
     element \p PSET.
 
   @satisfies PPL-SPEC-001389
+
+    \return
+    <CODE>true</CODE> if and only if \p *this embeds the universe element \p
+    PSET.
   */
   bool is_top() const;
 
@@ -171,6 +214,10 @@ public:
     element of \p PSET.
 
   @satisfies PPL-SPEC-001389
+
+    \return
+    <CODE>true</CODE> if and only if \p *this embeds the empty element of \p
+    PSET.
   */
   bool is_bottom() const;
 
@@ -178,6 +225,11 @@ public:
     Returns <CODE>true</CODE> if and only if \p *this entails \p y.
 
     @satisfies PPL-SPEC-001389
+
+    \param y
+    The disjunct operand.
+    \return
+    <CODE>true</CODE> if and only if \p *this entails \p y.
   */
   bool definitely_entails(const Determinate& y) const;
 
@@ -186,6 +238,12 @@ public:
     are definitely equivalent.
 
   @satisfies PPL-SPEC-001389
+
+    \param y
+    The disjunct operand.
+    \return
+    <CODE>true</CODE> if and only if \p *this and \p y are definitely
+    equivalent.
   */
   bool is_definitely_equivalent_to(const Determinate& y) const;
 
@@ -194,6 +252,10 @@ public:
     occupied by \p *this.
 
   @satisfies PPL-SPEC-001391
+
+    \return
+    A lower bound to the total size in bytes of the memory occupied by \p
+    *this.
   */
   memory_size_type total_memory_in_bytes() const;
 
@@ -202,6 +264,9 @@ public:
     managed by \p *this.
 
   @satisfies PPL-SPEC-001391
+
+    \return
+    A lower bound to the size in bytes of the memory managed by \p *this.
   */
   memory_size_type external_memory_in_bytes() const;
 
@@ -211,6 +276,9 @@ public:
     This does not validate reference counts or establish unique ownership.
 
     @satisfies PPL-SPEC-001391
+
+    \return
+    The embedded pointset's invariant-query result.
   */
   bool OK() const;
 
@@ -224,6 +292,9 @@ public:
     Assigns to \p *this the upper bound of \p *this and \p y.
 
     @satisfies PPL-SPEC-001390
+
+    \param y
+    The disjunct operand.
   */
   void upper_bound_assign(const Determinate& y);
 
@@ -231,6 +302,9 @@ public:
     Assigns to \p *this the meet of \p *this and \p y.
 
     @satisfies PPL-SPEC-001390
+
+    \param y
+    The disjunct operand.
   */
   void meet_assign(const Determinate& y);
 
@@ -239,6 +313,9 @@ public:
     of \p *this and \p y, taken in this order.
 
   @satisfies PPL-SPEC-001390
+
+    \param y
+    The disjunct operand.
   */
   void concatenate_assign(const Determinate& y);
 
@@ -250,6 +327,9 @@ public:
     through such an escaped reference would bypass copy-on-write protection.
 
     @satisfies PPL-SPEC-001388
+
+    \return
+    A borrowed reference to the pointset represented by this disjunct.
   */
   PSET& pointset() &;
 
@@ -279,6 +359,11 @@ public:
     removed.
 
     @satisfies PPL-SPEC-001388
+
+    \param y
+    The disjunct operand.
+    \return
+    A reference to \p *this after the update.
   */
   Determinate& operator=(const Determinate& y);
 
@@ -286,6 +371,9 @@ public:
     Swaps \p *this with \p y.
 
     @satisfies PPL-SPEC-001388
+
+    \param y
+    The object whose value is exchanged with the other operand.
   */
   void m_swap(Determinate& y);
 

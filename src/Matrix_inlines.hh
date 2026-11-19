@@ -150,38 +150,38 @@ Matrix<Row>::clear() {
 
 template <typename Row>
 inline typename Matrix<Row>::iterator
-Matrix<Row>::begin() {
+Matrix<Row>::begin() & {
   return rows.begin();
 }
 
 template <typename Row>
 inline typename Matrix<Row>::iterator
-Matrix<Row>::end() {
+Matrix<Row>::end() & {
   return rows.end();
 }
 
 template <typename Row>
 inline typename Matrix<Row>::const_iterator
-Matrix<Row>::begin() const {
+Matrix<Row>::begin() const & {
   return rows.begin();
 }
 
 template <typename Row>
 inline typename Matrix<Row>::const_iterator
-Matrix<Row>::end() const {
+Matrix<Row>::end() const & {
   return rows.end();
 }
 
 template <typename Row>
 inline Row&
-Matrix<Row>::operator[](dimension_type i) {
+Matrix<Row>::operator[](dimension_type i) & {
   PPL_ASSERT(i < rows.size());
   return rows[i];
 }
 
 template <typename Row>
 inline const Row&
-Matrix<Row>::operator[](dimension_type i) const {
+Matrix<Row>::operator[](dimension_type i) const & {
   PPL_ASSERT(i < rows.size());
   return rows[i];
 }

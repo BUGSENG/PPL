@@ -46,11 +46,19 @@ void Coefficient_constants_initialize();
 void Coefficient_constants_finalize();
 
 //! Returns the coefficient zero through the configured return trait.
-/*! @satisfies PPL-SPEC-000046 Provides the coefficient zero and its configured lifetime. */
+/*! @satisfies PPL-SPEC-000046 Provides the coefficient zero and its configured lifetime.
+
+  \return
+  The coefficient zero through the configured return trait.
+*/
 Coefficient_traits::const_reference Coefficient_zero();
 
 //! Returns the coefficient one through the configured return trait.
-/*! @satisfies PPL-SPEC-000046 Provides the coefficient one and its configured lifetime. */
+/*! @satisfies PPL-SPEC-000046 Provides the coefficient one and its configured lifetime.
+
+  \return
+  The coefficient one through the configured return trait.
+*/
 Coefficient_traits::const_reference Coefficient_one();
 
 } // namespace Parma_Polyhedra_Library

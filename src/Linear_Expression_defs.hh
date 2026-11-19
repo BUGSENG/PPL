@@ -62,6 +62,13 @@ namespace Implementation { class Exact_Arithmetic; }
 //! Returns the linear expression \p e1 + \p e2.
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000077
+
+  \param e1
+  The linear expression operand.
+  \param e2
+  The linear expression operand.
+  \return
+  The linear expression \p e1 + \p e2.
 */
 Linear_Expression
 operator+(const Linear_Expression& e1, const Linear_Expression& e2);
@@ -69,6 +76,13 @@ operator+(const Linear_Expression& e1, const Linear_Expression& e2);
 //! Returns the linear expression \p v + \p w.
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000077
+
+  \param v
+  The value to inspect or modify.
+  \param w
+  The other variable in the expression or comparison.
+  \return
+  The linear expression \p v + \p w.
 */
 Linear_Expression
 operator+(Variable v, Variable w);
@@ -76,6 +90,13 @@ operator+(Variable v, Variable w);
 //! Returns the linear expression \p v + \p e.
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000077
+
+  \param v
+  The value to inspect or modify.
+  \param e
+  The linear expression operand.
+  \return
+  The linear expression \p v + \p e.
 */
 Linear_Expression
 operator+(Variable v, const Linear_Expression& e);
@@ -83,6 +104,13 @@ operator+(Variable v, const Linear_Expression& e);
 //! Returns the linear expression \p e + \p v.
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000077
+
+  \param e
+  The linear expression operand.
+  \param v
+  The value to inspect or modify.
+  \return
+  The linear expression \p e + \p v.
 */
 Linear_Expression
 operator+(const Linear_Expression& e, Variable v);
@@ -90,6 +118,13 @@ operator+(const Linear_Expression& e, Variable v);
 //! Returns the linear expression \p n + \p e.
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000077
+
+  \param n
+  The scalar coefficient used by the operation.
+  \param e
+  The linear expression operand.
+  \return
+  The linear expression \p n + \p e.
 */
 Linear_Expression
 operator+(Coefficient_traits::const_reference n, const Linear_Expression& e);
@@ -97,6 +132,13 @@ operator+(Coefficient_traits::const_reference n, const Linear_Expression& e);
 //! Returns the linear expression \p e + \p n.
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000077
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The linear expression \p e + \p n.
 */
 Linear_Expression
 operator+(const Linear_Expression& e, Coefficient_traits::const_reference n);
@@ -104,6 +146,11 @@ operator+(const Linear_Expression& e, Coefficient_traits::const_reference n);
 //! Returns the linear expression \p e.
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000077
+
+  \param e
+  The linear expression operand.
+  \return
+  The linear expression \p e.
 */
 Linear_Expression
 operator+(const Linear_Expression& e);
@@ -111,6 +158,11 @@ operator+(const Linear_Expression& e);
 //! Returns the linear expression - \p e.
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000077
+
+  \param e
+  The linear expression operand.
+  \return
+  The linear expression - \p e.
 */
 Linear_Expression
 operator-(const Linear_Expression& e);
@@ -118,6 +170,13 @@ operator-(const Linear_Expression& e);
 //! Returns the linear expression \p e1 - \p e2.
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000077
+
+  \param e1
+  The linear expression operand.
+  \param e2
+  The linear expression operand.
+  \return
+  The linear expression \p e1 - \p e2.
 */
 Linear_Expression
 operator-(const Linear_Expression& e1, const Linear_Expression& e2);
@@ -125,6 +184,13 @@ operator-(const Linear_Expression& e1, const Linear_Expression& e2);
 //! Returns the linear expression \p v - \p w.
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000077
+
+  \param v
+  The value to inspect or modify.
+  \param w
+  The other variable in the expression or comparison.
+  \return
+  The linear expression \p v - \p w.
 */
 Linear_Expression
 operator-(Variable v, Variable w);
@@ -132,6 +198,13 @@ operator-(Variable v, Variable w);
 //! Returns the linear expression \p v - \p e.
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000077
+
+  \param v
+  The value to inspect or modify.
+  \param e
+  The linear expression operand.
+  \return
+  The linear expression \p v - \p e.
 */
 Linear_Expression
 operator-(Variable v, const Linear_Expression& e);
@@ -139,6 +212,13 @@ operator-(Variable v, const Linear_Expression& e);
 //! Returns the linear expression \p e - \p v.
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000077
+
+  \param e
+  The linear expression operand.
+  \param v
+  The value to inspect or modify.
+  \return
+  The linear expression \p e - \p v.
 */
 Linear_Expression
 operator-(const Linear_Expression& e, Variable v);
@@ -146,6 +226,13 @@ operator-(const Linear_Expression& e, Variable v);
 //! Returns the linear expression \p n - \p e.
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000077
+
+  \param n
+  The scalar coefficient used by the operation.
+  \param e
+  The linear expression operand.
+  \return
+  The linear expression \p n - \p e.
 */
 Linear_Expression
 operator-(Coefficient_traits::const_reference n, const Linear_Expression& e);
@@ -153,6 +240,13 @@ operator-(Coefficient_traits::const_reference n, const Linear_Expression& e);
 //! Returns the linear expression \p e - \p n.
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000077
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The linear expression \p e - \p n.
 */
 Linear_Expression
 operator-(const Linear_Expression& e, Coefficient_traits::const_reference n);
@@ -160,6 +254,13 @@ operator-(const Linear_Expression& e, Coefficient_traits::const_reference n);
 //! Returns the linear expression \p n * \p e.
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000078
+
+  \param n
+  The scalar coefficient used by the operation.
+  \param e
+  The linear expression operand.
+  \return
+  The linear expression \p n * \p e.
 */
 Linear_Expression
 operator*(Coefficient_traits::const_reference n, const Linear_Expression& e);
@@ -167,6 +268,13 @@ operator*(Coefficient_traits::const_reference n, const Linear_Expression& e);
 //! Returns the linear expression \p e * \p n.
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000078
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The linear expression \p e * \p n.
 */
 Linear_Expression
 operator*(const Linear_Expression& e, Coefficient_traits::const_reference n);
@@ -174,6 +282,13 @@ operator*(const Linear_Expression& e, Coefficient_traits::const_reference n);
 //! Returns the linear expression \p e1 + \p e2 and assigns it to \p e1.
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000077
+
+  \param e1
+  The linear expression operand.
+  \param e2
+  The linear expression operand.
+  \return
+  The linear expression \p e1 + \p e2 and assigns it to \p e1.
 */
 Linear_Expression&
 operator+=(Linear_Expression& e1, const Linear_Expression& e2);
@@ -185,6 +300,13 @@ operator+=(Linear_Expression& e1, const Linear_Expression& e2);
   <CODE>Linear_Expression::max_space_dimension()</CODE>.
 
   @satisfies PPL-SPEC-000077
+
+  \param e
+  The linear expression operand.
+  \param v
+  The value to inspect or modify.
+  \return
+  The linear expression \p e + \p v and assigns it to \p e.
 */
 Linear_Expression&
 operator+=(Linear_Expression& e, Variable v);
@@ -192,6 +314,13 @@ operator+=(Linear_Expression& e, Variable v);
 //! Returns the linear expression \p e + \p n and assigns it to \p e.
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000077
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The linear expression \p e + \p n and assigns it to \p e.
 */
 Linear_Expression&
 operator+=(Linear_Expression& e, Coefficient_traits::const_reference n);
@@ -199,6 +328,13 @@ operator+=(Linear_Expression& e, Coefficient_traits::const_reference n);
 //! Returns the linear expression \p e1 - \p e2 and assigns it to \p e1.
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000077
+
+  \param e1
+  The linear expression operand.
+  \param e2
+  The linear expression operand.
+  \return
+  The linear expression \p e1 - \p e2 and assigns it to \p e1.
 */
 Linear_Expression&
 operator-=(Linear_Expression& e1, const Linear_Expression& e2);
@@ -210,6 +346,13 @@ operator-=(Linear_Expression& e1, const Linear_Expression& e2);
   <CODE>Linear_Expression::max_space_dimension()</CODE>.
 
   @satisfies PPL-SPEC-000077
+
+  \param e
+  The linear expression operand.
+  \param v
+  The value to inspect or modify.
+  \return
+  The linear expression \p e - \p v and assigns it to \p e.
 */
 Linear_Expression&
 operator-=(Linear_Expression& e, Variable v);
@@ -217,6 +360,13 @@ operator-=(Linear_Expression& e, Variable v);
 //! Returns the linear expression \p e - \p n and assigns it to \p e.
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000077
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The linear expression \p e - \p n and assigns it to \p e.
 */
 Linear_Expression&
 operator-=(Linear_Expression& e, Coefficient_traits::const_reference n);
@@ -228,6 +378,13 @@ operator-=(Linear_Expression& e, Coefficient_traits::const_reference n);
 */
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000078
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The linear expression n * e and assigns it to e.
 */
 Linear_Expression&
 operator*=(Linear_Expression& e, Coefficient_traits::const_reference n);
@@ -239,6 +396,13 @@ operator*=(Linear_Expression& e, Coefficient_traits::const_reference n);
 */
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000078
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The linear expression e / n and assigns it to e.
 */
 Linear_Expression&
 operator/=(Linear_Expression& e, Coefficient_traits::const_reference n);
@@ -246,6 +410,9 @@ operator/=(Linear_Expression& e, Coefficient_traits::const_reference n);
 //! Assigns to \p e its own negation.
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000077
+
+  \param e
+  The linear expression operand.
 */
 void
 neg_assign(Linear_Expression& e);
@@ -257,6 +424,15 @@ neg_assign(Linear_Expression& e);
 */
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000079
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \param v
+  The value to inspect or modify.
+  \return
+  The linear expression e + n * v and assigns it to e.
 */
 Linear_Expression&
 add_mul_assign(Linear_Expression& e,
@@ -268,7 +444,15 @@ add_mul_assign(Linear_Expression& e,
   \p e2 must be distinct from \p e1; \p factor must not refer to a
   coefficient stored in \p e1.
 */
-/*! \relates Linear_Expression */
+/*! \relates Linear_Expression
+
+  \param e1
+  The linear expression operand.
+  \param factor
+  The factor by which the selected quantity is scaled.
+  \param e2
+  The linear expression operand.
+*/
 void add_mul_assign(Linear_Expression& e1,
                     Coefficient_traits::const_reference factor,
                     const Linear_Expression& e2);
@@ -279,7 +463,15 @@ void add_mul_assign(Linear_Expression& e1,
   \p e2 must be distinct from \p e1; \p factor must not refer to a
   coefficient stored in \p e1.
 */
-/*! \relates Linear_Expression */
+/*! \relates Linear_Expression
+
+  \param e1
+  The linear expression operand.
+  \param factor
+  The factor by which the selected quantity is scaled.
+  \param e2
+  The linear expression operand.
+*/
 void sub_mul_assign(Linear_Expression& e1,
                     Coefficient_traits::const_reference factor,
                     const Linear_Expression& e2);
@@ -291,6 +483,15 @@ void sub_mul_assign(Linear_Expression& e1,
 */
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000079
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \param v
+  The value to inspect or modify.
+  \return
+  The linear expression e - n * v and assigns it to e.
 */
 Linear_Expression&
 sub_mul_assign(Linear_Expression& e,
@@ -316,6 +517,13 @@ namespace IO_Operators {
 //! Output operator.
 /*! \relates Parma_Polyhedra_Library::Linear_Expression
   @satisfies PPL-SPEC-000084
+
+  \param s
+  The stream to which the representation is written.
+  \param e
+  The linear expression operand.
+  \return
+  The output stream, after insertion.
 */
 std::ostream& operator<<(std::ostream& s, const Linear_Expression& e);
 
@@ -396,7 +604,11 @@ public:
 
   //! Default constructor: returns a copy of Linear_Expression::zero().
   /*!
-    @satisfies PPL-SPEC-000072 */
+    @satisfies PPL-SPEC-000072
+
+    \param r
+    The sparse or dense storage representation to use.
+  */
   explicit Linear_Expression(Representation r = default_representation);
 
   /*! \brief Ordinary copy constructor.
@@ -405,6 +617,9 @@ public:
     (not necessarily the default_representation).
 
     @satisfies PPL-SPEC-000072
+
+    \param e
+    The source linear expression used to construct the object.
   */
   Linear_Expression(const Linear_Expression& e);
 
@@ -414,7 +629,13 @@ public:
 
   //! Copy constructor that takes also a Representation.
   /*!
-    @satisfies PPL-SPEC-000072 */
+    @satisfies PPL-SPEC-000072
+
+    \param e
+    The source linear expression used to construct the object.
+    \param r
+    The sparse or dense storage representation to use.
+  */
   Linear_Expression(const Linear_Expression& e, Representation r);
 
   // Queried by expression adapters.
@@ -427,6 +648,9 @@ public:
     (not necessarily the default_representation).
 
     @satisfies PPL-SPEC-000072
+
+    \param e
+    The source expression adapter used to construct the object.
   */
   template <Expression_Adapter_Source LE_Adapter>
   explicit Linear_Expression(
@@ -438,6 +662,11 @@ public:
     Representation.
 
     @satisfies PPL-SPEC-000072
+
+    \param e
+    The source expression adapter used to construct the object.
+    \param r
+    The sparse or dense storage representation to use.
   */
   template <Expression_Adapter_Source LE_Adapter>
   Linear_Expression(
@@ -453,6 +682,11 @@ public:
     (not necessarily default_representation).
 
     @satisfies PPL-SPEC-000072
+
+    \param e
+    The source expression adapter used to construct the object.
+    \param space_dim
+    The dimension of the enclosing vector space.
   */
   template <Expression_Adapter_Source LE_Adapter>
   explicit Linear_Expression(
@@ -465,6 +699,13 @@ public:
     space dimension and a Representation.
 
     @satisfies PPL-SPEC-000072
+
+    \param e
+    The source expression adapter used to construct the object.
+    \param space_dim
+    The dimension of the enclosing vector space.
+    \param r
+    The sparse or dense storage representation to use.
   */
   template <Expression_Adapter_Source LE_Adapter>
   Linear_Expression(
@@ -476,6 +717,11 @@ public:
     Assignment operator.
 
     @satisfies PPL-SPEC-000073
+
+    \param e
+    The linear expression operand.
+    \return
+    A reference to \p *this after the update.
   */
   Linear_Expression& operator=(const Linear_Expression& e) &;
 
@@ -489,6 +735,11 @@ public:
     to the inhomogeneous term \p n.
 
     @satisfies PPL-SPEC-000072
+
+    \param n
+    The scalar coefficient used by the operation.
+    \param r
+    The sparse or dense storage representation to use.
   */
   explicit Linear_Expression(Coefficient_traits::const_reference n,
                              Representation r = default_representation);
@@ -500,17 +751,30 @@ public:
     <CODE>Linear_Expression::max_space_dimension()</CODE>.
 
     @satisfies PPL-SPEC-000072
+
+    \param v
+    The value to inspect or modify.
+    \param r
+    The sparse or dense storage representation to use.
   */
   Linear_Expression(Variable v, Representation r = default_representation);
 
   //! Returns the current representation of *this.
   /*!
-    @satisfies PPL-SPEC-000074 */
+    @satisfies PPL-SPEC-000074
+
+    \return
+    The current representation of *this.
+  */
   Representation representation() const;
 
   //! Converts *this to the specified representation.
   /*!
-    @satisfies PPL-SPEC-000074 */
+    @satisfies PPL-SPEC-000074
+
+    \param r
+    The sparse or dense storage representation to use.
+  */
   void set_representation(Representation r);
 
   /*! \brief Invokes visitor once with a concrete borrowed coefficient view.
@@ -520,6 +784,11 @@ public:
     iterator copies allocate no memory. The expression must outlive any
     returned borrow and must not be mutated while it is used.
     @satisfies PPL-SPEC-000081
+
+    \param visitor
+    The callable invoked for each selected coefficient.
+    \return
+    The result returned by the visitor for the borrowed coefficient view.
   */
   template <typename Visitor>
   decltype(auto) visit_nonzero_coefficients(Visitor&& visitor) const &;
@@ -585,6 +854,9 @@ public:
       This method takes \f$O(1)\f$ time.
 
       @satisfies PPL-SPEC-000081
+
+      \return
+      A reference to \p *this after the update.
     */
     const_iterator& operator=(const const_iterator& i) &;
 
@@ -595,6 +867,9 @@ public:
       \f$O(1)\f$ time for sparse expressions.
 
       @satisfies PPL-SPEC-000081
+
+      \return
+      A reference to the updated iterator.
     */
     const_iterator& operator++() &;
 
@@ -605,12 +880,19 @@ public:
       \f$O(1)\f$ time for sparse expressions.
 
       @satisfies PPL-SPEC-000081
+
+      \return
+      A reference to the updated iterator.
     */
     const_iterator& operator--() &;
 
     //! Returns the current element.
     /*!
-      @satisfies PPL-SPEC-000081 */
+      @satisfies PPL-SPEC-000081
+
+      \return
+      The current element.
+    */
     reference operator*() const;
 
     //! Returns the variable of the coefficient pointed to by \c *this.
@@ -623,7 +905,11 @@ public:
 
     //! Returns the index of the coefficient pointed to by \c *this.
     /*!
-      @satisfies PPL-SPEC-000081 */
+      @satisfies PPL-SPEC-000081
+
+      \return
+      The index of the coefficient pointed to by \c *this.
+    */
     dimension_type index() const;
 
     /*! \brief
@@ -633,6 +919,9 @@ public:
       The %iterator that will be compared with *this.
 
       @satisfies PPL-SPEC-000081
+
+      \return
+      \c true if the operands compare equal; \c false otherwise.
     */
     bool operator==(const const_iterator& i) const;
 
@@ -642,6 +931,9 @@ public:
       The %iterator that will be compared with *this.
 
       @satisfies PPL-SPEC-000081
+
+      \return
+      \c true if the operands compare unequal; \c false otherwise.
     */
     bool operator!=(const const_iterator& i) const;
 
@@ -661,6 +953,10 @@ public:
   /*! \brief
     Returns an iterator that points to the first nonzero coefficient in the
     expression.
+
+    \return
+    An iterator that points to the first nonzero coefficient in the
+    expression.
   */
   /*!
     @satisfies PPL-SPEC-000081 */
@@ -671,7 +967,11 @@ public:
 
   //! Returns the past-the-end iterator for the nonzero homogeneous coefficients.
   /*!
-    @satisfies PPL-SPEC-000081 */
+    @satisfies PPL-SPEC-000081
+
+    \return
+    The past-the-end iterator for the nonzero homogeneous coefficients.
+  */
   const_iterator end() const &;
 
   //! Prevent borrowing from a temporary owner.
@@ -680,6 +980,12 @@ public:
   /*! \brief
     Returns an iterator that points to the first nonzero coefficient of a
     variable bigger than or equal to v.
+
+    \param v
+    The value to inspect or modify.
+    \return
+    An iterator that points to the first nonzero coefficient of a variable
+    bigger than or equal to v.
   */
   /*!
     @satisfies PPL-SPEC-000081 */
@@ -690,17 +996,29 @@ public:
 
   //! Returns the maximum space dimension a Linear_Expression can handle.
   /*!
-    @satisfies PPL-SPEC-000075 */
+    @satisfies PPL-SPEC-000075
+
+    \return
+    The maximum space dimension a Linear_Expression can handle.
+  */
   static dimension_type max_space_dimension();
 
   //! Returns the dimension of the vector space enclosing \p *this.
   /*!
-    @satisfies PPL-SPEC-000075 */
+    @satisfies PPL-SPEC-000075
+
+    \return
+    The dimension of the vector space enclosing \p *this.
+  */
   dimension_type space_dimension() const;
 
   //! Sets the dimension of the vector space enclosing \p *this to \p n .
   /*!
-    @satisfies PPL-SPEC-000075 */
+    @satisfies PPL-SPEC-000075
+
+    \param n
+    The requested number of space dimensions.
+  */
   void set_space_dimension(dimension_type n);
 
   /*! \brief
@@ -710,6 +1028,11 @@ public:
     modified or destroyed.
 
     @satisfies PPL-SPEC-000076
+
+    \param v
+    The value to inspect or modify.
+    \return
+    The coefficient of \p v in \p *this.
   */
   Coefficient_traits::const_reference coefficient(Variable v) const &;
 
@@ -720,6 +1043,11 @@ public:
     Sets the coefficient of \p v in \p *this to \p n.
 
     @satisfies PPL-SPEC-000076
+
+    \param v
+    The value to inspect or modify.
+    \param n
+    The scalar coefficient used by the operation.
   */
   void set_coefficient(Variable v,
                        Coefficient_traits::const_reference n);
@@ -731,7 +1059,11 @@ public:
     modified or destroyed.
   */
   /*!
-    @satisfies PPL-SPEC-000076 */
+    @satisfies PPL-SPEC-000076
+
+    \return
+    The inhomogeneous term of *this.
+  */
   Coefficient_traits::const_reference inhomogeneous_term() const &;
 
   //! Prevent borrowing from a temporary owner.
@@ -739,7 +1071,11 @@ public:
 
   //! Sets the inhomogeneous term of \p *this to \p n.
   /*!
-    @satisfies PPL-SPEC-000076 */
+    @satisfies PPL-SPEC-000076
+
+    \param n
+    The scalar coefficient used by the operation.
+  */
   void set_inhomogeneous_term(Coefficient_traits::const_reference n);
 
   /*! \brief
@@ -773,6 +1109,13 @@ public:
     dimension.
 
     @satisfies PPL-SPEC-000079
+
+    \param y
+    The linear expression operand.
+    \param c1
+    The coefficient multiplying the first operand.
+    \param c2
+    The coefficient multiplying the second operand.
   */
   void linear_combine(const Linear_Expression& y,
                       Coefficient_traits::const_reference c1,
@@ -787,6 +1130,13 @@ public:
     dimension.
 
     @satisfies PPL-SPEC-000079
+
+    \param y
+    The linear expression operand.
+    \param c1
+    The coefficient multiplying the first operand.
+    \param c2
+    The coefficient multiplying the second operand.
   */
   void linear_combine_lax(const Linear_Expression& y,
                           Coefficient_traits::const_reference c1,
@@ -796,6 +1146,11 @@ public:
     Swaps the coefficients of the variables \p v1 and \p v2 .
 
     @satisfies PPL-SPEC-000082
+
+    \param v1
+    The first selected variable.
+    \param v2
+    The second selected variable.
   */
   void swap_space_dimensions(Variable v1, Variable v2);
 
@@ -807,6 +1162,9 @@ public:
     of \p this.
 
     @satisfies PPL-SPEC-000082
+
+    \param vars
+    The set of space dimensions selected for the operation.
   */
   void remove_space_dimensions(const Variables_Set& vars);
 
@@ -817,6 +1175,11 @@ public:
     This increases the space dimension by \p n.
 
     @satisfies PPL-SPEC-000082
+
+    \param v
+    The value to inspect or modify.
+    \param n
+    The requested number of space dimensions.
   */
   void shift_space_dimensions(Variable v, dimension_type n);
 
@@ -838,7 +1201,11 @@ public:
 
   //! Returns <CODE>true</CODE> if and only if \p *this is \f$0\f$.
   /*!
-    @satisfies PPL-SPEC-000076 */
+    @satisfies PPL-SPEC-000076
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is \f$0\f$.
+  */
   bool is_zero() const;
 
   /*! \brief
@@ -846,6 +1213,10 @@ public:
     terms of \p *this are \f$0\f$.
 
     @satisfies PPL-SPEC-000076
+
+    \return
+    <CODE>true</CODE> if and only if all the homogeneous terms of \p *this
+    are \f$0\f$.
   */
   bool all_homogeneous_terms_are_zero() const;
 
@@ -863,7 +1234,11 @@ public:
 
   //! Returns the (zero-dimension space) constant 0.
   /*!
-    @satisfies PPL-SPEC-000071 */
+    @satisfies PPL-SPEC-000071
+
+    \return
+    The (zero-dimension space) constant 0.
+  */
   static const Linear_Expression& zero();
 
   /*! \brief
@@ -871,17 +1246,30 @@ public:
     occupied by \p *this.
 
     @satisfies PPL-SPEC-000085
+
+    \return
+    A lower bound to the total size in bytes of the memory occupied by \p
+    *this.
   */
   memory_size_type total_memory_in_bytes() const;
 
   //! Returns the size in bytes of the memory managed by \p *this.
   /*!
-    @satisfies PPL-SPEC-000085 */
+    @satisfies PPL-SPEC-000085
+
+    \return
+    The size in bytes of the memory managed by \p *this.
+  */
   memory_size_type external_memory_in_bytes() const;
 
   //! Checks if all the invariants are satisfied.
   /*!
-    @satisfies PPL-SPEC-000085 */
+    @satisfies PPL-SPEC-000085
+
+    \return
+    \c true if the checked representation invariants hold; \c false
+    otherwise.
+  */
   bool OK() const;
 
   PPL_OUTPUT_DECLARATIONS
@@ -899,6 +1287,13 @@ public:
     Returns <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
 
     @satisfies PPL-SPEC-000083
+
+    \param s
+    The stream from which the representation is read.
+    \return
+    Loads from \p s an ASCII representation (as produced by
+    ascii_dump(std::ostream&) const) and sets \p *this accordingly. Returns
+    <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
   */
   bool ascii_load(std::istream& s);
 
@@ -906,17 +1301,34 @@ public:
     Swaps \p *this with \p y.
 
     @satisfies PPL-SPEC-000073
+
+    \param y
+    The object whose value is exchanged with the other operand.
   */
   void m_swap(Linear_Expression& y) noexcept;
 
   //! Copy constructor with a specified space dimension.
   /*!
-    @satisfies PPL-SPEC-000072 */
+    @satisfies PPL-SPEC-000072
+
+    \param e
+    The source linear expression used to construct the object.
+    \param space_dim
+    The dimension of the enclosing vector space.
+  */
   Linear_Expression(const Linear_Expression& e, dimension_type space_dim);
 
   //! Copy constructor with a specified space dimension and representation.
   /*!
-    @satisfies PPL-SPEC-000072 */
+    @satisfies PPL-SPEC-000072
+
+    \param e
+    The source linear expression used to construct the object.
+    \param space_dim
+    The dimension of the enclosing vector space.
+    \param r
+    The sparse or dense storage representation to use.
+  */
   Linear_Expression(const Linear_Expression& e, dimension_type space_dim,
                     Representation r);
 
@@ -926,7 +1338,13 @@ public:
     Note that (*this == x) has a completely different meaning.
   */
   /*!
-    @satisfies PPL-SPEC-000076 */
+    @satisfies PPL-SPEC-000076
+
+    \param x
+    The linear expression operand.
+    \return
+    True if *this is equal to x.
+  */
   bool is_equal_to(const Linear_Expression& x) const;
 
   /*! \brief
@@ -954,6 +1372,12 @@ public:
     \p vars[i] is \f$0\f$.
 
     @satisfies PPL-SPEC-000076
+
+    \param vars
+    The set of space dimensions selected for the operation.
+    \return
+    <CODE>true</CODE> if the coefficient of each variable in \p vars[i] is
+    \f$0\f$.
   */
   bool all_zeroes(const Variables_Set& vars) const;
 
@@ -1294,12 +1718,22 @@ namespace Parma_Polyhedra_Library {
 //! Swaps \p x with \p y.
 /*! \relates Linear_Expression
   @satisfies PPL-SPEC-000073
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
 */
 void swap(Linear_Expression& x, Linear_Expression& y) noexcept;
 
 //! Swaps \p x with \p y.
 /*! \relates Linear_Expression::const_iterator
   @satisfies PPL-SPEC-000081
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
 */
 void swap(Linear_Expression::const_iterator& x,
           Linear_Expression::const_iterator& y) noexcept;

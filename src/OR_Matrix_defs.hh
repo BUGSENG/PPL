@@ -290,6 +290,10 @@ private:
   */
     explicit any_row_iterator(U& base);
 
+    //! The first coefficient must belong to live backing storage.
+    /*! @satisfies PPL-SPEC-000780 Rejects a temporary backing owner. */
+    any_row_iterator(const std::remove_const_t<U>&&) = delete;
+
     /*! \brief
       Copy constructor allowing the construction of a const_iterator
       from a non-const iterator.
@@ -687,7 +691,10 @@ public:
 
   @satisfies PPL-SPEC-000779 Returns the mutable borrowing row value at the selected physical index.
   */
-  row_reference_type operator[](dimension_type k);
+  row_reference_type operator[](dimension_type k) &;
+
+  /*! @satisfies PPL-SPEC-000779 Requires a live lvalue owner for the borrowed result. */
+  row_reference_type operator[](dimension_type k) && = delete;
 
   /*! \brief
     Returns a borrowing value view of the \p k-th const row.
@@ -697,7 +704,10 @@ public:
 
   @satisfies PPL-SPEC-000779 Returns the const borrowing row value at the selected physical index.
   */
-  const_row_reference_type operator[](dimension_type k) const;
+  const_row_reference_type operator[](dimension_type k) const &;
+
+  /*! @satisfies PPL-SPEC-000779 Requires a live lvalue owner for the borrowed result. */
+  const_row_reference_type operator[](dimension_type k) const && = delete;
   //@}
 
 
@@ -707,7 +717,10 @@ public:
 
   @satisfies PPL-SPEC-000785 Returns the first live row or an empty count-only endpoint.
   */
-  row_iterator row_begin();
+  row_iterator row_begin() &;
+
+  /*! @satisfies PPL-SPEC-000785 Requires a live lvalue owner for the borrowed result. */
+  row_iterator row_begin() && = delete;
 
   /*! \brief
     Returns the mutable past-the-end row cursor.
@@ -718,7 +731,10 @@ public:
 
   @satisfies PPL-SPEC-000785 Returns the physical-row endpoint for the current shape.
   */
-  row_iterator row_end();
+  row_iterator row_end() &;
+
+  /*! @satisfies PPL-SPEC-000785 Requires a live lvalue owner for the borrowed result. */
+  row_iterator row_end() && = delete;
 
   /*! \brief
     Returns a const row cursor pointing to the first row if the matrix
@@ -726,7 +742,10 @@ public:
 
   @satisfies PPL-SPEC-000785 Returns the const first live row or an empty count-only endpoint.
   */
-  const_row_iterator row_begin() const;
+  const_row_iterator row_begin() const &;
+
+  /*! @satisfies PPL-SPEC-000785 Requires a live lvalue owner for the borrowed result. */
+  const_row_iterator row_begin() const && = delete;
 
   /*! \brief
     Returns the const past-the-end row cursor.
@@ -737,7 +756,10 @@ public:
 
   @satisfies PPL-SPEC-000785 Returns the const physical-row endpoint for the current shape.
   */
-  const_row_iterator row_end() const;
+  const_row_iterator row_end() const &;
+
+  /*! @satisfies PPL-SPEC-000785 Requires a live lvalue owner for the borrowed result. */
+  const_row_iterator row_end() const && = delete;
 
   /*! \brief
     Returns an iterator pointing to the first element,
@@ -746,14 +768,20 @@ public:
 
   @satisfies PPL-SPEC-000786 Starts the mutable physical row-major coefficient range.
   */
-  element_iterator element_begin();
+  element_iterator element_begin() &;
+
+  /*! @satisfies PPL-SPEC-000786 Requires a live lvalue owner for the borrowed result. */
+  element_iterator element_begin() && = delete;
 
   /*! \brief
     Returns the past-the-end element_iterator.
 
     @satisfies PPL-SPEC-000786 Ends the mutable physical row-major coefficient range.
   */
-  element_iterator element_end();
+  element_iterator element_end() &;
+
+  /*! @satisfies PPL-SPEC-000786 Requires a live lvalue owner for the borrowed result. */
+  element_iterator element_end() && = delete;
 
   /*! \brief
     Returns a const element iterator pointing to the first element,
@@ -762,14 +790,20 @@ public:
 
   @satisfies PPL-SPEC-000786 Starts the const physical row-major coefficient range.
   */
-  const_element_iterator element_begin() const;
+  const_element_iterator element_begin() const &;
+
+  /*! @satisfies PPL-SPEC-000786 Requires a live lvalue owner for the borrowed result. */
+  const_element_iterator element_begin() const && = delete;
 
   /*! \brief
     Returns the past-the-end const element iterator.
 
     @satisfies PPL-SPEC-000786 Ends the const physical row-major coefficient range.
   */
-  const_element_iterator element_end() const;
+  const_element_iterator element_end() const &;
+
+  /*! @satisfies PPL-SPEC-000786 Requires a live lvalue owner for the borrowed result. */
+  const_element_iterator element_end() const && = delete;
 
   /*! \brief
     Clears the matrix deallocating all its rows.
@@ -826,6 +860,13 @@ public:
 
   /*! Inequality expressions negate this comparison through C++20 rewriting.
       @satisfies PPL-SPEC-000777
+
+    \param x
+    The matrix operand.
+    \param y
+    The matrix operand.
+    \return
+    \c true if the operands compare equal; \c false otherwise.
   */
   friend bool operator==<T>(const OR_Matrix<T>& x, const OR_Matrix<T>& y);
 

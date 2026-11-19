@@ -34,6 +34,11 @@ namespace Parma_Polyhedra_Library {
 /*! \relates Constant_Floating_Point_Expression
 
   @satisfies PPL-SPEC-001009
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
 */
 template<typename FP_Interval_Type, typename FP_Format>
 void swap(Constant_Floating_Point_Expression<FP_Interval_Type, FP_Format>& x,
@@ -112,6 +117,11 @@ public:
 
     @satisfies PPL-SPEC-001000
     @satisfies PPL-SPEC-001001
+
+    \param lower_bound
+    The lower bound of the interval.
+    \param upper_bound
+    The upper bound of the interval.
   */
   Constant_Floating_Point_Expression(const boundary_type lower_bound,
                                      const boundary_type upper_bound);
@@ -123,6 +133,9 @@ public:
 
     @satisfies PPL-SPEC-001000
     @satisfies PPL-SPEC-001001
+
+    \param str_value
+    The textual floating-point constant to parse.
   */
   Constant_Floating_Point_Expression(const char* str_value);
 
@@ -161,6 +174,9 @@ public:
     Swaps \p *this with \p y.
 
     @satisfies PPL-SPEC-001009
+
+    \param y
+    The object whose value is exchanged with the other operand.
   */
   void m_swap(Constant_Floating_Point_Expression& y);
 

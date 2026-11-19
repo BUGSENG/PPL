@@ -127,12 +127,23 @@ public class PIP_Problem extends PPL_Object {
     Builds a PIP problem having space dimension \p dim from the
     constraint system cs; the dimensions \p vars are interpreted as
     parameters.
+
+    \param dim
+    The dimension of the enclosing vector space.
+    \param cs
+    The source constraint system used to construct the object.
+    \param params
+    The dimensions interpreted as parameters.
   */
    public PIP_Problem(long dim, Constraint_System cs, Variables_Set params) {
         build_cpp_object(dim, cs, params);
     }
 
     //! Builds a copy of \p y.
+    /*!
+      \param y
+      The source value used to initialize this object.
+    */
     public PIP_Problem(PIP_Problem y) {
         build_cpp_object(y);
     }
@@ -156,53 +167,101 @@ public class PIP_Problem extends PPL_Object {
         The result is the smaller of the native PIP_Problem limit and
         <CODE>Long.MAX_VALUE</CODE>, and is always nonnegative. Availability
         of memory and other resources still limits actual constructions.
+
+      \return
+      The maximum space dimension admitted by this Java interface. The
+      result is the smaller of the native PIP_Problem limit and
+      <CODE>Long.MAX_VALUE</CODE>, and is always nonnegative. Availability
+      of memory and other resources still limits actual constructions.
     */
     public native long max_space_dimension();
 
     //! Returns the space dimension of the PIP problem.
+    /*!
+      \return
+      The space dimension of the PIP problem.
+    */
     public native long space_dimension();
 
     //! Returns the number of parameter space dimensions of the PIP problem.
+    /*!
+      \return
+      The number of parameter space dimensions of the PIP problem.
+    */
     public native long number_of_parameter_space_dimensions();
 
     /*! \brief
       Returns all the parameter space dimensions of problem \p pip.
+
+      \return
+      All the parameter space dimensions of problem \p pip.
     */
     public native Variables_Set parameter_space_dimensions();
 
     //! Returns the big parameter dimension of PIP problem \p pip.
+    /*!
+      \return
+      The big parameter dimension of PIP problem \p pip.
+    */
     public native long get_big_parameter_dimension();
 
     /*! \brief
       Returns the number of constraints defining the feasible
       region of \p pip.
+
+      \return
+      The number of constraints defining the feasible region of \p pip.
     */
     public native long number_of_constraints();
 
     /*! \brief
       Returns the \p i-th constraint defining the feasible region
       of the PIP problem \p pip.
+
+      \param dim
+      The index of the selected element or space dimension.
+      \return
+      The \p i-th constraint defining the feasible region of the PIP problem
+      \p pip.
     */
     public native Constraint constraint_at_index(long dim);
 
     //! Returns the constraints .
+    /*!
+      \return
+      The constraints .
+    */
     public native Constraint_System constraints();
 
     //! Returns an ascii formatted internal representation of \p this.
+    /*!
+      \return
+      An ascii formatted internal representation of \p this.
+    */
     public native String ascii_dump();
 
     //! Returns a string representation of \p this.
+    /*!
+      \return
+      A string representation of \p this.
+    */
     public native String toString();
 
     /*! \brief
       Returns the size in bytes of the memory occupied by the
       underlying C++ object.
+
+      \return
+      The size in bytes of the memory occupied by the underlying C++ object.
     */
     public native long total_memory_in_bytes();
 
     /*! \brief
       Returns the size in bytes of the memory managed by the
       underlying C++ object.
+
+      \return
+      The size in bytes of the memory managed by the underlying C++ object.
     */
     public native long external_memory_in_bytes();
 
@@ -210,6 +269,11 @@ public class PIP_Problem extends PPL_Object {
       Returns true if the pip problem is well formed, i.e., if it
       satisfies all its implementation invariants; returns false and perhaps
       makes some noise if broken.  Useful for debugging purposes.
+
+      \return
+      True if the pip problem is well formed, i.e., if it satisfies all its
+      implementation invariants; returns false and perhaps makes some noise
+      if broken. Useful for debugging purposes.
     */
     public native boolean OK();
 
@@ -257,11 +321,17 @@ public class PIP_Problem extends PPL_Object {
     /*! \brief
       Sets the space dimensions in \p vars to be parameter dimensions of
       the PIP problem.
+
+      \param vars
+      The set of space dimensions selected for the operation.
     */
     public native void add_to_parameter_space_dimensions(Variables_Set vars);
 
     /*! \brief
       Sets the big parameter dimension of PIP problem to \p d.
+
+      \param d
+      The index of the selected element or space dimension.
     */
     public native void set_big_parameter_dimension(long d);
 
@@ -271,6 +341,9 @@ public class PIP_Problem extends PPL_Object {
       \exception Invalid_Argument_Exception
       Thrown if the constraint \p c is a strict inequality or if its space
       dimension is strictly greater than the space dimension of \p this.
+
+      \param c
+      The constraint operand.
     */
     public native void add_constraint(Constraint c);
 
@@ -281,6 +354,9 @@ public class PIP_Problem extends PPL_Object {
       Thrown if the constraint system \p cs contains any strict inequality
       or if its space dimension is strictly greater than the space dimension
       of \p this.
+
+      \param cs
+      The constraint system operand.
     */
     public native void add_constraints(Constraint_System cs);
 
@@ -315,11 +391,24 @@ public class PIP_Problem extends PPL_Object {
         Cached solution queries preserve existing handles. For an infeasible
         problem, both <CODE>as_solution()</CODE> and <CODE>as_decision()</CODE>
         on the returned handle yield <CODE>null</CODE>.
+
+      \return
+      A borrowed solution-tree handle for the PIP problem. The handle
+      retains this problem. Problem updates and explicit release invalidate
+      existing handles, including child and typed views; subsequent
+      operations throw <CODE>Invalid_Argument_Exception</CODE>. Cached
+      solution queries preserve existing handles. For an infeasible problem,
+      both <CODE>as_solution()</CODE> and <CODE>as_decision()</CODE> on the
+      returned handle yield <CODE>null</CODE>.
     */
     public native PIP_Tree_Node solution();
 
     /*! Returns an optimizing solution-tree handle, with the ownership and
         validity contract of <CODE>solution()</CODE>.
+
+      \return
+      An optimizing solution-tree handle, with the ownership and validity
+      contract of <CODE>solution()</CODE>.
     */
     public native PIP_Tree_Node optimizing_solution();
 
@@ -330,6 +419,11 @@ public class PIP_Problem extends PPL_Object {
 
     /*! \brief
       Returns the value of control parameter \p name.
+
+      \param name
+      The name used in the diagnostic or textual representation.
+      \return
+      The value of control parameter \p name.
     */
     public native PIP_Problem_Control_Parameter_Value
       get_pip_problem_control_parameter
@@ -337,6 +431,9 @@ public class PIP_Problem extends PPL_Object {
 
     /*! \brief
       Sets control parameter \p value.
+
+      \param value
+      The parametric integer programming problem operand.
     */
     public native void set_pip_problem_control_parameter
       (PIP_Problem_Control_Parameter_Value value);

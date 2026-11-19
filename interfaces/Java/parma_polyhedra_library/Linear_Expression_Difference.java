@@ -35,6 +35,11 @@ public class Linear_Expression_Difference
     /*! \brief
       Builds an object that represents the difference of the copy \p x and
       \p y.
+
+      \param x
+      The source value used to initialize this object.
+      \param y
+      The source value used to initialize this object.
     */
     public Linear_Expression_Difference(Linear_Expression x,
                                         Linear_Expression y) {
@@ -43,16 +48,29 @@ public class Linear_Expression_Difference
     }
 
     //! Returns the left hand side of \p this.
+    /*!
+      \return
+      The left hand side of \p this.
+    */
     public Linear_Expression left_hand_side() {
         return lhs;
     }
 
     //! Returns the left hand side of \p this.
+    /*!
+      \return
+      The left hand side of \p this.
+    */
     public Linear_Expression right_hand_side() {
         return rhs;
     }
 
     //! Builds a copy of this.
+    /*!
+      \return
+      A newly allocated copy of this node and its owned subtree; ownership
+      passes to the caller.
+    */
     public Linear_Expression_Difference clone() {
         return new Linear_Expression_Difference(lhs, rhs);
     }

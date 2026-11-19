@@ -26,69 +26,141 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+
+  \param x
+  The rounding direction operand.
+  \param y
+  The rounding direction operand.
+  \return
+  The intersection of the operand flags.
+*/
 constexpr Rounding_Dir
 operator&(Rounding_Dir x, Rounding_Dir y) {
   const unsigned res = static_cast<unsigned>(x) & static_cast<unsigned>(y);
   return static_cast<Rounding_Dir>(res);
 }
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+
+  \param x
+  The rounding direction operand.
+  \param y
+  The rounding direction operand.
+  \return
+  The union of the operand flags.
+*/
 constexpr Rounding_Dir
 operator|(Rounding_Dir x, Rounding_Dir y) {
   const unsigned res = static_cast<unsigned>(x) | static_cast<unsigned>(y);
   return static_cast<Rounding_Dir>(res);
 }
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The direction bits of the rounding request, without its checking flags.
+*/
 constexpr Rounding_Dir
 round_dir(Rounding_Dir dir) {
   return dir & ROUND_DIR_MASK;
 }
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  \c true if the requested direction is downward; \c false otherwise.
+*/
 constexpr bool
 round_down(Rounding_Dir dir) {
   return round_dir(dir) == ROUND_DOWN;
 }
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  \c true if the requested direction is upward; \c false otherwise.
+*/
 constexpr bool
 round_up(Rounding_Dir dir) {
   return round_dir(dir) == ROUND_UP;
 }
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  \c true if rounding is ignored; \c false otherwise.
+*/
 constexpr bool
 round_ignore(Rounding_Dir dir) {
   return round_dir(dir) == ROUND_IGNORE;
 }
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  \c true if the result is already exact; \c false otherwise.
+*/
 constexpr bool
 round_not_needed(Rounding_Dir dir) {
   return round_dir(dir) == ROUND_NOT_NEEDED;
 }
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  \c true if rounding is ignored or unnecessary; \c false otherwise.
+*/
 constexpr bool
 round_not_requested(Rounding_Dir dir) {
   return (round_dir(dir) == ROUND_IGNORE) || (round_dir(dir) == ROUND_NOT_NEEDED);
 }
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  \c true if the direction agrees with the native upward-rounding
+  convention; \c false otherwise.
+*/
 constexpr bool
 round_direct(Rounding_Dir dir) {
   return round_dir(dir) == ROUND_DIRECT;
 }
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  \c true if the direction requires the inverse of native upward rounding;
+  \c false otherwise.
+*/
 constexpr bool
 round_inverse(Rounding_Dir dir) {
   return round_dir(dir) == ROUND_INVERSE;
 }
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  \c true if strict-relation checking is requested; \c false otherwise.
+*/
 constexpr bool
 round_strict_relation(Rounding_Dir dir) {
   return (dir & ROUND_STRICT_RELATION) == ROUND_STRICT_RELATION;
@@ -117,7 +189,13 @@ round_fpu_dir(Rounding_Dir dir) {
 
 #endif
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The rounding request with its upward and downward directions exchanged.
+*/
 constexpr Rounding_Dir
 inverse(Rounding_Dir dir) {
   switch (round_dir(dir)) {

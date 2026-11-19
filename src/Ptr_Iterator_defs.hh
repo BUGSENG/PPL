@@ -36,6 +36,13 @@ namespace Implementation {
   @satisfies PPL-SPEC-000636
 
   \endif
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
 */
 template<typename P, typename Q>
 bool operator==(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
@@ -47,6 +54,13 @@ bool operator==(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
   @satisfies PPL-SPEC-000636
 
   \endif
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the operands compare unequal; \c false otherwise.
 */
 template<typename P, typename Q>
 bool operator!=(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
@@ -58,6 +72,14 @@ bool operator!=(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
   @satisfies PPL-SPEC-000636
 
   \endif
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the operands compare in strictly increasing order; \c false
+  otherwise.
 */
 template<typename P, typename Q>
 bool operator<(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
@@ -69,6 +91,14 @@ bool operator<(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
   @satisfies PPL-SPEC-000636
 
   \endif
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the operands compare in nondecreasing order; \c false
+  otherwise.
 */
 template<typename P, typename Q>
 bool operator<=(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
@@ -80,6 +110,14 @@ bool operator<=(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
   @satisfies PPL-SPEC-000636
 
   \endif
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the operands compare in strictly decreasing order; \c false
+  otherwise.
 */
 template<typename P, typename Q>
 bool operator>(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
@@ -91,6 +129,14 @@ bool operator>(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
   @satisfies PPL-SPEC-000636
 
   \endif
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the operands compare in nonincreasing order; \c false
+  otherwise.
 */
 template<typename P, typename Q>
 bool operator>=(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
@@ -102,6 +148,13 @@ bool operator>=(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
   @satisfies PPL-SPEC-000636
 
   \endif
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  The signed difference of compatible underlying pointer types.
 */
 template<typename P, typename Q>
 typename Ptr_Iterator<P>::difference_type
@@ -114,6 +167,13 @@ operator-(const Ptr_Iterator<P>& x, const Ptr_Iterator<Q>& y);
   @satisfies PPL-SPEC-000635
 
   \endif
+
+  \param m
+  The number of iterator positions by which to advance.
+  \param y
+  The other input value.
+  \return
+  A displaced pointer view with the offset on the left.
 */
 template<typename P>
 Ptr_Iterator<P> operator+(typename Ptr_Iterator<P>::difference_type m,

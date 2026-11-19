@@ -638,6 +638,16 @@ copy_generic(Type& to, const Type& from) {
   @satisfies PPL-SPEC-000836
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
@@ -663,6 +673,13 @@ abs_generic(To& to, const From& from, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000841
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param y
+  The other input value.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From>
@@ -712,6 +729,22 @@ gcd_exact(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000843
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param s
+  Receives the Bezout coefficient of the first operand.
+  \param t
+  Receives the Bezout coefficient of the second operand.
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To1_Policy, typename To2_Policy, typename To3_Policy,
           typename From1_Policy, typename From2_Policy,
@@ -835,6 +868,18 @@ gcdext_exact(To1& to, To2& s, To3& t, const From1& x, const From2& y,
   @satisfies PPL-SPEC-000841
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
@@ -866,7 +911,14 @@ lcm_gcd_exact(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
 
 /*!
   @satisfies PPL-SPEC-000575 Returns the exact scalar sign by comparison
-    with mathematical zero. */
+    with mathematical zero.
+
+  \param x
+  The first input value.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
+*/
 template <typename Policy, typename Type>
 inline Result_Relation
 sgn_generic(const Type& x) {
@@ -927,6 +979,13 @@ concept Converted_Scalar_Comparison = !Safe_Conversion<T1, T2>::value &&
   @satisfies PPL-SPEC-000920
 
   \endif
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the first operand is less than the second; \c false otherwise.
 */
 template <typename T1, typename T2>
   requires Direct_Scalar_Comparison<T1, T2>
@@ -973,6 +1032,14 @@ lt(const T1& x, const T2& y) {
   @satisfies PPL-SPEC-000920
 
   \endif
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the first operand is less than or equal to the second; \c false
+  otherwise.
 */
 template <typename T1, typename T2>
   requires Direct_Scalar_Comparison<T1, T2>
@@ -1018,6 +1085,13 @@ le(const T1& x, const T2& y) {
   @satisfies PPL-SPEC-000920
 
   \endif
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the first operand is equal to the second; \c false otherwise.
 */
 template <typename T1, typename T2>
   requires Direct_Scalar_Comparison<T1, T2>
@@ -1148,6 +1222,13 @@ eq(const T1& x, const T2& y) {
   @satisfies PPL-SPEC-000920
 
   \endif
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the first operand is less than the second; \c false otherwise.
 */
 template <typename T1, typename T2>
   requires Converted_Scalar_Comparison<T1, T2>
@@ -1269,6 +1350,13 @@ eq_p(const Type1& x, const Type2& y) {
   @satisfies PPL-SPEC-000920
 
   \endif
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  The scalar comparison relation, with NaN unordered.
 */
 template <typename Policy1, typename Policy2,
           typename Type1, typename Type2>
@@ -1331,6 +1419,16 @@ assign_nan(Type& to, Result r) {
   @satisfies PPL-SPEC-000528
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param is
+  The stream from which the representation is read.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename Policy, typename Type>
 inline Result

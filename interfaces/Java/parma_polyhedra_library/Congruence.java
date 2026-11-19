@@ -48,6 +48,13 @@ public class Congruence {
     /*! \brief
       Returns the congruence
       \f$\mathtt{e1} = \mathtt{e2} \pmod{\mathtt{m}}\f$.
+
+      \param e1
+      The source linear expression used to construct the object.
+      \param e2
+      The source linear expression used to construct the object.
+      \param m
+      The modulus defining the congruence.
     */
     public Congruence(Linear_Expression e1, Linear_Expression e2,
                       Coefficient m) {
@@ -57,24 +64,44 @@ public class Congruence {
     }
 
     //! Returns the left hand side of \p this.
+    /*!
+      \return
+      The left hand side of \p this.
+    */
     public Linear_Expression left_hand_side() {
         return lhs;
     }
 
     //! Returns the right hand side of \p this.
+    /*!
+      \return
+      The right hand side of \p this.
+    */
     public Linear_Expression right_hand_side() {
         return rhs;
     }
 
     //! Returns the relation symbol of \p this.
+    /*!
+      \return
+      The relation symbol of \p this.
+    */
     public Coefficient modulus() {
         return mod;
     }
 
     //! Returns an ascii formatted internal representation of \p this.
+    /*!
+      \return
+      An ascii formatted internal representation of \p this.
+    */
     public native String ascii_dump();
 
     //! Returns a string representation of \p this.
+    /*!
+      \return
+      A string representation of \p this.
+    */
     public native String toString();
 
     private static native void initIDs();

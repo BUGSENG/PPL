@@ -128,19 +128,43 @@ Congruence::create(Coefficient_traits::const_reference n,
   return cg;
 }
 
-/*! \relates Parma_Polyhedra_Library::Congruence */
+/*! \relates Parma_Polyhedra_Library::Congruence
+
+  \param e1
+  The linear expression operand.
+  \param e2
+  The linear expression operand.
+  \return
+  A reference to \p *this after the update.
+*/
 inline Congruence
 operator%=(const Linear_Expression& e1, const Linear_Expression& e2) {
   return Congruence::create(e1, e2);
 }
 
-/*! \relates Parma_Polyhedra_Library::Congruence */
+/*! \relates Parma_Polyhedra_Library::Congruence
+
+  \param e
+  The linear expression operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  A reference to \p *this after the update.
+*/
 inline Congruence
 operator%=(const Linear_Expression& e, Coefficient_traits::const_reference n) {
   return Congruence::create(e, n);
 }
 
-/*! \relates Parma_Polyhedra_Library::Congruence */
+/*! \relates Parma_Polyhedra_Library::Congruence
+
+  \param cg
+  The congruence operand.
+  \param k
+  The index of the selected element or space dimension.
+  \return
+  The quotient.
+*/
 inline Congruence
 operator/(const Congruence& cg, Coefficient_traits::const_reference k) {
   Congruence ret = cg;
@@ -168,6 +192,13 @@ Congruence::operator=(const Congruence& y) & {
 /*! \relates Congruence
     \brief Creates a congruence with the equality expression and supplied modulus.
     The supplied modulus is nonnegative.
+
+  \param c
+  The constraint operand.
+  \param m
+  The modulus defining the congruence.
+  \return
+  The quotient.
 */
 inline Congruence
 operator/(const Constraint& c, Coefficient_traits::const_reference m) {
@@ -195,6 +226,13 @@ Congruence::operator/=(Coefficient_traits::const_reference k) & {
   compare strongly normalized copies; preserve both original descriptors.
 
   \relates Congruence
+
+  \param x
+  The congruence operand.
+  \param y
+  The congruence operand.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
 */
 inline bool
 operator==(const Congruence& x, const Congruence& y) {
@@ -213,7 +251,15 @@ operator==(const Congruence& x, const Congruence& y) {
     && (x_temp.modulus() == y_temp.modulus());
 }
 
-/*! \relates Congruence */
+/*! \relates Congruence
+
+  \param x
+  The congruence operand.
+  \param y
+  The congruence operand.
+  \return
+  \c true if the operands compare unequal; \c false otherwise.
+*/
 inline bool
 operator!=(const Congruence& x, const Congruence& y) {
   return !(x == y);
@@ -330,7 +376,13 @@ Congruence::swap_space_dimensions(const Variable v1, const Variable v2) {
   expr.swap_space_dimensions(v1, v2);
 }
 
-/*! \relates Congruence */
+/*! \relates Congruence
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 inline void
 swap(Congruence& x, Congruence& y) noexcept {
   x.m_swap(y);

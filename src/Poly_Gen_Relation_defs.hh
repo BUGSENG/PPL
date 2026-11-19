@@ -35,6 +35,13 @@ namespace Parma_Polyhedra_Library {
 
   \relates Poly_Gen_Relation
   @satisfies PPL-SPEC-000548 Implements the finite assertion-set algebra.
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
 */
 bool operator==(const Poly_Gen_Relation& x, const Poly_Gen_Relation& y);
 
@@ -43,6 +50,13 @@ bool operator==(const Poly_Gen_Relation& x, const Poly_Gen_Relation& y);
 
   \relates Poly_Gen_Relation
   @satisfies PPL-SPEC-000548 Implements the finite assertion-set algebra.
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the operands compare unequal; \c false otherwise.
 */
 bool operator!=(const Poly_Gen_Relation& x, const Poly_Gen_Relation& y);
 
@@ -51,6 +65,13 @@ bool operator!=(const Poly_Gen_Relation& x, const Poly_Gen_Relation& y);
 
   \relates Poly_Gen_Relation
   @satisfies PPL-SPEC-000548 Implements the finite assertion-set algebra.
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  The conjunction of the two relations.
 */
 Poly_Gen_Relation operator&&(const Poly_Gen_Relation& x,
                              const Poly_Gen_Relation& y);
@@ -62,6 +83,13 @@ Poly_Gen_Relation operator&&(const Poly_Gen_Relation& x,
   \relates Poly_Gen_Relation
 
     @satisfies PPL-SPEC-000548 Implements the finite assertion-set algebra.
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  The difference.
 */
 Poly_Gen_Relation operator-(const Poly_Gen_Relation& x,
                             const Poly_Gen_Relation& y);
@@ -72,6 +100,13 @@ namespace IO_Operators {
   Output operator.
 
   \relates Parma_Polyhedra_Library::Poly_Gen_Relation
+
+  \param s
+  The stream to which the representation is written.
+  \param r
+  The value receiving the computed result.
+  \return
+  The output stream, after insertion.
 */
 /*!
   @satisfies PPL-SPEC-000550 Emits named assertions through the caller stream. */
@@ -150,12 +185,21 @@ public:
 public:
   //! The assertion that says nothing.
 /*!
-  @satisfies PPL-SPEC-000546 Constructs its named assertion set. */
+  @satisfies PPL-SPEC-000546 Constructs its named assertion set.
+
+  \return
+  The relation containing no established properties.
+*/
   static Poly_Gen_Relation nothing();
 
   //! Adding the generator would not change the polyhedron.
 /*!
-  @satisfies PPL-SPEC-000546 Constructs its named assertion set. */
+  @satisfies PPL-SPEC-000546 Constructs its named assertion set.
+
+  \return
+  The relation flag asserting that adding the generator preserves the
+  represented set.
+*/
   static Poly_Gen_Relation subsumes();
 
   /*! @fn void ascii_dump(std::ostream& s) const
@@ -175,12 +219,23 @@ public:
 
   //! True if and only if \p *this implies \p y.
 /*!
-  @satisfies PPL-SPEC-000548 Tests containment of the requested assertions. */
+  @satisfies PPL-SPEC-000548 Tests containment of the requested assertions.
+
+  \param y
+  The other input value.
+  \return
+  \c true if this relation implies the supplied relation; \c false
+  otherwise.
+*/
   bool implies(const Poly_Gen_Relation& y) const;
 
   //! Checks if all the invariants are satisfied.
 /*!
-  @satisfies PPL-SPEC-000549 Accepts live assertion-algebra values. */
+  @satisfies PPL-SPEC-000549 Accepts live assertion-algebra values.
+
+  \return
+  \c true if the checked representation invariants hold; \c false otherwise.
+*/
   bool OK() const;
 };
 

@@ -80,14 +80,22 @@ public:
 
   @satisfies PPL-SPEC-000582
       @satisfies PPL-SPEC-000592 Destroys partial element storage if construction fails.
-*/
+
+    \param new_size
+    The requested new number of elements.
+  */
   explicit Swapping_Vector(dimension_type new_size);
   /*! \brief
   Constructs element copies of the fill argument.
 
   @satisfies PPL-SPEC-000582
       @satisfies PPL-SPEC-000592 Destroys partial fill construction on failure.
-*/
+
+    \param new_size
+    The requested new number of elements.
+    \param x
+    The source value used to initialize this object.
+  */
   Swapping_Vector(dimension_type new_size, const T& x);
 
   /*! \brief
@@ -123,7 +131,10 @@ public:
   Failed replacement preparation leaves the original allocation intact.
   @satisfies PPL-SPEC-000585
       @satisfies PPL-SPEC-000592 Cleans incomplete replacement preparation without altering the old sequence.
-*/
+
+    \param new_capacity
+    The requested minimum storage capacity.
+  */
   void reserve(dimension_type new_capacity);
 
   // Reserve by transferring internal owners that are immediately destroyed.
@@ -138,7 +149,10 @@ public:
   but a completed preliminary reservation may have invalidated borrows.
   @satisfies PPL-SPEC-000586
       @satisfies PPL-SPEC-000592 Propagates element-construction failure while retaining owned storage.
-*/
+
+    \param new_size
+    The requested new number of elements.
+  */
   void resize(dimension_type new_size);
   /*! \brief
   Retains the common prefix and copies the fill value into introduced
@@ -151,60 +165,105 @@ public:
   sequence; a completed reservation may have changed element locations.
   @satisfies PPL-SPEC-000586
       @satisfies PPL-SPEC-000592 Propagates fill-construction failure while retaining owned storage.
-*/
+
+    \param new_size
+    The requested new number of elements.
+    \param x
+    The first input value.
+  */
   void resize(dimension_type new_size, const T& x);
 
   /*! \brief
   Reports the live element count.
 
   @satisfies PPL-SPEC-000584
-*/
+
+    \return
+    The number of stored elements.
+  */
   dimension_type size() const;
   /*! \brief
   Reports allocated element slots.
 
   @satisfies PPL-SPEC-000584
-*/
+
+    \return
+    The currently allocated element capacity.
+  */
   dimension_type capacity() const;
   /*! \brief
   Reports whether the live sequence is empty.
 
   @satisfies PPL-SPEC-000584
-*/
+
+    \return
+    \c true if the represented sequence or set is empty; \c false otherwise.
+  */
   bool empty() const;
 
   /*! \brief
   Exchanges complete sequences and capacities.
 
   @satisfies PPL-SPEC-000590
-*/
+
+    \param v
+    The object whose value is exchanged with the other operand.
+  */
   void m_swap(Swapping_Vector& v) noexcept;
 
   /*! \brief
   Borrows a mutable indexed element.
 
   @satisfies PPL-SPEC-000584
-*/
-  T& operator[](dimension_type i);
+
+    \param i
+    The index of the selected element or space dimension.
+    \return
+    The element at the specified index.
+  */
+  T& operator[](dimension_type i) &;
+
+  /*! @satisfies PPL-SPEC-000584 Requires a live lvalue owner for the borrowed result. */
+  T& operator[](dimension_type i) && = delete;
   /*! \brief
   Borrows a const indexed element.
 
   @satisfies PPL-SPEC-000584
-*/
-  const T& operator[](dimension_type i) const;
+
+    \param i
+    The index of the selected element or space dimension.
+    \return
+    The element at the specified index.
+  */
+  const T& operator[](dimension_type i) const &;
+
+  /*! @satisfies PPL-SPEC-000584 Requires a live lvalue owner for the borrowed result. */
+  const T& operator[](dimension_type i) const && = delete;
 
   /*! \brief
   Borrows the final live element.
 
   @satisfies PPL-SPEC-000584
-*/
-  T& back();
+
+    \return
+    A reference to the last element.
+  */
+  T& back() &;
+
+  /*! @satisfies PPL-SPEC-000584 Requires a live lvalue owner for the borrowed result. */
+  T& back() && = delete;
   /*! \brief
   Borrows the final live element through a const owner.
 
   @satisfies PPL-SPEC-000584
-*/
-  const T& back() const;
+
+    \return
+    A reference to the last element.
+  */
+  const T& back() const &;
+
+  /*! @satisfies PPL-SPEC-000584 Requires a live lvalue owner for the borrowed result. */
+  const T& back() const && = delete;
 
   /*! \brief
   Appends an element copy after any needed reservation.
@@ -215,7 +274,10 @@ public:
   preserves the old sequence, although reservation may change locations.
   @satisfies PPL-SPEC-000587
       @satisfies PPL-SPEC-000592 Retains owned storage when append copying reports failure.
-*/
+
+    \param x
+    The first input value.
+  */
   void push_back(const T& x);
 
   // Append an independent transient owner, then destroy or restore its value.
@@ -232,26 +294,50 @@ public:
   Begins mutable ordered traversal.
 
   @satisfies PPL-SPEC-000584
-*/
-  iterator begin();
+
+    \return
+    An iterator to the first element.
+  */
+  iterator begin() &;
+
+  /*! @satisfies PPL-SPEC-000584 Requires a live lvalue owner for the borrowed result. */
+  iterator begin() && = delete;
   /*! \brief
   Ends mutable ordered traversal.
 
   @satisfies PPL-SPEC-000584
-*/
-  iterator end();
+
+    \return
+    The past-the-end iterator.
+  */
+  iterator end() &;
+
+  /*! @satisfies PPL-SPEC-000584 Requires a live lvalue owner for the borrowed result. */
+  iterator end() && = delete;
   /*! \brief
   Begins const ordered traversal.
 
   @satisfies PPL-SPEC-000584
-*/
-  const_iterator begin() const;
+
+    \return
+    An iterator to the first element.
+  */
+  const_iterator begin() const &;
+
+  /*! @satisfies PPL-SPEC-000584 Requires a live lvalue owner for the borrowed result. */
+  const_iterator begin() const && = delete;
   /*! \brief
   Ends const ordered traversal.
 
   @satisfies PPL-SPEC-000584
-*/
-  const_iterator end() const;
+
+    \return
+    The past-the-end iterator.
+  */
+  const_iterator end() const &;
+
+  /*! @satisfies PPL-SPEC-000584 Requires a live lvalue owner for the borrowed result. */
+  const_iterator end() const && = delete;
 
   /*! \brief
   Removes one element by survivor swaps and returns its successor position.
@@ -260,8 +346,16 @@ public:
   itr must be an occupied same-vector position. Shift survivors by swaps,
   retain capacity and return the shifted successor or the new end().
   @satisfies PPL-SPEC-000588
-*/
-  iterator erase(iterator itr);
+
+    \param itr
+    The iterator selecting the position in the sequence.
+    \return
+    The iterator identifying the resulting position in the sequence.
+  */
+  iterator erase(iterator itr) &;
+
+  /*! @satisfies PPL-SPEC-000588 Requires a live lvalue owner for the borrowed result. */
+  iterator erase(iterator itr) && = delete;
   /*! \brief
   Removes a half-open range while retaining ordered survivor values.
 
@@ -270,22 +364,38 @@ public:
   ranges. Retain capacity and survivor order. Return the first position
   after the retained prefix, possibly the new end().
   @satisfies PPL-SPEC-000589
-*/
-  iterator erase(iterator first, iterator last);
+
+    \param first
+    The iterator at the beginning of the input range.
+    \param last
+    The past-the-end iterator of the input range.
+    \return
+    The iterator identifying the resulting position in the sequence.
+  */
+  iterator erase(iterator first, iterator last) &;
+
+  /*! @satisfies PPL-SPEC-000589 Requires a live lvalue owner for the borrowed result. */
+  iterator erase(iterator first, iterator last) && = delete;
 
   // This is defined only if T has an external_memory_in_bytes() method.
   /*! \brief
   Accounts for allocated element slots and every live element payload.
 
   @satisfies PPL-SPEC-000591
-*/
+
+    \return
+    The number of bytes managed by the object.
+  */
   memory_size_type external_memory_in_bytes() const;
 
   /*! \brief
   Reports the underlying vector element limit.
 
   @satisfies PPL-SPEC-000584
-*/
+
+    \return
+    The supported maximum number of rows.
+  */
   dimension_type max_num_rows();
 
 private:
@@ -302,6 +412,11 @@ private:
   @satisfies PPL-SPEC-000590
 
   \endif
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
 */
 template <typename T>
 void swap(Swapping_Vector<T>& x, Swapping_Vector<T>& y) noexcept;

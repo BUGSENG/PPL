@@ -26,42 +26,89 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+
+  \param x
+  The arithmetic result flags operand.
+  \param y
+  The arithmetic result flags operand.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
+*/
 constexpr Result
 operator&(Result x, Result y) {
   const unsigned res = static_cast<unsigned>(x) & static_cast<unsigned>(y);
   return static_cast<Result>(res);
 }
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+
+  \param x
+  The arithmetic result flags operand.
+  \param y
+  The arithmetic result flags operand.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
+*/
 constexpr Result
 operator|(Result x, Result y) {
   const unsigned res = static_cast<unsigned>(x) | static_cast<unsigned>(y);
   return static_cast<Result>(res);
 }
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+
+  \param x
+  The arithmetic result flags operand.
+  \param y
+  The arithmetic result flags operand.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
+*/
 constexpr Result
 operator-(Result x, Result y) {
   const unsigned res = static_cast<unsigned>(x) & ~static_cast<unsigned>(y);
   return static_cast<Result>(res);
 }
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+
+  \param r
+  The arithmetic result or relation flags to inspect.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
+*/
 constexpr Result_Class
 result_class(Result r) {
   const Result rc = r & static_cast<Result>(VC_MASK);
   return static_cast<Result_Class>(rc);
 }
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+
+  \param r
+  The arithmetic result or relation flags to inspect.
+  \return
+  The relation flags established between the operands.
+*/
 constexpr Result_Relation
 result_relation(Result r) {
   const Result rc = r & static_cast<Result>(VR_MASK);
   return static_cast<Result_Relation>(rc);
 }
 
-/*! \ingroup PPL_CXX_interface */
+/*! \ingroup PPL_CXX_interface
+
+  \param r
+  The arithmetic result or relation flags to inspect.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
+*/
 constexpr Result
 result_relation_class(Result r) {
   return r & (static_cast<Result>(VR_MASK) | static_cast<Result>(VC_MASK));
@@ -75,6 +122,11 @@ result_relation_class(Result r) {
   Infinity class signs are retained when V_UNREPRESENTABLE is present.
 
   @satisfies PPL-SPEC-000123
+
+  \param r
+  The arithmetic result or relation flags to inspect.
+  \return
+  The numerical overflow sign encoded by r.
 */
 constexpr int
 result_overflow(Result r) {

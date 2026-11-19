@@ -184,6 +184,14 @@ assign_all_inequalities_approximation(const Constraint_System& cs_in,
 
 
   \endif
+
+  \param cs
+  The constraint system operand.
+  \param n
+  The number of elements or dimensions governing the operation.
+  \return
+  \c true if every before-state tuple admits an after-state tuple; \c false
+  otherwise.
 */
 inline bool
 after_constraints_are_surjective_MS(const Constraint_System& cs,

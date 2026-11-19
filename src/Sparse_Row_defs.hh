@@ -356,7 +356,10 @@ public:
 
     @satisfies PPL-SPEC-000290
   */
-  iterator begin();
+  iterator begin() &;
+
+  /*! @satisfies PPL-SPEC-000290 Requires a live lvalue owner for the borrowed result. */
+  iterator begin() && = delete;
 
   /*! \brief
     Returns an %iterator that points after the last stored element.
@@ -378,7 +381,10 @@ public:
 
     @satisfies PPL-SPEC-000290
   */
-  const_iterator begin() const;
+  const_iterator begin() const &;
+
+  /*! @satisfies PPL-SPEC-000290 Requires a live lvalue owner for the borrowed result. */
+  const_iterator begin() const && = delete;
 
   //! Equivalent to <CODE>cend()</CODE>.
   const const_iterator& end() const &;
@@ -393,7 +399,10 @@ public:
 
     @satisfies PPL-SPEC-000290
   */
-  const_iterator cbegin() const;
+  const_iterator cbegin() const &;
+
+  /*! @satisfies PPL-SPEC-000290 Requires a live lvalue owner for the borrowed result. */
+  const_iterator cbegin() const && = delete;
 
   /*! \brief
     Returns an %iterator that points after the last element.
@@ -445,7 +454,10 @@ public:
 
     @satisfies PPL-SPEC-000288
   */
-  Coefficient& operator[](dimension_type i);
+  Coefficient& operator[](dimension_type i) &;
+
+  /*! @satisfies PPL-SPEC-000288 Requires a live lvalue owner for the borrowed result. */
+  Coefficient& operator[](dimension_type i) && = delete;
 
   /*! \brief
     Equivalent to <CODE>get(i)</CODE>, provided for convenience.
@@ -454,7 +466,12 @@ public:
 
     @satisfies PPL-SPEC-000288
   */
-  Coefficient_traits::const_reference operator[](dimension_type i) const;
+  Coefficient_traits::const_reference operator[](dimension_type i) const &;
+
+  /*! @satisfies PPL-SPEC-000288 Requires a live lvalue owner for the borrowed result. */
+  template <typename = void>
+    requires std::is_reference_v<Coefficient_traits::const_reference>
+  Coefficient_traits::const_reference operator[](dimension_type i) const && = delete;
 
   /*! \brief
     Gets the i-th element in the sequence.
@@ -469,7 +486,12 @@ public:
 
     @satisfies PPL-SPEC-000288
   */
-  Coefficient_traits::const_reference get(dimension_type i) const;
+  Coefficient_traits::const_reference get(dimension_type i) const &;
+
+  /*! @satisfies PPL-SPEC-000288 Requires a live lvalue owner for the borrowed result. */
+  template <typename = void>
+    requires std::is_reference_v<Coefficient_traits::const_reference>
+  Coefficient_traits::const_reference get(dimension_type i) const && = delete;
 
   /*! \brief
     Looks for an element with index i.
@@ -484,7 +506,10 @@ public:
 
     @satisfies PPL-SPEC-000291
   */
-  iterator find(dimension_type i);
+  iterator find(dimension_type i) &;
+
+  /*! @satisfies PPL-SPEC-000291 Requires a live lvalue owner for the borrowed result. */
+  iterator find(dimension_type i) && = delete;
 
   /*! \brief
     Looks for an element with index i.
@@ -505,7 +530,10 @@ public:
 
     @satisfies PPL-SPEC-000291
   */
-  iterator find(iterator hint, dimension_type i);
+  iterator find(iterator hint, dimension_type i) &;
+
+  /*! @satisfies PPL-SPEC-000291 Requires a live lvalue owner for the borrowed result. */
+  iterator find(iterator hint, dimension_type i) && = delete;
 
   /*! \brief
     Looks for an element with index i.
@@ -520,7 +548,10 @@ public:
 
     @satisfies PPL-SPEC-000291
   */
-  const_iterator find(dimension_type i) const;
+  const_iterator find(dimension_type i) const &;
+
+  /*! @satisfies PPL-SPEC-000291 Requires a live lvalue owner for the borrowed result. */
+  const_iterator find(dimension_type i) const && = delete;
 
   /*! \brief
     Looks for an element with index i.
@@ -541,7 +572,10 @@ public:
 
     @satisfies PPL-SPEC-000291
   */
-  const_iterator find(const_iterator hint, dimension_type i) const;
+  const_iterator find(const_iterator hint, dimension_type i) const &;
+
+  /*! @satisfies PPL-SPEC-000291 Requires a live lvalue owner for the borrowed result. */
+  const_iterator find(const_iterator hint, dimension_type i) const && = delete;
 
   /*! \brief
     Finds the first stored entry at or above index \p i.
@@ -557,7 +591,10 @@ public:
 
     @satisfies PPL-SPEC-000291
   */
-  iterator lower_bound(dimension_type i);
+  iterator lower_bound(dimension_type i) &;
+
+  /*! @satisfies PPL-SPEC-000291 Requires a live lvalue owner for the borrowed result. */
+  iterator lower_bound(dimension_type i) && = delete;
 
   /*! \brief
     Finds the first stored entry at or above index \p i.
@@ -578,7 +615,10 @@ public:
 
     @satisfies PPL-SPEC-000291
   */
-  iterator lower_bound(iterator hint, dimension_type i);
+  iterator lower_bound(iterator hint, dimension_type i) &;
+
+  /*! @satisfies PPL-SPEC-000291 Requires a live lvalue owner for the borrowed result. */
+  iterator lower_bound(iterator hint, dimension_type i) && = delete;
 
   /*! \brief
     Finds the first stored entry at or above index \p i.
@@ -594,7 +634,10 @@ public:
 
     @satisfies PPL-SPEC-000291
   */
-  const_iterator lower_bound(dimension_type i) const;
+  const_iterator lower_bound(dimension_type i) const &;
+
+  /*! @satisfies PPL-SPEC-000291 Requires a live lvalue owner for the borrowed result. */
+  const_iterator lower_bound(dimension_type i) const && = delete;
 
   /*! \brief
     Finds the first stored entry at or above index \p i.
@@ -615,7 +658,10 @@ public:
 
     @satisfies PPL-SPEC-000291
   */
-  const_iterator lower_bound(const_iterator hint, dimension_type i) const;
+  const_iterator lower_bound(const_iterator hint, dimension_type i) const &;
+
+  /*! @satisfies PPL-SPEC-000291 Requires a live lvalue owner for the borrowed result. */
+  const_iterator lower_bound(const_iterator hint, dimension_type i) const && = delete;
 
   /*! \brief
     Equivalent to <CODE>(*this)[i] = x; find(i)</CODE>, but faster.
@@ -635,7 +681,10 @@ public:
 
     @satisfies PPL-SPEC-000292
   */
-  iterator insert(dimension_type i, Coefficient_traits::const_reference x);
+  iterator insert(dimension_type i, Coefficient_traits::const_reference x) &;
+
+  /*! @satisfies PPL-SPEC-000292 Requires a live lvalue owner for the borrowed result. */
+  iterator insert(dimension_type i, Coefficient_traits::const_reference x) && = delete;
 
   /*! \brief
     Equivalent to <CODE>(*this)[i] = x; find(i)</CODE>, but faster.
@@ -662,7 +711,11 @@ public:
     @satisfies PPL-SPEC-000292
   */
   iterator insert(iterator itr, dimension_type i,
-                  Coefficient_traits::const_reference x);
+                  Coefficient_traits::const_reference x) &;
+
+  /*! @satisfies PPL-SPEC-000292 Requires a live lvalue owner for the borrowed result. */
+  iterator insert(iterator itr, dimension_type i,
+                  Coefficient_traits::const_reference x) && = delete;
 
   /*! \brief
     Equivalent to <CODE>(*this)[i]; find(i)</CODE>, but faster.
@@ -679,7 +732,10 @@ public:
 
     @satisfies PPL-SPEC-000292
   */
-  iterator insert(dimension_type i);
+  iterator insert(dimension_type i) &;
+
+  /*! @satisfies PPL-SPEC-000292 Requires a live lvalue owner for the borrowed result. */
+  iterator insert(dimension_type i) && = delete;
 
   /*! \brief
     Equivalent to <CODE>(*this)[i]; find(i)</CODE>, but faster.
@@ -702,7 +758,10 @@ public:
 
     @satisfies PPL-SPEC-000292
   */
-  iterator insert(iterator itr, dimension_type i);
+  iterator insert(iterator itr, dimension_type i) &;
+
+  /*! @satisfies PPL-SPEC-000292 Requires a live lvalue owner for the borrowed result. */
+  iterator insert(iterator itr, dimension_type i) && = delete;
 
   /*! \brief
     Swaps the i-th element with the j-th element.
@@ -765,7 +824,10 @@ public:
 
     @satisfies PPL-SPEC-000293
   */
-  iterator reset(iterator i);
+  iterator reset(iterator i) &;
+
+  /*! @satisfies PPL-SPEC-000293 Requires a live lvalue owner for the borrowed result. */
+  iterator reset(iterator i) && = delete;
 
   /*! \brief
     Resets to zero the values in the range [first,last).
@@ -786,7 +848,10 @@ public:
 
     @satisfies PPL-SPEC-000293
   */
-  iterator reset(iterator first, iterator last);
+  iterator reset(iterator first, iterator last) &;
+
+  /*! @satisfies PPL-SPEC-000293 Requires a live lvalue owner for the borrowed result. */
+  iterator reset(iterator first, iterator last) && = delete;
 
   /*! \brief
     Resets to zero the i-th element.
@@ -1130,6 +1195,11 @@ void swap(Parma_Polyhedra_Library::Sparse_Row& x,
   @satisfies PPL-SPEC-000285
 
   \endif
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
 */
 void swap(Parma_Polyhedra_Library::Sparse_Row& x,
           Parma_Polyhedra_Library::Dense_Row& y);
@@ -1140,6 +1210,11 @@ void swap(Parma_Polyhedra_Library::Sparse_Row& x,
   @satisfies PPL-SPEC-000285
 
   \endif
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
 */
 void swap(Parma_Polyhedra_Library::Dense_Row& x,
           Parma_Polyhedra_Library::Sparse_Row& y);
@@ -1151,6 +1226,13 @@ void swap(Parma_Polyhedra_Library::Dense_Row& x,
   \relatesalso Sparse_Row
 
   \endif
+
+  \param x
+  The sparse row operand.
+  \param y
+  The sparse row operand.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
 */
 bool operator==(const Sparse_Row& x, const Sparse_Row& y);
 
@@ -1161,6 +1243,13 @@ bool operator==(const Sparse_Row& x, const Sparse_Row& y);
   \relatesalso Sparse_Row
 
   \endif
+
+  \param x
+  The sparse row operand.
+  \param y
+  The sparse row operand.
+  \return
+  \c true if the operands compare unequal; \c false otherwise.
 */
 bool operator!=(const Sparse_Row& x, const Sparse_Row& y);
 
@@ -1170,6 +1259,13 @@ bool operator!=(const Sparse_Row& x, const Sparse_Row& y);
   @satisfies PPL-SPEC-000300
 
   \endif
+
+  \param x
+  The dense row operand.
+  \param y
+  The sparse row operand.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
 */
 bool operator==(const Dense_Row& x, const Sparse_Row& y);
 /*! \if Include_Implementation_Details
@@ -1178,6 +1274,13 @@ bool operator==(const Dense_Row& x, const Sparse_Row& y);
   @satisfies PPL-SPEC-000300
 
   \endif
+
+  \param x
+  The dense row operand.
+  \param y
+  The sparse row operand.
+  \return
+  \c true if the operands compare unequal; \c false otherwise.
 */
 bool operator!=(const Dense_Row& x, const Sparse_Row& y);
 
@@ -1187,6 +1290,13 @@ bool operator!=(const Dense_Row& x, const Sparse_Row& y);
   @satisfies PPL-SPEC-000300
 
   \endif
+
+  \param x
+  The sparse row operand.
+  \param y
+  The dense row operand.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
 */
 bool operator==(const Sparse_Row& x, const Dense_Row& y);
 /*! \if Include_Implementation_Details
@@ -1195,6 +1305,13 @@ bool operator==(const Sparse_Row& x, const Dense_Row& y);
   @satisfies PPL-SPEC-000300
 
   \endif
+
+  \param x
+  The sparse row operand.
+  \param y
+  The dense row operand.
+  \return
+  \c true if the operands compare unequal; \c false otherwise.
 */
 bool operator!=(const Sparse_Row& x, const Dense_Row& y);
 
@@ -1297,14 +1414,18 @@ void linear_combine(Sparse_Row& x, const Sparse_Row& y,
 } // namespace Parma_Polyhedra_Library
 
 // Logical width is independent of the number of entries visited by iterators.
+namespace std::ranges {
+
 template <>
 inline constexpr bool
-std::ranges::disable_sized_range<Parma_Polyhedra_Library::Sparse_Row> = true;
+disable_sized_range<Parma_Polyhedra_Library::Sparse_Row> = true;
 
 // Iterators depend on the row, rather than on the lifetime of its view.
 template <bool Const>
-inline constexpr bool std::ranges::enable_borrowed_range<
+inline constexpr bool enable_borrowed_range<
   Parma_Polyhedra_Library::Sparse_Row::Stored_Entries_View<Const>> = true;
+
+} // namespace std::ranges
 
 #include "Sparse_Row_inlines.hh"
 #include "Sparse_Row_templates.hh"

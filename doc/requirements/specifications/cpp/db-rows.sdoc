@@ -266,6 +266,12 @@ pointer adapters shall retain [LINK: PPL-SPEC-000631] through
 sizes and pairwise equal element values under the selected ``T`` equality;
 inequality shall negate it. Equality shall not depend on spare capacity
 or ownership addresses. Queries shall not change entries or ownership.
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
 <<<
 INTERFACE: >>>
 Internal source header: ``DB_Row_defs.hh``. Names belong to
@@ -276,14 +282,14 @@ iterator and memory aliases have their declared source types.
 
    static dimension_type max_size();
    dimension_type size() const;
-   T& operator[](dimension_type i);
-   const T& operator[](dimension_type i) const;
+   T& operator[](dimension_type i) &;
+   const T& operator[](dimension_type i) const &;
    typedef Implementation::Ptr_Iterator<T*> iterator;
    typedef Implementation::Ptr_Iterator<const T*> const_iterator;
-   iterator begin();
-   iterator end();
-   const_iterator begin() const;
-   const_iterator end() const;
+   iterator begin() &;
+   iterator end() &;
+   const_iterator begin() const &;
+   const_iterator end() const &;
    template <typename T> bool operator==(const DB_Row<T>& x, const DB_Row<T>& y);
    // Inequality uses C++20 rewriting of operator==.
 <<<
@@ -294,12 +300,16 @@ VERIFICATION_CRITERIA: >>>
 Check Boolean inequality expressions in both operand orders through C++20
 equality rewriting, retaining the stated equality and mismatch behavior.
 Compare all valid indexed/iterator positions and pairwise row values, unequal sizes and contents, empty ranges, mixed const views, standard traversal algorithms and the metadata-inclusive maximum allocation formula.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/DB_Row_defs.hh``; ``src/DB_Row_inlines.hh``; ``src/DB_Row_templates.hh``;
 ``tests/dbrowspec1.cc``; ``tests/dbrowlegacy1.cc``;
 ``tests/dbrowallocation1.cc``; ``tests/dbrowiteratorlaws1.cc``;
 ``tests/dbrowownedhistories1.cc``.
+``tests/rowstoragespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

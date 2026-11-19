@@ -176,25 +176,25 @@ Swapping_Vector<T>::m_swap(Swapping_Vector& v) noexcept {
 
 template <typename T>
 inline T&
-Swapping_Vector<T>::operator[](dimension_type i) {
+Swapping_Vector<T>::operator[](dimension_type i) & {
   return impl[i];
 }
 
 template <typename T>
 inline const T&
-Swapping_Vector<T>::operator[](dimension_type i) const {
+Swapping_Vector<T>::operator[](dimension_type i) const & {
   return impl[i];
 }
 
 template <typename T>
 inline T&
-Swapping_Vector<T>::back() {
+Swapping_Vector<T>::back() & {
   return impl.back();
 }
 
 template <typename T>
 inline const T&
-Swapping_Vector<T>::back() const {
+Swapping_Vector<T>::back() const & {
   return impl.back();
 }
 
@@ -232,31 +232,31 @@ Swapping_Vector<T>::external_memory_in_bytes() const {
 
 template <typename T>
 inline typename Swapping_Vector<T>::iterator
-Swapping_Vector<T>::begin() {
+Swapping_Vector<T>::begin() & {
   return impl.begin();
 }
 
 template <typename T>
 inline typename Swapping_Vector<T>::iterator
-Swapping_Vector<T>::end() {
+Swapping_Vector<T>::end() & {
   return impl.end();
 }
 
 template <typename T>
 inline typename Swapping_Vector<T>::const_iterator
-Swapping_Vector<T>::begin() const {
+Swapping_Vector<T>::begin() const & {
   return impl.begin();
 }
 
 template <typename T>
 inline typename Swapping_Vector<T>::const_iterator
-Swapping_Vector<T>::end() const {
+Swapping_Vector<T>::end() const & {
   return impl.end();
 }
 
 template <typename T>
 inline typename Swapping_Vector<T>::iterator
-Swapping_Vector<T>::erase(iterator itr) {
+Swapping_Vector<T>::erase(iterator itr) & {
   // Shift survivors by swaps to preserve their order without coefficient
   // copies, then remove the vacated suffix. Reconstruct the returned
   // iterator from its saved offset after storage changes.
@@ -275,7 +275,7 @@ Swapping_Vector<T>::erase(iterator itr) {
 
 template <typename T>
 inline typename Swapping_Vector<T>::iterator
-Swapping_Vector<T>::erase(iterator first, iterator last) {
+Swapping_Vector<T>::erase(iterator first, iterator last) & {
   // Shift survivors by swaps to preserve their order without coefficient
   // copies, then remove the vacated suffix. Reconstruct the returned
   // iterator from its saved offset after storage changes.

@@ -546,6 +546,9 @@ ppl_thread_finalize PPL_PROTO((void));
   this function is needed only if restore_pre_PPL_rounding() has been
   previously called.
   @satisfies PPL-SPEC-001518
+
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_set_rounding_for_PPL PPL_PROTO((void));
@@ -558,6 +561,9 @@ ppl_set_rounding_for_PPL PPL_PROTO((void));
   floating point numbers.
   This is performed automatically at finalization-time.
   @satisfies PPL-SPEC-001518
+
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_restore_pre_PPL_rounding PPL_PROTO((void));
@@ -565,6 +571,11 @@ ppl_restore_pre_PPL_rounding PPL_PROTO((void));
 /*! \brief
   Writes to \p p the precision parameter used for irrational calculations.
   @satisfies PPL-SPEC-001518
+
+  \param p
+  The precision parameter limiting irrational rational calculations.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_irrational_precision PPL_PROTO((unsigned* p));
@@ -578,6 +589,11 @@ ppl_irrational_precision PPL_PROTO((unsigned* p));
   (e.g., when computing a square root), the lesser between numerator
   and denominator will be limited to 2**\p p.
   @satisfies PPL-SPEC-001518
+
+  \param p
+  The precision parameter limiting irrational rational calculations.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_set_irrational_precision PPL_PROTO((unsigned p));
@@ -594,6 +610,9 @@ ppl_set_irrational_precision PPL_PROTO((unsigned p));
 /*! \brief
   Returns the major number of the PPL version.
   @satisfies PPL-SPEC-001517
+
+  \return
+  The major number of the PPL version.
 */
 int
 ppl_version_major PPL_PROTO((void));
@@ -601,6 +620,9 @@ ppl_version_major PPL_PROTO((void));
 /*! \brief
   Returns the minor number of the PPL version.
   @satisfies PPL-SPEC-001517
+
+  \return
+  The minor number of the PPL version.
 */
 int
 ppl_version_minor PPL_PROTO((void));
@@ -608,6 +630,9 @@ ppl_version_minor PPL_PROTO((void));
 /*! \brief
   Returns the revision number of the PPL version.
   @satisfies PPL-SPEC-001517
+
+  \return
+  The revision number of the PPL version.
 */
 int
 ppl_version_revision PPL_PROTO((void));
@@ -615,6 +640,9 @@ ppl_version_revision PPL_PROTO((void));
 /*! \brief
   Returns the beta number of the PPL version.
   @satisfies PPL-SPEC-001517
+
+  \return
+  The beta number of the PPL version.
 */
 int
 ppl_version_beta PPL_PROTO((void));
@@ -623,6 +651,12 @@ ppl_version_beta PPL_PROTO((void));
   Writes to \c *p a pointer to a character string containing the
   PPL version.
   @satisfies PPL-SPEC-001517
+
+  \param p
+  Receives a pointer to the library-owned static text; the caller must not
+  free it.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_version PPL_PROTO((const char** p));
@@ -635,6 +669,12 @@ ppl_version PPL_PROTO((const char** p));
   the library, where to report bugs and where to look for further
   information.
   @satisfies PPL-SPEC-001517
+
+  \param p
+  Receives a pointer to the library-owned static text; the caller must not
+  free it.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_banner PPL_PROTO((const char** p));
@@ -706,6 +746,11 @@ enum ppl_enum_error_code {
   containing the textual description is read-only and its existence is
   not guaranteed after the handler has returned.
   @satisfies PPL-SPEC-001516
+
+  \param h
+  The callback that receives library errors.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_set_error_handler PPL_PROTO((void (*h)(enum ppl_enum_error_code code,
@@ -752,6 +797,9 @@ ppl_set_timeout PPL_PROTO((unsigned csecs));
 /*! \brief
   Resets the timeout time so that the computation is not interrupted.
   @satisfies PPL-SPEC-001552
+
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_reset_timeout PPL_PROTO((void));
@@ -807,6 +855,9 @@ ppl_set_deterministic_timeout PPL_PROTO((unsigned long unscaled_weight,
 /*! \brief
   Resets the deterministic timeout so that the computation is not interrupted.
   @satisfies PPL-SPEC-001553
+
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_reset_deterministic_timeout PPL_PROTO((void));
@@ -839,6 +890,11 @@ typedef size_t ppl_dimension_type;
 /*! \brief
   Writes to \p m the maximum space dimension this library can handle.
   @satisfies PPL-SPEC-001517
+
+  \param m
+  The number of space dimensions to add.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_max_space_dimension PPL_PROTO((ppl_dimension_type* m));
@@ -846,6 +902,11 @@ ppl_max_space_dimension PPL_PROTO((ppl_dimension_type* m));
 /*! \brief
   Writes to \p m a value that does not designate a valid dimension.
   @satisfies PPL-SPEC-001517
+
+  \param m
+  The number of space dimensions to add.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_not_a_dimension PPL_PROTO((ppl_dimension_type* m));
@@ -853,6 +914,11 @@ ppl_not_a_dimension PPL_PROTO((ppl_dimension_type* m));
 /*! \brief
   Pretty-prints \p var to <CODE>stdout</CODE>.
   @satisfies PPL-SPEC-001519
+
+  \param var
+  The index of the selected space dimension.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_print_variable PPL_PROTO((ppl_dimension_type var));
@@ -860,6 +926,13 @@ ppl_io_print_variable PPL_PROTO((ppl_dimension_type var));
 /*! \brief
   Pretty-prints \p var to the given output \p stream.
   @satisfies PPL-SPEC-001519
+
+  \param stream
+  The file stream to which output is written.
+  \param var
+  The index of the selected space dimension.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_fprint_variable PPL_PROTO((FILE* stream, ppl_dimension_type var));
@@ -868,6 +941,15 @@ ppl_io_fprint_variable PPL_PROTO((FILE* stream, ppl_dimension_type var));
   Pretty-prints \p var to a malloc-allocated string, a pointer to which
   is returned via \p strp.
   @satisfies PPL-SPEC-001519
+
+  \param strp
+  Receives the newly malloc-allocated string; the caller must release it
+  with free().
+  \param var
+  The index of the selected space dimension.
+  \return
+  Pretty-prints \p var to a malloc-allocated string, a pointer to which is
+  returned via \p strp.
 */
 int
 ppl_io_asprint_variable PPL_PROTO((char** strp, ppl_dimension_type var));
@@ -888,6 +970,11 @@ ppl_io_variable_output_function_type(ppl_dimension_type var);
 /*! \brief
   Sets the output function to be used for printing variables to \p p.
   @satisfies PPL-SPEC-001519
+
+  \param p
+  The callback used to print variable names.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_set_variable_output_function(ppl_io_variable_output_function_type* p);
@@ -895,6 +982,11 @@ ppl_io_set_variable_output_function(ppl_io_variable_output_function_type* p);
 /*! \brief
   Writes a pointer to the current variable output function to \p pp.
   @satisfies PPL-SPEC-001519
+
+  \param pp
+  The address receiving the current variable-output callback.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_get_variable_output_function(ppl_io_variable_output_function_type** pp);
@@ -1227,6 +1319,12 @@ PPL_DECLARE_AND_DOCUMENT_ASCII_DUMP_LOAD_FUNCTIONS(Type) \
   Creates a new coefficient with value 0 and writes a handle for the
   newly created coefficient at address \p pc.
   @satisfies PPL-SPEC-001523
+
+  \param pc
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Coefficient PPL_PROTO((ppl_Coefficient_t* pc));
@@ -1236,6 +1334,14 @@ ppl_new_Coefficient PPL_PROTO((ppl_Coefficient_t* pc));
   \p z and writes a handle for the newly created coefficient
   at address \p pc.
   @satisfies PPL-SPEC-001523
+
+  \param pc
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param z
+  The third input value.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Coefficient_from_mpz_t PPL_PROTO((ppl_Coefficient_t* pc, mpz_t z));
@@ -1244,6 +1350,14 @@ ppl_new_Coefficient_from_mpz_t PPL_PROTO((ppl_Coefficient_t* pc, mpz_t z));
   Builds a coefficient that is a copy of \p c; writes a handle
   for the newly created coefficient at address \p pc.
   @satisfies PPL-SPEC-001523
+
+  \param pc
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param c
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Coefficient_from_Coefficient PPL_PROTO((ppl_Coefficient_t* pc,
@@ -1252,6 +1366,13 @@ ppl_new_Coefficient_from_Coefficient PPL_PROTO((ppl_Coefficient_t* pc,
 /*! \relates ppl_Coefficient_tag \brief
   Assign to \p dst the value given by the GMP integer \p z.
   @satisfies PPL-SPEC-001523
+
+  \param dst
+  The destination object handle.
+  \param z
+  The third input value.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_assign_Coefficient_from_mpz_t PPL_PROTO((ppl_Coefficient_t dst, mpz_t z));
@@ -1259,6 +1380,13 @@ ppl_assign_Coefficient_from_mpz_t PPL_PROTO((ppl_Coefficient_t dst, mpz_t z));
 /*! \relates ppl_Coefficient_tag \brief
   Assigns a copy of the coefficient \p src to \p dst.
   @satisfies PPL-SPEC-001523
+
+  \param dst
+  The destination object handle.
+  \param src
+  The source object handle.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_assign_Coefficient_from_Coefficient
@@ -1268,6 +1396,11 @@ PPL_PROTO((ppl_Coefficient_t dst, ppl_const_Coefficient_t src));
   Invalidates the handle \p c: this makes sure the corresponding
   resources will eventually be released.
   @satisfies PPL-SPEC-001523
+
+  \param c
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_delete_Coefficient PPL_PROTO((ppl_const_Coefficient_t c));
@@ -1280,6 +1413,13 @@ ppl_delete_Coefficient PPL_PROTO((ppl_const_Coefficient_t c));
 /*! \relates ppl_Coefficient_tag \brief
   Sets the value of the GMP integer \p z to the value of \p c.
   @satisfies PPL-SPEC-001523
+
+  \param c
+  The borrowed handle to the input object.
+  \param z
+  The third input value.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Coefficient_to_mpz_t PPL_PROTO((ppl_const_Coefficient_t c, mpz_t z));
@@ -1289,6 +1429,13 @@ ppl_Coefficient_to_mpz_t PPL_PROTO((ppl_const_Coefficient_t c, mpz_t z));
   satisfies all its implementation invariants; returns 0 and perhaps
   makes some noise if \p c is broken.  Useful for debugging purposes.
   @satisfies PPL-SPEC-001523
+
+  \param c
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p c is well formed, i.e., if it satisfies all its
+  implementation invariants; returns 0 and perhaps makes some noise if \p c
+  is broken. Useful for debugging purposes.
 */
 int
 ppl_Coefficient_OK PPL_PROTO((ppl_const_Coefficient_t c));
@@ -1297,6 +1444,9 @@ ppl_Coefficient_OK PPL_PROTO((ppl_const_Coefficient_t c));
   Returns a positive integer if coefficients are bounded; returns 0
   otherwise.
   @satisfies PPL-SPEC-001523
+
+  \return
+  A positive integer if coefficients are bounded; returns 0 otherwise.
 */
 int
 ppl_Coefficient_is_bounded PPL_PROTO((void));
@@ -1305,6 +1455,12 @@ ppl_Coefficient_is_bounded PPL_PROTO((void));
   Returns a positive integer if coefficients are bounded, in which case
   \p min is set to their minimum value; returns 0 otherwise.
   @satisfies PPL-SPEC-001523
+
+  \param min
+  Receives the minimum admitted coefficient value.
+  \return
+  A positive integer if coefficients are bounded, in which case \p min is
+  set to their minimum value; returns 0 otherwise.
 */
 int
 ppl_Coefficient_min PPL_PROTO((mpz_t min));
@@ -1313,6 +1469,12 @@ ppl_Coefficient_min PPL_PROTO((mpz_t min));
   Returns a positive integer if coefficients are bounded, in which case
   \p max is set to their maximum value; returns 0 otherwise.
   @satisfies PPL-SPEC-001523
+
+  \param max
+  Receives the maximum admitted coefficient value.
+  \return
+  A positive integer if coefficients are bounded, in which case \p max is
+  set to their maximum value; returns 0 otherwise.
 */
 int
 ppl_Coefficient_max PPL_PROTO((mpz_t max));
@@ -1326,6 +1488,11 @@ ppl_Coefficient_max PPL_PROTO((mpz_t max));
   Prints \p x to \c stdout.
 
   @satisfies PPL-SPEC-001520
+
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_print_Coefficient
@@ -1335,6 +1502,13 @@ PPL_PROTO((ppl_const_Coefficient_t x));
   Prints \p x to the given output \p stream.
 
   @satisfies PPL-SPEC-001520
+
+  \param stream
+  The file stream to which output is written.
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_fprint_Coefficient
@@ -1345,6 +1519,15 @@ PPL_PROTO((FILE* stream, ppl_const_Coefficient_t x));
   \p strp.
 
   @satisfies PPL-SPEC-001520
+
+  \param strp
+  Receives the newly malloc-allocated string; the caller must release it
+  with free().
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Prints \p x to a malloc-allocated string, a pointer to which is returned
+  via \p strp.
 */
 int
 ppl_io_asprint_Coefficient
@@ -1360,6 +1543,12 @@ PPL_PROTO((char** strp, ppl_const_Coefficient_t x));
   zero-dimensional space; writes a handle for the new linear
   expression at address \p ple.
   @satisfies PPL-SPEC-001524
+
+  \param ple
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Linear_Expression PPL_PROTO((ppl_Linear_Expression_t* ple));
@@ -1369,6 +1558,14 @@ ppl_new_Linear_Expression PPL_PROTO((ppl_Linear_Expression_t* ple));
   <TT>d</TT>-dimensional space; writes a handle for the new linear
   expression at address \p ple.
   @satisfies PPL-SPEC-001524
+
+  \param ple
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param d
+  The requested space dimension.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Linear_Expression_with_dimension
@@ -1378,6 +1575,14 @@ PPL_PROTO((ppl_Linear_Expression_t* ple, ppl_dimension_type d));
   Builds a linear expression that is a copy of \p le; writes a handle
   for the newly created linear expression at address \p ple.
   @satisfies PPL-SPEC-001524
+
+  \param ple
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param le
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Linear_Expression_from_Linear_Expression
@@ -1387,6 +1592,14 @@ PPL_PROTO((ppl_Linear_Expression_t* ple, ppl_const_Linear_Expression_t le));
   Builds a linear expression corresponding to constraint \p c;
   writes a handle for the newly created linear expression at address \p ple.
   @satisfies PPL-SPEC-001524
+
+  \param ple
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param c
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Linear_Expression_from_Constraint
@@ -1396,6 +1609,14 @@ PPL_PROTO((ppl_Linear_Expression_t* ple, ppl_const_Constraint_t c));
   Builds a linear expression corresponding to generator \p g;
   writes a handle for the newly created linear expression at address \p ple.
   @satisfies PPL-SPEC-001524
+
+  \param ple
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param g
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Linear_Expression_from_Generator
@@ -1405,6 +1626,14 @@ PPL_PROTO((ppl_Linear_Expression_t* ple, ppl_const_Generator_t g));
   Builds a linear expression corresponding to congruence \p c;
   writes a handle for the newly created linear expression at address \p ple.
   @satisfies PPL-SPEC-001524
+
+  \param ple
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param c
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Linear_Expression_from_Congruence
@@ -1414,6 +1643,14 @@ PPL_PROTO((ppl_Linear_Expression_t* ple, ppl_const_Congruence_t c));
   Builds a linear expression corresponding to grid generator \p g;
   writes a handle for the newly created linear expression at address \p ple.
   @satisfies PPL-SPEC-001524
+
+  \param ple
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param g
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Linear_Expression_from_Grid_Generator
@@ -1422,6 +1659,13 @@ PPL_PROTO((ppl_Linear_Expression_t* ple, ppl_const_Grid_Generator_t g));
 /*! \relates ppl_Linear_Expression_tag \brief
   Assigns a copy of the linear expression \p src to \p dst.
   @satisfies PPL-SPEC-001524
+
+  \param dst
+  The destination object handle.
+  \param src
+  The source object handle.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_assign_Linear_Expression_from_Linear_Expression
@@ -1431,6 +1675,11 @@ PPL_PROTO((ppl_Linear_Expression_t dst, ppl_const_Linear_Expression_t src));
   Invalidates the handle \p le: this makes sure the corresponding
   resources will eventually be released.
   @satisfies PPL-SPEC-001524
+
+  \param le
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_delete_Linear_Expression PPL_PROTO((ppl_const_Linear_Expression_t le));
@@ -1443,6 +1692,13 @@ ppl_delete_Linear_Expression PPL_PROTO((ppl_const_Linear_Expression_t le));
 /*! \relates ppl_Linear_Expression_tag \brief
   Writes to \p m the space dimension of \p le.
   @satisfies PPL-SPEC-001525
+
+  \param le
+  The borrowed handle to the input object.
+  \param m
+  The number of space dimensions to add.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Linear_Expression_space_dimension
@@ -1452,6 +1708,15 @@ PPL_PROTO((ppl_const_Linear_Expression_t le, ppl_dimension_type* m));
   Copies into \p n the coefficient of variable \p var in
   the linear expression \p le.
   @satisfies PPL-SPEC-001525
+
+  \param le
+  The borrowed handle to the input object.
+  \param var
+  The index of the selected space dimension.
+  \param n
+  The coefficient handle receiving the requested value.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Linear_Expression_coefficient PPL_PROTO((ppl_const_Linear_Expression_t le,
@@ -1461,6 +1726,13 @@ ppl_Linear_Expression_coefficient PPL_PROTO((ppl_const_Linear_Expression_t le,
 /*! \relates ppl_Linear_Expression_tag \brief
   Copies into \p n the inhomogeneous term of linear expression \p le.
   @satisfies PPL-SPEC-001525
+
+  \param le
+  The borrowed handle to the input object.
+  \param n
+  The coefficient handle receiving the requested value.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Linear_Expression_inhomogeneous_term
@@ -1471,6 +1743,13 @@ PPL_PROTO((ppl_const_Linear_Expression_t le, ppl_Coefficient_t n));
   satisfies all its implementation invariants; returns 0 and perhaps
   makes some noise if \p le is broken.  Useful for debugging purposes.
   @satisfies PPL-SPEC-001525
+
+  \param le
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p le is well formed, i.e., if it satisfies all its
+  implementation invariants; returns 0 and perhaps makes some noise if \p le
+  is broken. Useful for debugging purposes.
 */
 int
 ppl_Linear_Expression_OK PPL_PROTO((ppl_const_Linear_Expression_t le));
@@ -1478,6 +1757,11 @@ ppl_Linear_Expression_OK PPL_PROTO((ppl_const_Linear_Expression_t le));
 /*! \relates ppl_Linear_Expression_tag \brief
     Returns <CODE>true</CODE> if and only if \p *this is \f$0\f$.
   @satisfies PPL-SPEC-001525
+
+  \param le
+  The borrowed handle to the input object.
+  \return
+  <CODE>true</CODE> if and only if \p *this is \f$0\f$.
 */
 int
 ppl_Linear_Expression_is_zero PPL_PROTO((ppl_const_Linear_Expression_t le));
@@ -1486,6 +1770,12 @@ ppl_Linear_Expression_is_zero PPL_PROTO((ppl_const_Linear_Expression_t le));
     Returns <CODE>true</CODE> if and only if all the homogeneous
     terms of \p *this are \f$0\f$.
   @satisfies PPL-SPEC-001524
+
+  \param le
+  The borrowed handle to the input object.
+  \return
+  <CODE>true</CODE> if and only if all the homogeneous terms of \p *this are
+  \f$0\f$.
 */
 int
 ppl_Linear_Expression_all_homogeneous_terms_are_zero
@@ -1501,6 +1791,15 @@ PPL_PROTO((ppl_const_Linear_Expression_t le));
   expression \p le.  The space dimension is set to be the maximum
   between \p var + 1 and the old space dimension.
   @satisfies PPL-SPEC-001524
+
+  \param le
+  The linear-expression handle updated by the operation.
+  \param var
+  The index of the selected space dimension.
+  \param n
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Linear_Expression_add_to_coefficient
@@ -1511,6 +1810,13 @@ PPL_PROTO((ppl_Linear_Expression_t le,
 /*! \relates ppl_Linear_Expression_tag \brief
   Adds \p n to the inhomogeneous term of the linear expression \p le.
   @satisfies PPL-SPEC-001524
+
+  \param le
+  The linear-expression handle updated by the operation.
+  \param n
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Linear_Expression_add_to_inhomogeneous
@@ -1519,6 +1825,13 @@ PPL_PROTO((ppl_Linear_Expression_t le, ppl_const_Coefficient_t n));
 /*! \relates ppl_Linear_Expression_tag \brief
   Adds the linear expression \p src to \p dst.
   @satisfies PPL-SPEC-001524
+
+  \param dst
+  The destination object handle.
+  \param src
+  The source object handle.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_add_Linear_Expression_to_Linear_Expression
@@ -1527,6 +1840,13 @@ PPL_PROTO((ppl_Linear_Expression_t dst, ppl_const_Linear_Expression_t src));
 /*! \relates ppl_Linear_Expression_tag \brief
   Subtracts the linear expression \p src from \p dst.
   @satisfies PPL-SPEC-001524
+
+  \param dst
+  The destination object handle.
+  \param src
+  The source object handle.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_subtract_Linear_Expression_from_Linear_Expression
@@ -1535,6 +1855,13 @@ PPL_PROTO((ppl_Linear_Expression_t dst, ppl_const_Linear_Expression_t src));
 /*! \relates ppl_Linear_Expression_tag \brief
   Multiply the linear expression \p dst by \p n.
   @satisfies PPL-SPEC-001523
+
+  \param le
+  The linear-expression handle updated by the operation.
+  \param n
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_multiply_Linear_Expression_by_Coefficient
@@ -1549,6 +1876,11 @@ PPL_PROTO((ppl_Linear_Expression_t le, ppl_const_Coefficient_t n));
   Prints \p x to \c stdout.
 
   @satisfies PPL-SPEC-001520
+
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_print_Linear_Expression
@@ -1558,6 +1890,13 @@ PPL_PROTO((ppl_const_Linear_Expression_t x));
   Prints \p x to the given output \p stream.
 
   @satisfies PPL-SPEC-001520
+
+  \param stream
+  The file stream to which output is written.
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_fprint_Linear_Expression
@@ -1568,6 +1907,15 @@ PPL_PROTO((FILE* stream, ppl_const_Linear_Expression_t x));
   \p strp.
 
   @satisfies PPL-SPEC-001520
+
+  \param strp
+  Receives the newly malloc-allocated string; the caller must release it
+  with free().
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Prints \p x to a malloc-allocated string, a pointer to which is returned
+  via \p strp.
 */
 int
 ppl_io_asprint_Linear_Expression
@@ -1577,6 +1925,13 @@ PPL_PROTO((char** strp, ppl_const_Linear_Expression_t x));
   Dumps an ascii representation of \p x on \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The borrowed handle to the input object.
+  \param stream
+  The file stream to which output is written.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Linear_Expression_ascii_dump
@@ -1586,6 +1941,13 @@ PPL_PROTO((ppl_const_Linear_Expression_t x, FILE* stream));
   Loads an ascii representation of \p x from \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The linear expression operand.
+  \param stream
+  The file stream from which input is read.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Linear_Expression_ascii_load
@@ -1617,6 +1979,16 @@ enum ppl_enum_Constraint_Type {
   it at address \p pc.  The space dimension of the new constraint is
   equal to the space dimension of \p le.
   @satisfies PPL-SPEC-001526
+
+  \param pc
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param le
+  The borrowed handle to the input object.
+  \param rel
+  The relation flags to inspect.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Constraint PPL_PROTO((ppl_Constraint_t* pc,
@@ -1627,6 +1999,12 @@ ppl_new_Constraint PPL_PROTO((ppl_Constraint_t* pc,
   Creates the unsatisfiable (zero-dimension space) constraint \f$0 = 1\f$
   and writes a handle for it at address \p pc.
   @satisfies PPL-SPEC-001526
+
+  \param pc
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Constraint_zero_dim_false PPL_PROTO((ppl_Constraint_t* pc));
@@ -1636,6 +2014,12 @@ ppl_new_Constraint_zero_dim_false PPL_PROTO((ppl_Constraint_t* pc));
   also known as <EM>positivity constraint</EM>.
   A handle for the newly created constraint is written at address \p pc.
   @satisfies PPL-SPEC-001526
+
+  \param pc
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Constraint_zero_dim_positivity PPL_PROTO((ppl_Constraint_t* pc));
@@ -1644,6 +2028,14 @@ ppl_new_Constraint_zero_dim_positivity PPL_PROTO((ppl_Constraint_t* pc));
   Builds a constraint that is a copy of \p c; writes a handle
   for the newly created constraint at address \p pc.
   @satisfies PPL-SPEC-001526
+
+  \param pc
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param c
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Constraint_from_Constraint PPL_PROTO((ppl_Constraint_t* pc,
@@ -1652,6 +2044,13 @@ ppl_new_Constraint_from_Constraint PPL_PROTO((ppl_Constraint_t* pc,
 /*! \relates ppl_Constraint_tag \brief
   Assigns a copy of the constraint \p src to \p dst.
   @satisfies PPL-SPEC-001526
+
+  \param dst
+  The destination object handle.
+  \param src
+  The source object handle.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_assign_Constraint_from_Constraint PPL_PROTO((ppl_Constraint_t dst,
@@ -1661,6 +2060,11 @@ ppl_assign_Constraint_from_Constraint PPL_PROTO((ppl_Constraint_t dst,
   Invalidates the handle \p c: this makes sure the corresponding
   resources will eventually be released.
   @satisfies PPL-SPEC-001526
+
+  \param c
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_delete_Constraint PPL_PROTO((ppl_const_Constraint_t c));
@@ -1673,6 +2077,13 @@ ppl_delete_Constraint PPL_PROTO((ppl_const_Constraint_t c));
 /*! \relates ppl_Constraint_tag \brief
   Writes to \p m the space dimension of \p c.
   @satisfies PPL-SPEC-001527
+
+  \param c
+  The borrowed handle to the input object.
+  \param m
+  The number of space dimensions to add.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Constraint_space_dimension PPL_PROTO((ppl_const_Constraint_t c,
@@ -1681,6 +2092,11 @@ ppl_Constraint_space_dimension PPL_PROTO((ppl_const_Constraint_t c,
 /*! \relates ppl_Constraint_tag \brief
   Returns the type of constraint \p c.
   @satisfies PPL-SPEC-001527
+
+  \param c
+  The borrowed handle to the input object.
+  \return
+  The type of constraint \p c.
 */
 int
 ppl_Constraint_type PPL_PROTO((ppl_const_Constraint_t c));
@@ -1689,6 +2105,15 @@ ppl_Constraint_type PPL_PROTO((ppl_const_Constraint_t c));
   Copies into \p n the coefficient of variable \p var in
   constraint \p c.
   @satisfies PPL-SPEC-001527
+
+  \param c
+  The borrowed handle to the input object.
+  \param var
+  The index of the selected space dimension.
+  \param n
+  The coefficient handle receiving the requested value.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Constraint_coefficient PPL_PROTO((ppl_const_Constraint_t c,
@@ -1698,6 +2123,13 @@ ppl_Constraint_coefficient PPL_PROTO((ppl_const_Constraint_t c,
 /*! \relates ppl_Constraint_tag \brief
   Copies into \p n the inhomogeneous term of constraint \p c.
   @satisfies PPL-SPEC-001527
+
+  \param c
+  The borrowed handle to the input object.
+  \param n
+  The coefficient handle receiving the requested value.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Constraint_inhomogeneous_term PPL_PROTO((ppl_const_Constraint_t c,
@@ -1708,6 +2140,13 @@ ppl_Constraint_inhomogeneous_term PPL_PROTO((ppl_const_Constraint_t c,
   satisfies all its implementation invariants; returns 0 and perhaps
   makes some noise if \p c is broken.  Useful for debugging purposes.
   @satisfies PPL-SPEC-001527
+
+  \param c
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p c is well formed, i.e., if it satisfies all its
+  implementation invariants; returns 0 and perhaps makes some noise if \p c
+  is broken. Useful for debugging purposes.
 */
 int
 ppl_Constraint_OK PPL_PROTO((ppl_const_Constraint_t c));
@@ -1721,6 +2160,11 @@ ppl_Constraint_OK PPL_PROTO((ppl_const_Constraint_t c));
   Prints \p x to \c stdout.
 
   @satisfies PPL-SPEC-001520
+
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_print_Constraint
@@ -1730,6 +2174,13 @@ PPL_PROTO((ppl_const_Constraint_t x));
   Prints \p x to the given output \p stream.
 
   @satisfies PPL-SPEC-001520
+
+  \param stream
+  The file stream to which output is written.
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_fprint_Constraint
@@ -1740,6 +2191,15 @@ PPL_PROTO((FILE* stream, ppl_const_Constraint_t x));
   \p strp.
 
   @satisfies PPL-SPEC-001520
+
+  \param strp
+  Receives the newly malloc-allocated string; the caller must release it
+  with free().
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Prints \p x to a malloc-allocated string, a pointer to which is returned
+  via \p strp.
 */
 int
 ppl_io_asprint_Constraint
@@ -1749,6 +2209,13 @@ PPL_PROTO((char** strp, ppl_const_Constraint_t x));
   Dumps an ascii representation of \p x on \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The borrowed handle to the input object.
+  \param stream
+  The file stream to which output is written.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Constraint_ascii_dump
@@ -1758,6 +2225,13 @@ PPL_PROTO((ppl_const_Constraint_t x, FILE* stream));
   Loads an ascii representation of \p x from \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The constraint operand.
+  \param stream
+  The file stream from which input is read.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Constraint_ascii_load
@@ -1773,6 +2247,12 @@ PPL_PROTO((ppl_Constraint_t x, FILE* stream));
   Builds an empty system of constraints and writes a handle to it at
   address \p pcs.
   @satisfies PPL-SPEC-001534
+
+  \param pcs
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Constraint_System PPL_PROTO((ppl_Constraint_System_t* pcs));
@@ -1781,6 +2261,12 @@ ppl_new_Constraint_System PPL_PROTO((ppl_Constraint_System_t* pcs));
   Builds a zero-dimensional, unsatisfiable constraint system and
   writes a handle to it at address \p pcs.
   @satisfies PPL-SPEC-001534
+
+  \param pcs
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Constraint_System_zero_dim_empty
@@ -1791,6 +2277,14 @@ PPL_PROTO((ppl_Constraint_System_t* pcs));
   constraint \p c; writes a handle for the newly created system at
   address \p pcs.
   @satisfies PPL-SPEC-001534
+
+  \param pcs
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param c
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Constraint_System_from_Constraint
@@ -1800,6 +2294,14 @@ PPL_PROTO((ppl_Constraint_System_t* pcs, ppl_const_Constraint_t c));
   Builds a constraint system that is a copy of \p cs; writes a handle
   for the newly created system at address \p pcs.
   @satisfies PPL-SPEC-001534
+
+  \param pcs
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param cs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Constraint_System_from_Constraint_System
@@ -1808,6 +2310,13 @@ PPL_PROTO((ppl_Constraint_System_t* pcs, ppl_const_Constraint_System_t cs));
 /*! \relates ppl_Constraint_System_tag \brief
   Assigns a copy of the constraint system \p src to \p dst.
   @satisfies PPL-SPEC-001534
+
+  \param dst
+  The destination object handle.
+  \param src
+  The source object handle.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_assign_Constraint_System_from_Constraint_System
@@ -1817,6 +2326,11 @@ PPL_PROTO((ppl_Constraint_System_t dst, ppl_const_Constraint_System_t src));
   Invalidates the handle \p cs: this makes sure the corresponding
   resources will eventually be released.
   @satisfies PPL-SPEC-001534
+
+  \param cs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_delete_Constraint_System PPL_PROTO((ppl_const_Constraint_System_t cs));
@@ -1829,6 +2343,13 @@ ppl_delete_Constraint_System PPL_PROTO((ppl_const_Constraint_System_t cs));
 /*! \relates ppl_Constraint_System_tag \brief
   Writes to \p m the dimension of the vector space enclosing \p cs.
   @satisfies PPL-SPEC-001534
+
+  \param cs
+  The borrowed handle to the input object.
+  \param m
+  The number of space dimensions to add.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Constraint_System_space_dimension
@@ -1838,6 +2359,12 @@ PPL_PROTO((ppl_const_Constraint_System_t cs, ppl_dimension_type* m));
   Returns a positive integer if \p cs contains no (non-trivial) constraint;
   returns 0 otherwise.
   @satisfies PPL-SPEC-001534
+
+  \param cs
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p cs contains no (non-trivial) constraint; returns
+  0 otherwise.
 */
 int
 ppl_Constraint_System_empty
@@ -1847,6 +2374,12 @@ PPL_PROTO((ppl_const_Constraint_System_t cs));
   Returns a positive integer if \p cs contains any (non-trivial) strict
   inequality; returns 0 otherwise.
   @satisfies PPL-SPEC-001534
+
+  \param cs
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p cs contains any (non-trivial) strict inequality;
+  returns 0 otherwise.
 */
 int
 ppl_Constraint_System_has_strict_inequalities
@@ -1860,6 +2393,13 @@ PPL_PROTO((ppl_const_Constraint_System_t cs));
   borrows from the system without extending its lifetime and does not
   invalidate other iterators; see \ref C_System_Iterators.
   @satisfies PPL-SPEC-001534
+
+  \param cs
+  The borrowed handle to the input object.
+  \param cit
+  The iterator handle selecting the current element.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Constraint_System_begin
@@ -1874,6 +2414,13 @@ PPL_PROTO((ppl_const_Constraint_System_t cs,
   borrows from the system without extending its lifetime and does not
   invalidate other iterators; see \ref C_System_Iterators.
   @satisfies PPL-SPEC-001534
+
+  \param cs
+  The borrowed handle to the input object.
+  \param cit
+  The iterator handle selecting the current element.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Constraint_System_end
@@ -1885,6 +2432,13 @@ PPL_PROTO((ppl_const_Constraint_System_t cs,
   satisfies all its implementation invariants; returns 0 and perhaps
   makes some noise if \p cs is broken.  Useful for debugging purposes.
   @satisfies PPL-SPEC-001534
+
+  \param cs
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p cs is well formed, i.e., if it satisfies all its
+  implementation invariants; returns 0 and perhaps makes some noise if \p cs
+  is broken. Useful for debugging purposes.
 */
 int
 ppl_Constraint_System_OK PPL_PROTO((ppl_const_Constraint_System_t cs));
@@ -1898,6 +2452,11 @@ ppl_Constraint_System_OK PPL_PROTO((ppl_const_Constraint_System_t cs));
   Removes all the constraints from the constraint system \p cs
   and sets its space dimension to 0.
   @satisfies PPL-SPEC-001534
+
+  \param cs
+  The constraint system operand.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Constraint_System_clear PPL_PROTO((ppl_Constraint_System_t cs));
@@ -1906,6 +2465,13 @@ ppl_Constraint_System_clear PPL_PROTO((ppl_Constraint_System_t cs));
   Inserts a copy of the constraint \p c into \p cs; the space
   dimension is increased, if necessary.
   @satisfies PPL-SPEC-001534
+
+  \param cs
+  The constraint system operand.
+  \param c
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Constraint_System_insert_Constraint PPL_PROTO((ppl_Constraint_System_t cs,
@@ -1920,6 +2486,11 @@ ppl_Constraint_System_insert_Constraint PPL_PROTO((ppl_Constraint_System_t cs,
   Prints \p x to \c stdout.
 
   @satisfies PPL-SPEC-001520
+
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_print_Constraint_System
@@ -1929,6 +2500,13 @@ PPL_PROTO((ppl_const_Constraint_System_t x));
   Prints \p x to the given output \p stream.
 
   @satisfies PPL-SPEC-001520
+
+  \param stream
+  The file stream to which output is written.
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_fprint_Constraint_System
@@ -1939,6 +2517,15 @@ PPL_PROTO((FILE* stream, ppl_const_Constraint_System_t x));
   \p strp.
 
   @satisfies PPL-SPEC-001520
+
+  \param strp
+  Receives the newly malloc-allocated string; the caller must release it
+  with free().
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Prints \p x to a malloc-allocated string, a pointer to which is returned
+  via \p strp.
 */
 int
 ppl_io_asprint_Constraint_System
@@ -1948,6 +2535,13 @@ PPL_PROTO((char** strp, ppl_const_Constraint_System_t x));
   Dumps an ascii representation of \p x on \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The borrowed handle to the input object.
+  \param stream
+  The file stream to which output is written.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Constraint_System_ascii_dump
@@ -1957,6 +2551,13 @@ PPL_PROTO((ppl_const_Constraint_System_t x, FILE* stream));
   Loads an ascii representation of \p x from \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The constraint system operand.
+  \param stream
+  The file stream from which input is read.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Constraint_System_ascii_load
@@ -1972,6 +2573,12 @@ PPL_PROTO((ppl_Constraint_System_t x, FILE* stream));
   Builds a new const iterator and writes a handle to it at address
   \p pcit.
   @satisfies PPL-SPEC-001538
+
+  \param pcit
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Constraint_System_const_iterator
@@ -1981,6 +2588,14 @@ PPL_PROTO((ppl_Constraint_System_const_iterator_t* pcit));
   Builds a const iterator that is a copy of \p cit; writes a
   handle for the newly created const iterator at address \p pcit.
   @satisfies PPL-SPEC-001538
+
+  \param pcit
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param cit
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Constraint_System_const_iterator_from_Constraint_System_const_iterator
@@ -1990,6 +2605,13 @@ PPL_PROTO((ppl_Constraint_System_const_iterator_t* pcit,
 /*! \relates ppl_Constraint_System_const_iterator_tag \brief
   Assigns a copy of the const iterator \p src to \p dst.
   @satisfies PPL-SPEC-001538
+
+  \param dst
+  The destination object handle.
+  \param src
+  The source object handle.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_assign_Constraint_System_const_iterator_from_Constraint_System_const_iterator
@@ -2000,6 +2622,11 @@ PPL_PROTO((ppl_Constraint_System_const_iterator_t dst,
   Invalidates the handle \p cit: this makes sure the corresponding
   resources will eventually be released.
   @satisfies PPL-SPEC-001538
+
+  \param cit
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_delete_Constraint_System_const_iterator
@@ -2020,6 +2647,13 @@ PPL_PROTO((ppl_const_Constraint_System_const_iterator_t cit));
   owners, not the iterator object; see \ref C_System_Iterators.
   On failure, the output handle is unchanged.
   @satisfies PPL-SPEC-001538
+
+  \param cit
+  The borrowed handle to the input object.
+  \param pc
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Constraint_System_const_iterator_dereference
@@ -2029,6 +2663,11 @@ PPL_PROTO((ppl_const_Constraint_System_const_iterator_t cit,
 /*! \relates ppl_Constraint_System_const_iterator_tag \brief
   Increment \p cit so that it "points" to the next constraint.
   @satisfies PPL-SPEC-001538
+
+  \param cit
+  The iterator handle selecting the current element.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Constraint_System_const_iterator_increment
@@ -2038,6 +2677,14 @@ PPL_PROTO((ppl_Constraint_System_const_iterator_t cit));
   Returns a positive integer if the iterators corresponding to \p x and
   \p y are equal; returns 0 if they are different.
   @satisfies PPL-SPEC-001538
+
+  \param x
+  The borrowed handle to the input object.
+  \param y
+  The borrowed handle to the input object.
+  \return
+  A positive integer if the iterators corresponding to \p x and \p y are
+  equal; returns 0 if they are different.
 */
 int
 ppl_Constraint_System_const_iterator_equal_test
@@ -2072,6 +2719,19 @@ enum ppl_enum_Generator_Type {
   address \p pg.  The space dimension of the new generator is equal to
   the space dimension of \p le.
   @satisfies PPL-SPEC-001528
+
+  \param pg
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param le
+  The borrowed handle to the input object.
+  \param t
+  The geometric generator kind to construct.
+  \param d
+  The divisor interpreting the expression coefficients as rational
+  coordinates.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Generator PPL_PROTO((ppl_Generator_t* pg,
@@ -2084,6 +2744,12 @@ ppl_new_Generator PPL_PROTO((ppl_Generator_t* pg,
   \f$\Rset^0\f$.  Writes a handle for the new generator at address
   \p pg.
   @satisfies PPL-SPEC-001528
+
+  \param pg
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Generator_zero_dim_point PPL_PROTO((ppl_Generator_t* pg));
@@ -2093,6 +2759,12 @@ ppl_new_Generator_zero_dim_point PPL_PROTO((ppl_Generator_t* pg));
   zero-dimensional space \f$\Rset^0\f$.  Writes a handle for the new
   generator at address \p pg.
   @satisfies PPL-SPEC-001528
+
+  \param pg
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Generator_zero_dim_closure_point PPL_PROTO((ppl_Generator_t* pg));
@@ -2101,6 +2773,14 @@ ppl_new_Generator_zero_dim_closure_point PPL_PROTO((ppl_Generator_t* pg));
   Builds a generator that is a copy of \p g; writes a handle
   for the newly created generator at address \p pg.
   @satisfies PPL-SPEC-001528
+
+  \param pg
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param g
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Generator_from_Generator PPL_PROTO((ppl_Generator_t* pg,
@@ -2109,6 +2789,13 @@ ppl_new_Generator_from_Generator PPL_PROTO((ppl_Generator_t* pg,
 /*! \relates ppl_Generator_tag \brief
   Assigns a copy of the generator \p src to \p dst.
   @satisfies PPL-SPEC-001528
+
+  \param dst
+  The destination object handle.
+  \param src
+  The source object handle.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_assign_Generator_from_Generator PPL_PROTO((ppl_Generator_t dst,
@@ -2118,6 +2805,11 @@ ppl_assign_Generator_from_Generator PPL_PROTO((ppl_Generator_t dst,
   Invalidates the handle \p g: this makes sure the corresponding
   resources will eventually be released.
   @satisfies PPL-SPEC-001528
+
+  \param g
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_delete_Generator PPL_PROTO((ppl_const_Generator_t g));
@@ -2130,6 +2822,13 @@ ppl_delete_Generator PPL_PROTO((ppl_const_Generator_t g));
 /*! \relates ppl_Generator_tag \brief
   Writes to \p m the space dimension of \p g.
   @satisfies PPL-SPEC-001529
+
+  \param g
+  The borrowed handle to the input object.
+  \param m
+  The number of space dimensions to add.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Generator_space_dimension PPL_PROTO((ppl_const_Generator_t g,
@@ -2138,6 +2837,11 @@ ppl_Generator_space_dimension PPL_PROTO((ppl_const_Generator_t g,
 /*! \relates ppl_Generator_tag \brief
   Returns the type of generator \p g.
   @satisfies PPL-SPEC-001529
+
+  \param g
+  The borrowed handle to the input object.
+  \return
+  The type of generator \p g.
 */
 int
 ppl_Generator_type PPL_PROTO((ppl_const_Generator_t g));
@@ -2145,6 +2849,15 @@ ppl_Generator_type PPL_PROTO((ppl_const_Generator_t g));
 /*! \relates ppl_Generator_tag \brief
   Copies into \p n the coefficient of variable \p var in generator \p g.
   @satisfies PPL-SPEC-001529
+
+  \param g
+  The borrowed handle to the input object.
+  \param var
+  The index of the selected space dimension.
+  \param n
+  The coefficient handle receiving the requested value.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Generator_coefficient PPL_PROTO((ppl_const_Generator_t g,
@@ -2154,6 +2867,13 @@ ppl_Generator_coefficient PPL_PROTO((ppl_const_Generator_t g,
 /*! \relates ppl_Generator_tag \brief
   If \p g is a point or a closure point assigns its divisor to \p n.
   @satisfies PPL-SPEC-001529
+
+  \param g
+  The borrowed handle to the input object.
+  \param n
+  The coefficient handle receiving the requested value.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Generator_divisor PPL_PROTO((ppl_const_Generator_t g,
@@ -2164,6 +2884,13 @@ ppl_Generator_divisor PPL_PROTO((ppl_const_Generator_t g,
   satisfies all its implementation invariants; returns 0 and perhaps
   makes some noise if \p g is broken.  Useful for debugging purposes.
   @satisfies PPL-SPEC-001529
+
+  \param g
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p g is well formed, i.e., if it satisfies all its
+  implementation invariants; returns 0 and perhaps makes some noise if \p g
+  is broken. Useful for debugging purposes.
 */
 int
 ppl_Generator_OK PPL_PROTO((ppl_const_Generator_t g));
@@ -2177,6 +2904,11 @@ ppl_Generator_OK PPL_PROTO((ppl_const_Generator_t g));
   Prints \p x to \c stdout.
 
   @satisfies PPL-SPEC-001520
+
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_print_Generator
@@ -2186,6 +2918,13 @@ PPL_PROTO((ppl_const_Generator_t x));
   Prints \p x to the given output \p stream.
 
   @satisfies PPL-SPEC-001520
+
+  \param stream
+  The file stream to which output is written.
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_fprint_Generator
@@ -2196,6 +2935,15 @@ PPL_PROTO((FILE* stream, ppl_const_Generator_t x));
   \p strp.
 
   @satisfies PPL-SPEC-001520
+
+  \param strp
+  Receives the newly malloc-allocated string; the caller must release it
+  with free().
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Prints \p x to a malloc-allocated string, a pointer to which is returned
+  via \p strp.
 */
 int
 ppl_io_asprint_Generator
@@ -2205,6 +2953,13 @@ PPL_PROTO((char** strp, ppl_const_Generator_t x));
   Dumps an ascii representation of \p x on \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The borrowed handle to the input object.
+  \param stream
+  The file stream to which output is written.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Generator_ascii_dump
@@ -2214,6 +2969,13 @@ PPL_PROTO((ppl_const_Generator_t x, FILE* stream));
   Loads an ascii representation of \p x from \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The generator operand.
+  \param stream
+  The file stream from which input is read.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Generator_ascii_load
@@ -2229,6 +2991,12 @@ PPL_PROTO((ppl_Generator_t x, FILE* stream));
   Builds an empty system of generators and writes a handle to it at
   address \p pgs.
   @satisfies PPL-SPEC-001535
+
+  \param pgs
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Generator_System PPL_PROTO((ppl_Generator_System_t* pgs));
@@ -2248,6 +3016,14 @@ PPL_PROTO((ppl_Generator_System_t* pgs));
   generator \p g; writes a handle for the newly created system at
   address \p pgs.
   @satisfies PPL-SPEC-001535
+
+  \param pgs
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param g
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Generator_System_from_Generator PPL_PROTO((ppl_Generator_System_t* pgs,
@@ -2257,6 +3033,14 @@ ppl_new_Generator_System_from_Generator PPL_PROTO((ppl_Generator_System_t* pgs,
   Builds a generator system that is a copy of \p gs; writes a handle
   for the newly created system at address \p pgs.
   @satisfies PPL-SPEC-001535
+
+  \param pgs
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param gs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Generator_System_from_Generator_System
@@ -2265,6 +3049,13 @@ PPL_PROTO((ppl_Generator_System_t* pgs, ppl_const_Generator_System_t gs));
 /*! \relates ppl_Generator_System_tag \brief
   Assigns a copy of the generator system \p src to \p dst.
   @satisfies PPL-SPEC-001535
+
+  \param dst
+  The destination object handle.
+  \param src
+  The source object handle.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_assign_Generator_System_from_Generator_System
@@ -2274,6 +3065,11 @@ PPL_PROTO((ppl_Generator_System_t dst, ppl_const_Generator_System_t src));
   Invalidates the handle \p gs: this makes sure the corresponding
   resources will eventually be released.
   @satisfies PPL-SPEC-001535
+
+  \param gs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_delete_Generator_System PPL_PROTO((ppl_const_Generator_System_t gs));
@@ -2286,6 +3082,13 @@ ppl_delete_Generator_System PPL_PROTO((ppl_const_Generator_System_t gs));
 /*! \relates ppl_Generator_System_tag \brief
   Writes to \p m the dimension of the vector space enclosing \p gs.
   @satisfies PPL-SPEC-001535
+
+  \param gs
+  The borrowed handle to the input object.
+  \param m
+  The number of space dimensions to add.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Generator_System_space_dimension
@@ -2295,6 +3098,11 @@ PPL_PROTO((ppl_const_Generator_System_t gs, ppl_dimension_type* m));
   Returns a positive integer if \p gs contains no generators;
   returns 0 otherwise.
   @satisfies PPL-SPEC-001535
+
+  \param gs
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p gs contains no generators; returns 0 otherwise.
 */
 int
 ppl_Generator_System_empty
@@ -2308,6 +3116,13 @@ PPL_PROTO((ppl_const_Generator_System_t gs));
   borrows from the system without extending its lifetime and does not
   invalidate other iterators; see \ref C_System_Iterators.
   @satisfies PPL-SPEC-001535
+
+  \param gs
+  The borrowed handle to the input object.
+  \param git
+  The iterator handle selecting the current element.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Generator_System_begin
@@ -2322,6 +3137,13 @@ PPL_PROTO((ppl_const_Generator_System_t gs,
   borrows from the system without extending its lifetime and does not
   invalidate other iterators; see \ref C_System_Iterators.
   @satisfies PPL-SPEC-001535
+
+  \param gs
+  The borrowed handle to the input object.
+  \param git
+  The iterator handle selecting the current element.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Generator_System_end
@@ -2333,6 +3155,13 @@ PPL_PROTO((ppl_const_Generator_System_t gs,
   satisfies all its implementation invariants; returns 0 and perhaps
   makes some noise if \p gs is broken.  Useful for debugging purposes.
   @satisfies PPL-SPEC-001535
+
+  \param gs
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p gs is well formed, i.e., if it satisfies all its
+  implementation invariants; returns 0 and perhaps makes some noise if \p gs
+  is broken. Useful for debugging purposes.
 */
 int
 ppl_Generator_System_OK PPL_PROTO((ppl_const_Generator_System_t gs));
@@ -2346,6 +3175,11 @@ ppl_Generator_System_OK PPL_PROTO((ppl_const_Generator_System_t gs));
   Removes all the generators from the generator system \p gs
   and sets its space dimension to 0.
   @satisfies PPL-SPEC-001535
+
+  \param gs
+  The generator system operand.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Generator_System_clear PPL_PROTO((ppl_Generator_System_t gs));
@@ -2354,6 +3188,13 @@ ppl_Generator_System_clear PPL_PROTO((ppl_Generator_System_t gs));
   Inserts a copy of the generator \p g into \p gs; the space
   dimension is increased, if necessary.
   @satisfies PPL-SPEC-001535
+
+  \param gs
+  The generator system operand.
+  \param g
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Generator_System_insert_Generator PPL_PROTO((ppl_Generator_System_t gs,
@@ -2368,6 +3209,11 @@ ppl_Generator_System_insert_Generator PPL_PROTO((ppl_Generator_System_t gs,
   Prints \p x to \c stdout.
 
   @satisfies PPL-SPEC-001520
+
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_print_Generator_System
@@ -2377,6 +3223,13 @@ PPL_PROTO((ppl_const_Generator_System_t x));
   Prints \p x to the given output \p stream.
 
   @satisfies PPL-SPEC-001520
+
+  \param stream
+  The file stream to which output is written.
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_fprint_Generator_System
@@ -2387,6 +3240,15 @@ PPL_PROTO((FILE* stream, ppl_const_Generator_System_t x));
   \p strp.
 
   @satisfies PPL-SPEC-001520
+
+  \param strp
+  Receives the newly malloc-allocated string; the caller must release it
+  with free().
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Prints \p x to a malloc-allocated string, a pointer to which is returned
+  via \p strp.
 */
 int
 ppl_io_asprint_Generator_System
@@ -2396,6 +3258,13 @@ PPL_PROTO((char** strp, ppl_const_Generator_System_t x));
   Dumps an ascii representation of \p x on \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The borrowed handle to the input object.
+  \param stream
+  The file stream to which output is written.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Generator_System_ascii_dump
@@ -2405,6 +3274,13 @@ PPL_PROTO((ppl_const_Generator_System_t x, FILE* stream));
   Loads an ascii representation of \p x from \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The generator system operand.
+  \param stream
+  The file stream from which input is read.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Generator_System_ascii_load
@@ -2420,6 +3296,12 @@ PPL_PROTO((ppl_Generator_System_t x, FILE* stream));
   Builds a new const iterator and writes a handle to it at address
   \p pgit.
   @satisfies PPL-SPEC-001538
+
+  \param pgit
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Generator_System_const_iterator
@@ -2429,6 +3311,14 @@ PPL_PROTO((ppl_Generator_System_const_iterator_t* pgit));
   Builds a const iterator that is a copy of \p git; writes a
   handle for the newly created const iterator at address \p pgit.
   @satisfies PPL-SPEC-001538
+
+  \param pgit
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param git
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Generator_System_const_iterator_from_Generator_System_const_iterator
@@ -2438,6 +3328,13 @@ PPL_PROTO((ppl_Generator_System_const_iterator_t* pgit,
 /*! \relates ppl_Generator_System_const_iterator_tag \brief
   Assigns a copy of the const iterator \p src to \p dst.
   @satisfies PPL-SPEC-001538
+
+  \param dst
+  The destination object handle.
+  \param src
+  The source object handle.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_assign_Generator_System_const_iterator_from_Generator_System_const_iterator
@@ -2448,6 +3345,11 @@ PPL_PROTO((ppl_Generator_System_const_iterator_t dst,
   Invalidates the handle \p git: this makes sure the corresponding
   resources will eventually be released.
   @satisfies PPL-SPEC-001538
+
+  \param git
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_delete_Generator_System_const_iterator
@@ -2468,6 +3370,13 @@ PPL_PROTO((ppl_const_Generator_System_const_iterator_t git));
   owners, not the iterator object; see \ref C_System_Iterators.
   On failure, the output handle is unchanged.
   @satisfies PPL-SPEC-001538
+
+  \param git
+  The borrowed handle to the input object.
+  \param pg
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Generator_System_const_iterator_dereference
@@ -2477,6 +3386,11 @@ PPL_PROTO((ppl_const_Generator_System_const_iterator_t git,
 /*! \relates ppl_Generator_System_const_iterator_tag \brief
   Increment \p git so that it "points" to the next generator.
   @satisfies PPL-SPEC-001538
+
+  \param git
+  The iterator handle selecting the current element.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Generator_System_const_iterator_increment
@@ -2486,6 +3400,14 @@ PPL_PROTO((ppl_Generator_System_const_iterator_t git));
   Returns a positive integer if the iterators corresponding to \p x and
   \p y are equal; returns 0 if they are different.
   @satisfies PPL-SPEC-001538
+
+  \param x
+  The borrowed handle to the input object.
+  \param y
+  The borrowed handle to the input object.
+  \return
+  A positive integer if the iterators corresponding to \p x and \p y are
+  equal; returns 0 if they are different.
 */
 int
 ppl_Generator_System_const_iterator_equal_test
@@ -2503,6 +3425,16 @@ PPL_PROTO((ppl_const_Generator_System_const_iterator_t x,
   it at address \p pc.  The space dimension of the new congruence is
   equal to the space dimension of \p le.
   @satisfies PPL-SPEC-001530
+
+  \param pc
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param le
+  The borrowed handle to the input object.
+  \param m
+  The modulus defining the congruence.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Congruence PPL_PROTO((ppl_Congruence_t* pc,
@@ -2513,6 +3445,12 @@ ppl_new_Congruence PPL_PROTO((ppl_Congruence_t* pc,
   Creates the unsatisfiable (zero-dimension space) congruence
   \f$0 = 1 \pmod{0}\f$ and writes a handle for it at address \p pc.
   @satisfies PPL-SPEC-001530
+
+  \param pc
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Congruence_zero_dim_false PPL_PROTO((ppl_Congruence_t* pc));
@@ -2522,6 +3460,12 @@ ppl_new_Congruence_zero_dim_false PPL_PROTO((ppl_Congruence_t* pc));
   also known as <EM>integrality congruence</EM>.
   A handle for the newly created congruence is written at address \p pc.
   @satisfies PPL-SPEC-001530
+
+  \param pc
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Congruence_zero_dim_integrality PPL_PROTO((ppl_Congruence_t* pc));
@@ -2530,6 +3474,14 @@ ppl_new_Congruence_zero_dim_integrality PPL_PROTO((ppl_Congruence_t* pc));
   Builds a congruence that is a copy of \p c; writes a handle
   for the newly created congruence at address \p pc.
   @satisfies PPL-SPEC-001530
+
+  \param pc
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param c
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Congruence_from_Congruence PPL_PROTO((ppl_Congruence_t* pc,
@@ -2538,6 +3490,13 @@ ppl_new_Congruence_from_Congruence PPL_PROTO((ppl_Congruence_t* pc,
 /*! \relates ppl_Congruence_tag \brief
   Assigns a copy of the congruence \p src to \p dst.
   @satisfies PPL-SPEC-001530
+
+  \param dst
+  The destination object handle.
+  \param src
+  The source object handle.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_assign_Congruence_from_Congruence PPL_PROTO((ppl_Congruence_t dst,
@@ -2547,6 +3506,11 @@ ppl_assign_Congruence_from_Congruence PPL_PROTO((ppl_Congruence_t dst,
   Invalidates the handle \p c: this makes sure the corresponding
   resources will eventually be released.
   @satisfies PPL-SPEC-001530
+
+  \param c
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_delete_Congruence PPL_PROTO((ppl_const_Congruence_t c));
@@ -2559,6 +3523,13 @@ ppl_delete_Congruence PPL_PROTO((ppl_const_Congruence_t c));
 /*! \relates ppl_Congruence_tag \brief
   Writes to \p m the space dimension of \p c.
   @satisfies PPL-SPEC-001531
+
+  \param c
+  The borrowed handle to the input object.
+  \param m
+  The number of space dimensions to add.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Congruence_space_dimension PPL_PROTO((ppl_const_Congruence_t c,
@@ -2568,6 +3539,15 @@ ppl_Congruence_space_dimension PPL_PROTO((ppl_const_Congruence_t c,
   Copies into \p n the coefficient of variable \p var in
   congruence \p c.
   @satisfies PPL-SPEC-001531
+
+  \param c
+  The borrowed handle to the input object.
+  \param var
+  The index of the selected space dimension.
+  \param n
+  The coefficient handle receiving the requested value.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Congruence_coefficient PPL_PROTO((ppl_const_Congruence_t c,
@@ -2577,6 +3557,13 @@ ppl_Congruence_coefficient PPL_PROTO((ppl_const_Congruence_t c,
 /*! \relates ppl_Congruence_tag \brief
   Copies into \p n the inhomogeneous term of congruence \p c.
   @satisfies PPL-SPEC-001531
+
+  \param c
+  The borrowed handle to the input object.
+  \param n
+  The coefficient handle receiving the requested value.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Congruence_inhomogeneous_term PPL_PROTO((ppl_const_Congruence_t c,
@@ -2585,6 +3572,13 @@ ppl_Congruence_inhomogeneous_term PPL_PROTO((ppl_const_Congruence_t c,
 /*! \relates ppl_Congruence_tag \brief
   Copies into \p m the modulus of congruence \p c.
   @satisfies PPL-SPEC-001531
+
+  \param c
+  The borrowed handle to the input object.
+  \param m
+  The modulus defining the congruence.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Congruence_modulus PPL_PROTO((ppl_const_Congruence_t c,
@@ -2595,6 +3589,13 @@ ppl_Congruence_modulus PPL_PROTO((ppl_const_Congruence_t c,
   satisfies all its implementation invariants; returns 0 and perhaps
   makes some noise if \p c is broken.  Useful for debugging purposes.
   @satisfies PPL-SPEC-001531
+
+  \param c
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p c is well formed, i.e., if it satisfies all its
+  implementation invariants; returns 0 and perhaps makes some noise if \p c
+  is broken. Useful for debugging purposes.
 */
 int
 ppl_Congruence_OK PPL_PROTO((ppl_const_Congruence_t c));
@@ -2608,6 +3609,11 @@ ppl_Congruence_OK PPL_PROTO((ppl_const_Congruence_t c));
   Prints \p x to \c stdout.
 
   @satisfies PPL-SPEC-001520
+
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_print_Congruence
@@ -2617,6 +3623,13 @@ PPL_PROTO((ppl_const_Congruence_t x));
   Prints \p x to the given output \p stream.
 
   @satisfies PPL-SPEC-001520
+
+  \param stream
+  The file stream to which output is written.
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_fprint_Congruence
@@ -2627,6 +3640,15 @@ PPL_PROTO((FILE* stream, ppl_const_Congruence_t x));
   \p strp.
 
   @satisfies PPL-SPEC-001520
+
+  \param strp
+  Receives the newly malloc-allocated string; the caller must release it
+  with free().
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Prints \p x to a malloc-allocated string, a pointer to which is returned
+  via \p strp.
 */
 int
 ppl_io_asprint_Congruence
@@ -2636,6 +3658,13 @@ PPL_PROTO((char** strp, ppl_const_Congruence_t x));
   Dumps an ascii representation of \p x on \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The borrowed handle to the input object.
+  \param stream
+  The file stream to which output is written.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Congruence_ascii_dump
@@ -2645,6 +3674,13 @@ PPL_PROTO((ppl_const_Congruence_t x, FILE* stream));
   Loads an ascii representation of \p x from \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The congruence operand.
+  \param stream
+  The file stream from which input is read.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Congruence_ascii_load
@@ -2660,6 +3696,12 @@ PPL_PROTO((ppl_Congruence_t x, FILE* stream));
   Builds an empty system of congruences and writes a handle to it at
   address \p pcs.
   @satisfies PPL-SPEC-001536
+
+  \param pcs
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Congruence_System PPL_PROTO((ppl_Congruence_System_t* pcs));
@@ -2668,6 +3710,12 @@ ppl_new_Congruence_System PPL_PROTO((ppl_Congruence_System_t* pcs));
   Builds a zero-dimensional, unsatisfiable congruence system and
   writes a handle to it at address \p pcs.
   @satisfies PPL-SPEC-001536
+
+  \param pcs
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Congruence_System_zero_dim_empty
@@ -2678,6 +3726,14 @@ PPL_PROTO((ppl_Congruence_System_t* pcs));
   congruence \p c; writes a handle for the newly created system at
   address \p pcs.
   @satisfies PPL-SPEC-001536
+
+  \param pcs
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param c
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Congruence_System_from_Congruence
@@ -2687,6 +3743,14 @@ PPL_PROTO((ppl_Congruence_System_t* pcs, ppl_const_Congruence_t c));
   Builds a congruence system that is a copy of \p cs; writes a handle
   for the newly created system at address \p pcs.
   @satisfies PPL-SPEC-001536
+
+  \param pcs
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param cs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Congruence_System_from_Congruence_System
@@ -2695,6 +3759,13 @@ PPL_PROTO((ppl_Congruence_System_t* pcs, ppl_const_Congruence_System_t cs));
 /*! \relates ppl_Congruence_System_tag \brief
   Assigns a copy of the congruence system \p src to \p dst.
   @satisfies PPL-SPEC-001536
+
+  \param dst
+  The destination object handle.
+  \param src
+  The source object handle.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_assign_Congruence_System_from_Congruence_System
@@ -2704,6 +3775,11 @@ PPL_PROTO((ppl_Congruence_System_t dst, ppl_const_Congruence_System_t src));
   Invalidates the handle \p cs: this makes sure the corresponding
   resources will eventually be released.
   @satisfies PPL-SPEC-001536
+
+  \param cs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_delete_Congruence_System PPL_PROTO((ppl_const_Congruence_System_t cs));
@@ -2716,6 +3792,13 @@ ppl_delete_Congruence_System PPL_PROTO((ppl_const_Congruence_System_t cs));
 /*! \relates ppl_Congruence_System_tag \brief
   Writes to \p m the dimension of the vector space enclosing \p cs.
   @satisfies PPL-SPEC-001536
+
+  \param cs
+  The borrowed handle to the input object.
+  \param m
+  The number of space dimensions to add.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Congruence_System_space_dimension
@@ -2725,6 +3808,12 @@ PPL_PROTO((ppl_const_Congruence_System_t cs, ppl_dimension_type* m));
   Returns a positive integer if \p cs contains no (non-trivial) congruence;
   returns 0 otherwise.
   @satisfies PPL-SPEC-001536
+
+  \param cs
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p cs contains no (non-trivial) congruence; returns
+  0 otherwise.
 */
 int
 ppl_Congruence_System_empty
@@ -2738,6 +3827,13 @@ PPL_PROTO((ppl_const_Congruence_System_t cs));
   borrows from the system without extending its lifetime and does not
   invalidate other iterators; see \ref C_System_Iterators.
   @satisfies PPL-SPEC-001536
+
+  \param cs
+  The borrowed handle to the input object.
+  \param cit
+  The iterator handle selecting the current element.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Congruence_System_begin
@@ -2752,6 +3848,13 @@ PPL_PROTO((ppl_const_Congruence_System_t cs,
   borrows from the system without extending its lifetime and does not
   invalidate other iterators; see \ref C_System_Iterators.
   @satisfies PPL-SPEC-001536
+
+  \param cs
+  The borrowed handle to the input object.
+  \param cit
+  The iterator handle selecting the current element.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Congruence_System_end
@@ -2763,6 +3866,13 @@ PPL_PROTO((ppl_const_Congruence_System_t cs,
   satisfies all its implementation invariants; returns 0 and perhaps
   makes some noise if \p cs is broken.  Useful for debugging purposes.
   @satisfies PPL-SPEC-001536
+
+  \param cs
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p cs is well formed, i.e., if it satisfies all its
+  implementation invariants; returns 0 and perhaps makes some noise if \p cs
+  is broken. Useful for debugging purposes.
 */
 int
 ppl_Congruence_System_OK PPL_PROTO((ppl_const_Congruence_System_t cs));
@@ -2776,6 +3886,11 @@ ppl_Congruence_System_OK PPL_PROTO((ppl_const_Congruence_System_t cs));
   Removes all the congruences from the congruence system \p cs
   and sets its space dimension to 0.
   @satisfies PPL-SPEC-001536
+
+  \param cs
+  The congruence system operand.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Congruence_System_clear PPL_PROTO((ppl_Congruence_System_t cs));
@@ -2784,6 +3899,13 @@ ppl_Congruence_System_clear PPL_PROTO((ppl_Congruence_System_t cs));
   Inserts a copy of the congruence \p c into \p cs; the space
   dimension is increased, if necessary.
   @satisfies PPL-SPEC-001536
+
+  \param cs
+  The congruence system operand.
+  \param c
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Congruence_System_insert_Congruence PPL_PROTO((ppl_Congruence_System_t cs,
@@ -2798,6 +3920,11 @@ ppl_Congruence_System_insert_Congruence PPL_PROTO((ppl_Congruence_System_t cs,
   Prints \p x to \c stdout.
 
   @satisfies PPL-SPEC-001520
+
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_print_Congruence_System
@@ -2807,6 +3934,13 @@ PPL_PROTO((ppl_const_Congruence_System_t x));
   Prints \p x to the given output \p stream.
 
   @satisfies PPL-SPEC-001520
+
+  \param stream
+  The file stream to which output is written.
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_fprint_Congruence_System
@@ -2817,6 +3951,15 @@ PPL_PROTO((FILE* stream, ppl_const_Congruence_System_t x));
   \p strp.
 
   @satisfies PPL-SPEC-001520
+
+  \param strp
+  Receives the newly malloc-allocated string; the caller must release it
+  with free().
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Prints \p x to a malloc-allocated string, a pointer to which is returned
+  via \p strp.
 */
 int
 ppl_io_asprint_Congruence_System
@@ -2826,6 +3969,13 @@ PPL_PROTO((char** strp, ppl_const_Congruence_System_t x));
   Dumps an ascii representation of \p x on \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The borrowed handle to the input object.
+  \param stream
+  The file stream to which output is written.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Congruence_System_ascii_dump
@@ -2835,6 +3985,13 @@ PPL_PROTO((ppl_const_Congruence_System_t x, FILE* stream));
   Loads an ascii representation of \p x from \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The congruence system operand.
+  \param stream
+  The file stream from which input is read.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Congruence_System_ascii_load
@@ -2850,6 +4007,12 @@ PPL_PROTO((ppl_Congruence_System_t x, FILE* stream));
   Builds a new const iterator and writes a handle to it at address
   \p pcit.
   @satisfies PPL-SPEC-001538
+
+  \param pcit
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Congruence_System_const_iterator
@@ -2859,6 +4022,14 @@ PPL_PROTO((ppl_Congruence_System_const_iterator_t* pcit));
   Builds a const iterator that is a copy of \p cit; writes a
   handle for the newly created const iterator at address \p pcit.
   @satisfies PPL-SPEC-001538
+
+  \param pcit
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param cit
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Congruence_System_const_iterator_from_Congruence_System_const_iterator
@@ -2868,6 +4039,13 @@ PPL_PROTO((ppl_Congruence_System_const_iterator_t* pcit,
 /*! \relates ppl_Congruence_System_const_iterator_tag \brief
   Assigns a copy of the const iterator \p src to \p dst.
   @satisfies PPL-SPEC-001538
+
+  \param dst
+  The destination object handle.
+  \param src
+  The source object handle.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_assign_Congruence_System_const_iterator_from_Congruence_System_const_iterator
@@ -2878,6 +4056,11 @@ PPL_PROTO((ppl_Congruence_System_const_iterator_t dst,
   Invalidates the handle \p cit: this makes sure the corresponding
   resources will eventually be released.
   @satisfies PPL-SPEC-001538
+
+  \param cit
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_delete_Congruence_System_const_iterator
@@ -2898,6 +4081,13 @@ PPL_PROTO((ppl_const_Congruence_System_const_iterator_t cit));
   owners, not the iterator object; see \ref C_System_Iterators.
   On failure, the output handle is unchanged.
   @satisfies PPL-SPEC-001538
+
+  \param cit
+  The borrowed handle to the input object.
+  \param pc
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Congruence_System_const_iterator_dereference
@@ -2907,6 +4097,11 @@ PPL_PROTO((ppl_const_Congruence_System_const_iterator_t cit,
 /*! \relates ppl_Congruence_System_const_iterator_tag \brief
   Increment \p cit so that it "points" to the next congruence.
   @satisfies PPL-SPEC-001538
+
+  \param cit
+  The iterator handle selecting the current element.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Congruence_System_const_iterator_increment
@@ -2916,6 +4111,14 @@ PPL_PROTO((ppl_Congruence_System_const_iterator_t cit));
   Returns a positive integer if the iterators corresponding to \p x and
   \p y are equal; returns 0 if they are different.
   @satisfies PPL-SPEC-001538
+
+  \param x
+  The borrowed handle to the input object.
+  \param y
+  The borrowed handle to the input object.
+  \return
+  A positive integer if the iterators corresponding to \p x and \p y are
+  equal; returns 0 if they are different.
 */
 int
 ppl_Congruence_System_const_iterator_equal_test
@@ -2948,6 +4151,19 @@ enum ppl_enum_Grid_Generator_Type {
   The space dimension of the new grid generator is equal to the space
   dimension of \p le.
   @satisfies PPL-SPEC-001532
+
+  \param pg
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param le
+  The borrowed handle to the input object.
+  \param t
+  The geometric generator kind to construct.
+  \param d
+  The divisor interpreting the expression coefficients as rational
+  coordinates.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Grid_Generator PPL_PROTO((ppl_Grid_Generator_t* pg,
@@ -2960,6 +4176,12 @@ ppl_new_Grid_Generator PPL_PROTO((ppl_Grid_Generator_t* pg,
   \f$\Rset^0\f$.  Writes a handle for the new grid generator at address
   \p pg.
   @satisfies PPL-SPEC-001532
+
+  \param pg
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Grid_Generator_zero_dim_point PPL_PROTO((ppl_Grid_Generator_t* pg));
@@ -2968,6 +4190,14 @@ ppl_new_Grid_Generator_zero_dim_point PPL_PROTO((ppl_Grid_Generator_t* pg));
   Builds a grid generator that is a copy of \p g; writes a handle
   for the newly created grid generator at address \p pg.
   @satisfies PPL-SPEC-001532
+
+  \param pg
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param g
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Grid_Generator_from_Grid_Generator
@@ -2976,6 +4206,13 @@ PPL_PROTO((ppl_Grid_Generator_t* pg, ppl_const_Grid_Generator_t g));
 /*! \relates ppl_Grid_Generator_tag \brief
   Assigns a copy of the grid generator \p src to \p dst.
   @satisfies PPL-SPEC-001532
+
+  \param dst
+  The destination object handle.
+  \param src
+  The source object handle.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_assign_Grid_Generator_from_Grid_Generator
@@ -2986,6 +4223,11 @@ PPL_PROTO((ppl_Grid_Generator_t dst,
   Invalidates the handle \p g: this makes sure the corresponding
   resources will eventually be released.
   @satisfies PPL-SPEC-001532
+
+  \param g
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_delete_Grid_Generator PPL_PROTO((ppl_const_Grid_Generator_t g));
@@ -2998,6 +4240,13 @@ ppl_delete_Grid_Generator PPL_PROTO((ppl_const_Grid_Generator_t g));
 /*! \relates ppl_Grid_Generator_tag \brief
   Writes to \p m the space dimension of \p g.
   @satisfies PPL-SPEC-001533
+
+  \param g
+  The borrowed handle to the input object.
+  \param m
+  The number of space dimensions to add.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Grid_Generator_space_dimension PPL_PROTO((ppl_const_Grid_Generator_t g,
@@ -3006,6 +4255,11 @@ ppl_Grid_Generator_space_dimension PPL_PROTO((ppl_const_Grid_Generator_t g,
 /*! \relates ppl_Grid_Generator_tag \brief
   Returns the type of grid generator \p g.
   @satisfies PPL-SPEC-001533
+
+  \param g
+  The borrowed handle to the input object.
+  \return
+  The type of grid generator \p g.
 */
 int
 ppl_Grid_Generator_type PPL_PROTO((ppl_const_Grid_Generator_t g));
@@ -3014,6 +4268,15 @@ ppl_Grid_Generator_type PPL_PROTO((ppl_const_Grid_Generator_t g));
   Copies into \p n the coefficient of variable \p var in
   grid generator \p g.
   @satisfies PPL-SPEC-001533
+
+  \param g
+  The borrowed handle to the input object.
+  \param var
+  The index of the selected space dimension.
+  \param n
+  The coefficient handle receiving the requested value.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Grid_Generator_coefficient PPL_PROTO((ppl_const_Grid_Generator_t g,
@@ -3023,6 +4286,13 @@ ppl_Grid_Generator_coefficient PPL_PROTO((ppl_const_Grid_Generator_t g,
 /*! \relates ppl_Grid_Generator_tag \brief
   If \p g is a point or a parameter assigns its divisor to \p n.
   @satisfies PPL-SPEC-001533
+
+  \param g
+  The borrowed handle to the input object.
+  \param n
+  The coefficient handle receiving the requested value.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Grid_Generator_divisor PPL_PROTO((ppl_const_Grid_Generator_t g,
@@ -3033,6 +4303,13 @@ ppl_Grid_Generator_divisor PPL_PROTO((ppl_const_Grid_Generator_t g,
   satisfies all its implementation invariants; returns 0 and perhaps
   makes some noise if \p g is broken.  Useful for debugging purposes.
   @satisfies PPL-SPEC-001533
+
+  \param g
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p g is well formed, i.e., if it satisfies all its
+  implementation invariants; returns 0 and perhaps makes some noise if \p g
+  is broken. Useful for debugging purposes.
 */
 int
 ppl_Grid_Generator_OK PPL_PROTO((ppl_const_Grid_Generator_t g));
@@ -3046,6 +4323,11 @@ ppl_Grid_Generator_OK PPL_PROTO((ppl_const_Grid_Generator_t g));
   Prints \p x to \c stdout.
 
   @satisfies PPL-SPEC-001520
+
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_print_Grid_Generator
@@ -3055,6 +4337,13 @@ PPL_PROTO((ppl_const_Grid_Generator_t x));
   Prints \p x to the given output \p stream.
 
   @satisfies PPL-SPEC-001520
+
+  \param stream
+  The file stream to which output is written.
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_fprint_Grid_Generator
@@ -3065,6 +4354,15 @@ PPL_PROTO((FILE* stream, ppl_const_Grid_Generator_t x));
   \p strp.
 
   @satisfies PPL-SPEC-001520
+
+  \param strp
+  Receives the newly malloc-allocated string; the caller must release it
+  with free().
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Prints \p x to a malloc-allocated string, a pointer to which is returned
+  via \p strp.
 */
 int
 ppl_io_asprint_Grid_Generator
@@ -3074,6 +4372,13 @@ PPL_PROTO((char** strp, ppl_const_Grid_Generator_t x));
   Dumps an ascii representation of \p x on \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The borrowed handle to the input object.
+  \param stream
+  The file stream to which output is written.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Grid_Generator_ascii_dump
@@ -3083,6 +4388,13 @@ PPL_PROTO((ppl_const_Grid_Generator_t x, FILE* stream));
   Loads an ascii representation of \p x from \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The grid generator operand.
+  \param stream
+  The file stream from which input is read.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Grid_Generator_ascii_load
@@ -3098,6 +4410,12 @@ PPL_PROTO((ppl_Grid_Generator_t x, FILE* stream));
   Builds an empty system of grid generators and writes a handle to it at
   address \p pgs.
   @satisfies PPL-SPEC-001537
+
+  \param pgs
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Grid_Generator_System PPL_PROTO((ppl_Grid_Generator_System_t* pgs));
@@ -3117,6 +4435,14 @@ PPL_PROTO((ppl_Grid_Generator_System_t* pgs));
   generator \p g; writes a handle for the newly created system at
   address \p pgs.
   @satisfies PPL-SPEC-001537
+
+  \param pgs
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param g
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Grid_Generator_System_from_Grid_Generator
@@ -3127,6 +4453,14 @@ PPL_PROTO((ppl_Grid_Generator_System_t* pgs,
   Builds a grid generator system that is a copy of \p gs; writes a handle
   for the newly created system at address \p pgs.
   @satisfies PPL-SPEC-001537
+
+  \param pgs
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param gs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Grid_Generator_System_from_Grid_Generator_System
@@ -3136,6 +4470,13 @@ PPL_PROTO((ppl_Grid_Generator_System_t* pgs,
 /*! \relates ppl_Grid_Generator_System_tag \brief
   Assigns a copy of the grid generator system \p src to \p dst.
   @satisfies PPL-SPEC-001537
+
+  \param dst
+  The destination object handle.
+  \param src
+  The source object handle.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_assign_Grid_Generator_System_from_Grid_Generator_System
@@ -3146,6 +4487,11 @@ PPL_PROTO((ppl_Grid_Generator_System_t dst,
   Invalidates the handle \p gs: this makes sure the corresponding
   resources will eventually be released.
   @satisfies PPL-SPEC-001537
+
+  \param gs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_delete_Grid_Generator_System
@@ -3159,6 +4505,13 @@ PPL_PROTO((ppl_const_Grid_Generator_System_t gs));
 /*! \relates ppl_Grid_Generator_System_tag \brief
   Writes to \p m the dimension of the vector space enclosing \p gs.
   @satisfies PPL-SPEC-001537
+
+  \param gs
+  The borrowed handle to the input object.
+  \param m
+  The number of space dimensions to add.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Grid_Generator_System_space_dimension
@@ -3168,6 +4521,11 @@ PPL_PROTO((ppl_const_Grid_Generator_System_t gs, ppl_dimension_type* m));
   Returns a positive integer if \p gs contains no generator;
   returns 0 otherwise.
   @satisfies PPL-SPEC-001537
+
+  \param gs
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p gs contains no generator; returns 0 otherwise.
 */
 int
 ppl_Grid_Generator_System_empty
@@ -3181,6 +4539,13 @@ PPL_PROTO((ppl_const_Grid_Generator_System_t gs));
   borrows from the system without extending its lifetime and does not
   invalidate other iterators; see \ref C_System_Iterators.
   @satisfies PPL-SPEC-001537
+
+  \param gs
+  The borrowed handle to the input object.
+  \param git
+  The iterator handle selecting the current element.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Grid_Generator_System_begin
@@ -3195,6 +4560,13 @@ PPL_PROTO((ppl_const_Grid_Generator_System_t gs,
   borrows from the system without extending its lifetime and does not
   invalidate other iterators; see \ref C_System_Iterators.
   @satisfies PPL-SPEC-001537
+
+  \param gs
+  The borrowed handle to the input object.
+  \param git
+  The iterator handle selecting the current element.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Grid_Generator_System_end
@@ -3206,6 +4578,13 @@ PPL_PROTO((ppl_const_Grid_Generator_System_t gs,
   satisfies all its implementation invariants; returns 0 and perhaps
   makes some noise if \p gs is broken.  Useful for debugging purposes.
   @satisfies PPL-SPEC-001537
+
+  \param gs
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p gs is well formed, i.e., if it satisfies all its
+  implementation invariants; returns 0 and perhaps makes some noise if \p gs
+  is broken. Useful for debugging purposes.
 */
 int
 ppl_Grid_Generator_System_OK PPL_PROTO((ppl_const_Grid_Generator_System_t gs));
@@ -3219,6 +4598,11 @@ ppl_Grid_Generator_System_OK PPL_PROTO((ppl_const_Grid_Generator_System_t gs));
   Removes all the generators from the grid generator system \p gs
   and sets its space dimension to 0.
   @satisfies PPL-SPEC-001537
+
+  \param gs
+  The grid-generator system operand.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Grid_Generator_System_clear PPL_PROTO((ppl_Grid_Generator_System_t gs));
@@ -3227,6 +4611,13 @@ ppl_Grid_Generator_System_clear PPL_PROTO((ppl_Grid_Generator_System_t gs));
   Inserts a copy of the grid generator \p g into \p gs; the space
   dimension is increased, if necessary.
   @satisfies PPL-SPEC-001537
+
+  \param gs
+  The grid-generator system operand.
+  \param g
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Grid_Generator_System_insert_Grid_Generator
@@ -3242,6 +4633,11 @@ PPL_PROTO((ppl_Grid_Generator_System_t gs,
   Prints \p x to \c stdout.
 
   @satisfies PPL-SPEC-001520
+
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_print_Grid_Generator_System
@@ -3251,6 +4647,13 @@ PPL_PROTO((ppl_const_Grid_Generator_System_t x));
   Prints \p x to the given output \p stream.
 
   @satisfies PPL-SPEC-001520
+
+  \param stream
+  The file stream to which output is written.
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_fprint_Grid_Generator_System
@@ -3261,6 +4664,15 @@ PPL_PROTO((FILE* stream, ppl_const_Grid_Generator_System_t x));
   \p strp.
 
   @satisfies PPL-SPEC-001520
+
+  \param strp
+  Receives the newly malloc-allocated string; the caller must release it
+  with free().
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Prints \p x to a malloc-allocated string, a pointer to which is returned
+  via \p strp.
 */
 int
 ppl_io_asprint_Grid_Generator_System
@@ -3270,6 +4682,13 @@ PPL_PROTO((char** strp, ppl_const_Grid_Generator_System_t x));
   Dumps an ascii representation of \p x on \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The borrowed handle to the input object.
+  \param stream
+  The file stream to which output is written.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Grid_Generator_System_ascii_dump
@@ -3279,6 +4698,13 @@ PPL_PROTO((ppl_const_Grid_Generator_System_t x, FILE* stream));
   Loads an ascii representation of \p x from \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The grid-generator system operand.
+  \param stream
+  The file stream from which input is read.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Grid_Generator_System_ascii_load
@@ -3294,6 +4720,12 @@ PPL_PROTO((ppl_Grid_Generator_System_t x, FILE* stream));
   Builds a new const iterator and writes a handle to it at address
   \p pgit.
   @satisfies PPL-SPEC-001538
+
+  \param pgit
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Grid_Generator_System_const_iterator
@@ -3303,6 +4735,14 @@ PPL_PROTO((ppl_Grid_Generator_System_const_iterator_t* pgit));
   Builds a const iterator that is a copy of \p git; writes a
   handle for the newly created const iterator at address \p pgit.
   @satisfies PPL-SPEC-001538
+
+  \param pgit
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param git
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Grid_Generator_System_const_iterator_from_Grid_Generator_System_const_iterator
@@ -3312,6 +4752,13 @@ PPL_PROTO((ppl_Grid_Generator_System_const_iterator_t* pgit,
 /*! \relates ppl_Grid_Generator_System_const_iterator_tag \brief
   Assigns a copy of the const iterator \p src to \p dst.
   @satisfies PPL-SPEC-001538
+
+  \param dst
+  The destination object handle.
+  \param src
+  The source object handle.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_assign_Grid_Generator_System_const_iterator_from_Grid_Generator_System_const_iterator
@@ -3322,6 +4769,11 @@ PPL_PROTO((ppl_Grid_Generator_System_const_iterator_t dst,
   Invalidates the handle \p git: this makes sure the corresponding
   resources will eventually be released.
   @satisfies PPL-SPEC-001538
+
+  \param git
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_delete_Grid_Generator_System_const_iterator
@@ -3342,6 +4794,13 @@ PPL_PROTO((ppl_const_Grid_Generator_System_const_iterator_t git));
   owners, not the iterator object; see \ref C_System_Iterators.
   On failure, the output handle is unchanged.
   @satisfies PPL-SPEC-001538
+
+  \param git
+  The borrowed handle to the input object.
+  \param pg
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Grid_Generator_System_const_iterator_dereference
@@ -3351,6 +4810,11 @@ PPL_PROTO((ppl_const_Grid_Generator_System_const_iterator_t git,
 /*! \relates ppl_Grid_Generator_System_const_iterator_tag \brief
   Increment \p git so that it "points" to the next grid generator.
   @satisfies PPL-SPEC-001538
+
+  \param git
+  The iterator handle selecting the current element.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Grid_Generator_System_const_iterator_increment
@@ -3360,6 +4824,14 @@ PPL_PROTO((ppl_Grid_Generator_System_const_iterator_t git));
   Returns a positive integer if the iterators corresponding to \p x and
   \p y are equal; returns 0 if they are different.
   @satisfies PPL-SPEC-001538
+
+  \param x
+  The borrowed handle to the input object.
+  \param y
+  The borrowed handle to the input object.
+  \return
+  A positive integer if the iterators corresponding to \p x and \p y are
+  equal; returns 0 if they are different.
 */
 int
 ppl_Grid_Generator_System_const_iterator_equal_test
@@ -3613,6 +5085,14 @@ extern int PPL_PIP_PROBLEM_CONTROL_PARAMETER_PIVOT_ROW_STRATEGY_MAX_COLUMN;
   Builds a trivial MIP problem of dimension \p d and writes a
   handle to it at address \p pmip.
   @satisfies PPL-SPEC-001539
+
+  \param pmip
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param d
+  The requested space dimension.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_MIP_Problem_from_space_dimension PPL_PROTO((ppl_MIP_Problem_t* pmip,
@@ -3627,6 +5107,20 @@ ppl_new_MIP_Problem_from_space_dimension PPL_PROTO((ppl_MIP_Problem_t* pmip,
   rows in \p cs must be constant. For nonconstant strict constraints, use
   the construction and declaration order in \ref C_MIP_Strict_Constraints.
   @satisfies PPL-SPEC-001539
+
+  \param pmip
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param d
+  The requested space dimension.
+  \param cs
+  The borrowed handle to the input object.
+  \param le
+  The borrowed handle to the input object.
+  \param m
+  The optimization mode, minimization or maximization.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_MIP_Problem PPL_PROTO((ppl_MIP_Problem_t* pmip,
@@ -3639,6 +5133,14 @@ ppl_new_MIP_Problem PPL_PROTO((ppl_MIP_Problem_t* pmip,
   Builds a MIP problem that is a copy of \p mip; writes a handle
   for the newly created system at address \p pmip.
   @satisfies PPL-SPEC-001539
+
+  \param pmip
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param mip
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_MIP_Problem_from_MIP_Problem
@@ -3647,6 +5149,13 @@ PPL_PROTO((ppl_MIP_Problem_t* pmip, ppl_const_MIP_Problem_t mip));
 /*! \relates ppl_MIP_Problem_tag \brief
   Assigns a copy of the MIP problem \p src to \p dst.
   @satisfies PPL-SPEC-001539
+
+  \param dst
+  The destination object handle.
+  \param src
+  The source object handle.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_assign_MIP_Problem_from_MIP_Problem
@@ -3656,6 +5165,11 @@ PPL_PROTO((ppl_MIP_Problem_t dst, ppl_const_MIP_Problem_t src));
   Invalidates the handle \p mip: this makes sure the corresponding
   resources will eventually be released.
   @satisfies PPL-SPEC-001539
+
+  \param mip
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_delete_MIP_Problem PPL_PROTO((ppl_const_MIP_Problem_t mip));
@@ -3668,6 +5182,13 @@ ppl_delete_MIP_Problem PPL_PROTO((ppl_const_MIP_Problem_t mip));
 /*! \relates ppl_MIP_Problem_tag \brief
   Writes to \p m the dimension of the vector space enclosing \p mip.
   @satisfies PPL-SPEC-001540
+
+  \param mip
+  The borrowed handle to the input object.
+  \param m
+  The number of space dimensions to add.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_MIP_Problem_space_dimension
@@ -3676,6 +5197,13 @@ PPL_PROTO((ppl_const_MIP_Problem_t mip, ppl_dimension_type* m));
 /*! \relates ppl_MIP_Problem_tag \brief
   Writes to \p m the number of integer space dimensions of \p mip.
   @satisfies PPL-SPEC-001540
+
+  \param mip
+  The borrowed handle to the input object.
+  \param m
+  The number of space dimensions to add.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_MIP_Problem_number_of_integer_space_dimensions
@@ -3686,6 +5214,13 @@ PPL_PROTO((ppl_const_MIP_Problem_t mip, ppl_dimension_type* m));
   dimensions of problem \p mip. If the array is not big enough to hold
   all of the integer space dimensions, the behavior is undefined.
   @satisfies PPL-SPEC-001540
+
+  \param mip
+  The borrowed handle to the input object.
+  \param ds
+  The array of selected space-dimension indices.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_MIP_Problem_integer_space_dimensions
@@ -3695,6 +5230,13 @@ PPL_PROTO((ppl_const_MIP_Problem_t mip, ppl_dimension_type ds[]));
   Writes to \p m the number of constraints defining
   the feasible region of \p mip.
   @satisfies PPL-SPEC-001540
+
+  \param mip
+  The borrowed handle to the input object.
+  \param m
+  The number of space dimensions to add.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_MIP_Problem_number_of_constraints PPL_PROTO((ppl_const_MIP_Problem_t mip,
@@ -3712,6 +5254,15 @@ ppl_MIP_Problem_number_of_constraints PPL_PROTO((ppl_const_MIP_Problem_t mip,
   or deleted; see \ref C_MIP_Borrowed_Handles for invalidation rules.
   On failure, \p *pc is unchanged.
   @satisfies PPL-SPEC-001540
+
+  \param mip
+  The borrowed handle to the input object.
+  \param i
+  The index of the selected element or space dimension.
+  \param pc
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_MIP_Problem_constraint_at_index PPL_PROTO((ppl_const_MIP_Problem_t mip,
@@ -3726,6 +5277,13 @@ ppl_MIP_Problem_constraint_at_index PPL_PROTO((ppl_const_MIP_Problem_t mip,
   or deleted; see \ref C_MIP_Borrowed_Handles for invalidation rules.
   On failure, \p *ple is unchanged.
   @satisfies PPL-SPEC-001540
+
+  \param mip
+  The borrowed handle to the input object.
+  \param ple
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_MIP_Problem_objective_function
@@ -3734,6 +5292,11 @@ PPL_PROTO((ppl_const_MIP_Problem_t mip, ppl_const_Linear_Expression_t* ple));
 /*! \relates ppl_MIP_Problem_tag \brief
   Returns the optimization mode of the MIP problem \p mip.
   @satisfies PPL-SPEC-001540
+
+  \param mip
+  The borrowed handle to the input object.
+  \return
+  The optimization mode of the MIP problem \p mip.
 */
 int
 ppl_MIP_Problem_optimization_mode PPL_PROTO((ppl_const_MIP_Problem_t mip));
@@ -3743,6 +5306,13 @@ ppl_MIP_Problem_optimization_mode PPL_PROTO((ppl_const_MIP_Problem_t mip));
   satisfies all its implementation invariants; returns 0 and perhaps
   makes some noise if \p mip is broken.  Useful for debugging purposes.
   @satisfies PPL-SPEC-001543
+
+  \param mip
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p mip is well formed, i.e., if it satisfies all its
+  implementation invariants; returns 0 and perhaps makes some noise if \p
+  mip is broken. Useful for debugging purposes.
 */
 int
 ppl_MIP_Problem_OK PPL_PROTO((ppl_const_MIP_Problem_t mip));
@@ -3755,6 +5325,11 @@ ppl_MIP_Problem_OK PPL_PROTO((ppl_const_MIP_Problem_t mip));
 /*! \relates ppl_MIP_Problem_tag \brief
   Resets the MIP problem to be a trivial problem of space dimension 0.
   @satisfies PPL-SPEC-001541
+
+  \param mip
+  The mixed-integer programming problem to solve.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_MIP_Problem_clear PPL_PROTO((ppl_MIP_Problem_t mip));
@@ -3763,6 +5338,13 @@ ppl_MIP_Problem_clear PPL_PROTO((ppl_MIP_Problem_t mip));
   Adds \p d new dimensions to the space enclosing the MIP problem \p mip
   and to \p mip itself.
   @satisfies PPL-SPEC-001541
+
+  \param mip
+  The mixed-integer programming problem to solve.
+  \param d
+  The requested space dimension.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_MIP_Problem_add_space_dimensions_and_embed
@@ -3775,6 +5357,15 @@ PPL_PROTO((ppl_MIP_Problem_t mip, ppl_dimension_type d));
   Declare these dimensions before inserting strict inequalities that depend
   on them; see \ref C_MIP_Strict_Constraints.
   @satisfies PPL-SPEC-001541
+
+  \param mip
+  The mixed-integer programming problem to solve.
+  \param ds
+  The array of selected space-dimension indices.
+  \param n
+  The number of elements or space dimensions selected by the operation.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_MIP_Problem_add_to_integer_space_dimensions
@@ -3788,6 +5379,13 @@ PPL_PROTO((ppl_MIP_Problem_t mip, ppl_dimension_type ds[], size_t n));
   A strict row depending on a continuous coordinate is rejected as an
   invalid argument. The input constraint is preserved.
   @satisfies PPL-SPEC-001541
+
+  \param mip
+  The mixed-integer programming problem to solve.
+  \param c
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_MIP_Problem_add_constraint PPL_PROTO((ppl_MIP_Problem_t mip,
@@ -3801,6 +5399,13 @@ ppl_MIP_Problem_add_constraint PPL_PROTO((ppl_MIP_Problem_t mip,
   A strict row depending on a continuous coordinate is rejected as an
   invalid argument. The input constraint system is preserved.
   @satisfies PPL-SPEC-001541
+
+  \param mip
+  The mixed-integer programming problem to solve.
+  \param cs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_MIP_Problem_add_constraints PPL_PROTO((ppl_MIP_Problem_t mip,
@@ -3809,6 +5414,13 @@ ppl_MIP_Problem_add_constraints PPL_PROTO((ppl_MIP_Problem_t mip,
 /*! \relates ppl_MIP_Problem_tag \brief
   Sets the objective function of the MIP problem \p mip to a copy of \p le.
   @satisfies PPL-SPEC-001541
+
+  \param mip
+  The mixed-integer programming problem to solve.
+  \param le
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_MIP_Problem_set_objective_function
@@ -3817,6 +5429,13 @@ PPL_PROTO((ppl_MIP_Problem_t mip, ppl_const_Linear_Expression_t le));
 /*! \relates ppl_MIP_Problem_tag \brief
   Sets the optimization mode of the MIP problem \p mip to \p mode.
   @satisfies PPL-SPEC-001541
+
+  \param mip
+  The mixed-integer programming problem to solve.
+  \param mode
+  The operation or rounding mode to select.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_MIP_Problem_set_optimization_mode PPL_PROTO((ppl_MIP_Problem_t mip,
@@ -3830,6 +5449,11 @@ ppl_MIP_Problem_set_optimization_mode PPL_PROTO((ppl_MIP_Problem_t mip,
 /*! \relates ppl_MIP_Problem_tag \brief
   Returns a positive integer if \p mip is satisfiable; returns 0 otherwise.
   @satisfies PPL-SPEC-001542
+
+  \param mip
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p mip is satisfiable; returns 0 otherwise.
 */
 int
 ppl_MIP_Problem_is_satisfiable PPL_PROTO((ppl_const_MIP_Problem_t mip));
@@ -3838,6 +5462,19 @@ ppl_MIP_Problem_is_satisfiable PPL_PROTO((ppl_const_MIP_Problem_t mip));
   Inputs are preserved. Returns 1/0 for feasible/infeasible and a negative
   error code for invalid dimensions or native exceptions.
   @satisfies PPL-SPEC-001669
+
+  \param dimension
+  The dimension of the enclosing vector space.
+  \param cs
+  The borrowed handle to the input object.
+  \param integers
+  The dimensions whose coordinates must be integer.
+  \param n
+  The number of elements or space dimensions selected by the operation.
+  \return
+  Tests exact strict mixed-integer feasibility in an explicit ambient space.
+  Inputs are preserved. Returns 1/0 for feasible/infeasible and a negative
+  error code for invalid dimensions or native exceptions.
 */
 int
 ppl_is_mixed_integer_satisfiable
@@ -3856,6 +5493,9 @@ PPL_PROTO((ppl_dimension_type dimension, ppl_const_Constraint_System_t cs,
   <CODE>PPL_MIP_PROBLEM_STATUS_OPTIMIZED</CODE> if the MIP problem
   admits an optimal solution.
   @satisfies PPL-SPEC-001542
+
+  \param mip
+  The borrowed handle to the input object.
 */
 int
 ppl_MIP_Problem_solve PPL_PROTO((ppl_const_MIP_Problem_t mip));
@@ -3875,6 +5515,9 @@ ppl_MIP_Problem_solve PPL_PROTO((ppl_const_MIP_Problem_t mip));
   \param den
   Will be assigned the denominator of the objective function value;
   @satisfies PPL-SPEC-001542
+
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_MIP_Problem_evaluate_objective_function
@@ -3891,6 +5534,16 @@ PPL_PROTO((ppl_const_MIP_Problem_t mip, ppl_const_Generator_t g,
   If no feasible point exists, an error is returned.
   On failure, \p *pg is unchanged.
   @satisfies PPL-SPEC-001542
+
+  \param mip
+  The borrowed handle to the input object.
+  \param pg
+  The borrowed handle to the input object.
+  \return
+  The non-null result is borrowed from \p mip and must not be modified or
+  deleted. Further solution-computing calls may invalidate it, even if \p
+  mip is const; see \ref C_MIP_Borrowed_Handles. If no feasible point
+  exists, an error is returned. On failure, \p *pg is unchanged.
 */
 int
 ppl_MIP_Problem_feasible_point PPL_PROTO((ppl_const_MIP_Problem_t mip,
@@ -3906,6 +5559,16 @@ ppl_MIP_Problem_feasible_point PPL_PROTO((ppl_const_MIP_Problem_t mip,
   If no optimizing point exists, an error is returned.
   On failure, \p *pg is unchanged.
   @satisfies PPL-SPEC-001542
+
+  \param mip
+  The borrowed handle to the input object.
+  \param pg
+  The borrowed handle to the input object.
+  \return
+  The non-null result is borrowed from \p mip and must not be modified or
+  deleted. Further solution-computing calls may invalidate it, even if \p
+  mip is const; see \ref C_MIP_Borrowed_Handles. If no optimizing point
+  exists, an error is returned. On failure, \p *pg is unchanged.
 */
 int
 ppl_MIP_Problem_optimizing_point PPL_PROTO((ppl_const_MIP_Problem_t mip,
@@ -3923,6 +5586,9 @@ ppl_MIP_Problem_optimizing_point PPL_PROTO((ppl_const_MIP_Problem_t mip,
   \param den
   Will be assigned the denominator of the optimal value.
   @satisfies PPL-SPEC-001542
+
+  \return
+  The optimal value for \p mip.
 */
 int
 ppl_MIP_Problem_optimal_value
@@ -3937,6 +5603,13 @@ PPL_PROTO((ppl_const_MIP_Problem_t mip,
 /*! \relates ppl_MIP_Problem_tag \brief
   Returns the value of control parameter \p name in problem \p mip.
   @satisfies PPL-SPEC-001543
+
+  \param mip
+  The borrowed handle to the input object.
+  \param name
+  The name used in the diagnostic or textual representation.
+  \return
+  The value of control parameter \p name in problem \p mip.
 */
 int
 ppl_MIP_Problem_get_control_parameter
@@ -3945,6 +5618,13 @@ PPL_PROTO((ppl_const_MIP_Problem_t mip, int name));
 /*! \relates ppl_MIP_Problem_tag \brief
   Sets control parameter \p value in problem \p mip.
   @satisfies PPL-SPEC-001543
+
+  \param mip
+  The mixed-integer programming problem to solve.
+  \param value
+  The value to assign or inspect.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_MIP_Problem_set_control_parameter
@@ -3953,6 +5633,13 @@ PPL_PROTO((ppl_MIP_Problem_t mip, int value));
 /*! \relates ppl_MIP_Problem_tag \brief
   Writes into \p *sz the size in bytes of the memory occupied by \p mip.
   @satisfies PPL-SPEC-001543
+
+  \param mip
+  The borrowed handle to the input object.
+  \param sz
+  Receives the value computed by the operation.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_MIP_Problem_total_memory_in_bytes
@@ -3961,6 +5648,13 @@ PPL_PROTO((ppl_const_MIP_Problem_t mip, size_t* sz));
 /*! \relates ppl_MIP_Problem_tag \brief
   Writes into \p *sz the size in bytes of the memory managed by \p mip.
   @satisfies PPL-SPEC-001543
+
+  \param mip
+  The borrowed handle to the input object.
+  \param sz
+  Receives the value computed by the operation.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_MIP_Problem_external_memory_in_bytes
@@ -3976,6 +5670,14 @@ PPL_PROTO((ppl_const_MIP_Problem_t mip, size_t* sz));
   Builds a trivial PIP problem of dimension \p d and writes a
   handle to it at address \p ppip.
   @satisfies PPL-SPEC-001544
+
+  \param ppip
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param d
+  The requested space dimension.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_PIP_Problem_from_space_dimension PPL_PROTO((ppl_PIP_Problem_t* ppip,
@@ -3985,6 +5687,14 @@ ppl_new_PIP_Problem_from_space_dimension PPL_PROTO((ppl_PIP_Problem_t* ppip,
   Builds a PIP problem that is a copy of \p pip; writes a handle
   for the newly created problem at address \p ppip.
   @satisfies PPL-SPEC-001544
+
+  \param ppip
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param pip
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_PIP_Problem_from_PIP_Problem
@@ -3993,6 +5703,13 @@ PPL_PROTO((ppl_PIP_Problem_t* ppip, ppl_const_PIP_Problem_t pip));
 /*! \relates ppl_PIP_Problem_tag \brief
   Assigns a copy of the PIP problem \p src to \p dst.
   @satisfies PPL-SPEC-001544
+
+  \param dst
+  The destination object handle.
+  \param src
+  The source object handle.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_assign_PIP_Problem_from_PIP_Problem
@@ -4004,6 +5721,22 @@ PPL_PROTO((ppl_PIP_Problem_t dst, ppl_const_PIP_Problem_t src));
   the \p n dimensions whose indices occur in \p ds are interpreted as
   parameters.
   @satisfies PPL-SPEC-001544
+
+  \param ppip
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param d
+  The requested space dimension.
+  \param first
+  The iterator at the beginning of the input range.
+  \param last
+  The past-the-end iterator of the input range.
+  \param n
+  The number of elements or space dimensions selected by the operation.
+  \param ds
+  The array of selected space-dimension indices.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_PIP_Problem_from_constraints
@@ -4018,6 +5751,11 @@ PPL_PROTO((ppl_PIP_Problem_t* ppip,
   Invalidates the handle \p pip: this makes sure the corresponding
   resources will eventually be released.
   @satisfies PPL-SPEC-001544
+
+  \param pip
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_delete_PIP_Problem PPL_PROTO((ppl_const_PIP_Problem_t pip));
@@ -4034,6 +5772,13 @@ ppl_delete_PIP_Problem PPL_PROTO((ppl_const_PIP_Problem_t pip));
   and the problem parameters, but they do not include the artificial
   parameters.
   @satisfies PPL-SPEC-001545
+
+  \param pip
+  The borrowed handle to the input object.
+  \param m
+  The number of space dimensions to add.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Problem_space_dimension
@@ -4042,6 +5787,13 @@ PPL_PROTO((ppl_const_PIP_Problem_t pip, ppl_dimension_type* m));
 /*! \relates ppl_PIP_Problem_tag \brief
   Writes to \p m the number of parameter space dimensions of \p pip.
   @satisfies PPL-SPEC-001545
+
+  \param pip
+  The borrowed handle to the input object.
+  \param m
+  The number of space dimensions to add.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Problem_number_of_parameter_space_dimensions
@@ -4052,6 +5804,13 @@ PPL_PROTO((ppl_const_PIP_Problem_t pip, ppl_dimension_type* m));
   dimensions of problem \p pip. If the array is not big enough to hold
   all of the parameter space dimensions, the behavior is undefined.
   @satisfies PPL-SPEC-001545
+
+  \param pip
+  The borrowed handle to the input object.
+  \param ds
+  The array of selected space-dimension indices.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Problem_parameter_space_dimensions
@@ -4060,6 +5819,13 @@ PPL_PROTO((ppl_const_PIP_Problem_t pip, ppl_dimension_type ds[]));
 /*! \relates ppl_PIP_Problem_tag \brief
   Writes into \p *pd the big parameter dimension of PIP problem \p pip.
   @satisfies PPL-SPEC-001548
+
+  \param pip
+  The borrowed handle to the input object.
+  \param pd
+  Receives the requested value or borrowed object handle.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Problem_get_big_parameter_dimension
@@ -4069,6 +5835,13 @@ PPL_PROTO((ppl_const_PIP_Problem_t pip, ppl_dimension_type* pd));
   Writes to \p m the number of constraints defining
   the feasible region of \p pip.
   @satisfies PPL-SPEC-001545
+
+  \param pip
+  The borrowed handle to the input object.
+  \param m
+  The number of space dimensions to add.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Problem_number_of_constraints PPL_PROTO((ppl_const_PIP_Problem_t pip,
@@ -4083,6 +5856,15 @@ ppl_PIP_Problem_number_of_constraints PPL_PROTO((ppl_const_PIP_Problem_t pip,
   or deleted; see \ref C_PIP_Borrowed_Handles for invalidation rules.
   On failure, \p *pc is unchanged.
   @satisfies PPL-SPEC-001545
+
+  \param pip
+  The borrowed handle to the input object.
+  \param i
+  The index of the selected element or space dimension.
+  \param pc
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Problem_constraint_at_index PPL_PROTO((ppl_const_PIP_Problem_t pip,
@@ -4092,6 +5874,13 @@ ppl_PIP_Problem_constraint_at_index PPL_PROTO((ppl_const_PIP_Problem_t pip,
 /*! \relates ppl_PIP_Problem_tag \brief
   Writes into \p *sz the size in bytes of the memory occupied by \p pip.
   @satisfies PPL-SPEC-001548
+
+  \param pip
+  The borrowed handle to the input object.
+  \param sz
+  Receives the value computed by the operation.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Problem_total_memory_in_bytes
@@ -4100,6 +5889,13 @@ PPL_PROTO((ppl_const_PIP_Problem_t pip, size_t* sz));
 /*! \relates ppl_PIP_Problem_tag \brief
   Writes into \p *sz the size in bytes of the memory managed by \p pip.
   @satisfies PPL-SPEC-001548
+
+  \param pip
+  The borrowed handle to the input object.
+  \param sz
+  Receives the value computed by the operation.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Problem_external_memory_in_bytes
@@ -4110,6 +5906,13 @@ PPL_PROTO((ppl_const_PIP_Problem_t pip, size_t* sz));
   satisfies all its implementation invariants; returns 0 and perhaps
   makes some noise if \p pip is broken.  Useful for debugging purposes.
   @satisfies PPL-SPEC-001548
+
+  \param pip
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p pip is well formed, i.e., if it satisfies all its
+  implementation invariants; returns 0 and perhaps makes some noise if \p
+  pip is broken. Useful for debugging purposes.
 */
 int
 ppl_PIP_Problem_OK PPL_PROTO((ppl_const_PIP_Problem_t pip));
@@ -4122,6 +5925,11 @@ ppl_PIP_Problem_OK PPL_PROTO((ppl_const_PIP_Problem_t pip));
 /*! \relates ppl_PIP_Problem_tag \brief
   Resets the PIP problem to be a trivial problem of space dimension 0.
   @satisfies PPL-SPEC-001546
+
+  \param pip
+  The parametric integer programming problem owning the state.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Problem_clear PPL_PROTO((ppl_PIP_Problem_t pip));
@@ -4146,6 +5954,9 @@ ppl_PIP_Problem_clear PPL_PROTO((ppl_PIP_Problem_t pip));
   The new space dimensions will be those having the highest indexes
   in the new PIP problem; they are initially unconstrained.
   @satisfies PPL-SPEC-001546
+
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Problem_add_space_dimensions_and_embed
@@ -4158,6 +5969,15 @@ PPL_PROTO((ppl_PIP_Problem_t pip,
   of the array \p ds to be parameter dimensions of problem \p pip.
   The presence of duplicates in \p ds is a waste but an innocuous one.
   @satisfies PPL-SPEC-001546
+
+  \param pip
+  The parametric integer programming problem owning the state.
+  \param ds
+  The array of selected space-dimension indices.
+  \param n
+  The number of elements or space dimensions selected by the operation.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Problem_add_to_parameter_space_dimensions
@@ -4166,6 +5986,13 @@ PPL_PROTO((ppl_PIP_Problem_t pip, ppl_dimension_type ds[], size_t n));
 /*! \relates ppl_PIP_Problem_tag \brief
   Sets the big parameter dimension of PIP problem \p pip to \p d.
   @satisfies PPL-SPEC-001548
+
+  \param pip
+  The parametric integer programming problem owning the state.
+  \param d
+  The requested space dimension.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Problem_set_big_parameter_dimension
@@ -4175,6 +6002,13 @@ PPL_PROTO((ppl_PIP_Problem_t pip, ppl_dimension_type d));
   Modifies the feasible region of the PIP problem \p pip by adding a copy
   of the constraint \p c.
   @satisfies PPL-SPEC-001546
+
+  \param pip
+  The parametric integer programming problem owning the state.
+  \param c
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Problem_add_constraint PPL_PROTO((ppl_PIP_Problem_t pip,
@@ -4184,6 +6018,13 @@ ppl_PIP_Problem_add_constraint PPL_PROTO((ppl_PIP_Problem_t pip,
   Modifies the feasible region of the PIP problem \p pip by adding a copy
   of the constraints in \p cs.
   @satisfies PPL-SPEC-001546
+
+  \param pip
+  The parametric integer programming problem owning the state.
+  \param cs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Problem_add_constraints PPL_PROTO((ppl_PIP_Problem_t pip,
@@ -4198,6 +6039,12 @@ ppl_PIP_Problem_add_constraints PPL_PROTO((ppl_PIP_Problem_t pip,
   Returns a positive integer if \p pip is satisfiable and an optimal
   solution can be found; returns 0 otherwise.
   @satisfies PPL-SPEC-001547
+
+  \param pip
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p pip is satisfiable and an optimal solution can be
+  found; returns 0 otherwise.
 */
 int
 ppl_PIP_Problem_is_satisfiable PPL_PROTO((ppl_const_PIP_Problem_t pip));
@@ -4211,6 +6058,9 @@ ppl_PIP_Problem_is_satisfiable PPL_PROTO((ppl_const_PIP_Problem_t pip));
   <CODE>PPL_PIP_PROBLEM_STATUS_OPTIMIZED</CODE> if the PIP problem
   admits an optimal solution.
   @satisfies PPL-SPEC-001547
+
+  \param pip
+  The borrowed handle to the input object.
 */
 int
 ppl_PIP_Problem_solve PPL_PROTO((ppl_const_PIP_Problem_t pip));
@@ -4224,6 +6074,13 @@ ppl_PIP_Problem_solve PPL_PROTO((ppl_const_PIP_Problem_t pip));
   valid; see \ref C_PIP_Borrowed_Handles for invalidation rules.
   On failure, \p *pip_tree is unchanged.
   @satisfies PPL-SPEC-001547
+
+  \param pip
+  The borrowed handle to the input object.
+  \param pip_tree
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Problem_solution PPL_PROTO((ppl_const_PIP_Problem_t pip,
@@ -4238,6 +6095,13 @@ ppl_PIP_Problem_solution PPL_PROTO((ppl_const_PIP_Problem_t pip,
   valid; see \ref C_PIP_Borrowed_Handles for invalidation rules.
   On failure, \p *pip_tree is unchanged.
   @satisfies PPL-SPEC-001547
+
+  \param pip
+  The borrowed handle to the input object.
+  \param pip_tree
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Problem_optimizing_solution
@@ -4252,6 +6116,13 @@ PPL_PROTO((ppl_const_PIP_Problem_t pip,
 /*! \relates ppl_PIP_Problem_tag \brief
   Returns the value of control parameter \p name in problem \p pip.
   @satisfies PPL-SPEC-001548
+
+  \param pip
+  The borrowed handle to the input object.
+  \param name
+  The name used in the diagnostic or textual representation.
+  \return
+  The value of control parameter \p name in problem \p pip.
 */
 int
 ppl_PIP_Problem_get_control_parameter
@@ -4260,6 +6131,13 @@ PPL_PROTO((ppl_const_PIP_Problem_t pip, int name));
 /*! \relates ppl_PIP_Problem_tag \brief
   Sets control parameter \p value in problem \p pip.
   @satisfies PPL-SPEC-001548
+
+  \param pip
+  The parametric integer programming problem owning the state.
+  \param value
+  The value to assign or inspect.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Problem_set_control_parameter
@@ -4278,6 +6156,13 @@ PPL_PROTO((ppl_PIP_Problem_t pip, int value));
   invalidate other borrowed tree handles.  On failure, \p *dpip_tree
   is unchanged.
   @satisfies PPL-SPEC-001549
+
+  \param spip_tree
+  The borrowed handle to the input object.
+  \param dpip_tree
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Tree_Node_as_solution
@@ -4294,6 +6179,13 @@ PPL_PROTO((ppl_const_PIP_Tree_Node_t spip_tree,
   invalidate other borrowed tree handles.  On failure, \p *dpip_tree
   is unchanged.
   @satisfies PPL-SPEC-001549
+
+  \param spip_tree
+  The borrowed handle to the input object.
+  \param dpip_tree
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Tree_Node_as_decision
@@ -4309,6 +6201,13 @@ PPL_PROTO((ppl_const_PIP_Tree_Node_t spip_tree,
   inspection and iteration are permitted.  See \ref C_PIP_Borrowed_Handles
   for invalidation rules.  On failure, \p *pcs is unchanged.
   @satisfies PPL-SPEC-001549
+
+  \param pip_tree
+  The borrowed handle to the input object.
+  \param pcs
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Tree_Node_get_constraints
@@ -4320,6 +6219,13 @@ PPL_PROTO((ppl_const_PIP_Tree_Node_t pip_tree,
   satisfies all its implementation invariants; returns 0 and perhaps
   makes some noise if \p pip_tree is broken.  Useful for debugging purposes.
   @satisfies PPL-SPEC-001549
+
+  \param pip
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p pip_tree is well formed, i.e., if it satisfies
+  all its implementation invariants; returns 0 and perhaps makes some noise
+  if \p pip_tree is broken. Useful for debugging purposes.
 */
 int
 ppl_PIP_Tree_Node_OK PPL_PROTO((ppl_const_PIP_Tree_Node_t pip));
@@ -4328,6 +6234,13 @@ ppl_PIP_Tree_Node_OK PPL_PROTO((ppl_const_PIP_Tree_Node_t pip));
   Writes to \p m the number of elements in the artificial parameter sequence
   in the pip tree node \p pip_tree.
   @satisfies PPL-SPEC-001551
+
+  \param pip_tree
+  The borrowed handle to the input object.
+  \param m
+  The number of space dimensions to add.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Tree_Node_number_of_artificials
@@ -4343,6 +6256,13 @@ PPL_PROTO((ppl_const_PIP_Tree_Node_t pip_tree,
   begin/end iterators does not invalidate other tree views or iterators;
   see \ref C_PIP_Borrowed_Handles and \ref C_System_Iterators.
   @satisfies PPL-SPEC-001551
+
+  \param pip_tree
+  The borrowed handle to the input object.
+  \param pit
+  The iterator handle selecting the current element.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Tree_Node_begin
@@ -4358,6 +6278,13 @@ PPL_PROTO((ppl_const_PIP_Tree_Node_t pip_tree,
   begin/end iterators does not invalidate other tree views or iterators;
   see \ref C_PIP_Borrowed_Handles and \ref C_System_Iterators.
   @satisfies PPL-SPEC-001551
+
+  \param pip_tree
+  The borrowed handle to the input object.
+  \param pit
+  The iterator handle selecting the current element.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Tree_Node_end
@@ -4369,6 +6296,13 @@ PPL_PROTO((ppl_const_PIP_Tree_Node_t pip_tree,
   satisfies all its implementation invariants; returns 0 and perhaps
   makes some noise if \p pip_sol is broken.  Useful for debugging purposes.
   @satisfies PPL-SPEC-001549
+
+  \param pip_sol
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p pip_sol is well formed, i.e., if it satisfies all
+  its implementation invariants; returns 0 and perhaps makes some noise if
+  \p pip_sol is broken. Useful for debugging purposes.
 */
 int
 ppl_PIP_Solution_Node_OK(ppl_const_PIP_Solution_Node_t pip_sol);
@@ -4411,6 +6345,13 @@ PPL_PROTO((ppl_const_PIP_Solution_Node_t pip_sol,
   satisfies all its implementation invariants; returns 0 and perhaps
   makes some noise if \p pip_dec is broken.  Useful for debugging purposes.
   @satisfies PPL-SPEC-001549
+
+  \param pip_dec
+  The borrowed handle to the input object.
+  \return
+  A positive integer if \p pip_dec is well formed, i.e., if it satisfies all
+  its implementation invariants; returns 0 and perhaps makes some noise if
+  \p pip_dec is broken. Useful for debugging purposes.
 */
 int
 ppl_PIP_Decision_Node_OK(ppl_const_PIP_Decision_Node_t pip_dec);
@@ -4425,6 +6366,15 @@ ppl_PIP_Decision_Node_OK(ppl_const_PIP_Decision_Node_t pip_dec);
   views; see \ref C_PIP_Borrowed_Handles.  On failure, \p *pip_tree
   is unchanged.
   @satisfies PPL-SPEC-001549
+
+  \param pip_dec
+  The borrowed handle to the input object.
+  \param b
+  Nonzero to select the true branch; zero to select the false branch.
+  \param pip_tree
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Decision_Node_get_child_node
@@ -4435,6 +6385,13 @@ PPL_PROTO((ppl_const_PIP_Decision_Node_t pip_dec,
 /*! \relates ppl_Artificial_Parameter_tag \brief
   Copies into \p le the linear expression in artificial parameter \p ap.
   @satisfies PPL-SPEC-001550
+
+  \param ap
+  The borrowed handle to the input object.
+  \param le
+  The linear-expression handle updated by the operation.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Artificial_Parameter_get_Linear_Expression
@@ -4445,6 +6402,15 @@ PPL_PROTO((ppl_const_Artificial_Parameter_t ap,
   Copies into \p n the coefficient of variable \p var in
   the artificial parameter \p ap.
   @satisfies PPL-SPEC-001550
+
+  \param ap
+  The borrowed handle to the input object.
+  \param var
+  The index of the selected space dimension.
+  \param n
+  The coefficient handle receiving the requested value.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Artificial_Parameter_coefficient
@@ -4456,6 +6422,13 @@ PPL_PROTO((ppl_const_Artificial_Parameter_t ap,
   Copies into \p n the inhomogeneous term of the artificial
   parameter \p ap.
   @satisfies PPL-SPEC-001550
+
+  \param ap
+  The borrowed handle to the input object.
+  \param n
+  The coefficient handle receiving the requested value.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Artificial_Parameter_inhomogeneous_term
@@ -4465,6 +6438,13 @@ PPL_PROTO((ppl_const_Artificial_Parameter_t ap,
 /*! \relates ppl_Artificial_Parameter_tag \brief
   Copies into \p n the denominator in artificial parameter \p ap.
   @satisfies PPL-SPEC-001550
+
+  \param ap
+  The borrowed handle to the input object.
+  \param n
+  The coefficient handle receiving the requested value.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Artificial_Parameter_denominator
@@ -4478,6 +6458,12 @@ PPL_PROTO((ppl_const_Artificial_Parameter_t ap,
   Builds a new const iterator and writes a handle to it at address
   \p papit.
   @satisfies PPL-SPEC-001551
+
+  \param papit
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Artificial_Parameter_Sequence_const_iterator
@@ -4487,6 +6473,14 @@ PPL_PROTO((ppl_Artificial_Parameter_Sequence_const_iterator_t* papit));
   Builds a const iterator that is a copy of \p apit; writes a
   handle for the newly created const iterator at address \p papit.
   @satisfies PPL-SPEC-001551
+
+  \param papit
+  Receives the newly allocated object handle; release it with the matching
+  deletion function.
+  \param apit
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_new_Artificial_Parameter_Sequence_const_iterator_from_Artificial_Parameter_Sequence_const_iterator
@@ -4496,6 +6490,13 @@ PPL_PROTO((ppl_Artificial_Parameter_Sequence_const_iterator_t* papit,
 /*! \relates ppl_Artificial_Parameter_Sequence_const_iterator_tag \brief
   Assigns a copy of the const iterator \p src to \p dst.
   @satisfies PPL-SPEC-001551
+
+  \param dst
+  The destination object handle.
+  \param src
+  The source object handle.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_assign_Artificial_Parameter_Sequence_const_iterator_from_Artificial_Parameter_Sequence_const_iterator
@@ -4506,6 +6507,11 @@ PPL_PROTO((ppl_Artificial_Parameter_Sequence_const_iterator_t dst,
   Invalidates the handle \p apit: this makes sure the corresponding
   resources will eventually be released.
   @satisfies PPL-SPEC-001551
+
+  \param apit
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_delete_Artificial_Parameter_Sequence_const_iterator
@@ -4527,6 +6533,13 @@ PPL_PROTO((ppl_const_Artificial_Parameter_Sequence_const_iterator_t apit));
   see \ref C_PIP_Borrowed_Handles and \ref C_System_Iterators.
   On failure, \p *pap is unchanged.
   @satisfies PPL-SPEC-001551
+
+  \param apit
+  The borrowed handle to the input object.
+  \param pap
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Artificial_Parameter_Sequence_const_iterator_dereference
@@ -4536,6 +6549,11 @@ PPL_PROTO((ppl_const_Artificial_Parameter_Sequence_const_iterator_t apit,
 /*! \relates ppl_Artificial_Parameter_Sequence_const_iterator_tag \brief
   Increment \p apit so that it "points" to the next artificial parameter.
   @satisfies PPL-SPEC-001551
+
+  \param apit
+  The iterator handle selecting the current element.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Artificial_Parameter_Sequence_const_iterator_increment
@@ -4545,6 +6563,14 @@ PPL_PROTO((ppl_Artificial_Parameter_Sequence_const_iterator_t apit));
   Returns a positive integer if the iterators corresponding to \p x and
   \p y are equal; returns 0 if they are different.
   @satisfies PPL-SPEC-001551
+
+  \param x
+  The borrowed handle to the input object.
+  \param y
+  The borrowed handle to the input object.
+  \return
+  A positive integer if the iterators corresponding to \p x and \p y are
+  equal; returns 0 if they are different.
 */
 int
 ppl_Artificial_Parameter_Sequence_const_iterator_equal_test
@@ -4560,6 +6586,11 @@ PPL_PROTO((ppl_const_Artificial_Parameter_Sequence_const_iterator_t x,
   Prints \p x to \c stdout.
 
   @satisfies PPL-SPEC-001520
+
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_print_MIP_Problem
@@ -4569,6 +6600,13 @@ PPL_PROTO((ppl_const_MIP_Problem_t x));
   Prints \p x to the given output \p stream.
 
   @satisfies PPL-SPEC-001520
+
+  \param stream
+  The file stream to which output is written.
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_fprint_MIP_Problem
@@ -4579,6 +6617,15 @@ PPL_PROTO((FILE* stream, ppl_const_MIP_Problem_t x));
   \p strp.
 
   @satisfies PPL-SPEC-001520
+
+  \param strp
+  Receives the newly malloc-allocated string; the caller must release it
+  with free().
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Prints \p x to a malloc-allocated string, a pointer to which is returned
+  via \p strp.
 */
 int
 ppl_io_asprint_MIP_Problem
@@ -4588,6 +6635,13 @@ PPL_PROTO((char** strp, ppl_const_MIP_Problem_t x));
   Dumps an ascii representation of \p x on \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The borrowed handle to the input object.
+  \param stream
+  The file stream to which output is written.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_MIP_Problem_ascii_dump
@@ -4597,6 +6651,13 @@ PPL_PROTO((ppl_const_MIP_Problem_t x, FILE* stream));
   Loads an ascii representation of \p x from \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The mixed-integer programming problem operand.
+  \param stream
+  The file stream from which input is read.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_MIP_Problem_ascii_load
@@ -4611,6 +6672,11 @@ PPL_PROTO((ppl_MIP_Problem_t x, FILE* stream));
   Prints \p x to \c stdout.
 
   @satisfies PPL-SPEC-001520
+
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_print_PIP_Problem
@@ -4620,6 +6686,13 @@ PPL_PROTO((ppl_const_PIP_Problem_t x));
   Prints \p x to the given output \p stream.
 
   @satisfies PPL-SPEC-001520
+
+  \param stream
+  The file stream to which output is written.
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_fprint_PIP_Problem
@@ -4630,6 +6703,15 @@ PPL_PROTO((FILE* stream, ppl_const_PIP_Problem_t x));
   \p strp.
 
   @satisfies PPL-SPEC-001520
+
+  \param strp
+  Receives the newly malloc-allocated string; the caller must release it
+  with free().
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Prints \p x to a malloc-allocated string, a pointer to which is returned
+  via \p strp.
 */
 int
 ppl_io_asprint_PIP_Problem
@@ -4639,6 +6721,13 @@ PPL_PROTO((char** strp, ppl_const_PIP_Problem_t x));
   Dumps an ascii representation of \p x on \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The borrowed handle to the input object.
+  \param stream
+  The file stream to which output is written.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Problem_ascii_dump
@@ -4648,6 +6737,13 @@ PPL_PROTO((ppl_const_PIP_Problem_t x, FILE* stream));
   Loads an ascii representation of \p x from \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The parametric integer programming problem operand.
+  \param stream
+  The file stream from which input is read.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Problem_ascii_load
@@ -4662,6 +6758,11 @@ PPL_PROTO((ppl_PIP_Problem_t x, FILE* stream));
   Prints \p x to \c stdout.
 
   @satisfies PPL-SPEC-001520
+
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_print_PIP_Tree_Node
@@ -4671,6 +6772,13 @@ PPL_PROTO((ppl_const_PIP_Tree_Node_t x));
   Prints \p x to the given output \p stream.
 
   @satisfies PPL-SPEC-001520
+
+  \param stream
+  The file stream to which output is written.
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_fprint_PIP_Tree_Node
@@ -4681,6 +6789,15 @@ PPL_PROTO((FILE* stream, ppl_const_PIP_Tree_Node_t x));
   \p strp.
 
   @satisfies PPL-SPEC-001520
+
+  \param strp
+  Receives the newly malloc-allocated string; the caller must release it
+  with free().
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Prints \p x to a malloc-allocated string, a pointer to which is returned
+  via \p strp.
 */
 int
 ppl_io_asprint_PIP_Tree_Node
@@ -4690,6 +6807,13 @@ PPL_PROTO((char** strp, ppl_const_PIP_Tree_Node_t x));
   Dumps an ascii representation of \p x on \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The borrowed handle to the input object.
+  \param stream
+  The file stream to which output is written.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Tree_Node_ascii_dump
@@ -4699,6 +6823,13 @@ PPL_PROTO((ppl_const_PIP_Tree_Node_t x, FILE* stream));
   Loads an ascii representation of \p x from \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The solution-tree node operand.
+  \param stream
+  The file stream from which input is read.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Tree_Node_ascii_load
@@ -4713,6 +6844,11 @@ PPL_PROTO((ppl_PIP_Tree_Node_t x, FILE* stream));
   Prints \p x to \c stdout.
 
   @satisfies PPL-SPEC-001520
+
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_print_PIP_Solution_Node
@@ -4722,6 +6858,13 @@ PPL_PROTO((ppl_const_PIP_Solution_Node_t x));
   Prints \p x to the given output \p stream.
 
   @satisfies PPL-SPEC-001520
+
+  \param stream
+  The file stream to which output is written.
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_fprint_PIP_Solution_Node
@@ -4732,6 +6875,15 @@ PPL_PROTO((FILE* stream, ppl_const_PIP_Solution_Node_t x));
   \p strp.
 
   @satisfies PPL-SPEC-001520
+
+  \param strp
+  Receives the newly malloc-allocated string; the caller must release it
+  with free().
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Prints \p x to a malloc-allocated string, a pointer to which is returned
+  via \p strp.
 */
 int
 ppl_io_asprint_PIP_Solution_Node
@@ -4741,6 +6893,13 @@ PPL_PROTO((char** strp, ppl_const_PIP_Solution_Node_t x));
   Dumps an ascii representation of \p x on \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The borrowed handle to the input object.
+  \param stream
+  The file stream to which output is written.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Solution_Node_ascii_dump
@@ -4750,6 +6909,13 @@ PPL_PROTO((ppl_const_PIP_Solution_Node_t x, FILE* stream));
   Loads an ascii representation of \p x from \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The solution node operand.
+  \param stream
+  The file stream from which input is read.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Solution_Node_ascii_load
@@ -4764,6 +6930,11 @@ PPL_PROTO((ppl_PIP_Solution_Node_t x, FILE* stream));
   Prints \p x to \c stdout.
 
   @satisfies PPL-SPEC-001520
+
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_print_PIP_Decision_Node
@@ -4773,6 +6944,13 @@ PPL_PROTO((ppl_const_PIP_Decision_Node_t x));
   Prints \p x to the given output \p stream.
 
   @satisfies PPL-SPEC-001520
+
+  \param stream
+  The file stream to which output is written.
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_fprint_PIP_Decision_Node
@@ -4783,6 +6961,15 @@ PPL_PROTO((FILE* stream, ppl_const_PIP_Decision_Node_t x));
   \p strp.
 
   @satisfies PPL-SPEC-001520
+
+  \param strp
+  Receives the newly malloc-allocated string; the caller must release it
+  with free().
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Prints \p x to a malloc-allocated string, a pointer to which is returned
+  via \p strp.
 */
 int
 ppl_io_asprint_PIP_Decision_Node
@@ -4792,6 +6979,13 @@ PPL_PROTO((char** strp, ppl_const_PIP_Decision_Node_t x));
   Dumps an ascii representation of \p x on \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The borrowed handle to the input object.
+  \param stream
+  The file stream to which output is written.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Decision_Node_ascii_dump
@@ -4801,6 +6995,13 @@ PPL_PROTO((ppl_const_PIP_Decision_Node_t x, FILE* stream));
   Loads an ascii representation of \p x from \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The decision node operand.
+  \param stream
+  The file stream from which input is read.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_PIP_Decision_Node_ascii_load
@@ -4815,6 +7016,11 @@ PPL_PROTO((ppl_PIP_Decision_Node_t x, FILE* stream));
   Prints \p x to \c stdout.
 
   @satisfies PPL-SPEC-001520
+
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_print_Artificial_Parameter
@@ -4824,6 +7030,13 @@ PPL_PROTO((ppl_const_Artificial_Parameter_t x));
   Prints \p x to the given output \p stream.
 
   @satisfies PPL-SPEC-001520
+
+  \param stream
+  The file stream to which output is written.
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_io_fprint_Artificial_Parameter
@@ -4834,6 +7047,15 @@ PPL_PROTO((FILE* stream, ppl_const_Artificial_Parameter_t x));
   \p strp.
 
   @satisfies PPL-SPEC-001520
+
+  \param strp
+  Receives the newly malloc-allocated string; the caller must release it
+  with free().
+  \param x
+  The borrowed handle to the input object.
+  \return
+  Prints \p x to a malloc-allocated string, a pointer to which is returned
+  via \p strp.
 */
 int
 ppl_io_asprint_Artificial_Parameter
@@ -4843,6 +7065,13 @@ PPL_PROTO((char** strp, ppl_const_Artificial_Parameter_t x));
   Dumps an ascii representation of \p x on \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The borrowed handle to the input object.
+  \param stream
+  The file stream to which output is written.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Artificial_Parameter_ascii_dump
@@ -4852,6 +7081,13 @@ PPL_PROTO((ppl_const_Artificial_Parameter_t x, FILE* stream));
   Loads an ascii representation of \p x from \p stream.
 
   @satisfies PPL-SPEC-001522
+
+  \param x
+  The first input value.
+  \param stream
+  The file stream from which input is read.
+  \return
+  Zero on success; a negative error code on failure.
 */
 int
 ppl_Artificial_Parameter_ascii_load

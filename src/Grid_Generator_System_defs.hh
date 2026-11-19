@@ -43,6 +43,13 @@ namespace IO_Operators {
   \p s the generators of \p gs, all in one row and separated by ", ".
 
   @satisfies PPL-SPEC-000234
+
+  \param s
+  The stream to which the representation is written.
+  \param gs
+  The grid-generator system operand.
+  \return
+  The output stream, after insertion.
 */
 std::ostream& operator<<(std::ostream& s, const Grid_Generator_System& gs);
 
@@ -53,6 +60,11 @@ std::ostream& operator<<(std::ostream& s, const Grid_Generator_System& gs);
 
   \relates Grid_Generator_System
   @satisfies PPL-SPEC-000236
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
 */
 void swap(Grid_Generator_System& x, Grid_Generator_System& y) noexcept;
 
@@ -61,6 +73,13 @@ void swap(Grid_Generator_System& x, Grid_Generator_System& y) noexcept;
 
   \relates Grid_Generator_System
   @satisfies PPL-SPEC-000236
+
+  \param x
+  The grid-generator system operand.
+  \param y
+  The grid-generator system operand.
+  \return
+  <CODE>true</CODE> if and only if \p x and \p y are identical.
 */
 bool operator==(const Grid_Generator_System& x,
                 const Grid_Generator_System& y);
@@ -195,6 +214,9 @@ public:
     Default constructor: builds an empty system of generators.
 
     @satisfies PPL-SPEC-000235
+
+    \param r
+    The sparse or dense storage representation to use.
   */
   explicit Grid_Generator_System(Representation r = default_representation);
 
@@ -202,6 +224,11 @@ public:
     Builds the singleton system containing only generator \p g.
 
     @satisfies PPL-SPEC-000235
+
+    \param g
+    The source grid generator used to construct the object.
+    \param r
+    The sparse or dense storage representation to use.
   */
   explicit Grid_Generator_System(const Grid_Generator& g,
                                  Representation r = default_representation);
@@ -210,6 +237,11 @@ public:
     Builds an empty system of generators of dimension \p dim.
 
     @satisfies PPL-SPEC-000235
+
+    \param dim
+    The dimension of the enclosing vector space.
+    \param r
+    The sparse or dense storage representation to use.
   */
   explicit Grid_Generator_System(dimension_type dim,
                                  Representation r = default_representation);
@@ -221,6 +253,9 @@ public:
     gs.
 
     @satisfies PPL-SPEC-000236
+
+    \param gs
+    The source grid-generator system used to construct the object.
   */
   Grid_Generator_System(const Grid_Generator_System& gs);
 
@@ -228,6 +263,11 @@ public:
     Copy constructor with specified representation.
 
     @satisfies PPL-SPEC-000236
+
+    \param gs
+    The source grid-generator system used to construct the object.
+    \param r
+    The sparse or dense storage representation to use.
   */
   Grid_Generator_System(const Grid_Generator_System& gs, Representation r);
 
@@ -246,6 +286,11 @@ public:
     so failed copying preserves the target.
 
     @satisfies PPL-SPEC-000236
+
+    \param y
+    The grid-generator system operand.
+    \return
+    A reference to \p *this after the update.
   */
   Grid_Generator_System& operator=(const Grid_Generator_System& y) &;
 
@@ -253,6 +298,9 @@ public:
     Returns the current representation of *this.
 
     @satisfies PPL-SPEC-000236
+
+    \return
+    The current representation of *this.
   */
   Representation representation() const;
 
@@ -261,6 +309,9 @@ public:
     dimension or the mathematical meaning of the generators.
 
     @satisfies PPL-SPEC-000236
+
+    \param r
+    The sparse or dense storage representation to use.
   */
   void set_representation(Representation r);
 
@@ -268,6 +319,9 @@ public:
     Returns the maximum space dimension a Grid_Generator_System can handle.
 
     @satisfies PPL-SPEC-000238
+
+    \return
+    The maximum space dimension a Grid_Generator_System can handle.
   */
   static dimension_type max_space_dimension();
 
@@ -275,6 +329,9 @@ public:
     Returns the dimension of the vector space enclosing \p *this.
 
     @satisfies PPL-SPEC-000238
+
+    \return
+    The dimension of the vector space enclosing \p *this.
   */
   dimension_type space_dimension() const;
 
@@ -295,6 +352,9 @@ public:
     dimension of \p g.
 
     @satisfies PPL-SPEC-000237
+
+    \param g
+    The grid generator operand.
   */
   void insert(const Grid_Generator& g);
 
@@ -306,6 +366,9 @@ public:
     The source remains valid with an unspecified value.
 
     @satisfies PPL-SPEC-000237
+
+    \param g
+    The grid generator operand.
   */
   void insert(Grid_Generator&& g);
 
@@ -317,6 +380,9 @@ public:
     Require a source distinct from the receiver; the source is cleared.
 
     @satisfies PPL-SPEC-000237
+
+    \param gs
+    The grid-generator system operand.
   */
   void insert(Grid_Generator_System&& gs);
 
@@ -336,6 +402,9 @@ public:
     Grid_Generator::zero_dim_point().
 
     @satisfies PPL-SPEC-000235
+
+    \return
+    The singleton system containing only Grid_Generator::zero_dim_point().
   */
   static const Grid_Generator_System& zero_dim_univ();
 
@@ -384,6 +453,9 @@ public:
       Ordinary copy constructor.
 
       @satisfies PPL-SPEC-000238
+
+      \param y
+      The source value used to initialize this object.
     */
     const_iterator(const const_iterator& y);
 
@@ -398,6 +470,11 @@ public:
       Assignment operator.
 
       @satisfies PPL-SPEC-000238
+
+      \param y
+      The other input value.
+      \return
+      A reference to \p *this after the update.
     */
     const_iterator& operator=(const const_iterator& y) &;
 
@@ -405,6 +482,9 @@ public:
       Dereference operator.
 
       @satisfies PPL-SPEC-000238
+
+      \return
+      The element designated by the iterator.
     */
     const Grid_Generator& operator*() const;
 
@@ -412,6 +492,9 @@ public:
       Indirect member selector.
 
       @satisfies PPL-SPEC-000238
+
+      \return
+      A pointer to the element designated by the iterator.
     */
     const Grid_Generator* operator->() const;
 
@@ -419,6 +502,9 @@ public:
       Prefix increment operator.
 
       @satisfies PPL-SPEC-000238
+
+      \return
+      A reference to the updated iterator.
     */
     const_iterator& operator++() &;
 
@@ -426,6 +512,9 @@ public:
       Postfix increment operator.
 
       @satisfies PPL-SPEC-000238
+
+      \return
+      The iterator value before the update.
     */
     const_iterator operator++(int);
 
@@ -434,6 +523,11 @@ public:
       identical.
 
       @satisfies PPL-SPEC-000238
+
+      \param y
+      The other input value.
+      \return
+      <CODE>true</CODE> if and only if \p *this and \p y are identical.
     */
     bool operator==(const const_iterator& y) const;
 
@@ -442,6 +536,11 @@ public:
       different.
 
       @satisfies PPL-SPEC-000238
+
+      \param y
+      The other input value.
+      \return
+      <CODE>true</CODE> if and only if \p *this and \p y are different.
     */
     bool operator!=(const const_iterator& y) const;
 
@@ -458,6 +557,9 @@ public:
     Returns <CODE>true</CODE> if and only if \p *this has no generators.
 
     @satisfies PPL-SPEC-000238
+
+    \return
+    <CODE>true</CODE> if and only if \p *this has no generators.
   */
   bool empty() const;
 
@@ -467,6 +569,10 @@ public:
     const_iterator.
 
     @satisfies PPL-SPEC-000238
+
+    \return
+    The const_iterator pointing to the first generator, if \p *this is not
+    empty; otherwise, returns the past-the-end const_iterator.
   */
   const_iterator begin() const;
 
@@ -474,6 +580,9 @@ public:
     Returns the past-the-end const_iterator.
 
     @satisfies PPL-SPEC-000238
+
+    \return
+    The past-the-end const_iterator.
   */
   const_iterator end() const;
 
@@ -481,6 +590,9 @@ public:
     Returns the number of rows (generators) in the system.
 
     @satisfies PPL-SPEC-000238
+
+    \return
+    The number of rows (generators) in the system.
   */
   dimension_type num_rows() const;
 
@@ -488,6 +600,9 @@ public:
     Returns the number of parameters in the system.
 
     @satisfies PPL-SPEC-000238
+
+    \return
+    The number of parameters in the system.
   */
   dimension_type num_parameters() const;
 
@@ -495,6 +610,9 @@ public:
     Returns the number of lines in the system.
 
     @satisfies PPL-SPEC-000238
+
+    \return
+    The number of lines in the system.
   */
   dimension_type num_lines() const;
 
@@ -503,6 +621,9 @@ public:
     more points.
 
     @satisfies PPL-SPEC-000238
+
+    \return
+    <CODE>true</CODE> if and only if \p *this contains one or more points.
   */
   bool has_points() const;
 
@@ -510,6 +631,11 @@ public:
     Returns <CODE>true</CODE> if \p *this is identical to \p y.
 
     @satisfies PPL-SPEC-000236
+
+    \param y
+    The grid-generator system operand.
+    \return
+    <CODE>true</CODE> if \p *this is identical to \p y.
   */
   bool is_equal_to(const Grid_Generator_System& y) const;
 
@@ -522,6 +648,10 @@ public:
     establish supporting-point presence or geometric nonemptiness.
 
     @satisfies PPL-SPEC-000239
+
+    \return
+    \c true if the checked representation invariants hold; \c false
+    otherwise.
   */
   bool OK() const;
 
@@ -537,6 +667,11 @@ public:
     promise rollback or cross-version wire-format stability.
 
     @satisfies PPL-SPEC-000240
+
+    \param s
+    The stream from which the representation is read.
+    \return
+    \c true if a complete valid representation was read; \c false otherwise.
   */
   bool ascii_load(std::istream& s);
 
@@ -544,6 +679,9 @@ public:
     Returns the total size in bytes of the memory occupied by \p *this.
 
     @satisfies PPL-SPEC-000239
+
+    \return
+    The total size in bytes of the memory occupied by \p *this.
   */
   memory_size_type total_memory_in_bytes() const;
 
@@ -551,6 +689,9 @@ public:
     Returns the size in bytes of the memory managed by \p *this.
 
     @satisfies PPL-SPEC-000239
+
+    \return
+    The size in bytes of the memory managed by \p *this.
   */
   memory_size_type external_memory_in_bytes() const;
 
@@ -558,6 +699,9 @@ public:
     Swaps \p *this with \p y.
 
     @satisfies PPL-SPEC-000236
+
+    \param y
+    The object whose value is exchanged with the other operand.
   */
   void m_swap(Grid_Generator_System& y) noexcept;
 

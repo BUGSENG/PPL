@@ -36,16 +36,28 @@ public class Coefficient {
     private BigInteger value;
 
     //! Builds a coefficient valued \p i.
+    /*!
+      \param i
+      The index of the selected element or space dimension.
+    */
     public Coefficient(int i) {
         value = BigInteger.valueOf(i);
     }
 
     //! Builds a coefficient valued \p l.
+    /*!
+      \param l
+      The source integer or linear expression to copy.
+    */
     public Coefficient(long l) {
         value = BigInteger.valueOf(l);
     }
 
     //! Builds a coefficient valued \p bi.
+    /*!
+      \param bi
+      The arbitrary-precision integer value to copy.
+    */
     public Coefficient(BigInteger bi) {
         value = bi;
     }
@@ -54,27 +66,46 @@ public class Coefficient {
     /*!
       \exception java.lang.NumberFormatException
       Thrown if \p s does not contain a valid decimal representation.
+
+      \param s
+      The textual integer value to parse.
     */
     public Coefficient(String s) {
         value = new BigInteger(s);
     }
 
     //! Builds a copy of \p c.
+    /*!
+      \param c
+      The source coefficient used to construct the object.
+    */
     public Coefficient(Coefficient c) {
         value = c.value;
     }
 
     //! Returns a String representation of \p this.
+    /*!
+      \return
+      A String representation of \p this.
+    */
     public String toString() {
         return value.toString();
     }
 
     //! Returns the value held by \p this.
+    /*!
+      \return
+      The value held by \p this.
+    */
     public BigInteger getBigInteger() {
         return value;
     }
 
     //! Returns the number of bits of PPL coefficients; 0 if unbounded.
+    /*!
+      \return
+      The number of bits of PPL coefficients; 0 if unbounded.
+    */
     public static native int bits();
 
     private static native void initIDs();

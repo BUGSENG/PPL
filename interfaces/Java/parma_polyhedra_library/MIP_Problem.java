@@ -108,6 +108,10 @@ public class MIP_Problem extends PPL_Object {
     }
 
     //! Builds a copy of \p y.
+    /*!
+      \param y
+      The source value used to initialize this object.
+    */
     public MIP_Problem(MIP_Problem y) {
         build_cpp_object(y);
     }
@@ -130,40 +134,83 @@ public class MIP_Problem extends PPL_Object {
         The result is the smaller of the native MIP_Problem limit and
         <CODE>Long.MAX_VALUE</CODE>, and is always nonnegative. Availability
         of memory and other resources still limits actual constructions.
+
+      \return
+      The maximum space dimension admitted by this Java interface. The
+      result is the smaller of the native MIP_Problem limit and
+      <CODE>Long.MAX_VALUE</CODE>, and is always nonnegative. Availability
+      of memory and other resources still limits actual constructions.
     */
     public native long max_space_dimension();
 
     //! Returns the space dimension of the MIP problem.
+    /*!
+      \return
+      The space dimension of the MIP problem.
+    */
     public native long space_dimension();
 
     /*! \brief
       Returns a set containing all the variables' indexes constrained
       to be integral.
+
+      \return
+      A set containing all the variables' indexes constrained to be
+      integral.
     */
     public native Variables_Set integer_space_dimensions();
 
     //! Returns the constraints .
+    /*!
+      \return
+      The constraints .
+    */
     public native Constraint_System constraints();
 
     //! Returns the objective function.
+    /*!
+      \return
+      The objective function.
+    */
     public native Linear_Expression objective_function();
 
     //! Returns the optimization mode.
+    /*!
+      \return
+      The optimization mode.
+    */
     public native Optimization_Mode optimization_mode();
 
     //! Returns an ascii formatted internal representation of \p this.
+    /*!
+      \return
+      An ascii formatted internal representation of \p this.
+    */
     public native String ascii_dump();
 
     //! Returns a string representation of \p this.
+    /*!
+      \return
+      A string representation of \p this.
+    */
     public native String toString();
 
     /*! \brief
       Returns the total size in bytes of the memory occupied by the
       underlying C++ object.
+
+      \return
+      The total size in bytes of the memory occupied by the underlying C++
+      object.
     */
     public native long total_memory_in_bytes();
 
     //! Checks if all the invariants are satisfied.
+    /*!
+      \return
+      \c true if the checked representation invariants hold; \c false
+      otherwise.
+    */
     public native boolean OK();
 
     /*@}*/ /* Functions that Do Not Modify the MIP_Problem */
@@ -200,6 +247,9 @@ public class MIP_Problem extends PPL_Object {
       \exception Invalid_Argument_Exception
       Thrown if some index in \p i_vars does not correspond to
       a space dimension in \p this.
+
+      \param i_vars
+      The dimensions constrained to have integer values.
     */
     public native void add_to_integer_space_dimensions(Variables_Set i_vars);
 
@@ -209,6 +259,9 @@ public class MIP_Problem extends PPL_Object {
       \exception Invalid_Argument_Exception
       Thrown if the constraint \p c depends strictly on a continuous coordinate or if its space
       dimension is strictly greater than the space dimension of \p this.
+
+      \param c
+      The constraint operand.
     */
     public native void add_constraint(Constraint c);
 
@@ -219,6 +272,9 @@ public class MIP_Problem extends PPL_Object {
       Thrown if the constraint system \p cs contains a strict inequality depending on continuous coordinates
       or if its space dimension is strictly greater than the space dimension
       of \p this.
+
+      \param cs
+      The constraint system operand.
     */
     public native void add_constraints(Constraint_System cs);
 
@@ -227,10 +283,17 @@ public class MIP_Problem extends PPL_Object {
       \exception Invalid_Argument_Exception
       Thrown if the space dimension of \p obj is strictly greater than
       the space dimension of \p this.
+
+      \param obj
+      The linear objective function to optimize.
     */
     public native void set_objective_function(Linear_Expression obj);
 
     //! Sets the optimization mode to \p mode.
+    /*!
+      \param mode
+      The operation or rounding mode to select.
+    */
     public native void set_optimization_mode(Optimization_Mode mode);
 
     /*@}*/ /* Functions that May Modify the MIP_Problem */
@@ -278,6 +341,9 @@ public class MIP_Problem extends PPL_Object {
     /*!
       \exception Domain_Error_Exception
       Thrown if the MIP problem is not satisfiable.
+
+      \return
+      A feasible point for \p this, if it exists.
     */
     public native Generator feasible_point();
 
@@ -286,6 +352,9 @@ public class MIP_Problem extends PPL_Object {
       \exception Domain_Error_Exception
       Thrown if \p this doesn't not have an optimizing point, i.e.,
       if the MIP problem is unbounded or not satisfiable.
+
+      \return
+      An optimal point for \p this, if it exists.
     */
     public native Generator optimizing_point();
 
@@ -296,6 +365,11 @@ public class MIP_Problem extends PPL_Object {
       \exception Domain_Error_Exception
       Thrown if \p this doesn't not have an optimizing point, i.e.,
       if the MIP problem is unbounded or not satisfiable.
+
+      \param num
+      The rational numerator.
+      \param den
+      The rational denominator.
     */
     public native void optimal_value(Coefficient num, Coefficient den);
 
@@ -306,12 +380,20 @@ public class MIP_Problem extends PPL_Object {
 
     /*! \brief
       Returns the value of control parameter \p name.
+
+      \param name
+      The name used in the diagnostic or textual representation.
+      \return
+      The value of control parameter \p name.
     */
     public native Control_Parameter_Value
       get_control_parameter(Control_Parameter_Name name);
 
     /*! \brief
       Sets control parameter \p value.
+
+      \param value
+      The value to assign or inspect.
     */
     public native void set_control_parameter(Control_Parameter_Value value);
 

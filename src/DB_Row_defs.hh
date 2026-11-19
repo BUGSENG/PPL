@@ -340,14 +340,20 @@ public:
 
     @satisfies PPL-SPEC-000655 Borrows the exact indexed mutable entry.
   */
-  T& operator[](dimension_type k);
+  T& operator[](dimension_type k) &;
+
+  /*! @satisfies PPL-SPEC-000655 Requires a live lvalue owner for the borrowed result. */
+  T& operator[](dimension_type k) && = delete;
 
   /*! \brief
     Returns a constant reference to the element of the row indexed by \p k.
 
     @satisfies PPL-SPEC-000655 Borrows the exact indexed const entry.
   */
-  const T& operator[](dimension_type k) const;
+  const T& operator[](dimension_type k) const &;
+
+  /*! @satisfies PPL-SPEC-000655 Requires a live lvalue owner for the borrowed result. */
+  const T& operator[](dimension_type k) const && = delete;
   //@}
 
   /*! \brief
@@ -371,14 +377,20 @@ public:
   /*!
     @satisfies PPL-SPEC-000655 Returns the first mutable logical position.
   */
-  iterator begin();
+  iterator begin() &;
+
+  /*! @satisfies PPL-SPEC-000655 Requires a live lvalue owner for the borrowed result. */
+  iterator begin() && = delete;
 
   /*! \brief
     Returns the past-the-end iterator.
 
     @satisfies PPL-SPEC-000655 Returns the mutable one-past logical position.
   */
-  iterator end();
+  iterator end() &;
+
+  /*! @satisfies PPL-SPEC-000655 Requires a live lvalue owner for the borrowed result. */
+  iterator end() && = delete;
 
   /*! \brief
     Returns the const iterator pointing to the first element,
@@ -388,14 +400,20 @@ public:
   /*!
     @satisfies PPL-SPEC-000655 Returns the first const logical position.
   */
-  const_iterator begin() const;
+  const_iterator begin() const &;
+
+  /*! @satisfies PPL-SPEC-000655 Requires a live lvalue owner for the borrowed result. */
+  const_iterator begin() const && = delete;
 
   /*! \brief
     Returns the past-the-end const iterator.
 
     @satisfies PPL-SPEC-000655 Returns the const one-past logical position.
   */
-  const_iterator end() const;
+  const_iterator end() const &;
+
+  /*! @satisfies PPL-SPEC-000655 Requires a live lvalue owner for the borrowed result. */
+  const_iterator end() const && = delete;
 
   /*! \brief
     Returns a lower bound to the total size in bytes of the memory

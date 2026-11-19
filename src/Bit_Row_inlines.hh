@@ -224,6 +224,11 @@ namespace Implementation {
   @satisfies PPL-SPEC-001630 */
 /*! \brief
   Assuming \p u is nonzero, returns the index of the first set bit in \p u.
+
+  \param u
+  The nonzero word whose set bits are examined.
+  \return
+  The index of the least significant set bit of the nonzero input.
 */
 inline unsigned int
 first_one(const unsigned int u) {
@@ -235,6 +240,11 @@ first_one(const unsigned int u) {
 /*! \brief
   Assuming \p ul is nonzero, returns the index of the first set bit in
   \p ul.
+
+  \param ul
+  The nonzero word whose set bits are examined.
+  \return
+  The index of the least significant set bit of the nonzero input.
 */
 inline unsigned int
 first_one(const unsigned long ul) {
@@ -246,6 +256,11 @@ first_one(const unsigned long ul) {
 /*! \brief
   Assuming \p ull is nonzero, returns the index of the first set bit in
   \p ull.
+
+  \param ull
+  The nonzero word whose set bits are examined.
+  \return
+  The index of the least significant set bit of the nonzero input.
 */
 inline unsigned int
 first_one(const unsigned long long ull) {
@@ -256,6 +271,11 @@ first_one(const unsigned long long ull) {
   @satisfies PPL-SPEC-001630 */
 /*! \brief
   Assuming \p u is nonzero, returns the index of the last set bit in \p u.
+
+  \param u
+  The nonzero word whose set bits are examined.
+  \return
+  The index of the most significant set bit of the nonzero input.
 */
 inline unsigned int
 last_one(const unsigned int u) {
@@ -268,6 +288,11 @@ last_one(const unsigned int u) {
 /*! \brief
   Assuming \p ul is nonzero, returns the index of the last set bit in
   \p ul.
+
+  \param ul
+  The nonzero word whose set bits are examined.
+  \return
+  The index of the most significant set bit of the nonzero input.
 */
 inline unsigned int
 last_one(const unsigned long ul) {
@@ -280,6 +305,11 @@ last_one(const unsigned long ul) {
 /*! \brief
   Assuming \p ull is nonzero, returns the index of the last set bit in
   \p ull.
+
+  \param ull
+  The nonzero word whose set bits are examined.
+  \return
+  The index of the most significant set bit of the nonzero input.
 */
 inline unsigned int
 last_one(const unsigned long long ull) {
@@ -289,13 +319,25 @@ last_one(const unsigned long long ull) {
 
 } // namespace Implementation
 
-/*! \relatesalso Bit_Row */
+/*! \relatesalso Bit_Row
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 inline void
 swap(Bit_Row& x, Bit_Row& y) noexcept {
   x.m_swap(y);
 }
 
-/*! \relatesalso Bit_Row */
+/*! \relatesalso Bit_Row
+
+  \param x
+  The sequence operand.
+  \param y
+  The sequence operand.
+*/
 inline void
 iter_swap(const std::vector<Bit_Row>::iterator x,
           const std::vector<Bit_Row>::iterator y) {

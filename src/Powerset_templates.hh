@@ -214,7 +214,15 @@ Powerset<D>::definitely_entails(const Powerset& y) const {
   return found;
 }
 
-/*! \relates Powerset */
+/*! \relates Powerset
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
+*/
 template <typename D>
 bool
 operator==(const Powerset<D>& x, const Powerset<D>& y) {
@@ -284,7 +292,15 @@ Powerset<D>::least_upper_bound_assign(const Powerset& y) {
 
 namespace IO_Operators {
 
-/*! \relates Parma_Polyhedra_Library::Powerset */
+/*! \relates Parma_Polyhedra_Library::Powerset
+
+  \param s
+  The stream to which the representation is written.
+  \param x
+  The first input value.
+  \return
+  The output stream, after insertion.
+*/
 template <typename D>
 std::ostream&
 operator<<(std::ostream& s, const Powerset<D>& x) {

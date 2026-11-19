@@ -149,6 +149,11 @@ public:
     Assigns the source set through the receiving endpoint policy.
 
     @satisfies PPL-SPEC-000711
+
+    \param x
+    The first input value.
+    \return
+    A reference to \p *this after the update.
   */
   template <Interval_Source T>
   Interval&
@@ -161,6 +166,11 @@ public:
 
     The arithmetic member supplies endpoint, policy and rounding conditions.
     This operator discards its logical I_Result flags.
+
+    \param x
+    The first input value.
+    \return
+    A reference to \p *this after the update.
   */
   template <Interval_Source T>
   Interval&
@@ -173,6 +183,11 @@ public:
 
     The arithmetic member supplies endpoint, policy and rounding conditions.
     This operator discards its logical I_Result flags.
+
+    \param x
+    The first input value.
+    \return
+    A reference to \p *this after the update.
   */
   template <Interval_Source T>
   Interval&
@@ -185,6 +200,11 @@ public:
 
     The arithmetic member supplies endpoint, policy and rounding conditions.
     This operator discards its logical I_Result flags.
+
+    \param x
+    The first input value.
+    \return
+    A reference to \p *this after the update.
   */
   template <Interval_Source T>
   Interval&
@@ -197,6 +217,11 @@ public:
 
     The arithmetic member supplies endpoint, policy and rounding conditions.
     This operator discards its logical I_Result flags.
+
+    \param x
+    The first input value.
+    \return
+    A reference to \p *this after the update.
   */
   template <Interval_Source T>
   Interval&
@@ -209,6 +234,9 @@ public:
     Swaps \p *this with \p y.
 
     @satisfies PPL-SPEC-000706 Exchanges both owned endpoints and metadata.
+
+    \param y
+    The object whose value is exchanged with the other operand.
   */
   void m_swap(Interval& y);
 
@@ -216,6 +244,9 @@ public:
     Returns a reference to the corresponding owned storage object.
 
     @satisfies PPL-SPEC-000702
+
+    \return
+    A reference to the corresponding owned storage object.
   */
   Info& info() & {
     return *this;
@@ -225,6 +256,9 @@ public:
     Returns a reference to the corresponding owned storage object.
 
     @satisfies PPL-SPEC-000702
+
+    \return
+    A reference to the corresponding owned storage object.
   */
   const Info& info() const & {
     return *this;
@@ -237,6 +271,9 @@ public:
     Returns a reference to the corresponding owned storage object.
 
     @satisfies PPL-SPEC-000702
+
+    \return
+    A reference to the corresponding owned storage object.
   */
   Boundary& lower() & {
     return lower_;
@@ -246,6 +283,9 @@ public:
     Returns a reference to the corresponding owned storage object.
 
     @satisfies PPL-SPEC-000702
+
+    \return
+    A reference to the corresponding owned storage object.
   */
   const Boundary& lower() const & {
     return lower_;
@@ -258,6 +298,9 @@ public:
     Returns a reference to the corresponding owned storage object.
 
     @satisfies PPL-SPEC-000702
+
+    \return
+    A reference to the corresponding owned storage object.
   */
   Boundary& upper() & {
     return upper_;
@@ -267,6 +310,9 @@ public:
     Returns a reference to the corresponding owned storage object.
 
     @satisfies PPL-SPEC-000702
+
+    \return
+    A reference to the corresponding owned storage object.
   */
   const Boundary& upper() const & {
     return upper_;
@@ -286,6 +332,9 @@ public:
     changes.
 
     @satisfies PPL-SPEC-000707
+
+    \return
+    A lower-bound constraint with a snapshot of endpoint inclusion.
   */
   I_Constraint<boundary_type> lower_constraint() const {
     PPL_ASSERT(!is_empty());
@@ -305,6 +354,9 @@ public:
     snapshot.
 
     @satisfies PPL-SPEC-000707
+
+    \return
+    An upper-bound constraint with a snapshot of endpoint inclusion.
   */
   I_Constraint<boundary_type> upper_constraint() const {
     PPL_ASSERT(!is_empty());
@@ -319,6 +371,9 @@ public:
     Classifies the initialized interval and its endpoint domain.
 
     @satisfies PPL-SPEC-000703
+
+    \return
+    \c true if the object is empty; \c false otherwise.
   */
   bool is_empty() const {
     return lt(UPPER, upper(), info(), LOWER, lower(), info());
@@ -329,6 +384,11 @@ public:
     endpoints.
 
     @satisfies PPL-SPEC-000708
+
+    \param r
+    The arithmetic result or relation flags to inspect.
+    \return
+    \c true if the initialized interval is empty; \c false otherwise.
   */
   bool check_empty(I_Result r) const {
     return ((r & I_ANY) == I_EMPTY)
@@ -339,6 +399,9 @@ public:
     Classifies the initialized interval and its endpoint domain.
 
     @satisfies PPL-SPEC-000703
+
+    \return
+    \c true if the object is singleton; \c false otherwise.
   */
   bool is_singleton() const {
     return eq(LOWER, lower(), info(), UPPER, upper(), info());
@@ -348,6 +411,9 @@ public:
     Classifies the initialized interval and its endpoint domain.
 
     @satisfies PPL-SPEC-000703
+
+    \return
+    \c true if the lower endpoint is excluded; \c false otherwise.
   */
   bool lower_is_open() const {
     PPL_ASSERT(OK());
@@ -358,6 +424,9 @@ public:
     Classifies the initialized interval and its endpoint domain.
 
     @satisfies PPL-SPEC-000703
+
+    \return
+    \c true if the upper endpoint is excluded; \c false otherwise.
   */
   bool upper_is_open() const {
     PPL_ASSERT(OK());
@@ -368,6 +437,10 @@ public:
     Classifies the initialized interval and its endpoint domain.
 
     @satisfies PPL-SPEC-000703
+
+    \return
+    \c true if the lower endpoint is its natural negative infinity; \c false
+    otherwise.
   */
   bool lower_is_boundary_infinity() const {
     PPL_ASSERT(OK());
@@ -378,6 +451,10 @@ public:
     Classifies the initialized interval and its endpoint domain.
 
     @satisfies PPL-SPEC-000703
+
+    \return
+    \c true if the upper endpoint is its natural positive infinity; \c false
+    otherwise.
   */
   bool upper_is_boundary_infinity() const {
     PPL_ASSERT(OK());
@@ -388,6 +465,10 @@ public:
     Classifies the initialized interval and its endpoint domain.
 
     @satisfies PPL-SPEC-000703
+
+    \return
+    \c true if the lower endpoint is the endpoint domain's infimum; \c false
+    otherwise.
   */
   bool lower_is_domain_inf() const {
     PPL_ASSERT(OK());
@@ -398,6 +479,10 @@ public:
     Classifies the initialized interval and its endpoint domain.
 
     @satisfies PPL-SPEC-000703
+
+    \return
+    \c true if the upper endpoint is the endpoint domain's supremum; \c
+    false otherwise.
   */
   bool upper_is_domain_sup() const {
     PPL_ASSERT(OK());
@@ -408,6 +493,9 @@ public:
     Classifies the initialized interval and its endpoint domain.
 
     @satisfies PPL-SPEC-000703
+
+    \return
+    \c true if the object is bounded; \c false otherwise.
   */
   bool is_bounded() const {
     PPL_ASSERT(OK());
@@ -415,7 +503,11 @@ public:
   }
 
   /*! \brief Checks carrier extent and membership of admitted endpoint values.
-      @satisfies PPL-SPEC-000703 */
+      @satisfies PPL-SPEC-000703
+
+    \return
+    \c true if the object is universe; \c false otherwise.
+  */
   bool is_universe() const {
     PPL_ASSERT(OK());
     if constexpr (!Info::store_open
@@ -432,6 +524,10 @@ public:
     Enlarges the lower endpoint to the carrier extent.
 
     @satisfies PPL-SPEC-000720
+
+    \return
+    The interval-operation flags describing the resulting endpoints and
+    exceptional outcomes.
   */
   I_Result lower_extend() {
     info().clear_boundary_properties(LOWER);
@@ -449,6 +545,12 @@ public:
     cuts. The cutoff must remain stable during mutation.
 
     @satisfies PPL-SPEC-000720
+
+    \param c
+    The coefficient or constraint operand.
+    \return
+    The interval-operation flags describing the resulting endpoints and
+    exceptional outcomes.
   */
   template <Interval_Constraint_Source C>
   I_Result
@@ -458,6 +560,10 @@ public:
     Enlarges the upper endpoint to the carrier extent.
 
     @satisfies PPL-SPEC-000720
+
+    \return
+    The interval-operation flags describing the resulting endpoints and
+    exceptional outcomes.
   */
   I_Result upper_extend() {
     info().clear_boundary_properties(UPPER);
@@ -475,6 +581,12 @@ public:
     cuts. The cutoff must remain stable during mutation.
 
     @satisfies PPL-SPEC-000720
+
+    \param c
+    The coefficient or constraint operand.
+    \return
+    The interval-operation flags describing the resulting endpoints and
+    exceptional outcomes.
   */
   template <Interval_Constraint_Source C>
   I_Result
@@ -484,6 +596,10 @@ public:
     Constructs the ordinary constraint universe.
 
     @satisfies PPL-SPEC-000718
+
+    \return
+    The interval-operation flags describing the resulting endpoints and
+    exceptional outcomes.
   */
   I_Result build() {
     return assign(UNIVERSE);
@@ -500,6 +616,12 @@ public:
     replacement.
 
     @satisfies PPL-SPEC-000718
+
+    \param c
+    The coefficient or constraint operand.
+    \return
+    The interval-operation flags describing the resulting endpoints and
+    exceptional outcomes.
   */
   template <Interval_Constraint_Source C>
   I_Result
@@ -534,6 +656,14 @@ public:
     may retain its removed point. Both cutoff sources must remain stable.
 
     @satisfies PPL-SPEC-000718
+
+    \param c1
+    The coefficient multiplying the first operand.
+    \param c2
+    The coefficient multiplying the second operand.
+    \return
+    The interval-operation flags describing the resulting endpoints and
+    exceptional outcomes.
   */
   template <Interval_Constraint_Source C1, Interval_Constraint_Source C2>
   I_Result
@@ -569,6 +699,12 @@ public:
     point from an interval hull.
 
     @satisfies PPL-SPEC-000719
+
+    \param c
+    The coefficient or constraint operand.
+    \return
+    The interval-operation flags describing the resulting endpoints and
+    exceptional outcomes.
   */
   template <Interval_Constraint_Source C>
   I_Result
@@ -587,6 +723,12 @@ public:
     limiting endpoints. Return established logical result flags.
 
     @satisfies PPL-SPEC-000711
+
+    \param e
+    The expression operand.
+    \return
+    The interval-operation flags describing the resulting endpoints and
+    exceptional outcomes.
   */
   I_Result assign(Degenerate_Element e) {
     I_Result r{};
@@ -621,6 +763,12 @@ public:
     meaning.
 
     @satisfies PPL-SPEC-000711
+
+    \param x
+    The first input value.
+    \return
+    The interval-operation flags describing the resulting endpoints and
+    exceptional outcomes.
   */
   template <Special_Marker From>
   I_Result
@@ -651,6 +799,10 @@ public:
     Establishes the interval between admitted included infinities.
 
     @satisfies PPL-SPEC-000711
+
+    \return
+    The interval-operation flags describing the resulting endpoints and
+    exceptional outcomes.
   */
   I_Result set_infinities() {
     info().clear();
@@ -664,6 +816,10 @@ public:
     Preserves the policy-specific closure and endpoint-exclusion meaning.
 
     @satisfies PPL-SPEC-000705
+
+    \return
+    \c true if the object is always topologically closed; \c false
+    otherwise.
   */
   static bool is_always_topologically_closed() {
     return !Info::store_open;
@@ -673,6 +829,9 @@ public:
     Preserves the policy-specific closure and endpoint-exclusion meaning.
 
     @satisfies PPL-SPEC-000705
+
+    \return
+    \c true if the object is topologically closed; \c false otherwise.
   */
   bool is_topologically_closed() const {
     PPL_ASSERT(OK());
@@ -742,6 +901,12 @@ public:
     representation and does not itself establish nonemptiness.
 
     @satisfies PPL-SPEC-000703
+
+    \return
+    +1 for a positive-infinite lower endpoint, -1 for a negative- infinite
+    upper endpoint and zero otherwise. Ordinary finite intervals and the
+    real-unbounded universe return zero. This classifies endpoint
+    representation and does not itself establish nonemptiness.
   */
   int infinity_sign() const {
     PPL_ASSERT(OK());
@@ -765,6 +930,10 @@ public:
     contain integers; an included infinity alone is not an integer.
 
     @satisfies PPL-SPEC-000709
+
+    \return
+    \c true if a finite integer belongs to the represented set; \c false
+    otherwise.
   */
   bool contains_integer_point() const {
     PPL_ASSERT(OK());
@@ -846,6 +1015,16 @@ public:
     integer-filtering guarantee is made.
 
     @satisfies PPL-SPEC-001042
+
+    \param w
+    The bit width of the bounded-integer representation.
+    \param r
+    The sparse or dense storage representation to use.
+    \param refinement
+    The refinement policy to apply.
+    \return
+    The interval-operation flags describing the resulting endpoints and
+    exceptional outcomes.
   */
   template <Interval_Source From>
   I_Result
@@ -875,6 +1054,9 @@ public:
     Returns the total size in bytes of the memory occupied by \p *this.
 
     @satisfies PPL-SPEC-000706 Includes the interval object and owned boundary external allocations.
+
+    \return
+    The total size in bytes of the memory occupied by \p *this.
   */
   memory_size_type total_memory_in_bytes() const;
 
@@ -882,6 +1064,9 @@ public:
     Returns the size in bytes of the memory managed by \p *this.
 
     @satisfies PPL-SPEC-000706 Sums the two owned scalar allocation metrics.
+
+    \return
+    The size in bytes of the memory managed by \p *this.
   */
   memory_size_type external_memory_in_bytes() const;
 
@@ -893,6 +1078,9 @@ public:
     the represented interval and all active boundaries are unchanged.
 
   @satisfies PPL-SPEC-000727 Exports metadata and framed endpoint payloads with canonical inactive zeros.
+
+    \param s
+    The stream to which the representation is written.
   */
   void ascii_dump(std::ostream& s) const;
 
@@ -907,6 +1095,16 @@ public:
     validator.
 
     @satisfies PPL-SPEC-000728 Loads a complete compatible framed record with permitted partial failure state.
+
+    \param s
+    The stream from which the representation is read.
+    \return
+    Require a complete record with compatible scalar and metadata formats
+    and an admitted metadata/payload combination. Return false for a missing
+    label or failed extraction; consumed input and partially replaced
+    components remain. Establish a complete valid value before subsequent
+    mathematical use after failure. This is not an arbitrary-input metadata
+    validator.
   */
   bool ascii_load(std::istream& s);
 
@@ -918,6 +1116,10 @@ public:
     not inspected. Some reverse-open infinity cases produce debug text
     without an additional rejection. This is not a validator for corrupted
     storage or a complete cross-check of all cached cardinality claims.
+
+    \return
+    \c true if the checked representation invariants hold; \c false
+    otherwise.
   */
   bool OK() const {
     if (!Info::may_be_empty && is_empty()) {
@@ -999,6 +1201,9 @@ public:
     semantics.
 
     @satisfies PPL-SPEC-000701
+
+    \param x
+    The source value used to initialize this object.
   */
   template <typename T>
     requires Implementation::Interval_Assignable_Source<Interval, T>
@@ -1011,6 +1216,9 @@ public:
     representation is contained in \p s.
 
   @satisfies PPL-SPEC-000724 Constructs an outward interval enclosure of a scalar numeric literal.
+
+    \param s
+    The textual interval representation to parse.
   */
   explicit Interval(const char* s);
 
@@ -1018,6 +1226,12 @@ public:
     Reports exact represented-set inclusion.
 
     @satisfies PPL-SPEC-000704
+
+    \param y
+    The other input value.
+    \return
+    \c true if this represented set includes the other operand; \c false
+    otherwise.
   */
   template <Interval_Source T>
   bool
@@ -1027,6 +1241,12 @@ public:
     Reports proper represented-set inclusion.
 
     @satisfies PPL-SPEC-000704
+
+    \param y
+    The other input value.
+    \return
+    \c true if this represented set properly includes the other operand; \c
+    false otherwise.
   */
   template <Interval_Source T>
   bool
@@ -1036,6 +1256,11 @@ public:
     Reports empty represented-set intersection.
 
     @satisfies PPL-SPEC-000704
+
+    \param y
+    The other input value.
+    \return
+    \c true if the value is disjoint from; \c false otherwise.
   */
   template <Interval_Source T>
   bool
@@ -1045,6 +1270,12 @@ public:
     Converts interval or singleton endpoints outward.
 
     @satisfies PPL-SPEC-000711
+
+    \param x
+    The first input value.
+    \return
+    The interval-operation flags describing the resulting endpoints and
+    exceptional outcomes.
   */
   template <Interval_Source From>
   I_Result
@@ -1059,6 +1290,12 @@ public:
     different boundary or information policies.
 
   @satisfies PPL-SPEC-000713 Decides geometric union gaps independently of endpoint conversion.
+
+    \param x
+    The first input value.
+    \return
+    \c true if the union of the two represented intervals has no gap; \c
+    false otherwise.
   */
   template <Interval_Source Type>
   bool
@@ -1070,6 +1307,12 @@ public:
     and \c Info policies.
 
   @satisfies PPL-SPEC-000712 Computes an outward interval hull from operand entry values.
+
+    \param x
+    The first input value.
+    \return
+    The interval-operation flags describing the resulting endpoints and
+    exceptional outcomes.
   */
   template <Interval_Source From>
   I_Result
@@ -1081,6 +1324,14 @@ public:
     and \c Info policies.
 
   @satisfies PPL-SPEC-000712 Computes an outward interval hull from operand entry values.
+
+    \param x
+    The first input value.
+    \param y
+    The other input value.
+    \return
+    The interval-operation flags describing the resulting endpoints and
+    exceptional outcomes.
   */
   template <Interval_Source From1, Interval_Source From2>
   I_Result
@@ -1090,6 +1341,12 @@ public:
     Intersects with \p x, returning I_EMPTY or I_NOT_EMPTY for the result.
 
     @satisfies PPL-SPEC-000714 Intersects operand sets with endpoint membership and reports emptiness.
+
+    \param x
+    The first input value.
+    \return
+    The interval-operation flags describing the resulting endpoints and
+    exceptional outcomes.
   */
   template <Interval_Source From>
   I_Result
@@ -1100,6 +1357,14 @@ public:
     result.
 
     @satisfies PPL-SPEC-000714 Intersects operand sets with endpoint membership and reports emptiness.
+
+    \param x
+    The first input value.
+    \param y
+    The other input value.
+    \return
+    The interval-operation flags describing the resulting endpoints and
+    exceptional outcomes.
   */
   template <Interval_Source From1, Interval_Source From2>
   I_Result
@@ -1113,6 +1378,12 @@ public:
     the least hull; otherwise the destination policy may enlarge it.
 
   @satisfies PPL-SPEC-000715 Encloses literal set difference with an interval hull.
+
+    \param x
+    The first input value.
+    \return
+    The interval-operation flags describing the resulting endpoints and
+    exceptional outcomes.
   */
   template <Interval_Source From>
   I_Result
@@ -1126,6 +1397,14 @@ public:
     the least hull; otherwise the destination policy may enlarge it.
 
   @satisfies PPL-SPEC-000715 Encloses literal set difference with an interval hull.
+
+    \param x
+    The first input value.
+    \param y
+    The other input value.
+    \return
+    The interval-operation flags describing the resulting endpoints and
+    exceptional outcomes.
   */
   template <Interval_Source From1, Interval_Source From2>
   I_Result
@@ -1139,6 +1418,9 @@ public:
     \c false if and only if the meet of \p *this and \p y is empty.
 
   @satisfies PPL-SPEC-000722 Enlarges while preserving intersection with the entry context.
+
+    \param y
+    The other input value.
   */
   template <Interval_Like From>
   bool
@@ -1160,6 +1442,9 @@ public:
     interval policy must permit that result. The argument may alias \p *this.
 
   @satisfies PPL-SPEC-000723 Constructs a representable component disjoint from the entry context.
+
+    \param y
+    The other input value.
   */
   template <Interval_Like From>
   void
@@ -1186,6 +1471,11 @@ public:
     Logical interval shape and status claims under the I_Result protocol.
 
   @satisfies PPL-SPEC-000716 Filters receiving values by an existential relation with the witness entry set.
+
+    \param rel
+    The relation flags to inspect.
+    \param x
+    The first input value.
   */
   template <Interval_Source From>
   I_Result
@@ -1212,6 +1502,11 @@ public:
     Logical interval shape and status claims under the I_Result protocol.
 
   @satisfies PPL-SPEC-000717 Filters receiving values by a universal relation with the witness entry set.
+
+    \param rel
+    The relation flags to inspect.
+    \param x
+    The first input value.
   */
   template <Interval_Source From>
   I_Result
@@ -1227,6 +1522,12 @@ public:
     representable intermediates and the required caller-owned FPU state.
 
     @satisfies PPL-SPEC-000729
+
+    \param x
+    The first input value.
+    \return
+    The interval-operation flags describing the resulting endpoints and
+    exceptional outcomes.
   */
   template <Interval_Source From>
   I_Result
@@ -1243,6 +1544,14 @@ public:
     ranges and caller-owned FPU state must admit the calculation.
 
     @satisfies PPL-SPEC-000730
+
+    \param x
+    The first input value.
+    \param y
+    The other input value.
+    \return
+    The interval-operation flags describing the resulting endpoints and
+    exceptional outcomes.
   */
   template <Interval_Source From1, Interval_Source From2>
   I_Result
@@ -1260,6 +1569,14 @@ public:
     calculation.
 
     @satisfies PPL-SPEC-000730
+
+    \param x
+    The first input value.
+    \param y
+    The other input value.
+    \return
+    The interval-operation flags describing the resulting endpoints and
+    exceptional outcomes.
   */
   template <Interval_Source From1, Interval_Source From2>
   I_Result
@@ -1295,6 +1612,14 @@ public:
     ranges and caller-owned FPU state.
 
     @satisfies PPL-SPEC-000732
+
+    \param x
+    The first input value.
+    \param y
+    The other input value.
+    \return
+    The interval-operation flags describing the resulting endpoints and
+    exceptional outcomes.
   */
   template <Interval_Source From1, Interval_Source From2>
   I_Result
@@ -1312,6 +1637,13 @@ public:
     widening recurrence.
 
     @satisfies PPL-SPEC-000721
+
+    \param y
+    The other input value.
+    \param first
+    The iterator at the beginning of the input range.
+    \param last
+    The past-the-end iterator of the input range.
   */
   template <Interval_Like From, typename Iterator>
   void
@@ -1343,6 +1675,11 @@ private:
 
   \relates Parma_Polyhedra_Library::Interval
   @satisfies PPL-SPEC-000706 Exchanges owned interval values through member swap.
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
 */
 template <typename Boundary, typename Info>
 void swap(Interval<Boundary, Info>& x, Interval<Boundary, Info>& y);

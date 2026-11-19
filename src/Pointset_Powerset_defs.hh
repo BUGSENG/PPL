@@ -78,6 +78,9 @@ public:
     handle.
 
     @satisfies PPL-SPEC-001392
+
+    \return
+    The maximum space dimension a Pointset_Powerset<PSET> can handle.
   */
   static dimension_type max_space_dimension();
 
@@ -105,6 +108,11 @@ public:
     The complexity argument is ignored.
 
     @satisfies PPL-SPEC-001393
+
+    \param y
+    The source value used to initialize this object.
+    \param complexity
+    The requested complexity bound for the conversion.
   */
   Pointset_Powerset(const Pointset_Powerset& y,
                     Complexity_Class complexity = ANY_COMPLEXITY);
@@ -132,6 +140,11 @@ public:
     approximates the product.
 
   @satisfies PPL-SPEC-001397
+
+    \param prp
+    The partially reduced product operand.
+    \param complexity
+    The requested complexity bound for the conversion.
   */
   template <typename QH1, typename QH2, typename R>
 
@@ -144,6 +157,9 @@ public:
     the system of constraints \p cs.
 
   @satisfies PPL-SPEC-001394
+
+    \param cs
+    The source constraint system used to construct the object.
   */
   explicit Pointset_Powerset(const Constraint_System& cs);
 
@@ -152,6 +168,9 @@ public:
     the system of congruences \p cgs.
 
   @satisfies PPL-SPEC-001394
+
+    \param cgs
+    The source congruence system used to construct the object.
   */
   explicit Pointset_Powerset(const Congruence_System& cgs);
 
@@ -310,6 +329,9 @@ public:
     Returns the dimension of the vector space enclosing \p *this.
 
     @satisfies PPL-SPEC-001392
+
+    \return
+    The dimension of the vector space enclosing \p *this.
   */
   dimension_type space_dimension() const;
 
@@ -317,6 +339,9 @@ public:
     Returns the dimension of the affine hull of the represented union.
 
     @satisfies PPL-SPEC-001400
+
+    \return
+    The dimension of the affine hull of the represented union.
   */
   dimension_type affine_dimension() const;
 
@@ -325,6 +350,9 @@ public:
     an empty powerset.
 
   @satisfies PPL-SPEC-001399
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is an empty powerset.
   */
   bool is_empty() const;
 
@@ -337,6 +365,10 @@ public:
     succeeding; use geometric coverage for that union-level question.
 
     @satisfies PPL-SPEC-001399
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is the top element of the
+    powerset lattice.
   */
   bool is_universe() const;
 
@@ -349,6 +381,10 @@ public:
     form a closed geometric union.
 
     @satisfies PPL-SPEC-001401
+
+    \return
+    <CODE>true</CODE> if and only if all the disjuncts in \p *this are
+    topologically closed.
   */
   bool is_topologically_closed() const;
 
@@ -357,6 +393,9 @@ public:
     are bounded.
 
   @satisfies PPL-SPEC-001401
+
+    \return
+    <CODE>true</CODE> if and only if all elements in \p *this are bounded.
   */
   bool is_bounded() const;
 
@@ -366,6 +405,11 @@ public:
     \exception std::invalid_argument
     Thrown if \p x and \p y are topology-incompatible or
     dimension-incompatible.
+
+    \param y
+    The powerset operand.
+    \return
+    <CODE>true</CODE> if and only if \p *this and \p y are disjoint.
   */
   bool is_disjoint_from(const Pointset_Powerset& y) const;
 
@@ -373,6 +417,9 @@ public:
     Returns <CODE>true</CODE> if and only if \p *this is discrete.
 
     @satisfies PPL-SPEC-001401
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is discrete.
   */
   bool is_discrete() const;
 
@@ -396,6 +443,11 @@ public:
     whole vector space.
 
   @satisfies PPL-SPEC-001401
+
+    \param var
+    The variable whose coefficient or dimension is selected.
+    \return
+    <CODE>true</CODE> if and only if \p var is constrained in \p *this.
   */
   bool constrains(Variable var) const;
 
@@ -407,6 +459,12 @@ public:
     Thrown if \p expr and \p *this are dimension-incompatible.
 
   @satisfies PPL-SPEC-001404
+
+    \param expr
+    The linear expression operand.
+    \return
+    <CODE>true</CODE> if and only if \p expr is bounded from above in \p
+    *this.
   */
   bool bounds_from_above(const Linear_Expression& expr) const;
 
@@ -418,6 +476,12 @@ public:
     Thrown if \p expr and \p *this are dimension-incompatible.
 
   @satisfies PPL-SPEC-001404
+
+    \param expr
+    The linear expression operand.
+    \return
+    <CODE>true</CODE> if and only if \p expr is bounded from below in \p
+    *this.
   */
   bool bounds_from_below(const Linear_Expression& expr) const;
 
@@ -446,6 +510,11 @@ public:
     and \p maximum are left untouched.
 
   @satisfies PPL-SPEC-001405
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is not empty and \p expr is
+    bounded from above in \p *this, in which case the supremum value is
+    computed.
   */
   bool maximize(const Linear_Expression& expr,
                 Coefficient& sup_n, Coefficient& sup_d, bool& maximum) const;
@@ -482,6 +551,11 @@ public:
     and \p g are left untouched.
 
   @satisfies PPL-SPEC-001405
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is not empty and \p expr is
+    bounded from above in \p *this, in which case the supremum value and a
+    point where \p expr reaches it are computed.
   */
   bool maximize(const Linear_Expression& expr,
                 Coefficient& sup_n, Coefficient& sup_d, bool& maximum,
@@ -512,6 +586,11 @@ public:
     and \p minimum are left untouched.
 
   @satisfies PPL-SPEC-001405
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is not empty and \p expr is
+    bounded from below in \p *this, in which case the infimum value is
+    computed.
   */
   bool minimize(const Linear_Expression& expr,
                 Coefficient& inf_n, Coefficient& inf_d, bool& minimum) const;
@@ -549,6 +628,11 @@ public:
     and \p g are left untouched.
 
   @satisfies PPL-SPEC-001405
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is not empty and \p expr is
+    bounded from below in \p *this, in which case the infimum value and a
+    point where \p expr reaches it are computed.
   */
   bool minimize(const Linear_Expression& expr,
                 Coefficient& inf_n, Coefficient& inf_d, bool& minimum,
@@ -566,6 +650,13 @@ public:
     This may be <EM>really</EM> expensive!
 
   @satisfies PPL-SPEC-001403
+
+    \param y
+    The powerset operand.
+    \return
+    <CODE>true</CODE> if and only if \p *this geometrically covers \p y,
+    i.e., if any point (in some element) of \p y is also a point (of some
+    element) of \p *this.
   */
   bool geometrically_covers(const Pointset_Powerset& y) const;
 
@@ -581,6 +672,13 @@ public:
     This may be <EM>really</EM> expensive!
 
   @satisfies PPL-SPEC-001403
+
+    \param y
+    The powerset operand.
+    \return
+    <CODE>true</CODE> if and only if \p *this is geometrically equal to \p
+    y, i.e., if (the elements of) \p *this and \p y contain the same set of
+    points.
   */
   bool geometrically_equals(const Pointset_Powerset& y) const;
 
@@ -597,6 +695,12 @@ public:
     dimension-incompatible.
 
   @satisfies PPL-SPEC-001402
+
+    \param y
+    The powerset operand.
+    \return
+    \c true if this represented set includes the other operand; \c false
+    otherwise.
   */
   bool contains(const Pointset_Powerset& y) const;
 
@@ -613,6 +717,12 @@ public:
     dimension-incompatible.
 
   @satisfies PPL-SPEC-001402
+
+    \param y
+    The powerset operand.
+    \return
+    \c true if this represented set properly includes the other operand; \c
+    false otherwise.
   */
   bool strictly_contains(const Pointset_Powerset& y) const;
 
@@ -621,6 +731,10 @@ public:
     contains at least one integer point.
 
   @satisfies PPL-SPEC-001401
+
+    \return
+    \c true if a finite integer belongs to the represented set; \c false
+    otherwise.
   */
   bool contains_integer_point() const;
 
@@ -632,6 +746,12 @@ public:
     Thrown if \p *this and constraint \p c are dimension-incompatible.
 
   @satisfies PPL-SPEC-001406
+
+    \param c
+    The constraint operand.
+    \return
+    The relations holding between the powerset \p *this and the constraint
+    \p c.
   */
   Poly_Con_Relation relation_with(const Constraint& c) const;
 
@@ -643,6 +763,12 @@ public:
     Thrown if \p *this and generator \p g are dimension-incompatible.
 
   @satisfies PPL-SPEC-001406
+
+    \param g
+    The generator operand.
+    \return
+    The relations holding between the powerset \p *this and the generator \p
+    g.
   */
   Poly_Gen_Relation relation_with(const Generator& g) const;
 
@@ -654,6 +780,12 @@ public:
     Thrown if \p *this and congruence \p c are dimension-incompatible.
 
   @satisfies PPL-SPEC-001406
+
+    \param cg
+    The congruence operand.
+    \return
+    The relations holding between the powerset \p *this and the congruence
+    \p c.
   */
   Poly_Con_Relation relation_with(const Congruence& cg) const;
 
@@ -662,6 +794,10 @@ public:
     occupied by \p *this.
 
   @satisfies PPL-SPEC-001432
+
+    \return
+    A lower bound to the total size in bytes of the memory occupied by \p
+    *this.
   */
   memory_size_type total_memory_in_bytes() const;
 
@@ -670,6 +806,9 @@ public:
     managed by \p *this.
 
   @satisfies PPL-SPEC-001432
+
+    \return
+    A lower bound to the size in bytes of the memory managed by \p *this.
   */
   memory_size_type external_memory_in_bytes() const;
 
@@ -680,6 +819,9 @@ public:
     then <CODE>x.hash_code() == y.hash_code()</CODE>.
 
   @satisfies PPL-SPEC-001432
+
+    \return
+    A 32-bit hash code for \p *this.
   */
   int32_t hash_code() const;
 
@@ -687,6 +829,10 @@ public:
     Checks if all the invariants are satisfied.
 
     @satisfies PPL-SPEC-001432
+
+    \return
+    \c true if the checked representation invariants hold; \c false
+    otherwise.
   */
   bool OK() const;
 
@@ -702,6 +848,9 @@ public:
       Thrown if \p *this and \p ph are dimension-incompatible.
 
     @satisfies PPL-SPEC-001398
+
+    \param ph
+    The pointset operand.
   */
   void add_disjunct(const PSET& ph);
 
@@ -713,6 +862,9 @@ public:
       or dimension-incompatible.
 
     @satisfies PPL-SPEC-001407
+
+    \param c
+    The constraint operand.
   */
   void add_constraint(const Constraint& c);
 
@@ -764,6 +916,9 @@ public:
       or dimension-incompatible.
 
     @satisfies PPL-SPEC-001408
+
+    \param cg
+    The congruence operand.
   */
   void add_congruence(const Congruence& cg);
 
@@ -888,6 +1043,9 @@ public:
       with each disjunct in \p y and collecting all these intersections.
 
     @satisfies PPL-SPEC-001410
+
+    \param y
+    The powerset operand.
   */
   void intersection_assign(const Pointset_Powerset& y);
 
@@ -902,6 +1060,9 @@ public:
     Thrown for incompatible ambient dimensions.
 
     @satisfies PPL-SPEC-001411
+
+    \param y
+    The powerset operand.
   */
   void difference_assign(const Pointset_Powerset& y);
 
@@ -920,6 +1081,18 @@ public:
     dimension-incompatible.
 
   @satisfies PPL-SPEC-001412
+
+    \param y
+    The powerset operand.
+    \return
+    Assigns to \p *this a \ref Powerset_Meet_Preserving_Simplification
+    "meet-preserving simplification" of \p *this with respect to \p y. If \c
+    false is returned, then the intersection is empty. Returning \c true
+    does not in general certify a nonempty intersection. The result has no
+    more disjuncts than the Omega-reduced original powerset and preserves
+    its intersection with \p y. Disjuncts disjoint from \p y may be
+    discarded, so the result need not contain the original powerset outside
+    the context.
   */
   bool simplify_using_context_assign(const Pointset_Powerset& y);
 
@@ -1177,6 +1350,9 @@ public:
     in \p *this with each disjunct in \p y.
 
   @satisfies PPL-SPEC-001424
+
+    \param y
+    The powerset operand.
   */
   void time_elapse_assign(const Pointset_Powerset& y);
 
@@ -1328,6 +1504,11 @@ public:
     (\p *this and \p y can be dimension-incompatible).
 
   @satisfies PPL-SPEC-001393
+
+    \param y
+    The powerset operand.
+    \return
+    A reference to \p *this after the update.
   */
   Pointset_Powerset& operator=(const Pointset_Powerset& y);
 
@@ -1339,6 +1520,11 @@ public:
     a partial replacement. Return this receiver on success.
 
     @satisfies PPL-SPEC-001396
+
+    \param y
+    The powerset operand.
+    \return
+    A reference to \p *this after the update.
   */
   template <typename QH>
 
@@ -1348,6 +1534,9 @@ public:
     Swaps \p *this with \p y.
 
     @satisfies PPL-SPEC-001393
+
+    \param y
+    The object whose value is exchanged with the other operand.
   */
   void m_swap(Pointset_Powerset& y);
 
@@ -1356,6 +1545,9 @@ public:
     and embeds each disjunct in \p *this in the new space.
 
   @satisfies PPL-SPEC-001420
+
+    \param m
+    The number of space dimensions to add.
   */
   void add_space_dimensions_and_embed(dimension_type m);
 
@@ -1364,6 +1556,9 @@ public:
     without embedding the disjuncts in \p *this in the new space.
 
   @satisfies PPL-SPEC-001420
+
+    \param m
+    The number of space dimensions to add.
   */
   void add_space_dimensions_and_project(dimension_type m);
 
@@ -1375,6 +1570,9 @@ public:
       in \p *this with each disjunct in \p y.
 
     @satisfies PPL-SPEC-001423
+
+    \param y
+    The powerset operand.
   */
   void concatenate_assign(const Pointset_Powerset& y);
 
@@ -1402,6 +1600,9 @@ public:
     of \p *this.
 
   @satisfies PPL-SPEC-001421
+
+    \param new_dimension
+    The new dimension of the enclosing vector space.
   */
   void remove_higher_space_dimensions(dimension_type new_dimension);
 
@@ -1412,6 +1613,10 @@ public:
     See also Polyhedron::map_space_dimensions.
 
   @satisfies PPL-SPEC-001421
+
+    \param pfunc
+    The partial function mapping source dimensions to destination
+    dimensions.
   */
   template <typename Partial_Function>
 
@@ -1512,6 +1717,12 @@ public:
     receiver, although the stream's consumed prefix is not restored.
     Successful loading need not produce a reduced decomposition.
 
+    \param s
+    The stream from which the representation is read.
+    \return
+    Loads from \p s an ASCII representation (as produced by
+    ascii_dump(std::ostream&) const) and sets \p *this accordingly. Returns
+    <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
   */
   bool ascii_load(std::istream& s);
 
@@ -1599,7 +1810,12 @@ namespace Parma_Polyhedra_Library {
   \relates Pointset_Powerset
 
   @satisfies PPL-SPEC-001393
-  */
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 template <typename PSET>
 
 void swap(Pointset_Powerset<PSET>& x, Pointset_Powerset<PSET>& y);
@@ -1627,6 +1843,14 @@ void swap(Pointset_Powerset<PSET>& x, Pointset_Powerset<PSET>& y);
   <A HREF="http://bugseng.com/products/ppl/Documentation/bibliography#Srivastava93">
   this paper</A> for more information about the implementation.
   \endif
+
+  \param p
+  The partitioning pointset.
+  \param q
+  The partitioned pointset.
+  \return
+  The intersection and the finite powerset partition of the remainder, as
+  described above.
 */
 template <typename PSET>
 std::pair<PSET, Pointset_Powerset<NNC_Polyhedron> >
@@ -1639,6 +1863,13 @@ linear_partition(const PSET& p, const PSET& q);
   \relates Pointset_Powerset
 
   @satisfies PPL-SPEC-001403
+
+  \param ph
+  The not-necessarily-closed polyhedron operand.
+  \param ps
+  The powerset operand.
+  \return
+  \c true if the pointset is covered by the powerset; \c false otherwise.
 */
 bool
 check_containment(const NNC_Polyhedron& ph,
@@ -1667,6 +1898,25 @@ check_containment(const NNC_Polyhedron& ph,
     <CODE>r.second</CODE>r.
 
   @satisfies PPL-SPEC-001430
+
+  \param p
+  The partitioning pointset.
+  \param q
+  The partitioned pointset.
+  \param finite_partition
+  Receives the finite partition constructed by the operation.
+  \return
+  Let \p p and \p q be two grids. The function returns an object
+  <CODE>r</CODE> of type <CODE>std::pair\<PSET, Pointset_Powerset\<Grid\>
+  \></CODE> such that - <CODE>r.first</CODE> is the intersection of \p p and
+  \p q; - If there is a finite partition of \p q with respect to \p p the
+  Boolean <CODE>finite_partition</CODE> is set to true and
+  <CODE>r.second</CODE> has the property that all its elements are pairwise
+  disjoint and disjoint from \p p and the set-theoretical union of
+  <CODE>r.first</CODE> with all the elements of <CODE>r.second</CODE> gives
+  \p q (i.e., <CODE>r</CODE> is the representation of a partition of \p q).
+  - Otherwise the Boolean <CODE>finite_partition</CODE> is set to false and
+  the singleton set that contains \p q is stored in <CODE>r.second</CODE>r.
 */
 std::pair<Grid, Pointset_Powerset<Grid> >
 approximate_partition(const Grid& p, const Grid& q, bool& finite_partition);
@@ -1678,6 +1928,13 @@ approximate_partition(const Grid& p, const Grid& q, bool& finite_partition);
   \relates Pointset_Powerset
 
   @satisfies PPL-SPEC-001403
+
+  \param ph
+  The grid operand.
+  \param ps
+  The powerset operand.
+  \return
+  \c true if the pointset is covered by the powerset; \c false otherwise.
 */
 bool
 check_containment(const Grid& ph,
@@ -1694,6 +1951,13 @@ check_containment(const Grid& ph,
   an incorrect result might be obtained.
 
   @satisfies PPL-SPEC-001403
+
+  \param ph
+  The pointset operand.
+  \param ps
+  The powerset operand.
+  \return
+  \c true if the pointset is covered by the powerset; \c false otherwise.
 */
 template <typename PSET>
 bool

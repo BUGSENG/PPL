@@ -29,6 +29,10 @@ package parma_polyhedra_library;
 public class Logic_Error_Exception extends RuntimeException {
 
     //! Constructor.
+    /*!
+      \param s
+      The diagnostic message.
+    */
     public Logic_Error_Exception(String s) {
         super(s);
     }

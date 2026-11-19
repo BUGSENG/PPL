@@ -45,6 +45,13 @@ namespace IO_Operators {
   \p s the generators of \p gs, all in one row and separated by ", ".
 
   @satisfies PPL-SPEC-000193
+
+  \param s
+  The stream to which the representation is written.
+  \param gs
+  The generator system operand.
+  \return
+  The output stream, after insertion.
 */
 std::ostream& operator<<(std::ostream& s, const Generator_System& gs);
 
@@ -206,6 +213,9 @@ public:
     Default constructor: builds an empty system of generators.
 
     @satisfies PPL-SPEC-000195
+
+    \param r
+    The sparse or dense storage representation to use.
   */
   Generator_System(Representation r = default_representation);
 
@@ -213,6 +223,11 @@ public:
     Builds the singleton system containing only generator \p g.
 
     @satisfies PPL-SPEC-000195
+
+    \param g
+    The source generator used to construct the object.
+    \param r
+    The sparse or dense storage representation to use.
   */
   explicit Generator_System(const Generator& g,
                             Representation r = default_representation);
@@ -223,6 +238,9 @@ public:
     The new Generator_System will have the same representation as \c gs.
 
     @satisfies PPL-SPEC-000196
+
+    \param gs
+    The source generator system used to construct the object.
   */
   Generator_System(const Generator_System& gs);
 
@@ -230,6 +248,11 @@ public:
     Copy constructor with specified representation.
 
     @satisfies PPL-SPEC-000196
+
+    \param gs
+    The source generator system used to construct the object.
+    \param r
+    The sparse or dense storage representation to use.
   */
   Generator_System(const Generator_System& gs, Representation r);
 
@@ -248,6 +271,11 @@ public:
     so failed copying preserves the target.
 
     @satisfies PPL-SPEC-000196
+
+    \param y
+    The generator system operand.
+    \return
+    A reference to \p *this after the update.
   */
   Generator_System& operator=(const Generator_System& y) &;
 
@@ -255,6 +283,9 @@ public:
     Returns the current representation of *this.
 
     @satisfies PPL-SPEC-000196
+
+    \return
+    The current representation of *this.
   */
   Representation representation() const;
 
@@ -263,6 +294,9 @@ public:
     dimension or the mathematical meaning of the generators.
 
     @satisfies PPL-SPEC-000196
+
+    \param r
+    The sparse or dense storage representation to use.
   */
   void set_representation(Representation r);
 
@@ -270,6 +304,9 @@ public:
     Returns the maximum space dimension a Generator_System can handle.
 
     @satisfies PPL-SPEC-000198
+
+    \return
+    The maximum space dimension a Generator_System can handle.
   */
   static dimension_type max_space_dimension();
 
@@ -277,6 +314,9 @@ public:
     Returns the dimension of the vector space enclosing \p *this.
 
     @satisfies PPL-SPEC-000198
+
+    \return
+    The dimension of the vector space enclosing \p *this.
   */
   dimension_type space_dimension() const;
 
@@ -300,6 +340,9 @@ public:
     increasing the number of space dimensions if needed.
 
     @satisfies PPL-SPEC-000197
+
+    \param g
+    The generator operand.
   */
   void insert(const Generator& g);
 
@@ -311,6 +354,9 @@ public:
     The source remains valid with an unspecified value.
 
     @satisfies PPL-SPEC-000197
+
+    \param g
+    The generator operand.
   */
   void insert(Generator&& g);
 
@@ -329,6 +375,9 @@ public:
     Returns the singleton system containing only Generator::zero_dim_point().
 
     @satisfies PPL-SPEC-000195
+
+    \return
+    The singleton system containing only Generator::zero_dim_point().
   */
   static const Generator_System& zero_dim_univ();
 
@@ -338,6 +387,9 @@ public:
     Returns <CODE>true</CODE> if and only if \p *this has no generators.
 
     @satisfies PPL-SPEC-000198
+
+    \return
+    <CODE>true</CODE> if and only if \p *this has no generators.
   */
   bool empty() const;
 
@@ -347,6 +399,10 @@ public:
     otherwise, returns the past-the-end const_iterator.
 
     @satisfies PPL-SPEC-000199
+
+    \return
+    The const_iterator pointing to the first generator, if \p *this is not
+    empty; otherwise, returns the past-the-end const_iterator.
   */
   const_iterator begin() const;
 
@@ -354,6 +410,9 @@ public:
     Returns the past-the-end const_iterator.
 
     @satisfies PPL-SPEC-000199
+
+    \return
+    The past-the-end const_iterator.
   */
   const_iterator end() const;
 
@@ -366,6 +425,10 @@ public:
     nonemptiness.
 
     @satisfies PPL-SPEC-000194
+
+    \return
+    \c true if the checked representation invariants hold; \c false
+    otherwise.
   */
   bool OK() const;
 
@@ -382,6 +445,11 @@ public:
 
     @satisfies PPL-SPEC-000200
     @satisfies PPL-SPEC-000193
+
+    \param s
+    The stream from which the representation is read.
+    \return
+    \c true if a complete valid representation was read; \c false otherwise.
   */
   bool ascii_load(std::istream& s);
 
@@ -389,6 +457,9 @@ public:
     Returns the total size in bytes of the memory occupied by \p *this.
 
     @satisfies PPL-SPEC-000194
+
+    \return
+    The total size in bytes of the memory occupied by \p *this.
   */
   memory_size_type total_memory_in_bytes() const;
 
@@ -396,6 +467,9 @@ public:
     Returns the size in bytes of the memory managed by \p *this.
 
     @satisfies PPL-SPEC-000194
+
+    \return
+    The size in bytes of the memory managed by \p *this.
   */
   memory_size_type external_memory_in_bytes() const;
 
@@ -403,6 +477,9 @@ public:
     Swaps \p *this with \p y.
 
     @satisfies PPL-SPEC-000196
+
+    \param y
+    The object whose value is exchanged with the other operand.
   */
   void m_swap(Generator_System& y);
 
@@ -812,6 +889,9 @@ public:
     Ordinary copy constructor.
 
     @satisfies PPL-SPEC-000199
+
+    \param y
+    The source value used to initialize this object.
   */
   Generator_System_const_iterator(const Generator_System_const_iterator& y);
 
@@ -826,6 +906,11 @@ public:
     Assignment operator.
 
     @satisfies PPL-SPEC-000199
+
+    \param y
+    The generator system operand.
+    \return
+    A reference to \p *this after the update.
   */
   Generator_System_const_iterator& operator=(const Generator_System_const_iterator& y) &;
 
@@ -833,6 +918,9 @@ public:
     Dereference operator.
 
     @satisfies PPL-SPEC-000199
+
+    \return
+    The element designated by the iterator.
   */
   const Generator& operator*() const;
 
@@ -840,6 +928,9 @@ public:
     Indirect member selector.
 
     @satisfies PPL-SPEC-000199
+
+    \return
+    A pointer to the element designated by the iterator.
   */
   const Generator* operator->() const;
 
@@ -847,6 +938,9 @@ public:
     Prefix increment operator.
 
     @satisfies PPL-SPEC-000199
+
+    \return
+    A reference to the updated iterator.
   */
   Generator_System_const_iterator& operator++() &;
 
@@ -854,6 +948,9 @@ public:
     Postfix increment operator.
 
     @satisfies PPL-SPEC-000199
+
+    \return
+    The iterator value before the update.
   */
   Generator_System_const_iterator operator++(int);
 
@@ -862,6 +959,11 @@ public:
     \p *this and \p y are identical.
 
     @satisfies PPL-SPEC-000199
+
+    \param y
+    The generator system operand.
+    \return
+    <CODE>true</CODE> if and only if \p *this and \p y are identical.
   */
   bool operator==(const Generator_System_const_iterator& y) const;
 
@@ -870,6 +972,11 @@ public:
     \p *this and \p y are different.
 
     @satisfies PPL-SPEC-000199
+
+    \param y
+    The generator system operand.
+    \return
+    <CODE>true</CODE> if and only if \p *this and \p y are different.
   */
   bool operator!=(const Generator_System_const_iterator& y) const;
 

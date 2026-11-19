@@ -36,6 +36,11 @@ namespace Parma_Polyhedra_Library {
 
   \relates Linear_Form
   @satisfies PPL-SPEC-000935
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
 */
 template <typename C>
 void swap(Linear_Form<C>& x, Linear_Form<C>& y);
@@ -47,6 +52,13 @@ void swap(Linear_Form<C>& x, Linear_Form<C>& y);
 
   \relates Linear_Form
   @satisfies PPL-SPEC-000928
+
+  \param f1
+  The linear form operand.
+  \param f2
+  The linear form operand.
+  \return
+  The linear form \p f1 + \p f2.
 */
 template <typename C>
 Linear_Form<C>
@@ -57,6 +69,13 @@ operator+(const Linear_Form<C>& f1, const Linear_Form<C>& f2);
 
   \relates Linear_Form
   @satisfies PPL-SPEC-000930
+
+  \param v
+  The value to inspect or modify.
+  \param f
+  The linear form operand.
+  \return
+  The linear form \p v + \p f.
 */
 template <typename C>
 Linear_Form<C>
@@ -67,6 +86,13 @@ operator+(Variable v, const Linear_Form<C>& f);
 
   \relates Linear_Form
   @satisfies PPL-SPEC-000930
+
+  \param f
+  The linear form operand.
+  \param v
+  The value to inspect or modify.
+  \return
+  The linear form \p f + \p v.
 */
 template <typename C>
 Linear_Form<C>
@@ -77,6 +103,13 @@ operator+(const Linear_Form<C>& f, Variable v);
 
   \relates Linear_Form
   @satisfies PPL-SPEC-000931
+
+  \param n
+  The scalar coefficient used by the operation.
+  \param f
+  The linear form operand.
+  \return
+  The linear form \p n + \p f.
 */
 template <typename C>
 Linear_Form<C>
@@ -87,6 +120,13 @@ operator+(const C& n, const Linear_Form<C>& f);
 
   \relates Linear_Form
   @satisfies PPL-SPEC-000931
+
+  \param f
+  The linear form operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The linear form \p f + \p n.
 */
 template <typename C>
 Linear_Form<C>
@@ -97,6 +137,11 @@ operator+(const Linear_Form<C>& f, const C& n);
 
   \relates Linear_Form
   @satisfies PPL-SPEC-000927
+
+  \param f
+  The linear form operand.
+  \return
+  The linear form \p f.
 */
 template <typename C>
 Linear_Form<C>
@@ -107,6 +152,11 @@ operator+(const Linear_Form<C>& f);
 
   \relates Linear_Form
   @satisfies PPL-SPEC-000927
+
+  \param f
+  The linear form operand.
+  \return
+  The linear form - \p f.
 */
 template <typename C>
 Linear_Form<C>
@@ -117,6 +167,13 @@ operator-(const Linear_Form<C>& f);
 
   \relates Linear_Form
   @satisfies PPL-SPEC-000929
+
+  \param f1
+  The linear form operand.
+  \param f2
+  The linear form operand.
+  \return
+  The linear form \p f1 - \p f2.
 */
 template <typename C>
 Linear_Form<C>
@@ -127,6 +184,13 @@ operator-(const Linear_Form<C>& f1, const Linear_Form<C>& f2);
 
   \relates Linear_Form
   @satisfies PPL-SPEC-000923
+
+  \param v
+  The value to inspect or modify.
+  \param w
+  The other variable in the expression or comparison.
+  \return
+  The linear form \p v - \p w.
 */
 template <typename C>
 Linear_Form<C>
@@ -137,6 +201,13 @@ operator-(Variable v, Variable w);
 
   \relates Linear_Form
   @satisfies PPL-SPEC-000930
+
+  \param v
+  The value to inspect or modify.
+  \param f
+  The linear form operand.
+  \return
+  The linear form \p v - \p f.
 */
 template <typename C>
 Linear_Form<C>
@@ -147,6 +218,13 @@ operator-(Variable v, const Linear_Form<C>& f);
 
   \relates Linear_Form
   @satisfies PPL-SPEC-000930
+
+  \param f
+  The linear form operand.
+  \param v
+  The value to inspect or modify.
+  \return
+  The linear form \p f - \p v.
 */
 template <typename C>
 Linear_Form<C>
@@ -157,6 +235,13 @@ operator-(const Linear_Form<C>& f, Variable v);
 
   \relates Linear_Form
   @satisfies PPL-SPEC-000931
+
+  \param n
+  The scalar coefficient used by the operation.
+  \param f
+  The linear form operand.
+  \return
+  The linear form \p n - \p f.
 */
 template <typename C>
 Linear_Form<C>
@@ -167,6 +252,13 @@ operator-(const C& n, const Linear_Form<C>& f);
 
   \relates Linear_Form
   @satisfies PPL-SPEC-000931
+
+  \param f
+  The linear form operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The linear form \p f - \p n.
 */
 template <typename C>
 Linear_Form<C>
@@ -177,6 +269,13 @@ operator-(const Linear_Form<C>& f, const C& n);
 
   \relates Linear_Form
   @satisfies PPL-SPEC-000932
+
+  \param n
+  The scalar coefficient used by the operation.
+  \param f
+  The linear form operand.
+  \return
+  The linear form \p n * \p f.
 */
 template <typename C>
 Linear_Form<C>
@@ -187,6 +286,13 @@ operator*(const C& n, const Linear_Form<C>& f);
 
   \relates Linear_Form
   @satisfies PPL-SPEC-000932
+
+  \param f
+  The linear form operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The linear form \p f * \p n.
 */
 template <typename C>
 Linear_Form<C>
@@ -197,6 +303,13 @@ operator*(const Linear_Form<C>& f, const C& n);
 
   \relates Linear_Form
   @satisfies PPL-SPEC-000928
+
+  \param f1
+  The linear form operand.
+  \param f2
+  The linear form operand.
+  \return
+  The linear form \p f1 + \p f2 and assigns it to \p f1.
 */
 template <typename C>
 Linear_Form<C>&
@@ -210,6 +323,13 @@ operator+=(Linear_Form<C>& f1, const Linear_Form<C>& f2);
   Thrown if the space dimension of \p v exceeds
   <CODE>Linear_Form::max_space_dimension()</CODE>.
   @satisfies PPL-SPEC-000930
+
+  \param f
+  The linear form operand.
+  \param v
+  The value to inspect or modify.
+  \return
+  The linear form \p f + \p v and assigns it to \p f.
 */
 template <typename C>
 Linear_Form<C>&
@@ -220,6 +340,13 @@ operator+=(Linear_Form<C>& f, Variable v);
 
   \relates Linear_Form
   @satisfies PPL-SPEC-000931
+
+  \param f
+  The linear form operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The linear form \p f + \p n and assigns it to \p f.
 */
 template <typename C>
 Linear_Form<C>&
@@ -230,6 +357,13 @@ operator+=(Linear_Form<C>& f, const C& n);
 
   \relates Linear_Form
   @satisfies PPL-SPEC-000929
+
+  \param f1
+  The linear form operand.
+  \param f2
+  The linear form operand.
+  \return
+  The linear form \p f1 - \p f2 and assigns it to \p f1.
 */
 template <typename C>
 Linear_Form<C>&
@@ -243,6 +377,13 @@ operator-=(Linear_Form<C>& f1, const Linear_Form<C>& f2);
   Thrown if the space dimension of \p v exceeds
   <CODE>Linear_Form::max_space_dimension()</CODE>.
   @satisfies PPL-SPEC-000930
+
+  \param f
+  The linear form operand.
+  \param v
+  The value to inspect or modify.
+  \return
+  The linear form \p f - \p v and assigns it to \p f.
 */
 template <typename C>
 Linear_Form<C>&
@@ -253,6 +394,13 @@ operator-=(Linear_Form<C>& f, Variable v);
 
   \relates Linear_Form
   @satisfies PPL-SPEC-000931
+
+  \param f
+  The linear form operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The linear form \p f - \p n and assigns it to \p f.
 */
 template <typename C>
 Linear_Form<C>&
@@ -263,6 +411,13 @@ operator-=(Linear_Form<C>& f, const C& n);
 
   \relates Linear_Form
   @satisfies PPL-SPEC-000932
+
+  \param f
+  The linear form operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The linear form \p n * \p f and assigns it to \p f.
 */
 template <typename C>
 Linear_Form<C>&
@@ -275,6 +430,13 @@ operator*=(Linear_Form<C>& f, const C& n);
     Performs the division of a linear form by a scalar. It is up to the user to
     ensure that division by 0 is not performed.
   @satisfies PPL-SPEC-000933
+
+  \param f
+  The linear form operand.
+  \param n
+  The scalar coefficient used by the operation.
+  \return
+  The linear form \p f / \p n and assigns it to \p f.
 */
 template <typename C>
 Linear_Form<C>&
@@ -287,6 +449,13 @@ operator/=(Linear_Form<C>& f, const C& n);
   @satisfies PPL-SPEC-000934
 
   Inequality expressions negate this comparison through C++20 rewriting.
+
+  \param x
+  The linear form operand.
+  \param y
+  The linear form operand.
+  \return
+  <CODE>true</CODE> if and only if \p x and \p y are equal.
 */
 template <typename C>
 bool
@@ -299,6 +468,13 @@ namespace IO_Operators {
 
   \relates Parma_Polyhedra_Library::Linear_Form
   @satisfies PPL-SPEC-000938
+
+  \param s
+  The stream to which the representation is written.
+  \param f
+  The linear form operand.
+  \return
+  The output stream, after insertion.
 */
 template <typename C>
 std::ostream& operator<<(std::ostream& s, const Linear_Form<C>& f);
@@ -373,6 +549,9 @@ public:
     Ordinary copy constructor.
 
     @satisfies PPL-SPEC-000925
+
+    \param f
+    The source linear form used to construct the object.
   */
   Linear_Form(const Linear_Form& f);
 
@@ -385,6 +564,11 @@ public:
     guarantees; no aggregate rollback is promised.
 
     @satisfies PPL-SPEC-000925
+
+    \param f
+    The linear form operand.
+    \return
+    A reference to \p *this after the update.
   */
   Linear_Form& operator=(const Linear_Form& f);
 
@@ -399,6 +583,9 @@ public:
     Builds the linear form corresponding to the inhomogeneous term \p n.
 
     @satisfies PPL-SPEC-000922
+
+    \param n
+    The scalar coefficient used by the operation.
   */
   explicit Linear_Form(const C& n);
 
@@ -410,13 +597,20 @@ public:
     <CODE>Linear_Form::max_space_dimension()</CODE>.
   */
   /*!
-    @satisfies PPL-SPEC-000923 */
+    @satisfies PPL-SPEC-000923
+
+    \param v
+    The value to inspect or modify.
+  */
   Linear_Form(Variable v);
 
   /*! \brief
     Builds a linear form approximating the linear expression \p e.
 
     @satisfies PPL-SPEC-000924
+
+    \param e
+    The source linear expression used to construct the object.
   */
   Linear_Form(const Linear_Expression& e);
 
@@ -424,6 +618,9 @@ public:
     Returns the maximum space dimension a Linear_Form can handle.
 
     @satisfies PPL-SPEC-000926
+
+    \return
+    The maximum space dimension a Linear_Form can handle.
   */
   static dimension_type max_space_dimension();
 
@@ -431,6 +628,9 @@ public:
     Returns the dimension of the vector space enclosing \p *this.
 
     @satisfies PPL-SPEC-000926
+
+    \return
+    The dimension of the vector space enclosing \p *this.
   */
   dimension_type space_dimension() const;
 
@@ -444,6 +644,11 @@ public:
     modified or destroyed.
 
     @satisfies PPL-SPEC-000926
+
+    \param v
+    The value to inspect or modify.
+    \return
+    The coefficient of the selected object.
   */
   const C& coefficient(Variable v) const &;
 
@@ -454,6 +659,9 @@ public:
     Returns the inhomogeneous term of \p *this.
 
     @satisfies PPL-SPEC-000926
+
+    \return
+    The inhomogeneous term of \p *this.
   */
   const C& inhomogeneous_term() const &;
 
@@ -470,6 +678,10 @@ public:
   /*! \brief
     Returns a lower bound to the total size in bytes of the memory
     occupied by \p *this.
+
+    \return
+    A lower bound to the total size in bytes of the memory occupied by \p
+    *this.
   */
   /*!
     @satisfies PPL-SPEC-000939 */
@@ -479,6 +691,9 @@ public:
     Returns the size in bytes of the memory managed by \p *this.
 
     @satisfies PPL-SPEC-000939
+
+    \return
+    The size in bytes of the memory managed by \p *this.
   */
   memory_size_type external_memory_in_bytes() const;
 
@@ -503,6 +718,11 @@ public:
 
     @satisfies PPL-SPEC-000937
     @satisfies PPL-SPEC-000938
+
+    \param s
+    The stream from which the representation is read.
+    \return
+    \c true if a complete valid representation was read; \c false otherwise.
   */
   bool ascii_load(std::istream& s);
 
@@ -510,6 +730,10 @@ public:
     Checks if all the invariants are satisfied.
 
     @satisfies PPL-SPEC-000936
+
+    \return
+    \c true if the checked representation invariants hold; \c false
+    otherwise.
   */
   bool OK() const;
 
@@ -517,6 +741,9 @@ public:
     Swaps \p *this with \p y.
 
     @satisfies PPL-SPEC-000935
+
+    \param y
+    The object whose value is exchanged with the other operand.
   */
   void m_swap(Linear_Form& y);
 
@@ -531,6 +758,10 @@ public:
     exactness, absence of modeled rounding error or finite bounds of the
     represented expression on all valuations.
     @satisfies PPL-SPEC-000936
+
+    \return
+    \c true if any interval coefficient, including the constant, is
+    unbounded; \c false otherwise.
   */
   bool overflows() const;
 

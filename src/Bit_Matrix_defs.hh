@@ -104,14 +104,20 @@ public:
 
     @satisfies PPL-SPEC-000464 Borrows a stored row whose set bits must respect the matrix width.
   */
-  Bit_Row& operator[](dimension_type k);
+  Bit_Row& operator[](dimension_type k) &;
+
+  /*! @satisfies PPL-SPEC-000464 Requires a live lvalue owner for the borrowed result. */
+  Bit_Row& operator[](dimension_type k) && = delete;
 
   /*! \brief
     Borrows the read-only row at index k, with k < num_rows().
 
     @satisfies PPL-SPEC-000464 Borrows a const stored row.
   */
-  const Bit_Row& operator[](dimension_type k) const;
+  const Bit_Row& operator[](dimension_type k) const &;
+
+  /*! @satisfies PPL-SPEC-000464 Requires a live lvalue owner for the borrowed result. */
+  const Bit_Row& operator[](dimension_type k) const && = delete;
 
   /*! \brief
     Clears the matrix deallocating all its rows.
@@ -316,6 +322,13 @@ namespace Parma_Polyhedra_Library {
   \endif
 
   Inequality expressions negate this comparison through C++20 rewriting.
+
+  \param x
+  The bit matrix operand.
+  \param y
+  The bit matrix operand.
+  \return
+  <CODE>true</CODE> if and only if \p x and \p y are equal.
 */
 bool operator==(const Bit_Matrix& x, const Bit_Matrix& y);
 

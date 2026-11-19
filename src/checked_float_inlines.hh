@@ -198,6 +198,11 @@ inline constexpr bool native_value_needs_materialization
   @satisfies PPL-SPEC-001637
 
   \endif
+
+  \param value
+  The value to assign or inspect.
+  \return
+  The value rounded to its native floating representation when required.
 */
 template <typename Raw>
 inline Raw
@@ -224,6 +229,18 @@ materialize_native_value(const Raw& value) {
   @satisfies PPL-SPEC-000322
 
   \endif
+
+  \param v
+  The value to inspect or modify.
+  \param nan
+  Whether to report NaN classification.
+  \param inf
+  Whether to report infinity classification.
+  \param sign
+  Whether to report the sign of a finite value.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename Policy, typename T>
 inline Result
@@ -297,7 +314,13 @@ is_pinf_float(const T v) {
 
 /*!
   @satisfies PPL-SPEC-000323 Recognizes finite integral native values
-    and both signed infinities, and rejects quiet NaNs. */
+    and both signed infinities, and rejects quiet NaNs.
+
+  \param v
+  The value to inspect or modify.
+  \return
+  \c true if the value is integral; \c false otherwise.
+*/
 template <typename Policy, typename T>
 inline bool
 is_int_float(const T v) {
@@ -316,6 +339,14 @@ is_int_float(const T v) {
   @satisfies PPL-SPEC-000849
 
   \endif
+
+  \param v
+  The value to inspect or modify.
+  \param c
+  The numeric class to assign or inspect.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename Policy, typename T>
 inline Result
@@ -347,6 +378,9 @@ assign_special_float(T& v, Result_Class c, Rounding_Dir) {
   @satisfies PPL-SPEC-001637
 
   \endif
+
+  \param v
+  The value to inspect or modify.
 */
 template <typename T>
 inline void
@@ -378,6 +412,9 @@ pred_float(T& v) {
   @satisfies PPL-SPEC-001637
 
   \endif
+
+  \param v
+  The value to inspect or modify.
 */
 template <typename T>
 inline void
@@ -412,6 +449,14 @@ succ_float(T& v) {
   @satisfies PPL-SPEC-000205
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename Policy, typename To>
 inline Result
@@ -437,6 +482,14 @@ round_lt_float(To& to, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000205
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename Policy, typename To>
 inline Result
@@ -492,6 +545,11 @@ prepare_inexact(Rounding_Dir dir) {
   @satisfies PPL-SPEC-000523
 
   \endif
+
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The relation flags established between the operands.
 */
 template <typename Policy>
 inline Result
@@ -546,6 +604,13 @@ result_relation(Rounding_Dir dir) {
   @satisfies PPL-SPEC-000523
 
   \endif
+
+  \param value
+  The value to assign or inspect.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The relation flags established between the operands.
 */
 template <typename Policy, typename T>
 inline Result
@@ -559,7 +624,16 @@ result_relation(const T& value, Rounding_Dir dir) {
 
 /*!
   @satisfies PPL-SPEC-000343 Assigns a finite native value exactly to a
-    same-size or wider native floating-point format. */
+    same-size or wider native floating-point format.
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
+*/
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
 assign_float_float_exact(To& to, const From from, Rounding_Dir) {
@@ -585,6 +659,16 @@ assign_float_float_exact(To& to, const From from, Rounding_Dir) {
   @satisfies PPL-SPEC-000346
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
@@ -627,6 +711,16 @@ assign_float_float_inexact(To& to, const From from, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000346
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
@@ -651,6 +745,14 @@ assign_float_float(To& to, const From from, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000325
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
@@ -689,6 +791,14 @@ floor_float(Type& to, const Type from, Rounding_Dir) {
   @satisfies PPL-SPEC-000325
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
@@ -727,6 +837,16 @@ ceil_float(Type& to, const Type from, Rounding_Dir) {
   @satisfies PPL-SPEC-000506
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
@@ -768,6 +888,18 @@ neg_float(Type& to, const Type from, Rounding_Dir) {
   @satisfies PPL-SPEC-000484
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
@@ -815,6 +947,18 @@ add_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000484
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
@@ -861,6 +1005,18 @@ sub_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000484
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
@@ -910,6 +1066,18 @@ mul_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000484
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
@@ -976,6 +1144,20 @@ assign_mpq_numeric_float(mpq_class& to, const From from);
   @satisfies PPL-SPEC-000506
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \param temp
+  Scratch storage for intermediate values.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
@@ -1049,6 +1231,18 @@ idiv_float_integral(Type& to, const Type x, const Type y, Type temp,
   @satisfies PPL-SPEC-000506
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
@@ -1104,6 +1298,16 @@ idiv_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000509
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
@@ -1143,6 +1347,18 @@ struct Float_2exp {
   @satisfies PPL-SPEC-000504
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param exp
+  The exponent of the power of two.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
@@ -1170,6 +1386,18 @@ add_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000504
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param exp
+  The exponent of the power of two.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
@@ -1197,6 +1425,18 @@ sub_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000505
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param exp
+  The exponent of the power of two.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
@@ -1223,6 +1463,18 @@ mul_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000505
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param exp
+  The exponent of the power of two.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
@@ -1251,6 +1503,16 @@ div_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000508
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param exp
+  The exponent of the power of two.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
@@ -1294,6 +1556,18 @@ smod_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir) {
   @satisfies PPL-SPEC-000509
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param exp
+  The exponent of the power of two.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
@@ -1365,6 +1639,16 @@ native_sqrt(const Type value) {
   @satisfies PPL-SPEC-000501
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename Type>
 inline Result
@@ -1401,6 +1685,11 @@ sqrt_float(Type& to, const Type from, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000920
 
   \endif
+
+  \param x
+  The first input value.
+  \return
+  The native value's order relative to zero.
 */
 template <typename Policy, typename Type>
 inline Result_Relation
@@ -1429,6 +1718,13 @@ sgn_float(const Type x) {
   @satisfies PPL-SPEC-000920
 
   \endif
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  The ordering of two native floating values.
 */
 template <typename Policy1, typename Policy2, typename Type>
 inline Result_Relation
@@ -1458,6 +1754,16 @@ cmp_float(const Type x, const Type y) {
   @satisfies PPL-SPEC-000346
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
@@ -1489,6 +1795,16 @@ assign_float_int_inexact(To& to, const From from, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000346
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename To, typename From>
 inline Result
@@ -1512,6 +1828,14 @@ assign_float_int(To& to, const From from, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000205
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename Policy, typename T>
 inline Result
@@ -1544,6 +1868,14 @@ set_neg_overflow_float(T& to, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000205
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename Policy, typename T>
 inline Result
@@ -1582,6 +1914,16 @@ set_pos_overflow_float(T& to, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000506
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename T>
 inline Result
@@ -1647,6 +1989,16 @@ assign_float_mpz(T& to, const mpz_class& from, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000528
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param from
+  The source value to convert or copy.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From_Policy, typename T>
 inline Result
@@ -1778,6 +2130,18 @@ infinite_product_sign_float(const Type x, const Type y) {
   @satisfies PPL-SPEC-000523
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename Type>
@@ -1844,6 +2208,18 @@ add_mul_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000523
 
   \endif
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename To_Policy, typename From1_Policy, typename From2_Policy, typename Type>
 inline Result
@@ -1958,6 +2334,14 @@ assign_mpq_numeric_float(mpq_class& to, const long double from) {
   @satisfies PPL-SPEC-000529
 
   \endif
+
+  \param os
+  The stream to which the representation is written.
+  \param from
+  The source value to convert or copy.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
 */
 template <typename Policy, typename Type>
 inline Result

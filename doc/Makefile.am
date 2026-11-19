@@ -2111,6 +2111,14 @@ endif BUILD_JAVA_INTERFACE
 # share the same render target in the parent make graph. Keep these build-only
 # dependencies disabled when using prebuilt documentation without its tools.
 if BUILD_DOCUMENTATION
+# Extracting a prebuilt HTML archive restores the directory without the
+# sibling tag file. Regenerate that shared producer before any archive or
+# importing manual consumes it. Valid directory/tag pairs remain cached.
+missing_core_html_tag_dirs = \
+$(if $(wildcard $(USER_CORE_HTML_DIR).tag),,$(USER_CORE_HTML_DIR)) \
+$(if $(wildcard $(DEVREF_CORE_HTML_DIR).tag),,$(DEVREF_CORE_HTML_DIR))
+.PHONY: $(missing_core_html_tag_dirs)
+
 core_html_render_dependency = $(USER_CORE_HTML_DIR)
 c_html_render_dependency = $(USER_C_INTERFACE_HTML_DIR)
 prolog_html_render_dependency = $(USER_PROLOG_INTERFACE_HTML_DIR)

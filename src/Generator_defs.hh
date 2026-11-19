@@ -61,6 +61,14 @@ namespace Parma_Polyhedra_Library {
   @satisfies PPL-SPEC-001583
 
   \endif
+
+  \param x
+  The generator operand.
+  \param y
+  The generator operand.
+  \return
+  A negative value, zero or a positive value when the first operand compares
+  less than, equal to or greater than the second.
 */
 int compare(const Generator& x, const Generator& y);
 
@@ -71,6 +79,13 @@ namespace IO_Operators {
 
   \relates Parma_Polyhedra_Library::Generator
   @satisfies PPL-SPEC-000193
+
+  \param s
+  The stream to which the representation is written.
+  \param g
+  The generator operand.
+  \return
+  The output stream, after insertion.
 */
 std::ostream& operator<<(std::ostream& s, const Generator& g);
 
@@ -81,6 +96,11 @@ std::ostream& operator<<(std::ostream& s, const Generator& g);
 
   \relates Generator
   @satisfies PPL-SPEC-000185
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
 */
 void swap(Generator& x, Generator& y) noexcept;
 
@@ -289,6 +309,13 @@ public:
     the vector space.
 
     @satisfies PPL-SPEC-000182
+
+    \param e
+    The linear expression operand.
+    \param r
+    The sparse or dense storage representation to use.
+    \return
+    The line of direction \p e.
   */
   static Generator line(const Linear_Expression& e,
                         Representation r = default_representation);
@@ -301,6 +328,13 @@ public:
     the vector space.
 
     @satisfies PPL-SPEC-000182
+
+    \param e
+    The linear expression operand.
+    \param r
+    The sparse or dense storage representation to use.
+    \return
+    The ray of direction \p e.
   */
   static Generator ray(const Linear_Expression& e,
                        Representation r = default_representation);
@@ -315,6 +349,16 @@ public:
     Thrown if \p d is zero.
 
     @satisfies PPL-SPEC-000183
+
+    \param e
+    The linear expression operand.
+    \param d
+    The divisor interpreting the expression coefficients as rational
+    coordinates.
+    \param r
+    The sparse or dense storage representation to use.
+    \return
+    The point at \p e / \p d.
   */
   static Generator point(const Linear_Expression& e
                          = Linear_Expression::zero(),
@@ -326,6 +370,11 @@ public:
     Returns the origin.
 
     @satisfies PPL-SPEC-000183
+
+    \param r
+    The sparse or dense storage representation to use.
+    \return
+    The origin.
   */
   static Generator point(Representation r);
 
@@ -333,6 +382,13 @@ public:
     Returns the point at \p e.
 
     @satisfies PPL-SPEC-000183
+
+    \param e
+    The linear expression operand.
+    \param r
+    The sparse or dense storage representation to use.
+    \return
+    The point at \p e.
   */
   static Generator point(const Linear_Expression& e,
                          Representation r);
@@ -341,6 +397,9 @@ public:
     Constructs the point at the origin.
 
     @satisfies PPL-SPEC-000184
+
+    \param r
+    The sparse or dense storage representation to use.
   */
   explicit Generator(Representation r = default_representation);
 
@@ -354,6 +413,16 @@ public:
     Thrown if \p d is zero.
 
     @satisfies PPL-SPEC-000183
+
+    \param e
+    The linear expression operand.
+    \param d
+    The divisor interpreting the expression coefficients as rational
+    coordinates.
+    \param r
+    The sparse or dense storage representation to use.
+    \return
+    The closure point at \p e / \p d.
   */
   static Generator
   closure_point(const Linear_Expression& e = Linear_Expression::zero(),
@@ -364,6 +433,11 @@ public:
     Returns the closure point at the origin.
 
     @satisfies PPL-SPEC-000183
+
+    \param r
+    The sparse or dense storage representation to use.
+    \return
+    The closure point at the origin.
   */
   static Generator
   closure_point(Representation r);
@@ -372,6 +446,13 @@ public:
     Returns the closure point at \p e.
 
     @satisfies PPL-SPEC-000183
+
+    \param e
+    The linear expression operand.
+    \param r
+    The sparse or dense storage representation to use.
+    \return
+    The closure point at \p e.
   */
   static Generator
   closure_point(const Linear_Expression& e, Representation r);
@@ -386,6 +467,9 @@ public:
     The representation of the new Generator will be the same as g.
 
     @satisfies PPL-SPEC-000185
+
+    \param g
+    The source generator used to construct the object.
   */
   Generator(const Generator& g);
 
@@ -393,6 +477,11 @@ public:
     Copy constructor with given representation.
 
     @satisfies PPL-SPEC-000185
+
+    \param g
+    The source generator used to construct the object.
+    \param r
+    The sparse or dense storage representation to use.
   */
   Generator(const Generator& g, Representation r);
 
@@ -402,6 +491,11 @@ public:
     The representation of the new Generator will be the same as g.
 
     @satisfies PPL-SPEC-000187
+
+    \param g
+    The source generator used to construct the object.
+    \param space_dim
+    The dimension of the enclosing vector space.
   */
   Generator(const Generator& g, dimension_type space_dim);
 
@@ -409,6 +503,13 @@ public:
     Copy constructor with given representation and space dimension.
 
     @satisfies PPL-SPEC-000187
+
+    \param g
+    The source generator used to construct the object.
+    \param space_dim
+    The dimension of the enclosing vector space.
+    \param r
+    The sparse or dense storage representation to use.
   */
   Generator(const Generator& g, dimension_type space_dim, Representation r);
 
@@ -423,6 +524,11 @@ public:
     Assignment operator.
 
     @satisfies PPL-SPEC-000185
+
+    \param g
+    The generator operand.
+    \return
+    A reference to \p *this after the update.
   */
   Generator& operator=(const Generator& g) &;
 
@@ -430,6 +536,9 @@ public:
     Returns the current representation of *this.
 
     @satisfies PPL-SPEC-000186
+
+    \return
+    The current representation of *this.
   */
   Representation representation() const;
 
@@ -437,6 +546,9 @@ public:
     Converts *this to the specified representation.
 
     @satisfies PPL-SPEC-000186
+
+    \param r
+    The sparse or dense storage representation to use.
   */
   void set_representation(Representation r);
 
@@ -444,6 +556,9 @@ public:
     Returns the maximum space dimension a Generator can handle.
 
     @satisfies PPL-SPEC-000187
+
+    \return
+    The maximum space dimension a Generator can handle.
   */
   static dimension_type max_space_dimension();
 
@@ -451,6 +566,9 @@ public:
     Returns the dimension of the vector space enclosing \p *this.
 
     @satisfies PPL-SPEC-000187
+
+    \return
+    The dimension of the vector space enclosing \p *this.
   */
   dimension_type space_dimension() const;
 
@@ -463,6 +581,9 @@ public:
     internal _no_ok form omits the final validity assertion.
 
     @satisfies PPL-SPEC-000187
+
+    \param space_dim
+    The dimension of the enclosing vector space.
   */
   void set_space_dimension(dimension_type space_dim);
 
@@ -470,6 +591,11 @@ public:
     Swaps the coefficients of the variables \p v1 and \p v2 .
 
     @satisfies PPL-SPEC-000188
+
+    \param v1
+    The first selected variable.
+    \param v2
+    The second selected variable.
   */
   void swap_space_dimensions(Variable v1, Variable v2);
 
@@ -485,6 +611,13 @@ public:
     Otherwise, it returns \p true .
 
     @satisfies PPL-SPEC-000189
+
+    \param vars
+    The set of space dimensions selected for the operation.
+    \return
+    If all dimensions with nonzero coefficients are removed from a ray or a
+    line, it is changed into a point and this method returns \p false .
+    Otherwise, it returns \p true .
   */
   bool remove_space_dimensions(const Variables_Set& vars);
 
@@ -512,6 +645,11 @@ public:
     This increases the space dimension by \p n.
 
     @satisfies PPL-SPEC-000188
+
+    \param v
+    The value to inspect or modify.
+    \param n
+    The requested number of space dimensions.
   */
   void shift_space_dimensions(Variable v, dimension_type n);
 
@@ -534,6 +672,9 @@ public:
     Returns the generator type of \p *this.
 
     @satisfies PPL-SPEC-000190
+
+    \return
+    The generator type of \p *this.
   */
   Type type() const;
 
@@ -541,6 +682,9 @@ public:
     Returns <CODE>true</CODE> if and only if \p *this is a line.
 
     @satisfies PPL-SPEC-000190
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is a line.
   */
   bool is_line() const;
 
@@ -548,6 +692,9 @@ public:
     Returns <CODE>true</CODE> if and only if \p *this is a ray.
 
     @satisfies PPL-SPEC-000190
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is a ray.
   */
   bool is_ray() const;
 
@@ -562,6 +709,9 @@ public:
     Returns <CODE>true</CODE> if and only if \p *this is a point.
 
     @satisfies PPL-SPEC-000190
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is a point.
   */
   bool is_point() const;
 
@@ -569,6 +719,9 @@ public:
     Returns <CODE>true</CODE> if and only if \p *this is a closure point.
 
     @satisfies PPL-SPEC-000190
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is a closure point.
   */
   bool is_closure_point() const;
 
@@ -580,6 +733,11 @@ public:
     space dimension of \p *this.
 
     @satisfies PPL-SPEC-000190
+
+    \param v
+    The value to inspect or modify.
+    \return
+    The coefficient of \p v in \p *this.
   */
   Coefficient_traits::const_reference coefficient(Variable v) const &;
 
@@ -593,6 +751,9 @@ public:
     Thrown if \p *this is neither a point nor a closure point.
 
     @satisfies PPL-SPEC-000190
+
+    \return
+    The divisor of the selected object.
   */
   Coefficient_traits::const_reference divisor() const &;
 
@@ -622,6 +783,9 @@ public:
     Returns the origin of the zero-dimensional space \f$\Rset^0\f$.
 
     @satisfies PPL-SPEC-000184
+
+    \return
+    The origin of the zero-dimensional space \f$\Rset^0\f$.
   */
   static const Generator& zero_dim_point();
 
@@ -630,6 +794,10 @@ public:
     the origin of the zero-dimensional space \f$\Rset^0\f$.
 
     @satisfies PPL-SPEC-000184
+
+    \return
+    Returns, as a closure point, the origin of the zero-dimensional space
+    \f$\Rset^0\f$.
   */
   static const Generator& zero_dim_closure_point();
 
@@ -638,6 +806,10 @@ public:
     occupied by \p *this.
 
     @satisfies PPL-SPEC-000194
+
+    \return
+    A lower bound to the total size in bytes of the memory occupied by \p
+    *this.
   */
   memory_size_type total_memory_in_bytes() const;
 
@@ -645,6 +817,9 @@ public:
     Returns the size in bytes of the memory managed by \p *this.
 
     @satisfies PPL-SPEC-000194
+
+    \return
+    The size in bytes of the memory managed by \p *this.
   */
   memory_size_type external_memory_in_bytes() const;
 
@@ -655,6 +830,12 @@ public:
     Generators having different space dimensions are not equivalent.
 
     @satisfies PPL-SPEC-000191
+
+    \param y
+    The generator operand.
+    \return
+    <CODE>true</CODE> if and only if \p *this and \p y are equivalent
+    generators.
   */
   bool is_equivalent_to(const Generator& y) const;
 
@@ -665,6 +846,11 @@ public:
     for equivalent generators.
 
     @satisfies PPL-SPEC-000191
+
+    \param y
+    The generator operand.
+    \return
+    <CODE>true</CODE> if \p *this is identical to \p y.
   */
   bool is_equal_to(const Generator& y) const;
 
@@ -680,6 +866,10 @@ public:
     primitive.
 
     @satisfies PPL-SPEC-000194
+
+    \return
+    \c true if the checked representation invariants hold; \c false
+    otherwise.
   */
   bool OK() const;
 
@@ -702,6 +892,11 @@ public:
 
     @satisfies PPL-SPEC-000192
     @satisfies PPL-SPEC-000193
+
+    \param s
+    The stream from which the representation is read.
+    \return
+    \c true if a complete valid representation was read; \c false otherwise.
   */
   bool ascii_load(std::istream& s);
 
@@ -709,6 +904,9 @@ public:
     Swaps \p *this with \p y.
 
     @satisfies PPL-SPEC-000185
+
+    \param y
+    The object whose value is exchanged with the other operand.
   */
   void m_swap(Generator& y) noexcept;
 
@@ -719,6 +917,9 @@ public:
     Partial read access to the (adapted) internal expression.
 
     @satisfies PPL-SPEC-000190
+
+    \return
+    The expression of the selected object.
   */
   expr_type expression() const &;
 
@@ -963,6 +1164,14 @@ namespace Parma_Polyhedra_Library {
 
   \relates Generator
   @satisfies PPL-SPEC-000182
+
+  \param e
+  The linear expression operand.
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The line described by the supplied expression and, where applicable,
+  divisor.
 */
 Generator line(const Linear_Expression& e,
                Representation r = Generator::default_representation);
@@ -973,6 +1182,14 @@ Generator line(const Linear_Expression& e,
 
   \relates Generator
   @satisfies PPL-SPEC-000182
+
+  \param e
+  The linear expression operand.
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The ray described by the supplied expression and, where applicable,
+  divisor.
 */
 Generator ray(const Linear_Expression& e,
               Representation r = Generator::default_representation);
@@ -984,6 +1201,17 @@ Generator ray(const Linear_Expression& e,
   \relates Generator
 
   @satisfies PPL-SPEC-000183
+
+  \param e
+  The linear expression operand.
+  \param d
+  The divisor interpreting the expression coefficients as rational
+  coordinates.
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The point described by the supplied expression and, where applicable,
+  divisor.
 */
 Generator
 point(const Linear_Expression& e = Linear_Expression::zero(),
@@ -995,6 +1223,12 @@ point(const Linear_Expression& e = Linear_Expression::zero(),
 
   \relates Generator
   @satisfies PPL-SPEC-000183
+
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The point described by the supplied expression and, where applicable,
+  divisor.
 */
 Generator
 point(Representation r);
@@ -1006,6 +1240,14 @@ point(Representation r);
   \relates Generator
 
   @satisfies PPL-SPEC-000183
+
+  \param e
+  The linear expression operand.
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The point described by the supplied expression and, where applicable,
+  divisor.
 */
 Generator
 point(const Linear_Expression& e, Representation r);
@@ -1017,6 +1259,17 @@ point(const Linear_Expression& e, Representation r);
   \relates Generator
 
   @satisfies PPL-SPEC-000183
+
+  \param e
+  The linear expression operand.
+  \param d
+  The divisor interpreting the expression coefficients as rational
+  coordinates.
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The closure point described by the supplied expression and, where
+  applicable, divisor.
 */
 Generator
 closure_point(const Linear_Expression& e = Linear_Expression::zero(),
@@ -1028,6 +1281,12 @@ closure_point(const Linear_Expression& e = Linear_Expression::zero(),
 
   \relates Generator
   @satisfies PPL-SPEC-000183
+
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The closure point described by the supplied expression and, where
+  applicable, divisor.
 */
 Generator
 closure_point(Representation r);
@@ -1039,6 +1298,14 @@ closure_point(Representation r);
   \relates Generator
 
   @satisfies PPL-SPEC-000183
+
+  \param e
+  The linear expression operand.
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The closure point described by the supplied expression and, where
+  applicable, divisor.
 */
 Generator
 closure_point(const Linear_Expression& e, Representation r);
@@ -1050,6 +1317,13 @@ closure_point(const Linear_Expression& e, Representation r);
   @satisfies PPL-SPEC-000191
 
   Inequality expressions negate this comparison through C++20 rewriting.
+
+  \param x
+  The generator operand.
+  \param y
+  The generator operand.
+  \return
+  <CODE>true</CODE> if and only if \p x is equivalent to \p y.
 */
 bool operator==(const Generator& x, const Generator& y);
 
@@ -1076,6 +1350,19 @@ bool operator==(const Generator& x, const Generator& y);
   \note
   Distances are \e only defined between generators that are points and/or
   closure points; for rays or lines, \c false is returned.
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The generator operand.
+  \param y
+  The generator operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  If the rectilinear distance between \p x and \p y is defined, stores an
+  approximation of it into \p r and returns <CODE>true</CODE>; returns
+  <CODE>false</CODE> otherwise.
 */
 template <typename To>
 bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1106,6 +1393,19 @@ bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \note
   Distances are \e only defined between generators that are points and/or
   closure points; for rays or lines, \c false is returned.
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The generator operand.
+  \param y
+  The generator operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  If the rectilinear distance between \p x and \p y is defined, stores an
+  approximation of it into \p r and returns <CODE>true</CODE>; returns
+  <CODE>false</CODE> otherwise.
 */
 template <typename Temp, typename To>
 bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1141,6 +1441,25 @@ bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \note
   Distances are \e only defined between generators that are points and/or
   closure points; for rays or lines, \c false is returned.
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The generator operand.
+  \param y
+  The generator operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \param tmp0
+  Scratch storage for intermediate arithmetic.
+  \param tmp1
+  Scratch storage for intermediate arithmetic.
+  \param tmp2
+  Scratch storage for intermediate arithmetic.
+  \return
+  If the rectilinear distance between \p x and \p y is defined, stores an
+  approximation of it into \p r and returns <CODE>true</CODE>; returns
+  <CODE>false</CODE> otherwise.
 */
 template <typename Temp, typename To>
 bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1174,6 +1493,19 @@ bool rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \note
   Distances are \e only defined between generators that are points and/or
   closure points; for rays or lines, \c false is returned.
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The generator operand.
+  \param y
+  The generator operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  If the euclidean distance between \p x and \p y is defined, stores an
+  approximation of it into \p r and returns <CODE>true</CODE>; returns
+  <CODE>false</CODE> otherwise.
 */
 template <typename To>
 bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1204,6 +1536,19 @@ bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \note
   Distances are \e only defined between generators that are points and/or
   closure points; for rays or lines, \c false is returned.
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The generator operand.
+  \param y
+  The generator operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  If the euclidean distance between \p x and \p y is defined, stores an
+  approximation of it into \p r and returns <CODE>true</CODE>; returns
+  <CODE>false</CODE> otherwise.
 */
 template <typename Temp, typename To>
 bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1239,6 +1584,25 @@ bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \note
   Distances are \e only defined between generators that are points and/or
   closure points; for rays or lines, \c false is returned.
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The generator operand.
+  \param y
+  The generator operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \param tmp0
+  Scratch storage for intermediate arithmetic.
+  \param tmp1
+  Scratch storage for intermediate arithmetic.
+  \param tmp2
+  Scratch storage for intermediate arithmetic.
+  \return
+  If the euclidean distance between \p x and \p y is defined, stores an
+  approximation of it into \p r and returns <CODE>true</CODE>; returns
+  <CODE>false</CODE> otherwise.
 */
 template <typename Temp, typename To>
 bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1272,6 +1636,19 @@ bool euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \note
   Distances are \e only defined between generators that are points and/or
   closure points; for rays or lines, \c false is returned.
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The generator operand.
+  \param y
+  The generator operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  If the \f$L_\infty\f$ distance between \p x and \p y is defined, stores an
+  approximation of it into \p r and returns <CODE>true</CODE>; returns
+  <CODE>false</CODE> otherwise.
 */
 template <typename To>
 bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1302,6 +1679,19 @@ bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \note
   Distances are \e only defined between generators that are points and/or
   closure points; for rays or lines, \c false is returned.
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The generator operand.
+  \param y
+  The generator operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  If the \f$L_\infty\f$ distance between \p x and \p y is defined, stores an
+  approximation of it into \p r and returns <CODE>true</CODE>; returns
+  <CODE>false</CODE> otherwise.
 */
 template <typename Temp, typename To>
 bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1337,6 +1727,25 @@ bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \note
   Distances are \e only defined between generators that are points and/or
   closure points; for rays or lines, \c false is returned.
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The generator operand.
+  \param y
+  The generator operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \param tmp0
+  Scratch storage for intermediate arithmetic.
+  \param tmp1
+  Scratch storage for intermediate arithmetic.
+  \param tmp2
+  Scratch storage for intermediate arithmetic.
+  \return
+  If the \f$L_\infty\f$ distance between \p x and \p y is defined, stores an
+  approximation of it into \p r and returns <CODE>true</CODE>; returns
+  <CODE>false</CODE> otherwise.
 */
 template <typename Temp, typename To>
 bool l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
@@ -1354,6 +1763,13 @@ namespace IO_Operators {
 
   \relates Parma_Polyhedra_Library::Generator
   @satisfies PPL-SPEC-000193
+
+  \param s
+  The stream to which the representation is written.
+  \param t
+  The geometric object kind to write.
+  \return
+  The output stream, after insertion.
 */
 std::ostream& operator<<(std::ostream& s, const Generator::Type& t);
 

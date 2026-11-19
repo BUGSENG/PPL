@@ -43,6 +43,17 @@ namespace Implementation {
   @satisfies PPL-SPEC-001635
 
   \endif
+
+  \param sum
+  Receives or retains the running sum.
+  \param addends
+  The sequence of values to add.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  Write to independent sum storage. Return true exactly when every addition
+  reports V_EQ; false alone does not prove an inexact mathematical sum.
+  Later filtering retains the original addends for an exact fallback.
 */
 template <unsigned Count, typename N>
 bool
@@ -68,6 +79,14 @@ checked_sum_assign(N& sum, const N* const* addends, Rounding_Dir dir) {
   @satisfies PPL-SPEC-001635
 
   \endif
+
+  \param left
+  The left operand.
+  \param right
+  The right operand.
+  \return
+  \c true if an original right-hand addend is positive infinity; \c false
+  otherwise.
 */
 template <unsigned Left_Count, unsigned Right_Count, typename N>
 bool
@@ -104,6 +123,18 @@ checked_sum_has_infinite_right(const N* const* left, const N* const* right) {
   @satisfies PPL-SPEC-001635
 
   \endif
+
+  \param left
+  The left operand.
+  \param right
+  The right operand.
+  \param lhs
+  The left-hand side of the comparison or assignment.
+  \param lhs_exact
+  Whether the left-hand side is known exactly.
+  \return
+  \c true if the exact first finite sum is less than the second; \c false
+  otherwise.
 */
 template <unsigned Left_Count, unsigned Right_Count, typename N>
 bool
@@ -180,6 +211,18 @@ checked_finite_sum_less(const N* const* left, const N* const* right,
   @satisfies PPL-SPEC-001635
 
   \endif
+
+  \param left
+  The left operand.
+  \param right
+  The right operand.
+  \param lhs
+  The left-hand side of the comparison or assignment.
+  \param lhs_exact
+  Whether the left-hand side is known exactly.
+  \return
+  \c true if the exact left sum is less than the admitted right sum; \c
+  false otherwise.
 */
 template <unsigned Left_Count, unsigned Right_Count, typename N>
 bool
@@ -204,6 +247,14 @@ checked_sum_less(const N* const* left, const N* const* right,
   @satisfies PPL-SPEC-001635
 
   \endif
+
+  \param left
+  The left operand.
+  \param right
+  The right operand.
+  \return
+  \c true if the exact left sum is less than the admitted right sum; \c
+  false otherwise.
 */
 template <unsigned Left_Count, unsigned Right_Count, typename N>
 bool
@@ -221,7 +272,13 @@ checked_sum_less(const N* const* left, const N* const* right) {
 
 /*! \brief Writes raw character scalars as numeric tokens after integral
     promotion. Other exact and byte-authoritative floating formats retain
-    their existing representations and stream prerequisites. */
+    their existing representations and stream prerequisites.
+
+  \param s
+  The stream to which the representation is written.
+  \param t
+  The value whose representation is written.
+*/
 /*!
     @satisfies PPL-SPEC-000571
     @satisfies PPL-SPEC-000572
@@ -266,6 +323,13 @@ ascii_dump(std::ostream& s, const T& t) {
     @satisfies PPL-SPEC-000571
     @satisfies PPL-SPEC-000573
     @satisfies PPL-SPEC-000574
+
+  \param s
+  The stream from which the representation is read.
+  \param t
+  The destination value populated from the input stream.
+  \return
+  \c true if a complete valid representation was read; \c false otherwise.
 */
 template <Native_Or_Checked_Number T>
 bool

@@ -574,30 +574,40 @@ the standard random-access vector position semantics of ``Swapping_Vector``.
 Const/mutable positions shall agree; prefix/postfix advancement shall retain
 the usual advanced/entry-position results. Borrowed rows and iterators shall
 not outlive the matrix or survive invalidating row-vector operations.
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
 <<<
 INTERFACE: >>>
 .. code-block:: cpp
 
    typedef typename Swapping_Vector<Row>::iterator Matrix<Row>::iterator;
    typedef typename Swapping_Vector<Row>::const_iterator Matrix<Row>::const_iterator;
-   Row& Matrix<Row>::operator[](dimension_type i);
-   const Row& Matrix<Row>::operator[](dimension_type i) const;
-   Matrix<Row>::iterator Matrix<Row>::begin();
-   Matrix<Row>::iterator Matrix<Row>::end();
-   Matrix<Row>::const_iterator Matrix<Row>::begin() const;
-   Matrix<Row>::const_iterator Matrix<Row>::end() const;
+   Row& Matrix<Row>::operator[](dimension_type i) &;
+   const Row& Matrix<Row>::operator[](dimension_type i) const &;
+   Matrix<Row>::iterator Matrix<Row>::begin() &;
+   Matrix<Row>::iterator Matrix<Row>::end() &;
+   Matrix<Row>::const_iterator Matrix<Row>::begin() const &;
+   Matrix<Row>::const_iterator Matrix<Row>::end() const &;
 <<<
 RATIONALE: >>>
 Borrowed row access supports efficient coefficient updates while keeping matrix width a caller-maintained invariant.
 <<<
 VERIFICATION_CRITERIA: >>>
 Check row address identity, indexed/forward/reverse/random-access correspondence, prefix/postfix positions, const reads, zero-width rows and entry mutation through borrowed rows.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/Matrix_defs.hh``; ``src/Matrix_inlines.hh``;
 ``src/Matrix_templates.hh``; ``src/Swapping_Vector_defs.hh``;
 ``src/Swapping_Vector_inlines.hh``; ``tests/matrixspec1.cc``;
 ``tests/matrix1.cc``.
+``tests/rowstoragespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

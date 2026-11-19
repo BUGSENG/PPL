@@ -44,6 +44,18 @@ namespace Partially_Reduced_Products {
   need not. Small native integers use an exact wider carrier. Full-width
   native integers try nonthrowing products before an unbounded fallback.
   Unbounded coefficients retain their ordinary cross-product comparison.
+
+  \param numerator1
+  The numerator of the first rational bound.
+  \param denominator1
+  The denominator of the first rational bound.
+  \param numerator2
+  The numerator of the second rational bound.
+  \param denominator2
+  The denominator of the second rational bound.
+  \return
+  A negative value, zero or a positive value when the first operand compares
+  less than, equal to or greater than the second.
 */
 template <typename Integer>
 inline int
@@ -681,6 +693,19 @@ void Constraints_Reduction<D1, D2>::product_reduce(D1& d1, D2& d2) {
   @satisfies PPL-SPEC-001440
 
   \endif
+
+  \param d1
+  The first component domain.
+  \param d2
+  The second component domain.
+  \param cg
+  The congruence operand.
+  \return
+  If exactly one hyperplane can meet the bounds, refine both components with
+  its equality. If none can meet them, make both empty and return false.
+  Otherwise, including unavailable finite bounds, leave this reduction
+  undecided and return true. True does not prove a nonempty intersection or
+  complete reduction. All coefficient intermediates must be representable.
 */
 template <typename D1, typename D2>
 bool shrink_to_congruence_no_check(D1& d1, D2& d2, const Congruence& cg) {

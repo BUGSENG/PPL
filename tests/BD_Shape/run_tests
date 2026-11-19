@@ -36,6 +36,16 @@ then
     MAKE=make
 fi
 
+# Keep the Makefile's capability gate. An explicitly supplied checker is
+# forwarded as CHECKER, never as a replacement for TESTS_ENVIRONMENT.
+check_profile() {
+  if test "${CHECKER+set}" = set; then
+    $MAKE check "CHECKER=$CHECKER" "$@"
+  else
+    $MAKE check "$@"
+  fi
+}
+
 instances=`MAKEFLAGS='' $MAKE -s print_INSTANCES`
 
 check_PROGRAMS=`MAKEFLAGS='' $MAKE -s print_check_PROGRAMS`
@@ -50,7 +60,7 @@ do
     # Remove only this selected diagnostic target's stale intermediates.
     rm -f frequency1.ii frequency1.s frequency1-frequency1.ii frequency1-frequency1.s
   fi
-  if ! $MAKE check TESTS="$check_PROGRAMS" TESTS_ENVIRONMENT="$CHECKER" TEST_CPPFLAGS="-DBD_SHAPE_INSTANCE=$instance" XFAIL_TESTS=$xfail_tests; then
+  if ! check_profile TESTS="$check_PROGRAMS" TEST_CPPFLAGS="-DBD_SHAPE_INSTANCE=$instance" XFAIL_TESTS=$xfail_tests; then
     echo "BD_Shape profile failed: $instance"
     evidence_dir=
     if test "${PPL_BD_COMPILE_EVIDENCE-no}" = yes; then

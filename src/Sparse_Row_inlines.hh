@@ -135,7 +135,7 @@ Sparse_Row::add_zeroes_and_shift(dimension_type n, dimension_type i) {
 }
 
 inline Sparse_Row::iterator
-Sparse_Row::begin() {
+Sparse_Row::begin() & {
   return tree.begin();
 }
 
@@ -145,7 +145,7 @@ Sparse_Row::end() & {
 }
 
 inline Sparse_Row::const_iterator
-Sparse_Row::begin() const {
+Sparse_Row::begin() const & {
   return tree.cbegin();
 }
 
@@ -155,7 +155,7 @@ Sparse_Row::end() const & {
 }
 
 inline Sparse_Row::const_iterator
-Sparse_Row::cbegin() const {
+Sparse_Row::cbegin() const & {
   return tree.cbegin();
 }
 
@@ -175,19 +175,19 @@ Sparse_Row::clear() {
 }
 
 inline Coefficient&
-Sparse_Row::operator[](dimension_type i) {
+Sparse_Row::operator[](dimension_type i) & {
   PPL_ASSERT(i < size_);
   iterator itr = insert(i);
   return *itr;
 }
 
 inline Coefficient_traits::const_reference
-Sparse_Row::operator[](dimension_type i) const {
+Sparse_Row::operator[](dimension_type i) const & {
   return get(i);
 }
 
 inline Coefficient_traits::const_reference
-Sparse_Row::get(dimension_type i) const {
+Sparse_Row::get(dimension_type i) const & {
   // Read a coefficient without inserting an entry. Missing positions share
   // the immutable zero object, whereas an explicitly stored zero still
   // belongs to its tree entry. This preserves const access without allocation.
@@ -205,7 +205,7 @@ Sparse_Row::get(dimension_type i) const {
 }
 
 inline Sparse_Row::iterator
-Sparse_Row::find(dimension_type i) {
+Sparse_Row::find(dimension_type i) & {
   PPL_ASSERT(i < size());
 
   const iterator itr = tree.bisect(i);
@@ -217,7 +217,7 @@ Sparse_Row::find(dimension_type i) {
 }
 
 inline Sparse_Row::iterator
-Sparse_Row::find(iterator hint, dimension_type i) {
+Sparse_Row::find(iterator hint, dimension_type i) & {
   // Use the hint to find a nearby stored position, then require an exact key.
   // Bisection may return a neighbour when the key is absent; find must turn
   // that candidate into end rather than return a different coefficient.
@@ -232,7 +232,7 @@ Sparse_Row::find(iterator hint, dimension_type i) {
 }
 
 inline Sparse_Row::const_iterator
-Sparse_Row::find(dimension_type i) const {
+Sparse_Row::find(dimension_type i) const & {
   PPL_ASSERT(i < size());
 
   const const_iterator itr = tree.bisect(i);
@@ -245,7 +245,7 @@ Sparse_Row::find(dimension_type i) const {
 }
 
 inline Sparse_Row::const_iterator
-Sparse_Row::find(const_iterator hint, dimension_type i) const {
+Sparse_Row::find(const_iterator hint, dimension_type i) const & {
   // Use the hint to find a nearby stored position, then require an exact key.
   // Bisection may return a neighbour when the key is absent; find must turn
   // that candidate into end rather than return a different coefficient.
@@ -260,7 +260,7 @@ Sparse_Row::find(const_iterator hint, dimension_type i) const {
 }
 
 inline Sparse_Row::iterator
-Sparse_Row::lower_bound(dimension_type i) {
+Sparse_Row::lower_bound(dimension_type i) & {
   // Convert the tree's exact-or-neighbour result to the first stored key at
   // least i. A preceding candidate needs one increment; an exact or succeeding
   // candidate is already the lower bound. Preserve end for an empty tree.
@@ -282,7 +282,7 @@ Sparse_Row::lower_bound(dimension_type i) {
 }
 
 inline Sparse_Row::iterator
-Sparse_Row::lower_bound(iterator hint, dimension_type i) {
+Sparse_Row::lower_bound(iterator hint, dimension_type i) & {
   // Convert the tree's exact-or-neighbour result to the first stored key at
   // least i. A preceding candidate needs one increment; an exact or succeeding
   // candidate is already the lower bound. Preserve end for an empty tree.
@@ -304,7 +304,7 @@ Sparse_Row::lower_bound(iterator hint, dimension_type i) {
 }
 
 inline Sparse_Row::const_iterator
-Sparse_Row::lower_bound(dimension_type i) const {
+Sparse_Row::lower_bound(dimension_type i) const & {
   // Convert the tree's exact-or-neighbour result to the first stored key at
   // least i. A preceding candidate needs one increment; an exact or succeeding
   // candidate is already the lower bound. Preserve end for an empty tree.
@@ -326,7 +326,7 @@ Sparse_Row::lower_bound(dimension_type i) const {
 }
 
 inline Sparse_Row::const_iterator
-Sparse_Row::lower_bound(const_iterator hint, dimension_type i) const {
+Sparse_Row::lower_bound(const_iterator hint, dimension_type i) const & {
   // Convert the tree's exact-or-neighbour result to the first stored key at
   // least i. A preceding candidate needs one increment; an exact or succeeding
   // candidate is already the lower bound. Preserve end for an empty tree.
@@ -348,26 +348,26 @@ Sparse_Row::lower_bound(const_iterator hint, dimension_type i) const {
 }
 
 inline Sparse_Row::iterator
-Sparse_Row::insert(dimension_type i, Coefficient_traits::const_reference x) {
+Sparse_Row::insert(dimension_type i, Coefficient_traits::const_reference x) & {
   PPL_ASSERT(i < size_);
   return tree.insert(i, x);
 }
 
 inline Sparse_Row::iterator
 Sparse_Row::insert(iterator itr, dimension_type i,
-                   Coefficient_traits::const_reference x) {
+                   Coefficient_traits::const_reference x) & {
   PPL_ASSERT(i < size_);
   return tree.insert(itr, i, x);
 }
 
 inline Sparse_Row::iterator
-Sparse_Row::insert(dimension_type i) {
+Sparse_Row::insert(dimension_type i) & {
   PPL_ASSERT(i < size_);
   return tree.insert(i);
 }
 
 inline Sparse_Row::iterator
-Sparse_Row::insert(iterator itr, dimension_type i) {
+Sparse_Row::insert(iterator itr, dimension_type i) & {
   PPL_ASSERT(i < size_);
   return tree.insert(itr, i);
 }
@@ -393,7 +393,7 @@ Sparse_Row::fast_swap(dimension_type i, iterator itr) {
 }
 
 inline Sparse_Row::iterator
-Sparse_Row::reset(iterator i) {
+Sparse_Row::reset(iterator i) & {
   const iterator res = tree.erase(i);
   PPL_ASSERT(OK());
   return res;
@@ -432,6 +432,11 @@ Sparse_Row::total_memory_in_bytes(dimension_type /* capacity */) const {
     @satisfies PPL-SPEC-000285 Exchanges complete sparse row owners.
 
   \endif
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
 */
 inline void
 swap(Sparse_Row& x, Sparse_Row& y) noexcept {

@@ -56,12 +56,18 @@ public:
   /*! \brief
     Constructor: computes the certificate for nonempty \p ph.
     @satisfies PPL-SPEC-001372
+
+    \param ph
+    The source polyhedron used to construct the object.
   */
   BHRZ03_Certificate(const Polyhedron& ph);
 
   /*! \brief
     Copy constructor.
     @satisfies PPL-SPEC-001372
+
+    \param y
+    The source value used to initialize this object.
   */
   BHRZ03_Certificate(const BHRZ03_Certificate& y);
 
@@ -82,6 +88,12 @@ public:
     comparison with a containing set.
 
     @satisfies PPL-SPEC-001372
+
+    \param y
+    The other input value.
+    \return
+    A negative value, zero or a positive value when the first operand
+    compares less than, equal to or greater than the second.
   */
   int compare(const BHRZ03_Certificate& y) const;
 
@@ -111,6 +123,13 @@ public:
 
 
     @satisfies PPL-SPEC-001372
+
+    \param ph
+    The polyhedron operand.
+    \return
+    1 when the growth is certified stabilizing, 0 when the examined
+    certificate components are unchanged, and -1 otherwise. An unchanged
+    certificate does not imply that the polyhedra are equal.
   */
   int compare(const Polyhedron& ph) const;
 
@@ -137,6 +156,13 @@ public:
     /*! \brief
       Returns <CODE>true</CODE> if and only if \p x comes before \p y.
       @satisfies PPL-SPEC-001372
+
+      \param x
+      The first input value.
+      \param y
+      The other input value.
+      \return
+      <CODE>true</CODE> if and only if \p x comes before \p y.
     */
     bool operator()(const BHRZ03_Certificate& x,
                     const BHRZ03_Certificate& y) const;
@@ -156,6 +182,9 @@ public:
 
 
   \endif
+
+  \return
+  \c true if the checked representation invariants hold; \c false otherwise.
 */
   bool OK() const;
 

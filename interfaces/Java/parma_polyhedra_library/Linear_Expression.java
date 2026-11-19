@@ -31,39 +31,81 @@ package parma_polyhedra_library;
 public abstract class Linear_Expression implements Cloneable {
 
     //! Returns the sum of \p this and \p y.
+    /*!
+      \param y
+      The linear expression operand.
+      \return
+      The sum of \p this and \p y.
+    */
     public Linear_Expression sum(Linear_Expression y) {
         return new Linear_Expression_Sum(this, y);
     }
 
     //! Returns the difference of \p this and \p y.
+    /*!
+      \param y
+      The linear expression operand.
+      \return
+      The difference of \p this and \p y.
+    */
     public Linear_Expression subtract(Linear_Expression y) {
         return new Linear_Expression_Difference(this, y);
     }
 
     //! Returns the product of \p this times \p c.
+    /*!
+      \param c
+      The coefficient operand.
+      \return
+      The product of \p this times \p c.
+    */
     public Linear_Expression times(Coefficient c) {
         return new Linear_Expression_Times(this, c);
     }
 
     //! Returns the negation of \p this.
+    /*!
+      \return
+      The negation of \p this.
+    */
     public Linear_Expression unary_minus() {
         return new Linear_Expression_Unary_Minus(this);
     }
 
     //! Returns a copy of the linear expression.
+    /*!
+      \return
+      A copy of the linear expression.
+    */
     public abstract Linear_Expression clone();
 
     //! Returns an ascii formatted internal representation of \p this.
+    /*!
+      \return
+      An ascii formatted internal representation of \p this.
+    */
     public native String ascii_dump();
 
     //! Returns a string representation of \p this.
+    /*!
+      \return
+      A string representation of \p this.
+    */
     public native String toString();
 
     //! Returns <CODE>true</CODE> if and only if \p this is \f$0\f$.
+    /*!
+      \return
+      <CODE>true</CODE> if and only if \p this is \f$0\f$.
+    */
     public native boolean is_zero();
 
     /*! \brief Returns <CODE>true</CODE> if and only if all the homogeneous
         terms of \p this are \f$0\f$.
+
+      \return
+      <CODE>true</CODE> if and only if all the homogeneous terms of \p this
+      are \f$0\f$.
     */
     public native boolean all_homogeneous_terms_are_zero();
 

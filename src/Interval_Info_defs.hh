@@ -65,6 +65,9 @@ inline constexpr Property CARDINALITY_IS(Property::CARDINALITY_IS_);
   @satisfies PPL-SPEC-000662
 
   \endif
+
+  \param bits
+  The flag word that is inspected or modified.
 */
 template <typename T>
 constexpr void
@@ -79,6 +82,11 @@ reset_bits(T& bits) {
   @satisfies PPL-SPEC-000662
 
   \endif
+
+  \param bits
+  The flag word that is inspected or modified.
+  \param bit
+  The bit position to inspect or update.
 */
 template <typename T>
 constexpr void
@@ -93,6 +101,13 @@ reset_bit(T& bits, unsigned int bit) {
   @satisfies PPL-SPEC-000662
 
   \endif
+
+  \param bits
+  The flag word that is inspected or modified.
+  \param bit
+  The bit position to inspect or update.
+  \param value
+  The value to assign or inspect.
 */
 template <typename T>
 constexpr void
@@ -112,6 +127,13 @@ set_bit(T& bits, unsigned int bit, bool value) {
   @satisfies PPL-SPEC-000662
 
   \endif
+
+  \param bits
+  The flag word that is inspected or modified.
+  \param bit
+  The bit position to inspect or update.
+  \return
+  \c true if the selected bit is set; \c false otherwise.
 */
 template <typename T>
 constexpr bool
@@ -126,6 +148,15 @@ get_bit(const T& bits, unsigned int bit) {
   @satisfies PPL-SPEC-000662
 
   \endif
+
+  \param bits
+  The flag word that is inspected or modified.
+  \param start
+  The first index in the selected half-open range.
+  \param len
+  The length of the selected sequence.
+  \param value
+  The value to assign or inspect.
 */
 template <typename T>
 constexpr void
@@ -141,6 +172,15 @@ set_bits(T& bits, unsigned int start, unsigned int len, T value) {
   @satisfies PPL-SPEC-000662
 
   \endif
+
+  \param bits
+  The flag word that is inspected or modified.
+  \param start
+  The first index in the selected half-open range.
+  \param len
+  The length of the selected sequence.
+  \return
+  A valid field as a right-aligned unsigned value.
 */
 template <typename T>
 constexpr T
@@ -208,6 +248,9 @@ public:
     Returns the queried property's unsupported value.
 
     @satisfies PPL-SPEC-000663
+
+    \return
+    The selected boundary property value, or \c false when unsupported.
   */
   template <typename Property>
   constexpr typename Property::Value
@@ -227,6 +270,9 @@ public:
     Returns the queried property's unsupported value.
 
     @satisfies PPL-SPEC-000663
+
+    \return
+    The stored property value, or \c false when the property is unsupported.
   */
   template <typename Property>
   constexpr typename Property::Value
@@ -238,6 +284,9 @@ public:
     Swaps stateless null owners without changing derived property state.
 
     @satisfies PPL-SPEC-000663
+
+    \param y
+    The object whose value is exchanged with the other operand.
   */
   constexpr void m_swap(Interval_Info_Null& y);
 
@@ -245,12 +294,20 @@ public:
     Emits no bytes for null metadata.
 
     @satisfies PPL-SPEC-000668
+
+    \param s
+    The stream to which the representation is written.
   */
   void ascii_dump(std::ostream& s) const;
   /*! \brief
     Consumes no bytes, preserves the null owner and succeeds.
 
     @satisfies PPL-SPEC-000668
+
+    \param s
+    The stream from which the representation is read.
+    \return
+    \c true if a complete valid representation was read; \c false otherwise.
   */
   bool ascii_load(std::istream& s);
 };
@@ -272,6 +329,9 @@ public:
     Stores the supplied shared openness Boolean.
 
     @satisfies PPL-SPEC-000664
+
+    \param o
+    The other operand.
   */
   constexpr Interval_Info_Null_Open(bool o)
     : open(o) {
@@ -281,6 +341,11 @@ public:
     boundary properties.
 
     @satisfies PPL-SPEC-000664
+
+    \param p
+    The property key to inspect or update.
+    \return
+    The selected boundary property value, or \c false when unsupported.
   */
   constexpr bool get_boundary_property(Boundary_Type,
                                        const Boundary_NS::Property& p) const {
@@ -296,6 +361,9 @@ public:
     Writes the shared openness as open or closed.
 
     @satisfies PPL-SPEC-000668
+
+    \param s
+    The stream to which the representation is written.
   */
   void ascii_dump(std::ostream& s) const;
   /*! \brief
@@ -305,6 +373,11 @@ public:
     the old Boolean, although input already consumed is not restored.
 
     @satisfies PPL-SPEC-000668
+
+    \param s
+    The stream from which the representation is read.
+    \return
+    \c true if a complete valid representation was read; \c false otherwise.
   */
   bool ascii_load(std::istream& s);
 
@@ -378,6 +451,9 @@ public:
     reserved bits.
 
     @satisfies PPL-SPEC-000666
+
+    \param t
+    The lower or upper endpoint side selected by the operation.
   */
   constexpr void clear_boundary_properties(Boundary_Type t) {
     set_boundary_property(t, SPECIAL, false);
@@ -388,6 +464,13 @@ public:
     effect.
 
     @satisfies PPL-SPEC-000666
+
+    \param t
+    The lower or upper endpoint side selected by the operation.
+    \param p
+    The property key to inspect or update.
+    \param value
+    The value to assign or inspect.
   */
   constexpr void set_boundary_property(Boundary_Type t,
                                        const Boundary_NS::Property& p,
@@ -421,6 +504,13 @@ public:
     Queries one boundary flag and returns false when unsupported.
 
     @satisfies PPL-SPEC-000666
+
+    \param t
+    The lower or upper endpoint side selected by the operation.
+    \param p
+    The property key to inspect or update.
+    \return
+    The selected boundary property value, or \c false when unsupported.
   */
   constexpr bool
   get_boundary_property(Boundary_Type t, const Boundary_NS::Property& p) const {
@@ -455,6 +545,11 @@ public:
     The interval owner must keep those claims consistent with its endpoints.
 
     @satisfies PPL-SPEC-000666
+
+    \param p
+    The property key to inspect or update.
+    \param value
+    The value to assign or inspect.
   */
   constexpr void set_interval_property(const Interval_NS::Property& p,
                                                  bool value = true) {
@@ -482,6 +577,11 @@ public:
     Queries an independently stored cache flag, or false when unsupported.
 
     @satisfies PPL-SPEC-000666
+
+    \param p
+    The property key to inspect or update.
+    \return
+    The stored property value, or \c false when the property is unsupported.
   */
   constexpr bool get_interval_property(Interval_NS::Property p) const {
     switch (p.type) {
@@ -501,6 +601,9 @@ public:
     Exchanges complete metadata words, including reserved bits.
 
     @satisfies PPL-SPEC-000667
+
+    \param y
+    The object whose value is exchanged with the other operand.
   */
   constexpr void m_swap(Interval_Info_Bitset& y);
 
@@ -509,6 +612,9 @@ public:
     normal return.
 
     @satisfies PPL-SPEC-000668
+
+    \param s
+    The stream to which the representation is written.
   */
   void ascii_dump(std::ostream& s) const;
   /*! \brief
@@ -522,6 +628,11 @@ public:
     rejection reason.
 
     @satisfies PPL-SPEC-000668
+
+    \param s
+    The stream from which the representation is read.
+    \return
+    \c true if a complete valid representation was read; \c false otherwise.
   */
   bool ascii_load(std::istream& s);
 

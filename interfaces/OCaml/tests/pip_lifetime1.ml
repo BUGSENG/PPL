@@ -1,5 +1,5 @@
 (** @file
-    @verifies PPL-SPEC-001693 test_gc and test_release check owner retention and collection.
+    @verifies PPL-SPEC-001693 Checks independent constructors, owner retention and collection.
 *)
 (* PIP tree-handle ownership and invalidation regression tests.
    Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
@@ -195,7 +195,33 @@ let test_bottom get =
         (ppl_PIP_Tree_Node_is_solution (get problem));
       keep problem
 
+let test_constructor_isolation () =
+  let problems = Array.init 32 (fun i ->
+    let dimension = i mod 5 in
+    if i mod 2 = 0 then ppl_new_PIP_Problem_from_space_dimension dimension
+    else ppl_new_PIP_Problem dimension [] []) in
+  for round = 0 to 3 do
+    for i = 0 to 63 do
+      ignore (ppl_new_PIP_Problem_from_space_dimension ((i + round) mod 9))
+    done;
+    gc ();
+    Array.iteri (fun i problem ->
+      check "constructor handles lost their independent dimensions"
+        (ppl_PIP_Problem_space_dimension problem = i mod 5)
+    ) problems
+  done;
+  Array.iteri (fun i problem ->
+    if i mod 2 = 0 then ppl_PIP_Problem_clear problem
+  ) problems;
+  gc ();
+  Array.iteri (fun i problem ->
+    check "clearing one constructor result changed another"
+      (ppl_PIP_Problem_space_dimension problem =
+       if i mod 2 = 0 then 0 else i mod 5)
+  ) problems
+
 let () =
+  test_constructor_isolation ();
   List.iter (fun get ->
     test_gc get false; test_gc get true; test_release get;
     test_clear get false; test_clear get true; test_updates get;

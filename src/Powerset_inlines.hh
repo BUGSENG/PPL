@@ -209,7 +209,13 @@ Powerset<D>::total_memory_in_bytes() const {
   return sizeof(*this) + external_memory_in_bytes();
 }
 
-/*! \relates Powerset */
+/*! \relates Powerset
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 template <typename D>
 inline void
 swap(Powerset<D>& x, Powerset<D>& y) {

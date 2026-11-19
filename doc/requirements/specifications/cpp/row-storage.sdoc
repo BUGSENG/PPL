@@ -461,22 +461,33 @@ invalidation of an operation. Sparse insertion/removal or reorganization may
 invalidate previously borrowed entries and iterators. Values must be copied
 before an operation that can invalidate their reference, except where entry
 argument capture is explicitly specified.
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
+Const coefficient queries whose declared result type is an independent
+value shall also remain admitted for temporary owners.
 <<<
 INTERFACE: >>>
 .. code-block:: cpp
 
-   Coefficient& Dense_Row::operator[](dimension_type i);
-   Coefficient_traits::const_reference Dense_Row::operator[](dimension_type i) const;
-   Coefficient_traits::const_reference Dense_Row::get(dimension_type i) const;
-   Coefficient& Sparse_Row::operator[](dimension_type i);
-   Coefficient_traits::const_reference Sparse_Row::operator[](dimension_type i) const;
-   Coefficient_traits::const_reference Sparse_Row::get(dimension_type i) const;
+   Coefficient& Dense_Row::operator[](dimension_type i) &;
+   Coefficient_traits::const_reference Dense_Row::operator[](dimension_type i) const &;
+   Coefficient_traits::const_reference Dense_Row::get(dimension_type i) const &;
+   Coefficient& Sparse_Row::operator[](dimension_type i) &;
+   Coefficient_traits::const_reference Sparse_Row::operator[](dimension_type i) const &;
+   Coefficient_traits::const_reference Sparse_Row::get(dimension_type i) const &;
 <<<
 RATIONALE: >>>
 Logical zero access can be allocation-free even though mutable access needs an addressable coefficient owner.
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare const reads and mutable updates with independent vectors; check stored counts and owner-address identity, plus copied values across later mutation.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
@@ -515,16 +526,23 @@ the entry-position copy. Const conversion and copied/assigned iterator positions
 shall preserve owner and index. Equality shall compare owner and index.
 Defaults shall admit copying, assignment, destruction and ``OK()`` before
 assignment to a live position. Iterators shall not outlive their row.
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
+Direct const-iterator construction shall also reject a temporary row owner.
 <<<
 INTERFACE: >>>
 .. code-block:: cpp
 
    class Dense_Row::iterator;
    class Dense_Row::const_iterator;
-   Dense_Row::iterator Dense_Row::begin();
-   Dense_Row::iterator Dense_Row::end();
-   Dense_Row::const_iterator Dense_Row::begin() const;
-   Dense_Row::const_iterator Dense_Row::end() const;
+   Dense_Row::iterator Dense_Row::begin() &;
+   Dense_Row::iterator Dense_Row::end() &;
+   Dense_Row::const_iterator Dense_Row::begin() const &;
+   Dense_Row::const_iterator Dense_Row::end() const &;
 
    Dense_Row::iterator::iterator();
    Dense_Row::iterator::iterator(Dense_Row& row, dimension_type i);
@@ -556,6 +574,9 @@ Dense traversal represents positions rather than nonzero support.
 <<<
 VERIFICATION_CRITERIA: >>>
 Check zero-sized and mixed rows, forward/reverse standard traversal, index/value associations, mutable/const copies and conversions, defaults and prefix/postfix return identity.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
@@ -608,6 +629,12 @@ operation-specific invalidation. Swapping rows shall not transfer ownership
 of a cached reference to an end sentinel. Cached end references shall be
 available only from lvalue rows; mutable and const temporary owners shall be
 rejected. No sentinel shall be dereferenced.
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
 <<<
 INTERFACE: >>>
 The Sparse_Row stored-entry factories have the following signatures:
@@ -623,13 +650,13 @@ The Sparse_Row stored-entry factories have the following signatures:
 
    typedef CO_Tree::iterator Sparse_Row::iterator;
    typedef CO_Tree::const_iterator Sparse_Row::const_iterator;
-   Sparse_Row::iterator Sparse_Row::begin();
+   Sparse_Row::iterator Sparse_Row::begin() &;
    const Sparse_Row::iterator& Sparse_Row::end() &;
    const Sparse_Row::iterator& Sparse_Row::end() && = delete;
-   Sparse_Row::const_iterator Sparse_Row::begin() const;
+   Sparse_Row::const_iterator Sparse_Row::begin() const &;
    const Sparse_Row::const_iterator& Sparse_Row::end() const &;
    const Sparse_Row::const_iterator& Sparse_Row::end() const && = delete;
-   Sparse_Row::const_iterator Sparse_Row::cbegin() const;
+   Sparse_Row::const_iterator Sparse_Row::cbegin() const &;
    const Sparse_Row::const_iterator& Sparse_Row::cend() const &;
    const Sparse_Row::const_iterator& Sparse_Row::cend() const && = delete;
 <<<
@@ -643,6 +670,9 @@ view copies, logical resizing and swaps; verify counts without conflating
 logical width or filtering stored zeroes.
 
 Check implicit/explicit zero distinction, increasing keys, copied positions, reverse traversal and cached end references after insertion, reset, clear and row swaps. Reject cached end-reference access from mutable and const temporary rows.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``tests/rowmovespec1.cc``;
@@ -680,32 +710,41 @@ return the first dense/stored sparse position with index at least ``i``, or
 ``end()`` if none. A hint shall be a valid position or end sentinel for the
 same unchanged row and shall not affect the result. Const and mutable forms
 shall agree; searches shall not materialize sparse zeroes.
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
 <<<
 INTERFACE: >>>
 .. code-block:: cpp
 
-   Dense_Row::iterator Dense_Row::find(dimension_type i);
-   Dense_Row::const_iterator Dense_Row::find(dimension_type i) const;
-   Dense_Row::iterator Dense_Row::find(iterator hint, dimension_type i);
-   Dense_Row::const_iterator Dense_Row::find(const_iterator hint, dimension_type i) const;
-   Dense_Row::iterator Dense_Row::lower_bound(dimension_type i);
-   Dense_Row::const_iterator Dense_Row::lower_bound(dimension_type i) const;
-   Dense_Row::iterator Dense_Row::lower_bound(iterator hint, dimension_type i);
-   Dense_Row::const_iterator Dense_Row::lower_bound(const_iterator hint, dimension_type i) const;
-   Sparse_Row::iterator Sparse_Row::find(dimension_type i);
-   Sparse_Row::const_iterator Sparse_Row::find(dimension_type i) const;
-   Sparse_Row::iterator Sparse_Row::find(iterator hint, dimension_type i);
-   Sparse_Row::const_iterator Sparse_Row::find(const_iterator hint, dimension_type i) const;
-   Sparse_Row::iterator Sparse_Row::lower_bound(dimension_type i);
-   Sparse_Row::const_iterator Sparse_Row::lower_bound(dimension_type i) const;
-   Sparse_Row::iterator Sparse_Row::lower_bound(iterator hint, dimension_type i);
-   Sparse_Row::const_iterator Sparse_Row::lower_bound(const_iterator hint, dimension_type i) const;
+   Dense_Row::iterator Dense_Row::find(dimension_type i) &;
+   Dense_Row::const_iterator Dense_Row::find(dimension_type i) const &;
+   Dense_Row::iterator Dense_Row::find(iterator hint, dimension_type i) &;
+   Dense_Row::const_iterator Dense_Row::find(const_iterator hint, dimension_type i) const &;
+   Dense_Row::iterator Dense_Row::lower_bound(dimension_type i) &;
+   Dense_Row::const_iterator Dense_Row::lower_bound(dimension_type i) const &;
+   Dense_Row::iterator Dense_Row::lower_bound(iterator hint, dimension_type i) &;
+   Dense_Row::const_iterator Dense_Row::lower_bound(const_iterator hint, dimension_type i) const &;
+   Sparse_Row::iterator Sparse_Row::find(dimension_type i) &;
+   Sparse_Row::const_iterator Sparse_Row::find(dimension_type i) const &;
+   Sparse_Row::iterator Sparse_Row::find(iterator hint, dimension_type i) &;
+   Sparse_Row::const_iterator Sparse_Row::find(const_iterator hint, dimension_type i) const &;
+   Sparse_Row::iterator Sparse_Row::lower_bound(dimension_type i) &;
+   Sparse_Row::const_iterator Sparse_Row::lower_bound(dimension_type i) const &;
+   Sparse_Row::iterator Sparse_Row::lower_bound(iterator hint, dimension_type i) &;
+   Sparse_Row::const_iterator Sparse_Row::lower_bound(const_iterator hint, dimension_type i) const &;
 <<<
 RATIONALE: >>>
 Hints may improve search cost but cannot change the selected index or materialize a coefficient.
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare every valid target index and every live hint with an independent stored-key list; include holes, explicit zeroes, empty rows and lower_bound(size()).
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
@@ -743,24 +782,33 @@ stored zero in a missing sparse position. Dense value-free insertion shall
 return the existing logical slot unchanged. Hints shall have the validity and
 result-independence specified by [LINK: PPL-SPEC-000291]. Sparse insertions may
 reorganize storage and invalidate earlier borrowed positions.
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
 <<<
 INTERFACE: >>>
 .. code-block:: cpp
 
-   Dense_Row::iterator Dense_Row::insert(dimension_type i, Coefficient_traits::const_reference x);
-   Dense_Row::iterator Dense_Row::insert(iterator hint, dimension_type i, Coefficient_traits::const_reference x);
-   Dense_Row::iterator Dense_Row::insert(dimension_type i);
-   Dense_Row::iterator Dense_Row::insert(iterator hint, dimension_type i);
-   Sparse_Row::iterator Sparse_Row::insert(dimension_type i, Coefficient_traits::const_reference x);
-   Sparse_Row::iterator Sparse_Row::insert(iterator hint, dimension_type i, Coefficient_traits::const_reference x);
-   Sparse_Row::iterator Sparse_Row::insert(dimension_type i);
-   Sparse_Row::iterator Sparse_Row::insert(iterator hint, dimension_type i);
+   Dense_Row::iterator Dense_Row::insert(dimension_type i, Coefficient_traits::const_reference x) &;
+   Dense_Row::iterator Dense_Row::insert(iterator hint, dimension_type i, Coefficient_traits::const_reference x) &;
+   Dense_Row::iterator Dense_Row::insert(dimension_type i) &;
+   Dense_Row::iterator Dense_Row::insert(iterator hint, dimension_type i) &;
+   Sparse_Row::iterator Sparse_Row::insert(dimension_type i, Coefficient_traits::const_reference x) &;
+   Sparse_Row::iterator Sparse_Row::insert(iterator hint, dimension_type i, Coefficient_traits::const_reference x) &;
+   Sparse_Row::iterator Sparse_Row::insert(dimension_type i) &;
+   Sparse_Row::iterator Sparse_Row::insert(iterator hint, dimension_type i) &;
 <<<
 RATIONALE: >>>
 Inserting from a borrowed coefficient must preserve its value through storage growth or replacement.
 <<<
 VERIFICATION_CRITERIA: >>>
 Check new/existing keys, zero/nonzero replacement, all hints, self-entry and other-entry arguments, including sparse growth and storage reorganization.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;
@@ -803,6 +851,12 @@ return the following stored slot; an iterator range shall erase exactly its
 stored half-open interval and return the first retained successor.
 ``Sparse_Row::reset_after(i)`` shall require ``i < size()`` and remove every
 stored position at or after ``i``. Empty ranges shall be admitted.
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
 <<<
 INTERFACE: >>>
 .. code-block:: cpp
@@ -812,9 +866,9 @@ INTERFACE: >>>
    void Dense_Row::reset(dimension_type i);
    void Sparse_Row::reset(dimension_type i);
    void Dense_Row::reset(dimension_type first, dimension_type last);
-   Dense_Row::iterator Dense_Row::reset(iterator i);
-   Sparse_Row::iterator Sparse_Row::reset(iterator i);
-   Sparse_Row::iterator Sparse_Row::reset(iterator first, iterator last);
+   Dense_Row::iterator Dense_Row::reset(iterator i) &;
+   Sparse_Row::iterator Sparse_Row::reset(iterator i) &;
+   Sparse_Row::iterator Sparse_Row::reset(iterator first, iterator last) &;
    void Sparse_Row::reset_after(dimension_type i);
 <<<
 RATIONALE: >>>
@@ -822,6 +876,9 @@ Resetting a coefficient changes value and support, while retaining the row exten
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare every dense reset window and sparse stored-iterator window with independent vector/key models, checking returned successors, prefix/suffix preservation and unchanged logical size.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/Dense_Row_defs.hh``; ``src/Dense_Row_inlines.hh``;

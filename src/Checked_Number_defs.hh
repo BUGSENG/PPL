@@ -68,6 +68,9 @@ struct Extended_Number_Policy {
     not turn every inexact or infinite outcome into an exception.
 
     @satisfies PPL-SPEC-000554
+
+    \param r
+    The arithmetic result or relation flags to inspect.
   */
   static void handle_result(Result r);
 };
@@ -251,7 +254,11 @@ public:
   /*!
     @satisfies PPL-SPEC-000556 Copies finite scalar ownership independently.
       @satisfies PPL-SPEC-000551 Copies without conversion-handler dispatch.
-    @satisfies PPL-SPEC-000850 Copies admitted special values without policy conversion. */
+    @satisfies PPL-SPEC-000850 Copies admitted special values without policy conversion.
+
+    \param y
+    The source value used to initialize this object.
+  */
   Checked_Number(const Checked_Number& y);
 
   /*! \brief Trivial value move for native integer storage; preserves the source.
@@ -262,74 +269,146 @@ public:
   //! Direct initialization from a Checked_Number and rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+    \param dir
+    The rounding direction and associated checking flags.
+  */
   template <typename From, typename From_Policy>
   Checked_Number(const Checked_Number<From, From_Policy>& y, Rounding_Dir dir);
 
   //! Direct initialization from a plain char and rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+    \param dir
+    The rounding direction and associated checking flags.
+  */
   Checked_Number(char y, Rounding_Dir dir);
 
   //! Direct initialization from a signed char and rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+    \param dir
+    The rounding direction and associated checking flags.
+  */
   Checked_Number(signed char y, Rounding_Dir dir);
 
   //! Direct initialization from a signed short and rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+    \param dir
+    The rounding direction and associated checking flags.
+  */
   Checked_Number(signed short y, Rounding_Dir dir);
 
   //! Direct initialization from a signed int and rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+    \param dir
+    The rounding direction and associated checking flags.
+  */
   Checked_Number(signed int y, Rounding_Dir dir);
 
   //! Direct initialization from a signed long and rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+    \param dir
+    The rounding direction and associated checking flags.
+  */
   Checked_Number(signed long y, Rounding_Dir dir);
 
   //! Direct initialization from a signed long long and rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+    \param dir
+    The rounding direction and associated checking flags.
+  */
   Checked_Number(signed long long y, Rounding_Dir dir);
 
   //! Direct initialization from an unsigned char and rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+    \param dir
+    The rounding direction and associated checking flags.
+  */
   Checked_Number(unsigned char y, Rounding_Dir dir);
 
   //! Direct initialization from an unsigned short and rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+    \param dir
+    The rounding direction and associated checking flags.
+  */
   Checked_Number(unsigned short y, Rounding_Dir dir);
 
   //! Direct initialization from an unsigned int and rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+    \param dir
+    The rounding direction and associated checking flags.
+  */
   Checked_Number(unsigned int y, Rounding_Dir dir);
 
   //! Direct initialization from an unsigned long and rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+    \param dir
+    The rounding direction and associated checking flags.
+  */
   Checked_Number(unsigned long y, Rounding_Dir dir);
 
   //! Direct initialization from an unsigned long long and rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+    \param dir
+    The rounding direction and associated checking flags.
+  */
   Checked_Number(unsigned long long y, Rounding_Dir dir);
 
 #if PPL_SUPPORTED_FLOAT
@@ -359,141 +438,241 @@ public:
   //! Direct initialization from a rational and rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+    \param dir
+    The rounding direction and associated checking flags.
+  */
   Checked_Number(const mpq_class& y, Rounding_Dir dir);
 
   //! Direct initialization from an unbounded integer and rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+    \param dir
+    The rounding direction and associated checking flags.
+  */
   Checked_Number(const mpz_class& y, Rounding_Dir dir);
 
   //! Direct initialization from a C string and rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+    \param dir
+    The rounding direction and associated checking flags.
+  */
   Checked_Number(const char* y, Rounding_Dir dir);
 
   //! Direct initialization from special and rounding mode.
   /*!
     @satisfies PPL-SPEC-000848 Assigns a typed special marker and
-      dispatches the result through the constructor policy. */
+      dispatches the result through the constructor policy.
+
+    \param dir
+    The rounding direction and associated checking flags.
+    \param ignored
+    An overload-selection argument whose value is ignored.
+  */
   template <Special_Marker From>
   Checked_Number(const From&, Rounding_Dir dir, bool ignored = false);
 
   //! Direct initialization from a Checked_Number, default rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+  */
   template <typename From, typename From_Policy>
   explicit Checked_Number(const Checked_Number<From, From_Policy>& y);
 
   //! Direct initialization from a plain char, default rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+  */
   Checked_Number(char y);
 
   //! Direct initialization from a signed char, default rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+  */
   Checked_Number(signed char y);
 
   //! Direct initialization from a signed short, default rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+  */
   Checked_Number(signed short y);
 
   //! Direct initialization from a signed int, default rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+  */
   Checked_Number(signed int y);
 
   //! Direct initialization from a signed long, default rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+  */
   Checked_Number(signed long y);
 
   //! Direct initialization from a signed long long, default rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+  */
   Checked_Number(signed long long y);
 
   //! Direct initialization from an unsigned char, default rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+  */
   Checked_Number(unsigned char y);
 
   //! Direct initialization from an unsigned short, default rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+  */
   Checked_Number(unsigned short y);
 
   //! Direct initialization from an unsigned int, default rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+  */
   Checked_Number(unsigned int y);
 
   //! Direct initialization from an unsigned long, default rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+  */
   Checked_Number(unsigned long y);
 
   //! Direct initialization from an unsigned long long, default rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+  */
   Checked_Number(unsigned long long y);
 
   //! Direct initialization from a float, default rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+  */
   Checked_Number(float y);
 
   //! Direct initialization from a double, default rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+  */
   Checked_Number(double y);
 
   //! Direct initialization from a long double, default rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+  */
   Checked_Number(long double y);
 
   //! Direct initialization from a rational, default rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+  */
   Checked_Number(const mpq_class& y);
 
   //! Direct initialization from an unbounded integer, default rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+  */
   Checked_Number(const mpz_class& y);
 
   //! Direct initialization from a C string, default rounding mode.
   /*!
     @satisfies PPL-SPEC-000557 Converts finite source values and dispatches
-      the result through the selected constructor policy. */
+      the result through the selected constructor policy.
+
+    \param y
+    The source value used to initialize this object.
+  */
   Checked_Number(const char* y);
 
   //! Direct initialization from special, default rounding mode
   /*!
     @satisfies PPL-SPEC-000848 Assigns a typed special marker and
-      dispatches the result through the constructor policy. */
+      dispatches the result through the constructor policy.
+
+    \param ignored
+    An overload-selection argument whose value is ignored.
+  */
   template <Special_Marker From>
   Checked_Number(const From&, bool ignored = false);
 
@@ -517,6 +696,9 @@ public:
 
     @satisfies PPL-SPEC-000051
     @satisfies PPL-SPEC-000558
+
+    \return
+    The raw value of the selected object.
   */
   T& raw_value();
 
@@ -529,6 +711,9 @@ public:
 
     @satisfies PPL-SPEC-000051
     @satisfies PPL-SPEC-000558
+
+    \return
+    The raw value of the selected object.
   */
   const T& raw_value() const;
 
@@ -539,6 +724,9 @@ public:
     This compatibility hook performs no structural or numerical checks.
     Callers must maintain the selected scalar representation and policy
     prerequisites, including canonical rational form where required.
+
+    \return
+    True without validating the underlying payload.
   */
   bool OK() const;
 
@@ -553,7 +741,20 @@ public:
       if \p sign is <CODE>true</CODE>.
     @satisfies PPL-SPEC-000322 Classifies admitted native floating-point values.
     @satisfies PPL-SPEC-000846 Selectively classifies native integer values.
-    @satisfies PPL-SPEC-000847 Selectively classifies GMP integer and rational values. */
+    @satisfies PPL-SPEC-000847 Selectively classifies GMP integer and rational values.
+
+    \param nan
+    Whether to report NaN classification.
+    \param inf
+    Whether to report infinity classification.
+    \param sign
+    Whether to report the sign of a finite value.
+    \return
+    The appropriate Result characterizing: - whether \p *this is NaN, if \p
+    nan is <CODE>true</CODE>; - whether \p *this is a (positive or negative)
+    infinity, if \p inf is <CODE>true</CODE>; - the sign of \p *this, if \p
+    sign is <CODE>true</CODE>.
+  */
   Result classify(bool nan = true, bool inf = true, bool sign = true) const;
 
   //! \name Assignment Operators
@@ -567,6 +768,11 @@ public:
 
     @satisfies PPL-SPEC-000556
     @satisfies PPL-SPEC-000850
+
+    \param y
+    The checked number operand.
+    \return
+    A reference to \p *this after the update.
   */
   Checked_Number& operator=(const Checked_Number& y);
 
@@ -580,86 +786,183 @@ public:
 
     @satisfies PPL-SPEC-000557
     @satisfies PPL-SPEC-000848
+
+    \param y
+    The other input value.
+    \return
+    This wrapper if the handler returns normally. A handler exception does
+    not imply rollback; retain the delegated assignment's destination
+    guarantee.
   */
   template <typename From>
   Checked_Number& operator=(const From& y);
 
   //! Add and assign operator.
+  /*!
+    \param y
+    The checked number operand.
+    \return
+    A reference to \p *this after the update.
+  */
   template <typename From_Policy>
   Checked_Number& operator+=(const Checked_Number<T, From_Policy>& y);
 
   //! Add and assign operator.
   /*!
-    @satisfies PPL-SPEC-000903 Applies same-storage arithmetic and one result-policy decision. */
+    @satisfies PPL-SPEC-000903 Applies same-storage arithmetic and one result-policy decision.
+
+    \param y
+    The other input value.
+    \return
+    A reference to \p *this after the update.
+  */
   Checked_Number& operator+=(const T& y);
 
   //! Add and assign operator.
   /*!
-    @satisfies PPL-SPEC-000905 Converts a different-storage operand before arithmetic. */
+    @satisfies PPL-SPEC-000905 Converts a different-storage operand before arithmetic.
+
+    \param y
+    The other input value.
+    \return
+    A reference to \p *this after the update.
+  */
   template <Native_Or_Checked_Number From>
   Checked_Number<T, Policy>&
   operator+=(const From& y);
 
   //! Subtract and assign operator.
+  /*!
+    \param y
+    The checked number operand.
+    \return
+    A reference to \p *this after the update.
+  */
   template <typename From_Policy>
   Checked_Number& operator-=(const Checked_Number<T, From_Policy>& y);
 
   //! Subtract and assign operator.
   /*!
-    @satisfies PPL-SPEC-000903 Applies same-storage arithmetic and one result-policy decision. */
+    @satisfies PPL-SPEC-000903 Applies same-storage arithmetic and one result-policy decision.
+
+    \param y
+    The other input value.
+    \return
+    A reference to \p *this after the update.
+  */
   Checked_Number& operator-=(const T& y);
 
   //! Subtract and assign operator.
   /*!
-    @satisfies PPL-SPEC-000905 Converts a different-storage operand before arithmetic. */
+    @satisfies PPL-SPEC-000905 Converts a different-storage operand before arithmetic.
+
+    \param y
+    The other input value.
+    \return
+    A reference to \p *this after the update.
+  */
   template <Native_Or_Checked_Number From>
   Checked_Number<T, Policy>&
   operator-=(const From& y);
 
   //! Multiply and assign operator.
+  /*!
+    \param y
+    The checked number operand.
+    \return
+    A reference to \p *this after the update.
+  */
   template <typename From_Policy>
   Checked_Number& operator*=(const Checked_Number<T, From_Policy>& y);
 
   //! Multiply and assign operator.
   /*!
-    @satisfies PPL-SPEC-000903 Applies same-storage arithmetic and one result-policy decision. */
+    @satisfies PPL-SPEC-000903 Applies same-storage arithmetic and one result-policy decision.
+
+    \param y
+    The other input value.
+    \return
+    A reference to \p *this after the update.
+  */
   Checked_Number& operator*=(const T& y);
 
   //! Multiply and assign operator.
   /*!
-    @satisfies PPL-SPEC-000905 Converts a different-storage operand before arithmetic. */
+    @satisfies PPL-SPEC-000905 Converts a different-storage operand before arithmetic.
+
+    \param y
+    The other input value.
+    \return
+    A reference to \p *this after the update.
+  */
   template <Native_Or_Checked_Number From>
   Checked_Number<T, Policy>&
   operator*=(const From& y);
 
   //! Divide and assign operator.
+  /*!
+    \param y
+    The checked number operand.
+    \return
+    A reference to \p *this after the update.
+  */
   template <typename From_Policy>
   Checked_Number& operator/=(const Checked_Number<T, From_Policy>& y);
 
   //! Divide and assign operator.
   /*!
-    @satisfies PPL-SPEC-000903 Applies same-storage arithmetic and one result-policy decision. */
+    @satisfies PPL-SPEC-000903 Applies same-storage arithmetic and one result-policy decision.
+
+    \param y
+    The other input value.
+    \return
+    A reference to \p *this after the update.
+  */
   Checked_Number& operator/=(const T& y);
 
   //! Divide and assign operator.
   /*!
-    @satisfies PPL-SPEC-000905 Converts a different-storage operand before arithmetic. */
+    @satisfies PPL-SPEC-000905 Converts a different-storage operand before arithmetic.
+
+    \param y
+    The other input value.
+    \return
+    A reference to \p *this after the update.
+  */
   template <Native_Or_Checked_Number From>
   Checked_Number<T, Policy>&
   operator/=(const From& y);
 
   //! Compute remainder and assign operator.
+  /*!
+    \param y
+    The checked number operand.
+    \return
+    A reference to \p *this after the update.
+  */
   template <typename From_Policy>
   Checked_Number& operator%=(const Checked_Number<T, From_Policy>& y);
 
   //! Compute remainder and assign operator.
   /*!
-    @satisfies PPL-SPEC-000903 Applies same-storage arithmetic and one result-policy decision. */
+    @satisfies PPL-SPEC-000903 Applies same-storage arithmetic and one result-policy decision.
+
+    \param y
+    The other input value.
+    \return
+    A reference to \p *this after the update.
+  */
   Checked_Number& operator%=(const T& y);
 
   //! Compute remainder and assign operator.
   /*!
-    @satisfies PPL-SPEC-000905 Converts a different-storage operand before arithmetic. */
+    @satisfies PPL-SPEC-000905 Converts a different-storage operand before arithmetic.
+
+    \param y
+    The other input value.
+    \return
+    A reference to \p *this after the update.
+  */
   template <Native_Or_Checked_Number From>
   Checked_Number<T, Policy>&
   operator%=(const From& y);
@@ -672,7 +975,11 @@ public:
 
   //! Pre-increment operator.
   /*!
-    @satisfies PPL-SPEC-000906 Mutates by one using the operator result policy. */
+    @satisfies PPL-SPEC-000906 Mutates by one using the operator result policy.
+
+    \return
+    A reference to the updated iterator.
+  */
   Checked_Number& operator++();
 
   /*! \brief Returns an owned entry snapshot and increments \c *this once.
@@ -685,7 +992,11 @@ public:
 
   //! Pre-decrement operator.
   /*!
-    @satisfies PPL-SPEC-000906 Mutates by one using the operator result policy. */
+    @satisfies PPL-SPEC-000906 Mutates by one using the operator result policy.
+
+    \return
+    A reference to the updated iterator.
+  */
   Checked_Number& operator--();
 
   /*! \brief Returns an owned entry snapshot and decrements \c *this once.
@@ -779,7 +1090,15 @@ infinity_sign(const T& x);
     Finite integer membership additionally requires excluding both infinities.
     @satisfies PPL-SPEC-000323 Classifies native floating-point extended integrality.
     @satisfies PPL-SPEC-000846 Classifies native integer extended integrality.
-    @satisfies PPL-SPEC-000847 Classifies GMP integer and rational extended integrality. */
+    @satisfies PPL-SPEC-000847 Classifies GMP integer and rational extended integrality.
+
+  \param x
+  The first input value.
+  \return
+  Whether the value belongs to the extended integral domain: finite integers
+  and admitted signed infinities are accepted; NaN is rejected. Finite
+  integer membership additionally requires excluding both infinities.
+*/
 template <Native_Or_Checked_Number T>
 bool
 is_integer(const T& x);
@@ -799,12 +1118,34 @@ template <Native_Or_Checked_Number To, Special_Marker From>
 Result
 assign_r(To& to, const From& x, Rounding_Dir dir);
 
-/*! \relates Parma_Polyhedra_Library::Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
+*/
 template <Native_Or_Checked_Number To>
 Result
 assign_r(To& to, const char* x, Rounding_Dir dir);
 
-/*! \relates Parma_Polyhedra_Library::Checked_Number */
+/*! \relates Parma_Polyhedra_Library::Checked_Number
+
+  \param to
+  The destination value, updated by the operation.
+  \param x
+  The first input value.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  The result flags describing the numeric relation, value class and any
+  exceptional arithmetic outcome.
+*/
 template <Native_Or_Checked_Number To, typename To_Policy>
 Result
 assign_r(To& to, char* x, Rounding_Dir dir);
@@ -1052,14 +1393,26 @@ PPL_DECLARE_FUNC4(gcdext_assign_r)
 
 //! Returns the total size in bytes of the memory occupied by \p x.
 /*! \relates Parma_Polyhedra_Library::Checked_Number
-    @satisfies PPL-SPEC-000560 Reports the owned scalar total-size metric. */
+    @satisfies PPL-SPEC-000560 Reports the owned scalar total-size metric.
+
+  \param x
+  The checked number operand.
+  \return
+  The total size in bytes of the memory occupied by \p x.
+*/
 template <typename T, typename Policy>
 memory_size_type
 total_memory_in_bytes(const Checked_Number<T, Policy>& x);
 
 //! Returns the size in bytes of the memory managed by \p x.
 /*! \relates Parma_Polyhedra_Library::Checked_Number
-    @satisfies PPL-SPEC-000560 Reports the owned scalar allocation metric. */
+    @satisfies PPL-SPEC-000560 Reports the owned scalar allocation metric.
+
+  \param x
+  The checked number operand.
+  \return
+  The size in bytes of the memory managed by \p x.
+*/
 template <typename T, typename Policy>
 memory_size_type
 external_memory_in_bytes(const Checked_Number<T, Policy>& x);
@@ -1071,14 +1424,26 @@ external_memory_in_bytes(const Checked_Number<T, Policy>& x);
 
 //! Unary plus operator.
 /*! \relates Parma_Polyhedra_Library::Checked_Number
-    @satisfies PPL-SPEC-000906 Copies the value without a result-policy callback. */
+    @satisfies PPL-SPEC-000906 Copies the value without a result-policy callback.
+
+  \param x
+  The checked number operand.
+  \return
+  The sum.
+*/
 template <typename T, typename Policy>
 Checked_Number<T, Policy>
 operator+(const Checked_Number<T, Policy>& x);
 
 //! Unary minus operator.
 /*! \relates Parma_Polyhedra_Library::Checked_Number
-    @satisfies PPL-SPEC-000906 Returns numerical negation using the operator result policy. */
+    @satisfies PPL-SPEC-000906 Returns numerical negation using the operator result policy.
+
+  \param x
+  The checked number operand.
+  \return
+  The negated operand.
+*/
 template <typename T, typename Policy>
 Checked_Number<T, Policy>
 operator-(const Checked_Number<T, Policy>& x);
@@ -1086,6 +1451,9 @@ operator-(const Checked_Number<T, Policy>& x);
 //! Assigns to \p x largest integral value not greater than \p x.
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000907 Applies the named transformation through the function result policy.
+
+  \param x
+  The checked number operand.
 */
 template <typename T, typename Policy>
 void
@@ -1094,6 +1462,11 @@ floor_assign(Checked_Number<T, Policy>& x);
 //! Assigns to \p x largest integral value not greater than \p y.
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000907 Applies the named transformation through the function result policy.
+
+  \param x
+  The checked number operand.
+  \param y
+  The checked number operand.
 */
 template <typename T, typename Policy>
 void
@@ -1102,6 +1475,9 @@ floor_assign(Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y);
 //! Assigns to \p x smallest integral value not less than \p x.
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000907 Applies the named transformation through the function result policy.
+
+  \param x
+  The checked number operand.
 */
 template <typename T, typename Policy>
 void
@@ -1110,6 +1486,11 @@ ceil_assign(Checked_Number<T, Policy>& x);
 //! Assigns to \p x smallest integral value not less than \p y.
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000907 Applies the named transformation through the function result policy.
+
+  \param x
+  The checked number operand.
+  \param y
+  The checked number operand.
 */
 template <typename T, typename Policy>
 void
@@ -1118,6 +1499,9 @@ ceil_assign(Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y);
 //! Round \p x to the nearest integer not larger in absolute value.
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000907 Applies the named transformation through the function result policy.
+
+  \param x
+  The checked number operand.
 */
 template <typename T, typename Policy>
 void
@@ -1126,6 +1510,11 @@ trunc_assign(Checked_Number<T, Policy>& x);
 //! Assigns to \p x the value of \p y rounded to the nearest integer not larger in absolute value.
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000907 Applies the named transformation through the function result policy.
+
+  \param x
+  The checked number operand.
+  \param y
+  The checked number operand.
 */
 template <typename T, typename Policy>
 void
@@ -1135,6 +1524,9 @@ trunc_assign(Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y);
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000052 Assigns the mathematical integer negation.
   @satisfies PPL-SPEC-000907 Applies the named transformation through the function result policy.
+
+  \param x
+  The checked number operand.
 */
 template <typename T, typename Policy>
 void
@@ -1144,6 +1536,11 @@ neg_assign(Checked_Number<T, Policy>& x);
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000052 Assigns the mathematical integer negation.
   @satisfies PPL-SPEC-000907 Applies the named transformation through the function result policy.
+
+  \param x
+  The checked number operand.
+  \param y
+  The checked number operand.
 */
 template <typename T, typename Policy>
 void
@@ -1153,6 +1550,9 @@ neg_assign(Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y);
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000052 Assigns the mathematical integer absolute value.
   @satisfies PPL-SPEC-000907 Applies the named transformation through the function result policy.
+
+  \param x
+  The checked number operand.
 */
 template <typename T, typename Policy>
 void
@@ -1162,6 +1562,11 @@ abs_assign(Checked_Number<T, Policy>& x);
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000052 Assigns the mathematical integer absolute value.
   @satisfies PPL-SPEC-000907 Applies the named transformation through the function result policy.
+
+  \param x
+  The checked number operand.
+  \param y
+  The checked number operand.
 */
 template <typename T, typename Policy>
 void
@@ -1171,6 +1576,13 @@ abs_assign(Checked_Number<T, Policy>& x, const Checked_Number<T, Policy>& y);
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000056 Adds an integral product to the entry destination value.
   @satisfies PPL-SPEC-000910 Accumulates the product using the function result policy.
+
+  \param x
+  The checked number operand.
+  \param y
+  The checked number operand.
+  \param z
+  The checked number operand.
 */
 template <typename T, typename Policy>
 void
@@ -1182,6 +1594,13 @@ add_mul_assign(Checked_Number<T, Policy>& x,
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000056 Subtracts an integral product from the entry destination value.
   @satisfies PPL-SPEC-000910 Subtracts the product using the function result policy.
+
+  \param x
+  The checked number operand.
+  \param y
+  The checked number operand.
+  \param z
+  The checked number operand.
 */
 template <typename T, typename Policy>
 void
@@ -1193,6 +1612,13 @@ sub_mul_assign(Checked_Number<T, Policy>& x,
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000054 Assigns the nonnegative integral greatest common divisor.
   @satisfies PPL-SPEC-000909 Applies the integral divisor function through one result-policy decision.
+
+  \param x
+  The checked number operand.
+  \param y
+  The checked number operand.
+  \param z
+  The checked number operand.
 */
 template <typename T, typename Policy>
 void
@@ -1203,6 +1629,17 @@ gcd_assign(Checked_Number<T, Policy>& x,
 /*! \brief
   Assigns to \p x the greatest common divisor of \p y and \p z,
   setting \p s and \p t such that s*y + t*z = x = gcd(y, z).
+
+  \param x
+  The checked number operand.
+  \param s
+  Receives the Bezout coefficient of the first operand.
+  \param t
+  Receives the Bezout coefficient of the second operand.
+  \param y
+  The checked number operand.
+  \param z
+  The checked number operand.
 */
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000055 Assigns the greatest common divisor and Bezout coefficients.
@@ -1220,6 +1657,13 @@ gcdext_assign(Checked_Number<T, Policy>& x,
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000054 Assigns the nonnegative integral least common multiple.
   @satisfies PPL-SPEC-000909 Applies the integral divisor function through one result-policy decision.
+
+  \param x
+  The checked number operand.
+  \param y
+  The checked number operand.
+  \param z
+  The checked number operand.
 */
 template <typename T, typename Policy>
 void
@@ -1230,6 +1674,13 @@ lcm_assign(Checked_Number<T, Policy>& x,
 //! Assigns to \p x the value \f$ y \cdot 2^\mathtt{exp} \f$.
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000911 Scales by a power of two using the function result policy.
+
+  \param x
+  The checked number operand.
+  \param y
+  The checked number operand.
+  \param exp
+  The exponent of the power of two.
 */
 template <typename T, typename Policy>
 void
@@ -1240,6 +1691,13 @@ mul_2exp_assign(Checked_Number<T, Policy>& x,
 //! Assigns to \p x the value \f$ y / 2^\mathtt{exp} \f$.
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000911 Divides by a power of two using the function result policy.
+
+  \param x
+  The checked number operand.
+  \param y
+  The checked number operand.
+  \param exp
+  The exponent of the power of two.
 */
 template <typename T, typename Policy>
 void
@@ -1255,6 +1713,13 @@ div_2exp_assign(Checked_Number<T, Policy>& x,
   The behavior is undefined if \p z does not divide \p y.
   @satisfies PPL-SPEC-000053 Assigns the exact integral quotient.
   @satisfies PPL-SPEC-000908 Reports the exact quotient through one result-policy decision.
+
+  \param x
+  The checked number operand.
+  \param y
+  The checked number operand.
+  \param z
+  The checked number operand.
 */
 template <typename T, typename Policy>
 void
@@ -1266,6 +1731,11 @@ exact_div_assign(Checked_Number<T, Policy>& x,
 /*! \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000057 Assigns the nonnegative floor square root.
   @satisfies PPL-SPEC-000912 Reports the nonnegative root through the function result policy.
+
+  \param x
+  The checked number operand.
+  \param y
+  The checked number operand.
 */
 template <typename T, typename Policy>
 void sqrt_assign(Checked_Number<T, Policy>& x,
@@ -1282,7 +1752,15 @@ void sqrt_assign(Checked_Number<T, Policy>& x,
     @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
     @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
     @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
-    @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
+    @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics.
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
+*/
 template <Native_Or_Checked_Number T1, Native_Or_Checked_Number T2>
   requires ((Is_Checked<T1>::value || Is_Checked<T2>::value))
 inline bool
@@ -1302,7 +1780,15 @@ equal(const T1& x, const T2& y);
     @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
     @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
     @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
-    @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
+    @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics.
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the operands compare unequal; \c false otherwise.
+*/
 template <Native_Or_Checked_Number T1, Native_Or_Checked_Number T2>
   requires ((Is_Checked<T1>::value || Is_Checked<T2>::value))
 inline bool
@@ -1322,7 +1808,16 @@ not_equal(const T1& x, const T2& y);
     @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
     @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
     @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
-    @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
+    @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics.
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the operands compare in nonincreasing order; \c false
+  otherwise.
+*/
 template <Native_Or_Checked_Number T1, Native_Or_Checked_Number T2>
   requires ((Is_Checked<T1>::value || Is_Checked<T2>::value))
 inline bool
@@ -1342,7 +1837,16 @@ greater_or_equal(const T1& x, const T2& y);
     @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
     @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
     @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
-    @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
+    @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics.
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the operands compare in strictly decreasing order; \c false
+  otherwise.
+*/
 template <Native_Or_Checked_Number T1, Native_Or_Checked_Number T2>
   requires ((Is_Checked<T1>::value || Is_Checked<T2>::value))
 inline bool
@@ -1362,7 +1866,16 @@ greater_than(const T1& x, const T2& y);
     @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
     @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
     @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
-    @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
+    @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics.
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the operands compare in nondecreasing order; \c false
+  otherwise.
+*/
 template <Native_Or_Checked_Number T1, Native_Or_Checked_Number T2>
   requires ((Is_Checked<T1>::value || Is_Checked<T2>::value))
 inline bool
@@ -1382,7 +1895,16 @@ less_or_equal(const T1& x, const T2& y);
     @satisfies PPL-SPEC-000328 Compares finite native floating-point operands.
     @satisfies PPL-SPEC-000575 Compares exact integer and rational scalar values.
     @satisfies PPL-SPEC-000576 Compares mixed finite floating and exact values.
-    @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics. */
+    @satisfies PPL-SPEC-000920 Applies extended ordering and unordered Boolean semantics.
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  \c true if the operands compare in strictly increasing order; \c false
+  otherwise.
+*/
 template <Native_Or_Checked_Number T1, Native_Or_Checked_Number T2>
   requires ((Is_Checked<T1>::value || Is_Checked<T2>::value))
 inline bool
@@ -1410,6 +1932,12 @@ less_than(const T1& x, const T2& y);
   @satisfies PPL-SPEC-000327 Reports the sign of a finite native floating-point value.
   @satisfies PPL-SPEC-000575 Reports the mathematical sign of exact scalar values.
   @satisfies PPL-SPEC-000920 Reports the sign of an admitted infinity.
+
+  \param x
+  The first input value.
+  \return
+  \f$-1\f$, \f$0\f$ or \f$1\f$ depending on whether the value of \p x is
+  negative, zero or positive, respectively.
 */
 template <Native_Or_Checked_Number From>
 inline int
@@ -1429,6 +1957,14 @@ sgn(const From& x);
   @satisfies PPL-SPEC-000575 Orders exact integer and rational scalar values.
   @satisfies PPL-SPEC-000576 Orders mixed finite floating and exact values.
   @satisfies PPL-SPEC-000920 Orders admitted non-NaN extended values.
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  A negative, zero or positive value depending on whether \p x is lower
+  than, equal to or greater than \p y, respectively.
 */
 template <Native_Or_Checked_Number From1, Native_Or_Checked_Number From2>
 inline int
@@ -1448,7 +1984,15 @@ output(std::ostream& os, const T& x, const Numeric_Format& format,
 
 //! Output operator.
 /*! \relates Parma_Polyhedra_Library::Checked_Number
-    @satisfies PPL-SPEC-000530 Integrates numeric output with the checked policy. */
+    @satisfies PPL-SPEC-000530 Integrates numeric output with the checked policy.
+
+  \param os
+  The stream to which the representation is written.
+  \param x
+  The checked number operand.
+  \return
+  The output stream, after insertion.
+*/
 template <typename T, typename Policy>
 std::ostream&
 operator<<(std::ostream& os, const Checked_Number<T, Policy>& x);
@@ -1465,6 +2009,11 @@ operator<<(std::ostream& os, const Checked_Number<T, Policy>& x);
   @satisfies PPL-SPEC-000571 Emits exact scalar persistence records.
   @satisfies PPL-SPEC-000572 Emits byte-authoritative finite floating records.
   @satisfies PPL-SPEC-000574 Uses ordinary output stream delivery semantics.
+
+  \param s
+  The stream to which the representation is written.
+  \param t
+  The value whose representation is written.
 */
 template <Native_Or_Checked_Number T>
 void
@@ -1612,6 +2161,13 @@ input(T& x, std::istream& is, Rounding_Dir dir);
 
   \relates Parma_Polyhedra_Library::Checked_Number
   @satisfies PPL-SPEC-000530
+
+  \param is
+  The stream from which the representation is read.
+  \param x
+  The checked number operand.
+  \return
+  The input stream, after extraction.
 */
 template <typename T, typename Policy>
 std::istream&
@@ -1630,6 +2186,14 @@ operator>>(std::istream& is, Checked_Number<T, Policy>& x);
   @satisfies PPL-SPEC-000571 Reloads compatible exact scalar records.
   @satisfies PPL-SPEC-000573 Decodes finite floating byte records and framing.
   @satisfies PPL-SPEC-000574 Reports extraction failures and permits reset/retry.
+
+  \param s
+  The stream from which the representation is read.
+  \param t
+  The destination value populated from the input stream.
+  \return
+  False if the record cannot be read. The destination and stream may already
+  have been modified on failure; rollback is not guaranteed.
 */
 template <Native_Or_Checked_Number T>
 bool
@@ -1647,6 +2211,9 @@ ascii_load(std::istream& s, T& t);
   is required.
 
   @satisfies PPL-SPEC-000128
+
+  \param r
+  The arithmetic result or relation flags to inspect.
 */
 [[noreturn]] void throw_result_exception(Result r);
 
@@ -1655,6 +2222,9 @@ ascii_load(std::istream& s, T& t);
   For Checked_Number, the selected policy's default constructor rounding
   and result handler apply, including its compile-time restrictions.
   @satisfies PPL-SPEC-000916 Constructs the returned checked special through its constructor policy.
+
+  \return
+  The selected numeric type initialized from positive infinity.
 */
 template <typename T>
 T
@@ -1664,6 +2234,9 @@ plus_infinity();
 
   The conversion and policy requirements are the same as for plus_infinity().
   @satisfies PPL-SPEC-000916 Constructs the returned checked special through its constructor policy.
+
+  \return
+  The selected numeric type initialized from negative infinity.
 */
 template <typename T>
 T
@@ -1675,6 +2248,9 @@ minus_infinity();
   and result handler apply. Extended_Number_Policy::handle_result() throws
   for a NaN result even though that policy provides a NaN representation.
   @satisfies PPL-SPEC-000916 Constructs the returned checked special through its constructor policy.
+
+  \return
+  The selected numeric type initialized from the NaN sentinel.
 */
 template <typename T>
 T
@@ -1682,7 +2258,13 @@ not_a_number();
 
 //! Swaps \p x with \p y.
 /*! \relates Parma_Polyhedra_Library::Checked_Number
-    @satisfies PPL-SPEC-000559 Exchanges stored values without conversion. */
+    @satisfies PPL-SPEC-000559 Exchanges stored values without conversion.
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 template <typename T, typename Policy>
 void swap(Checked_Number<T, Policy>& x, Checked_Number<T, Policy>& y);
 

@@ -196,6 +196,12 @@ can replace, reallocate, remove or reorder its row storage. Before using
 other matrix operations, callers shall ensure that every set position in
 a mutated row is below the current column count; the validity query may
 inspect a live row that violates this width condition.
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
 <<<
 INTERFACE: >>>
 Internal source header: ``Bit_Matrix_defs.hh``. Names belong to
@@ -203,19 +209,23 @@ Internal source header: ``Bit_Matrix_defs.hh``. Names belong to
 
 .. code-block:: cpp
 
-   Bit_Row& operator[](dimension_type k);
-   const Bit_Row& operator[](dimension_type k) const;
+   Bit_Row& operator[](dimension_type k) &;
+   const Bit_Row& operator[](dimension_type k) const &;
 <<<
 RATIONALE: >>>
 Algorithms update incidence rows directly, so borrowing and responsibility for the enclosing width must be explicit.
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare const and mutable views with literal row sets, modify independent rows across limb boundaries, and check that an out-of-width insertion is detected before restoring the width invariant.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/Bit_Matrix_defs.hh``; ``src/Bit_Matrix_inlines.hh``;
 ``src/Bit_Matrix.cc``; ``tests/bitmatrixspec1.cc``;
 ``tests/matrix1.cc``; ``tests/bitmatrixmemory1.cc``.
+``tests/rowstoragespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

@@ -1043,10 +1043,65 @@ m4_ocaml_powerset_fixture_helpers
 );;
 ')
 
+dnl Exercise result factories on valid tagged disjunct pointers.
+m4_define(`m4_ocaml_borrowed_polyhedron_results', `
+  let owned = ppl_new_@DISJUNCT_TOPOLOGY@@DISJUNCT@_from_space_dimension 2 Universe in
+  let borrow dimension =
+    let owner = ppl_new_@CLASS@_from_space_dimension dimension Universe in
+    ppl_@CLASS@_get_disjunct (ppl_@CLASS@_begin_iterator owner)
+  in
+  let borrowed = borrow 2 in
+  Gc.full_major (); Gc.compact ();
+  let same label a b =
+    check label (ppl_Polyhedron_equals_Polyhedron a b && ppl_Polyhedron_OK b)
+  in
+  let same_pair label (a,b) (x,y) = same label a x; same label b y in
+  List.iter (fun factory -> same (name ^ ": borrowed ranking")
+      (factory owned) (factory borrowed))
+    [ppl_all_affine_ranking_functions_MS_@DISJUNCT_TOPOLOGY@@DISJUNCT@;
+     ppl_all_affine_ranking_functions_PR_@DISJUNCT_TOPOLOGY@@DISJUNCT@];
+  same_pair (name ^ ": borrowed quasi ranking")
+    (ppl_all_affine_quasi_ranking_functions_MS_@DISJUNCT_TOPOLOGY@@DISJUNCT@ owned)
+    (ppl_all_affine_quasi_ranking_functions_MS_@DISJUNCT_TOPOLOGY@@DISJUNCT@ borrowed);
+  let before = ppl_new_@DISJUNCT_TOPOLOGY@@DISJUNCT@_from_space_dimension 1 Universe in
+  let borrowed_before = borrow 1 in
+  List.iter (fun factory -> same (name ^ ": borrowed ranking pair inputs")
+      (factory before owned) (factory borrowed_before borrowed))
+    [ppl_all_affine_ranking_functions_MS_@DISJUNCT_TOPOLOGY@@DISJUNCT@_2;
+     ppl_all_affine_ranking_functions_PR_@DISJUNCT_TOPOLOGY@@DISJUNCT@_2];
+  same_pair (name ^ ": borrowed quasi ranking pair inputs")
+    (ppl_all_affine_quasi_ranking_functions_MS_@DISJUNCT_TOPOLOGY@@DISJUNCT@_2 before owned)
+    (ppl_all_affine_quasi_ranking_functions_MS_@DISJUNCT_TOPOLOGY@@DISJUNCT@_2 borrowed_before borrowed);
+m4_ifelse(m4_get_interface_name_counter(`Pointset_Powerset_NNC_Polyhedron'), `', `', `
+  let (intersection, rest) = ppl_Polyhedron_linear_partition borrowed borrowed in
+  same (name ^ ": borrowed partition intersection") owned intersection;
+  check (name ^ ": borrowed partition remainder")
+    (ppl_Pointset_Powerset_NNC_Polyhedron_is_empty rest);
+')
+')
+
+m4_define(`m4_ocaml_borrowed_grid_results', `
+  let owned = ppl_new_Grid_from_space_dimension 2 Universe in
+  let borrowed =
+    let owner = ppl_new_@CLASS@_from_space_dimension 2 Universe in
+    ppl_@CLASS@_get_disjunct (ppl_@CLASS@_begin_iterator owner)
+  in
+  Gc.full_major (); Gc.compact ();
+  let (intersection, rest, finite) = ppl_Grid_approximate_partition borrowed borrowed in
+  check (name ^ ": borrowed grid partition intersection")
+    (ppl_Grid_equals_Grid owned intersection && ppl_Grid_OK intersection);
+  check (name ^ ": borrowed grid partition remainder")
+    (finite && ppl_Pointset_Powerset_Grid_is_empty rest);
+')
+
 m4_define(`ppl_@CLASS@_get_disjunct_code', `
 let () = run_case (fun () ->
 m4_ocaml_powerset_fixture_helpers
   let name = "ppl_@CLASS@_get_disjunct" in
+m4_ifelse(m4_current_interface, `Pointset_Powerset_C_Polyhedron', `m4_ocaml_borrowed_polyhedron_results',
+          m4_current_interface, `Pointset_Powerset_NNC_Polyhedron', `m4_ocaml_borrowed_polyhedron_results',
+          m4_current_interface, `Pointset_Powerset_Grid', `m4_ocaml_borrowed_grid_results')
+
   let body_point n =
     let domain = ppl_new_@DISJUNCT_TOPOLOGY@@DISJUNCT@_from_space_dimension 1 Universe in
     ppl_@DISJUNCT@_refine_with_constraints domain [v0 =/ linear_expression_of_int n];

@@ -65,6 +65,11 @@ struct Interval_Base;
 
   \relates Box
   @satisfies PPL-SPEC-000955
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
 */
 template <typename ITV>
 void swap(Box<ITV>& x, Box<ITV>& y);
@@ -78,6 +83,13 @@ void swap(Box<ITV>& x, Box<ITV>& y);
   @satisfies PPL-SPEC-000960
 
   Inequality expressions negate this comparison through C++20 rewriting.
+
+  \param x
+  The box operand.
+  \param y
+  The box operand.
+  \return
+  <CODE>true</CODE> if and only if \p x and \p y are the same box.
 */
 template <typename ITV>
 bool operator==(const Box<ITV>& x, const Box<ITV>& y);
@@ -89,6 +101,13 @@ namespace IO_Operators {
 
   \relates Parma_Polyhedra_Library::Box
   @satisfies PPL-SPEC-000969
+
+  \param s
+  The stream to which the representation is written.
+  \param box
+  The box operand.
+  \return
+  The output stream, after insertion.
 */
 template <typename ITV>
 std::ostream& operator<<(std::ostream& s, const Box<ITV>& box);
@@ -115,6 +134,24 @@ std::ostream& operator<<(std::ostream& s, const Box<ITV>& box);
   \relates Box
   @satisfies PPL-SPEC-001052
   @satisfies PPL-SPEC-001055
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The box operand.
+  \param y
+  The box operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  For equal dimensions, store a bound on the sum of absolute coordinate
+  differences of the lower/upper endpoint tuples. Return true on successful
+  numerical completion; this does not certify exactness. Different
+  dimensions return false before changing r or caller-supplied workspaces.
+  Two empty values have distance zero; exactly one empty value gives
+  positive infinity, including in dimension zero. Openness is ignored.
+  Matching unbounded endpoints contribute zero; an unmatched one gives
+  positive infinity.
 */
 template <typename To, typename ITV>
 bool
@@ -143,6 +180,24 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates Box
   @satisfies PPL-SPEC-001052
   @satisfies PPL-SPEC-001055
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The box operand.
+  \param y
+  The box operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  For equal dimensions, store a bound on the sum of absolute coordinate
+  differences of the lower/upper endpoint tuples. Return true on successful
+  numerical completion; this does not certify exactness. Different
+  dimensions return false before changing r or caller-supplied workspaces.
+  Two empty values have distance zero; exactly one empty value gives
+  positive infinity, including in dimension zero. Openness is ignored.
+  Matching unbounded endpoints contribute zero; an unmatched one gives
+  positive infinity.
 */
 template <typename Temp, typename To, typename ITV>
 bool
@@ -173,6 +228,30 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates Box
   @satisfies PPL-SPEC-001052
   @satisfies PPL-SPEC-001055
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The box operand.
+  \param y
+  The box operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \param tmp0
+  Scratch storage for intermediate arithmetic.
+  \param tmp1
+  Scratch storage for intermediate arithmetic.
+  \param tmp2
+  Scratch storage for intermediate arithmetic.
+  \return
+  For equal dimensions, store a bound on the sum of absolute coordinate
+  differences of the lower/upper endpoint tuples. Return true on successful
+  numerical completion; this does not certify exactness. Different
+  dimensions return false before changing r or caller-supplied workspaces.
+  Two empty values have distance zero; exactly one empty value gives
+  positive infinity, including in dimension zero. Openness is ignored.
+  Matching unbounded endpoints contribute zero; an unmatched one gives
+  positive infinity.
 */
 template <typename Temp, typename To, typename ITV>
 bool
@@ -204,6 +283,24 @@ rectilinear_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates Box
   @satisfies PPL-SPEC-001053
   @satisfies PPL-SPEC-001055
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The box operand.
+  \param y
+  The box operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  For equal dimensions, store a bound on the square root of the sum of
+  squared coordinate differences of the lower/upper endpoint tuples. Return
+  true on successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Openness is ignored.
+  Matching unbounded endpoints contribute zero; an unmatched one gives
+  positive infinity.
 */
 template <typename To, typename ITV>
 bool
@@ -232,6 +329,24 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates Box
   @satisfies PPL-SPEC-001053
   @satisfies PPL-SPEC-001055
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The box operand.
+  \param y
+  The box operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  For equal dimensions, store a bound on the square root of the sum of
+  squared coordinate differences of the lower/upper endpoint tuples. Return
+  true on successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Openness is ignored.
+  Matching unbounded endpoints contribute zero; an unmatched one gives
+  positive infinity.
 */
 template <typename Temp, typename To, typename ITV>
 bool
@@ -262,6 +377,30 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates Box
   @satisfies PPL-SPEC-001053
   @satisfies PPL-SPEC-001055
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The box operand.
+  \param y
+  The box operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \param tmp0
+  Scratch storage for intermediate arithmetic.
+  \param tmp1
+  Scratch storage for intermediate arithmetic.
+  \param tmp2
+  Scratch storage for intermediate arithmetic.
+  \return
+  For equal dimensions, store a bound on the square root of the sum of
+  squared coordinate differences of the lower/upper endpoint tuples. Return
+  true on successful numerical completion; this does not certify exactness.
+  Different dimensions return false before changing r or caller-supplied
+  workspaces. Two empty values have distance zero; exactly one empty value
+  gives positive infinity, including in dimension zero. Openness is ignored.
+  Matching unbounded endpoints contribute zero; an unmatched one gives
+  positive infinity.
 */
 template <typename Temp, typename To, typename ITV>
 bool
@@ -293,6 +432,24 @@ euclidean_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates Box
   @satisfies PPL-SPEC-001054
   @satisfies PPL-SPEC-001055
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The box operand.
+  \param y
+  The box operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  For equal dimensions, store a bound on the largest absolute coordinate
+  difference of the lower/upper endpoint tuples. Return true on successful
+  numerical completion; this does not certify exactness. Different
+  dimensions return false before changing r or caller-supplied workspaces.
+  Two empty values have distance zero; exactly one empty value gives
+  positive infinity, including in dimension zero. Openness is ignored.
+  Matching unbounded endpoints contribute zero; an unmatched one gives
+  positive infinity.
 */
 template <typename To, typename ITV>
 bool
@@ -321,6 +478,24 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates Box
   @satisfies PPL-SPEC-001054
   @satisfies PPL-SPEC-001055
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The box operand.
+  \param y
+  The box operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \return
+  For equal dimensions, store a bound on the largest absolute coordinate
+  difference of the lower/upper endpoint tuples. Return true on successful
+  numerical completion; this does not certify exactness. Different
+  dimensions return false before changing r or caller-supplied workspaces.
+  Two empty values have distance zero; exactly one empty value gives
+  positive infinity, including in dimension zero. Openness is ignored.
+  Matching unbounded endpoints contribute zero; an unmatched one gives
+  positive infinity.
 */
 template <typename Temp, typename To, typename ITV>
 bool
@@ -351,6 +526,30 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   \relates Box
   @satisfies PPL-SPEC-001054
   @satisfies PPL-SPEC-001055
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The box operand.
+  \param y
+  The box operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \param tmp0
+  Scratch storage for intermediate arithmetic.
+  \param tmp1
+  Scratch storage for intermediate arithmetic.
+  \param tmp2
+  Scratch storage for intermediate arithmetic.
+  \return
+  For equal dimensions, store a bound on the largest absolute coordinate
+  difference of the lower/upper endpoint tuples. Return true on successful
+  numerical completion; this does not certify exactness. Different
+  dimensions return false before changing r or caller-supplied workspaces.
+  Two empty values have distance zero; exactly one empty value gives
+  positive infinity, including in dimension zero. Openness is ignored.
+  Matching unbounded endpoints contribute zero; an unmatched one gives
+  positive infinity.
 */
 template <typename Temp, typename To, typename ITV>
 bool
@@ -420,18 +619,27 @@ public:
   /*! \brief
     Returns the maximum space dimension that a Box can handle.
     @satisfies PPL-SPEC-000952
+
+    \return
+    The maximum space dimension that a Box can handle.
   */
   static dimension_type max_space_dimension();
 
   /*! \brief
     Returns false indicating that this domain does not recycle constraints
     @satisfies PPL-SPEC-001016
+
+    \return
+    False indicating that this domain does not recycle constraints
   */
   static bool can_recycle_constraint_systems();
 
   /*! \brief
     Returns false indicating that this domain does not recycle congruences
     @satisfies PPL-SPEC-001017
+
+    \return
+    False indicating that this domain does not recycle congruences
   */
   static bool can_recycle_congruence_systems();
 
@@ -456,6 +664,11 @@ public:
 
     The complexity argument is ignored.
     @satisfies PPL-SPEC-000953
+
+    \param y
+    The source value used to initialize this object.
+    \param complexity
+    The requested complexity bound for the conversion.
   */
   Box(const Box& y,
       Complexity_Class complexity = ANY_COMPLEXITY);
@@ -465,6 +678,11 @@ public:
 
     The complexity argument is ignored.
     @satisfies PPL-SPEC-000954
+
+    \param y
+    The source value used to initialize this object.
+    \param complexity
+    The requested complexity bound for the conversion.
   */
   template <typename Other_ITV>
   explicit Box(const Box<Other_ITV>& y,
@@ -508,6 +726,9 @@ public:
     \exception std::invalid_argument
     Thrown if the system of generators is not empty but has no points.
     @satisfies PPL-SPEC-001046
+
+    \param gs
+    The source generator system used to construct the object.
   */
   explicit Box(const Generator_System& gs);
 
@@ -536,6 +757,11 @@ public:
     Builds the smallest box containing \p bds using a polynomial algorithm.
     The \p complexity argument is ignored.
     @satisfies PPL-SPEC-001047
+
+    \param bds
+    The source bounded-difference shape used to construct the object.
+    \param complexity
+    The requested complexity bound for the conversion.
   */
   template <typename T>
   explicit Box(const BD_Shape<T>& bds,
@@ -547,6 +773,11 @@ public:
     Builds the smallest box containing \p oct using a polynomial algorithm.
     The \p complexity argument is ignored.
     @satisfies PPL-SPEC-001048
+
+    \param oct
+    The octagonal shape operand.
+    \param complexity
+    The requested complexity bound for the conversion.
   */
   template <typename T>
   explicit Box(const Octagonal_Shape<T>& oct,
@@ -569,6 +800,11 @@ public:
     details, not guarantees of this constructor. In particular, cyclic
     dependencies need not reach a fixed point within this budget.
     @satisfies PPL-SPEC-001049
+
+    \param ph
+    The source polyhedron used to construct the object.
+    \param complexity
+    The requested complexity bound for the conversion.
   */
   explicit Box(const Polyhedron& ph,
                Complexity_Class complexity = ANY_COMPLEXITY);
@@ -579,6 +815,11 @@ public:
     Builds the smallest box containing \p gr using a polynomial algorithm.
     The \p complexity argument is ignored.
     @satisfies PPL-SPEC-001050
+
+    \param gr
+    The source grid used to construct the object.
+    \param complexity
+    The requested complexity bound for the conversion.
   */
   explicit Box(const Grid& gr,
                Complexity_Class complexity = POLYNOMIAL_COMPLEXITY);
@@ -589,6 +830,11 @@ public:
     Builds a box containing \p dp using algorithms whose complexity
     does not exceed the one specified by \p complexity.
     @satisfies PPL-SPEC-001051
+
+    \param dp
+    The source partially reduced product.
+    \param complexity
+    The requested complexity bound for the conversion.
   */
   template <typename D1, typename D2, typename R>
   explicit Box(const Partially_Reduced_Product<D1, D2, R>& dp,
@@ -598,6 +844,11 @@ public:
     The assignment operator
     (\p *this and \p y can be dimension-incompatible).
   @satisfies PPL-SPEC-000953
+
+    \param y
+    The box operand.
+    \return
+    A reference to \p *this after the update.
   */
   Box& operator=(const Box& y);
 
@@ -605,6 +856,9 @@ public:
     Swaps \p *this with \p y
     (\p *this and \p y can be dimension-incompatible).
   @satisfies PPL-SPEC-000955
+
+    \param y
+    The object whose value is exchanged with the other operand.
   */
   void m_swap(Box& y);
 
@@ -616,6 +870,9 @@ public:
   /*! \brief
     Returns the dimension of the vector space enclosing \p *this.
     @satisfies PPL-SPEC-000956
+
+    \return
+    The dimension of the vector space enclosing \p *this.
   */
   dimension_type space_dimension() const;
 
@@ -624,18 +881,28 @@ public:
     \ref Affine_Independence_and_Affine_Dimension "affine dimension"
     of \p *this.
   @satisfies PPL-SPEC-000956
+
+    \return
+    \f$0\f$, if \p *this is empty; otherwise, returns the \ref
+    Affine_Independence_and_Affine_Dimension "affine dimension" of \p *this.
   */
   dimension_type affine_dimension() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this is an empty box.
     @satisfies PPL-SPEC-000959
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is an empty box.
   */
   bool is_empty() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this is a universe box.
     @satisfies PPL-SPEC-000959
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is a universe box.
   */
   bool is_universe() const;
 
@@ -643,18 +910,28 @@ public:
     Returns <CODE>true</CODE> if and only if \p *this
     is a topologically closed subset of the vector space.
   @satisfies PPL-SPEC-000959
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is a topologically closed
+    subset of the vector space.
   */
   bool is_topologically_closed() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this is discrete.
     @satisfies PPL-SPEC-000959
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is discrete.
   */
   bool is_discrete() const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this is a bounded box.
     @satisfies PPL-SPEC-000959
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is a bounded box.
   */
   bool is_bounded() const;
 
@@ -662,6 +939,10 @@ public:
     Returns <CODE>true</CODE> if and only if \p *this
     contains at least one integer point.
   @satisfies PPL-SPEC-000959
+
+    \return
+    \c true if a finite integer belongs to the represented set; \c false
+    otherwise.
   */
   bool contains_integer_point() const;
 
@@ -672,6 +953,11 @@ public:
     \exception std::invalid_argument
     Thrown if \p var is not a space dimension of \p *this.
   @satisfies PPL-SPEC-000959
+
+    \param var
+    The variable whose coefficient or dimension is selected.
+    \return
+    <CODE>true</CODE> if and only if \p var is constrained in \p *this.
   */
   bool constrains(Variable var) const;
 
@@ -681,6 +967,11 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and constraint \p c are dimension-incompatible.
     @satisfies PPL-SPEC-000973
+
+    \param c
+    The constraint operand.
+    \return
+    The relations holding between \p *this and the constraint \p c.
   */
   Poly_Con_Relation relation_with(const Constraint& c) const;
 
@@ -690,6 +981,11 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and constraint \p cg are dimension-incompatible.
     @satisfies PPL-SPEC-000974
+
+    \param cg
+    The congruence operand.
+    \return
+    The relations holding between \p *this and the congruence \p cg.
   */
   Poly_Con_Relation relation_with(const Congruence& cg) const;
 
@@ -699,6 +995,11 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and generator \p g are dimension-incompatible.
     @satisfies PPL-SPEC-000975
+
+    \param g
+    The generator operand.
+    \return
+    The relations holding between \p *this and the generator \p g.
   */
   Poly_Gen_Relation relation_with(const Generator& g) const;
 
@@ -709,6 +1010,12 @@ public:
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
     @satisfies PPL-SPEC-001032
+
+    \param expr
+    The linear expression operand.
+    \return
+    <CODE>true</CODE> if and only if \p expr is bounded from above in \p
+    *this.
   */
   bool bounds_from_above(const Linear_Expression& expr) const;
 
@@ -719,6 +1026,12 @@ public:
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
     @satisfies PPL-SPEC-001032
+
+    \param expr
+    The linear expression operand.
+    \return
+    <CODE>true</CODE> if and only if \p expr is bounded from below in \p
+    *this.
   */
   bool bounds_from_below(const Linear_Expression& expr) const;
 
@@ -746,6 +1059,11 @@ public:
     <CODE>false</CODE> is returned and \p sup_n, \p sup_d
     and \p maximum are left untouched.
     @satisfies PPL-SPEC-001032
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is not empty and \p expr is
+    bounded from above in \p *this, in which case the supremum value is
+    computed.
   */
   bool maximize(const Linear_Expression& expr,
                 Coefficient& sup_n, Coefficient& sup_d, bool& maximum) const;
@@ -778,6 +1096,11 @@ public:
     <CODE>false</CODE> is returned and \p sup_n, \p sup_d, \p maximum
     and \p g are left untouched.
     @satisfies PPL-SPEC-001032
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is not empty and \p expr is
+    bounded from above in \p *this, in which case the supremum value and a
+    point where \p expr reaches it are computed.
   */
   bool maximize(const Linear_Expression& expr,
                 Coefficient& sup_n, Coefficient& sup_d, bool& maximum,
@@ -807,6 +1130,11 @@ public:
     <CODE>false</CODE> is returned and \p inf_n, \p inf_d
     and \p minimum are left untouched.
     @satisfies PPL-SPEC-001032
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is not empty and \p expr is
+    bounded from below in \p *this, in which case the infimum value is
+    computed.
   */
   bool minimize(const Linear_Expression& expr,
                 Coefficient& inf_n, Coefficient& inf_d, bool& minimum) const;
@@ -839,6 +1167,11 @@ public:
     <CODE>false</CODE> is returned and \p inf_n, \p inf_d, \p minimum
     and \p g are left untouched.
     @satisfies PPL-SPEC-001032
+
+    \return
+    <CODE>true</CODE> if and only if \p *this is not empty and \p expr is
+    bounded from below in \p *this, in which case the infimum value and a
+    point where \p expr reaches it are computed.
   */
   bool minimize(const Linear_Expression& expr,
                 Coefficient& inf_n, Coefficient& inf_d, bool& minimum,
@@ -872,6 +1205,10 @@ public:
     If <CODE>false</CODE> is returned, then \p freq_n, \p freq_d,
     \p val_n and \p val_d are left untouched.
     @satisfies PPL-SPEC-001033
+
+    \return
+    <CODE>true</CODE> if and only if there exist a unique value \p val such
+    that \p *this saturates the equality <CODE>expr = val</CODE>.
   */
   bool frequency(const Linear_Expression& expr,
                  Coefficient& freq_n, Coefficient& freq_d,
@@ -883,6 +1220,12 @@ public:
     \exception std::invalid_argument
     Thrown if \p x and \p y are dimension-incompatible.
   @satisfies PPL-SPEC-000960
+
+    \param y
+    The box operand.
+    \return
+    \c true if this represented set includes the other operand; \c false
+    otherwise.
   */
   bool contains(const Box& y) const;
 
@@ -892,6 +1235,12 @@ public:
     \exception std::invalid_argument
     Thrown if \p x and \p y are dimension-incompatible.
   @satisfies PPL-SPEC-000960
+
+    \param y
+    The box operand.
+    \return
+    \c true if this represented set properly includes the other operand; \c
+    false otherwise.
   */
   bool strictly_contains(const Box& y) const;
 
@@ -901,13 +1250,22 @@ public:
     \exception std::invalid_argument
     Thrown if \p x and \p y are dimension-incompatible.
   @satisfies PPL-SPEC-000960
+
+    \param y
+    The box operand.
+    \return
+    <CODE>true</CODE> if and only if \p *this and \p y are disjoint.
   */
   bool is_disjoint_from(const Box& y) const;
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if \p *this satisfies
     all its invariants.
-  @satisfies PPL-SPEC-001220 */
+  @satisfies PPL-SPEC-001220
+
+    \return
+    <CODE>true</CODE> if and only if \p *this satisfies all its invariants.
+  */
   bool OK() const;
 
   //@} Member Functions that Do Not Modify the Box
@@ -1141,6 +1499,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
     @satisfies PPL-SPEC-000976
+
+    \param y
+    The box operand.
   */
   void intersection_assign(const Box& y);
 
@@ -1151,6 +1512,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
     @satisfies PPL-SPEC-000977
+
+    \param y
+    The box operand.
   */
   void upper_bound_assign(const Box& y);
 
@@ -1162,6 +1526,13 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
     @satisfies PPL-SPEC-000978
+
+    \param y
+    The box operand.
+    \return
+    If the upper bound of \p *this and \p y is exact, it is assigned to \p
+    *this and <CODE>true</CODE> is returned, otherwise <CODE>false</CODE> is
+    returned.
   */
   [[nodiscard("check whether the requested update succeeded")]]
   bool upper_bound_assign_if_exact(const Box& y);
@@ -1172,6 +1543,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
     @satisfies PPL-SPEC-000979
+
+    \param y
+    The box operand.
   */
   void difference_assign(const Box& y);
 
@@ -1183,6 +1557,13 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
     @satisfies PPL-SPEC-000980
+
+    \param y
+    The box operand.
+    \return
+    Assigns to \p *this a \ref Meet_Preserving_Simplification
+    "meet-preserving simplification" of \p *this with respect to \p y. If \c
+    false is returned, then the intersection is empty.
   */
   bool simplify_using_context_assign(const Box& y);
 
@@ -1453,6 +1834,9 @@ public:
     \exception std::invalid_argument
     Thrown if \p *this and \p y are dimension-incompatible.
     @satisfies PPL-SPEC-001039
+
+    \param y
+    The box operand.
   */
   void time_elapse_assign(const Box& y);
 
@@ -1597,6 +1981,11 @@ public:
 
   /*! Same as CC76_widening_assign(y, tp).
       @satisfies PPL-SPEC-001035
+
+    \param y
+    The box operand.
+    \param tp
+    The optional widening-token counter; a null pointer disables tokens.
   */
   void widening_assign(const Box& y, unsigned* tp = nullptr);
 
@@ -1730,6 +2119,9 @@ public:
     dimensions; then adds to the system of constraints of \p *this a
     renamed-apart version of the constraints of \p y.
     @satisfies PPL-SPEC-000963
+
+    \param y
+    The box operand.
   */
   void concatenate_assign(const Box& y);
 
@@ -1754,6 +2146,9 @@ public:
     Thrown if \p new_dimension is greater than the space dimension
     of \p *this.
     @satisfies PPL-SPEC-000965
+
+    \param new_dimension
+    The new dimension of the enclosing vector space.
   */
   void remove_higher_space_dimensions(dimension_type new_dimension);
 
@@ -1862,6 +2257,11 @@ public:
     \exception std::invalid_argument
     Thrown if \p var is not a space dimension of \p *this.
   @satisfies PPL-SPEC-000957
+
+    \param var
+    The variable whose coefficient or dimension is selected.
+    \return
+    The interval enclosing the selected expression or value.
   */
   const ITV& get_interval(Variable var) const;
 
@@ -1875,6 +2275,11 @@ public:
     \exception std::invalid_argument
     Thrown if \p var is not a space dimension of \p *this.
   @satisfies PPL-SPEC-000958
+
+    \param var
+    The variable whose coefficient or dimension is selected.
+    \param i
+    The index of the selected element or space dimension.
   */
   void set_interval(Variable var, const ITV& i);
 
@@ -1909,6 +2314,20 @@ public:
      - \p closed is set to <CODE>true</CODE> if and only if the lower
        boundary of \f$I\f$ is closed (i.e., it is included in the interval).
     @satisfies PPL-SPEC-001030
+
+    \param var
+    The variable whose coefficient or dimension is selected.
+    \param n
+    Receives the numerator of the rational bound.
+    \param d
+    The divisor interpreting the expression coefficients as rational
+    coordinates.
+    \param closed
+    Whether the endpoint belongs to the interval.
+    \return
+    If the space dimension of \p var is unbounded below, return
+    <CODE>false</CODE>. Otherwise return <CODE>true</CODE> and set \p n, \p
+    d and \p closed accordingly.
   */
   bool has_lower_bound(Variable var,
                        Coefficient& n, Coefficient& d, bool& closed) const;
@@ -1944,6 +2363,20 @@ public:
      - \p closed is set to <CODE>true</CODE> if and only if the upper
        boundary of \f$I\f$ is closed (i.e., it is included in the interval).
     @satisfies PPL-SPEC-001030
+
+    \param var
+    The variable whose coefficient or dimension is selected.
+    \param n
+    Receives the numerator of the rational bound.
+    \param d
+    The divisor interpreting the expression coefficients as rational
+    coordinates.
+    \param closed
+    Whether the endpoint belongs to the interval.
+    \return
+    If the space dimension of \p var is unbounded above, return
+    <CODE>false</CODE>. Otherwise return <CODE>true</CODE> and set \p n, \p
+    d and \p closed accordingly.
   */
   bool has_upper_bound(Variable var,
                        Coefficient& n, Coefficient& d, bool& closed) const;
@@ -1951,36 +2384,54 @@ public:
   /*! \brief
     Returns a system of constraints defining \p *this.
     @satisfies PPL-SPEC-001031
+
+    \return
+    A system of constraints defining \p *this.
   */
   Constraint_System constraints() const;
 
   /*! \brief
     Returns a minimized system of constraints defining \p *this.
     @satisfies PPL-SPEC-001031
+
+    \return
+    A minimized system of constraints defining \p *this.
   */
   Constraint_System minimized_constraints() const;
 
   /*! \brief
     Returns a system of congruences approximating \p *this.
     @satisfies PPL-SPEC-001031
+
+    \return
+    A system of congruences approximating \p *this.
   */
   Congruence_System congruences() const;
 
   /*! \brief
     Returns a minimized system of congruences approximating \p *this.
     @satisfies PPL-SPEC-001031
+
+    \return
+    A minimized system of congruences approximating \p *this.
   */
   Congruence_System minimized_congruences() const;
 
   /*! \brief
     Returns the total size in bytes of the memory occupied by \p *this.
     @satisfies PPL-SPEC-000972
+
+    \return
+    The total size in bytes of the memory occupied by \p *this.
   */
   memory_size_type total_memory_in_bytes() const;
 
   /*! \brief
     Returns the size in bytes of the memory managed by \p *this.
     @satisfies PPL-SPEC-000972
+
+    \return
+    The size in bytes of the memory managed by \p *this.
   */
   memory_size_type external_memory_in_bytes() const;
 
@@ -1990,6 +2441,9 @@ public:
     If <CODE>x</CODE> and <CODE>y</CODE> are such that <CODE>x == y</CODE>,
     then <CODE>x.hash_code() == y.hash_code()</CODE>.
   @satisfies PPL-SPEC-000960
+
+    \return
+    A 32-bit hash code for \p *this.
   */
   int32_t hash_code() const;
 
@@ -2023,6 +2477,13 @@ public:
   @satisfies PPL-SPEC-000971
 
   \endif
+
+  \param s
+  The stream from which the representation is read.
+  \return
+  Loads from \p s an ASCII representation (as produced by
+  ascii_dump(std::ostream&) const) and sets \p *this accordingly. Returns
+  <CODE>true</CODE> if successful, <CODE>false</CODE> otherwise.
 */
   bool ascii_load(std::istream& s);
 
@@ -2597,6 +3058,17 @@ namespace Parma_Polyhedra_Library {
   @satisfies PPL-SPEC-000973
 
   \endif
+
+  \param i
+  The index of the selected element or space dimension.
+  \param constraint_type
+  The kind of constraint to construct.
+  \param numer
+  The numerator of the rational value.
+  \param denom
+  The denominator of the rational value.
+  \return
+  The relation flags established between the operands.
 */
 template <typename ITV>
 Poly_Con_Relation

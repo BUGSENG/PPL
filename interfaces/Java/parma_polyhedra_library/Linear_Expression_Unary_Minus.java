@@ -30,16 +30,29 @@ public class Linear_Expression_Unary_Minus
     protected Linear_Expression arg;
 
     //! Builds an object that represents the negation of the copy \p x.
+    /*!
+      \param x
+      The source value used to initialize this object.
+    */
     public Linear_Expression_Unary_Minus(Linear_Expression x) {
         arg = x.clone();
     }
 
     //! Returns the value that \p this negates.
+    /*!
+      \return
+      The value that \p this negates.
+    */
     public Linear_Expression argument() {
         return arg;
     }
 
     //! Builds a copy of this.
+    /*!
+      \return
+      A newly allocated copy of this node and its owned subtree; ownership
+      passes to the caller.
+    */
     public Linear_Expression_Unary_Minus clone() {
         return new Linear_Expression_Unary_Minus(arg);
     }

@@ -300,6 +300,15 @@ namespace Parma_Polyhedra_Library {
     @satisfies PPL-SPEC-001570
 
   \endif
+
+  \param x
+  The first input value.
+  \param y
+  The other input value.
+  \return
+  -2, zero or 2 at the first difference in increasing variable order. Treat
+  missing trailing coefficients as zero. Ignore affine constants, hidden
+  coefficients and differences consisting only of trailing zeroes.
 */
 template <typename T>
 int compare(const Expression_Hide_Last<T>& x,

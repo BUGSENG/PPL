@@ -81,13 +81,13 @@ Bit_Matrix::m_swap(Bit_Matrix& y) noexcept {
 }
 
 inline Bit_Row&
-Bit_Matrix::operator[](const dimension_type k) {
+Bit_Matrix::operator[](const dimension_type k) & {
   PPL_ASSERT(k < rows.size());
   return rows[k];
 }
 
 inline const Bit_Row&
-Bit_Matrix::operator[](const dimension_type k) const {
+Bit_Matrix::operator[](const dimension_type k) const & {
   PPL_ASSERT(k < rows.size());
   return rows[k];
 }

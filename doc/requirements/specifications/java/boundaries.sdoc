@@ -184,6 +184,12 @@ An owned numerical wrapper shall release its native allocation through explicit
 allocation again. Copy construction shall produce an independent native object.
 Borrowed-wrapper cleanup shall not delete the underlying owned object.
 
+Factories shall bind view owners before allocating native cursor storage, or
+retain native results in an exception-safe owner until all fallible publication
+steps complete. Failed JNI allocation or native computation shall leave no
+stranded native result. Replacing a ranking-function output shall release its
+previous value while preserving ownership of the output wrapper.
+
 MIP and partial-function wrappers shall reject native access after release.
 Powerset cursors and disjuncts shall retain their owner, validate its current
 generation, and reject stale use; disjuncts shall be read-only and copying one
@@ -211,10 +217,10 @@ RATIONALE: >>>
 Host reachability and native ownership differ; generation checks prevent views from referring to replaced native storage.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check both release/finalization orders, repeated cleanup, independent copies, released access and release during conversion. Check powerset owner retention, stale and read-only views, cursor bounds and owner checks; check PIP owner retention and mutation invalidation. Inspect concrete generated finalizers and use allocation-sensitive checks for owned cleanup.
+Check both release/finalization orders, repeated cleanup, independent copies, released access and release during conversion. Check powerset owner retention, stale and read-only views, cursor bounds and owner checks; check PIP owner retention and mutation invalidation. Inspect concrete generated finalizers and use allocation-sensitive checks for owned cleanup. Inject JNI object/token and native allocation failures into cursor, partition and ranking-output factories.
 <<<
 SOURCE: >>>
-``interfaces/Java/parma_polyhedra_library/PPL_Object.java``; ``interfaces/Java/jni/ppl_interface_generator_java_classes_cc_code.m4``; ``interfaces/Java/jni/ppl_java_globals.cc``; ``interfaces/Java/tests/Native_Handle_test1.java``; ``interfaces/Java/tests/Powerset_Lifetime_test1.java``; ``interfaces/Java/tests/PIP_Lifetime_test1.java``.
+``interfaces/Java/parma_polyhedra_library/PPL_Object.java``; ``interfaces/Java/jni/ppl_interface_generator_java_classes_cc_code.m4``; ``interfaces/Java/jni/ppl_java_globals.cc``; ``interfaces/Java/tests/Native_Handle_test1.java``; ``interfaces/Java/tests/Powerset_Lifetime_test1.java``; ``interfaces/Java/tests/PIP_Lifetime_test1.java``; ``interfaces/Java/tests/Native_Publication_test1.java``; ``interfaces/Java/tests/jni_native_publication_test.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

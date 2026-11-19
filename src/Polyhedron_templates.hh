@@ -604,6 +604,17 @@ Polyhedron::throw_dimension_incompatible(const char* method,
 
 /*! Rejects descriptor dimensions exceeding the selected topology's limit.
     @satisfies PPL-SPEC-001317
+
+  \param input
+  The input value or sequence to process.
+  \param topol
+  The closed or not-necessarily-closed topology to use.
+  \param method
+  The component operation used to combine or refine the domains.
+  \param reason
+  The diagnostic identifying why the operation cannot proceed.
+  \return
+  The supplied descriptor, after checking its space dimension.
 */
 template <typename Input>
 Input&

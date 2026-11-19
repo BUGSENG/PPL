@@ -66,11 +66,11 @@ m4macros += ppl_cxx_runtime.m4 \
 ppl_cxx_test_capabilities.m4
 
 EXTRA_DIST = $(m4macros) $(m4data_DATA) \
-check-java-tools check-java-tool-wrappers check-gmp-include \
+check-java-tools check-java-tool-wrappers check-gmp-include check-gmp-runtime \
 check-ppl-fallbacks check-ppl-version check-ppl-config-path \
 check-ppl-prefix-flags
 
-TESTS = check-gmp-include check-java-tool-wrappers \
+TESTS = check-gmp-include check-gmp-runtime check-java-tool-wrappers \
 check-ppl-fallbacks check-ppl-version check-ppl-config-path \
 check-ppl-prefix-flags
 LOG_COMPILER = $(SHELL)

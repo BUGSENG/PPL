@@ -197,6 +197,7 @@ $(NO_UNDEFINED_FLAG) \
 if ENABLE_SHARED
 prolog_loader = ppl_swiprolog.pl
 prolog_loader_library = libppl_swiprolog.la
+include $(top_srcdir)/tests/test_driver.am
 include $(top_srcdir)/interfaces/Prolog/loader.am
 endif ENABLE_SHARED
 

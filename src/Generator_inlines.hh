@@ -418,38 +418,96 @@ Generator::zero_dim_closure_point() {
   return *zero_dim_closure_point_p;
 }
 
-/*! \relates Generator */
+/*! \relates Generator
+
+  \param e
+  The linear expression operand.
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The line described by the supplied expression and, where applicable,
+  divisor.
+*/
 inline Generator
 line(const Linear_Expression& e, const Representation r) {
   return Generator::line(e, r);
 }
 
-/*! \relates Generator */
+/*! \relates Generator
+
+  \param e
+  The linear expression operand.
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The ray described by the supplied expression and, where applicable,
+  divisor.
+*/
 inline Generator
 ray(const Linear_Expression& e, const Representation r) {
   return Generator::ray(e, r);
 }
 
-/*! \relates Generator */
+/*! \relates Generator
+
+  \param e
+  The linear expression operand.
+  \param d
+  The divisor interpreting the expression coefficients as rational
+  coordinates.
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The point described by the supplied expression and, where applicable,
+  divisor.
+*/
 inline Generator
 point(const Linear_Expression& e, Coefficient_traits::const_reference d,
       const Representation r) {
   return Generator::point(e, d, r);
 }
 
-/*! \relates Generator */
+/*! \relates Generator
+
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The point described by the supplied expression and, where applicable,
+  divisor.
+*/
 inline Generator
 point(const Representation r) {
   return Generator::point(r);
 }
 
-/*! \relates Generator */
+/*! \relates Generator
+
+  \param e
+  The linear expression operand.
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The point described by the supplied expression and, where applicable,
+  divisor.
+*/
 inline Generator
 point(const Linear_Expression& e, const Representation r) {
   return Generator::point(e, r);
 }
 
-/*! \relates Generator */
+/*! \relates Generator
+
+  \param e
+  The linear expression operand.
+  \param d
+  The divisor interpreting the expression coefficients as rational
+  coordinates.
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The closure point described by the supplied expression and, where
+  applicable, divisor.
+*/
 inline Generator
 closure_point(const Linear_Expression& e,
               Coefficient_traits::const_reference d,
@@ -457,20 +515,44 @@ closure_point(const Linear_Expression& e,
   return Generator::closure_point(e, d, r);
 }
 
-/*! \relates Generator */
+/*! \relates Generator
+
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The closure point described by the supplied expression and, where
+  applicable, divisor.
+*/
 inline Generator
 closure_point(const Representation r) {
   return Generator::closure_point(r);
 }
 
-/*! \relates Generator */
+/*! \relates Generator
+
+  \param e
+  The linear expression operand.
+  \param r
+  The sparse or dense storage representation to use.
+  \return
+  The closure point described by the supplied expression and, where
+  applicable, divisor.
+*/
 inline Generator
 closure_point(const Linear_Expression& e,
               const Representation r) {
   return Generator::closure_point(e, r);
 }
 
-/*! \relates Generator */
+/*! \relates Generator
+
+  \param x
+  The generator operand.
+  \param y
+  The generator operand.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
+*/
 inline bool
 operator==(const Generator& x, const Generator& y) {
   return x.is_equivalent_to(y);
@@ -608,6 +690,24 @@ Generator::m_swap(Generator& y) noexcept {
   receive every coordinate callback.
 
   @satisfies PPL-SPEC-001653
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The generator operand.
+  \param y
+  The generator operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \param tmp0
+  Scratch storage for intermediate arithmetic.
+  \param tmp1
+  Scratch storage for intermediate arithmetic.
+  \param tmp2
+  Scratch storage for intermediate arithmetic.
+  \return
+  \c true if the distance is defined for the admitted operands and was
+  computed; \c false otherwise.
 */
 template <bool Skip_Common_Zero_Runs, typename Specialization,
           typename Temp, typename To>
@@ -693,6 +793,24 @@ l_m_distance_assign_impl(Checked_Number<To, Extended_Number_Policy>& r,
     does not dynamically validate their aliases. A zero-dimensional pair
     assigns zero; standard sparse norms may use the zero-run kernel.
     @satisfies PPL-SPEC-001582
+
+  \param r
+  Receives the computed distance approximation.
+  \param x
+  The generator operand.
+  \param y
+  The generator operand.
+  \param dir
+  The rounding direction and associated checking flags.
+  \param tmp0
+  Scratch storage for intermediate arithmetic.
+  \param tmp1
+  Scratch storage for intermediate arithmetic.
+  \param tmp2
+  Scratch storage for intermediate arithmetic.
+  \return
+  \c true if the distance is defined for the admitted operands and was
+  computed; \c false otherwise.
 */
 template <typename Specialization, typename Temp, typename To>
 inline bool
@@ -891,7 +1009,13 @@ l_infinity_distance_assign(Checked_Number<To, Extended_Number_Policy>& r,
   return l_infinity_distance_assign<To, To>(r, x, y, dir);
 }
 
-/*! \relates Generator */
+/*! \relates Generator
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 inline void
 swap(Generator& x, Generator& y) noexcept {
   x.m_swap(y);

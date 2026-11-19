@@ -576,6 +576,14 @@ public:
     throughout every use of the returned constraint. To retain an independent
     snapshot instead, select the By_Value criterion explicitly, for example
     i_constraint(rel, cutoff, By_Value()).
+
+  \param rel
+  The relation flags to inspect.
+  \param v
+  The value to inspect or modify.
+  \return
+  The interval constraint binding the selected relation to the supplied
+  cutoff.
 */
 template <typename T>
 inline I_Constraint<T>

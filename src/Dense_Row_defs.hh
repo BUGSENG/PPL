@@ -283,14 +283,22 @@ public:
 
     @satisfies PPL-SPEC-000288
   */
-  Coefficient& operator[](dimension_type k);
+  Coefficient& operator[](dimension_type k) &;
+
+  /*! @satisfies PPL-SPEC-000288 Requires a live lvalue owner for the borrowed result. */
+  Coefficient& operator[](dimension_type k) && = delete;
 
   /*! \brief
     Returns a constant reference to the element of the row indexed by \p k.
 
     @satisfies PPL-SPEC-000288
   */
-  Coefficient_traits::const_reference operator[](dimension_type k) const;
+  Coefficient_traits::const_reference operator[](dimension_type k) const &;
+
+  /*! @satisfies PPL-SPEC-000288 Requires a live lvalue owner for the borrowed result. */
+  template <typename = void>
+    requires std::is_reference_v<Coefficient_traits::const_reference>
+  Coefficient_traits::const_reference operator[](dimension_type k) const && = delete;
   //@} // Subscript operators
 
   /*! \brief
@@ -325,23 +333,35 @@ public:
 
     @satisfies PPL-SPEC-000289
   */
-  iterator begin();
+  iterator begin() &;
+
+  /*! @satisfies PPL-SPEC-000289 Requires a live lvalue owner for the borrowed result. */
+  iterator begin() && = delete;
   /*! \brief Returns index zero, including a zero-valued first coefficient.
 
     @satisfies PPL-SPEC-000289
   */
-  const_iterator begin() const;
+  const_iterator begin() const &;
+
+  /*! @satisfies PPL-SPEC-000289 Requires a live lvalue owner for the borrowed result. */
+  const_iterator begin() const && = delete;
 
   /*! \brief Returns the one-past logical position at index size().
 
     @satisfies PPL-SPEC-000289
   */
-  iterator end();
+  iterator end() &;
+
+  /*! @satisfies PPL-SPEC-000289 Requires a live lvalue owner for the borrowed result. */
+  iterator end() && = delete;
   /*! \brief Returns the one-past logical position at index size().
 
     @satisfies PPL-SPEC-000289
   */
-  const_iterator end() const;
+  const_iterator end() const &;
+
+  /*! @satisfies PPL-SPEC-000289 Requires a live lvalue owner for the borrowed result. */
+  const_iterator end() const && = delete;
 
   /*! \brief
     Resets the i-th element to 0.
@@ -368,7 +388,10 @@ public:
 
     @satisfies PPL-SPEC-000293
   */
-  iterator reset(iterator itr);
+  iterator reset(iterator itr) &;
+
+  /*! @satisfies PPL-SPEC-000293 Requires a live lvalue owner for the borrowed result. */
+  iterator reset(iterator itr) && = delete;
 
   /*! \brief
     Gets the i-th element.
@@ -377,7 +400,12 @@ public:
 
     @satisfies PPL-SPEC-000288
   */
-  Coefficient_traits::const_reference get(dimension_type i) const;
+  Coefficient_traits::const_reference get(dimension_type i) const &;
+
+  /*! @satisfies PPL-SPEC-000288 Requires a live lvalue owner for the borrowed result. */
+  template <typename = void>
+    requires std::is_reference_v<Coefficient_traits::const_reference>
+  Coefficient_traits::const_reference get(dimension_type i) const && = delete;
 
   /*! \brief
     Returns the logical position at i, including a zero-valued slot.
@@ -386,7 +414,10 @@ public:
 
     @satisfies PPL-SPEC-000291
   */
-  iterator find(dimension_type i);
+  iterator find(dimension_type i) &;
+
+  /*! @satisfies PPL-SPEC-000291 Requires a live lvalue owner for the borrowed result. */
+  iterator find(dimension_type i) && = delete;
 
   /*! \brief
     Returns the logical position at i, including a zero-valued slot.
@@ -395,7 +426,10 @@ public:
 
     @satisfies PPL-SPEC-000291
   */
-  const_iterator find(dimension_type i) const;
+  const_iterator find(dimension_type i) const &;
+
+  /*! @satisfies PPL-SPEC-000291 Requires a live lvalue owner for the borrowed result. */
+  const_iterator find(dimension_type i) const && = delete;
 
   /*! \brief
     Returns the logical position at i, including a zero-valued slot.
@@ -404,7 +438,10 @@ public:
 
     @satisfies PPL-SPEC-000291
   */
-  iterator find(iterator itr, dimension_type i);
+  iterator find(iterator itr, dimension_type i) &;
+
+  /*! @satisfies PPL-SPEC-000291 Requires a live lvalue owner for the borrowed result. */
+  iterator find(iterator itr, dimension_type i) && = delete;
 
   /*! \brief
     Returns the logical position at i, including a zero-valued slot.
@@ -413,7 +450,10 @@ public:
 
     @satisfies PPL-SPEC-000291
   */
-  const_iterator find(const_iterator itr, dimension_type i) const;
+  const_iterator find(const_iterator itr, dimension_type i) const &;
+
+  /*! @satisfies PPL-SPEC-000291 Requires a live lvalue owner for the borrowed result. */
+  const_iterator find(const_iterator itr, dimension_type i) const && = delete;
 
   /*! \brief
     Returns the logical position at i, including a zero-valued slot.
@@ -422,7 +462,10 @@ public:
 
     @satisfies PPL-SPEC-000291
   */
-  iterator lower_bound(dimension_type i);
+  iterator lower_bound(dimension_type i) &;
+
+  /*! @satisfies PPL-SPEC-000291 Requires a live lvalue owner for the borrowed result. */
+  iterator lower_bound(dimension_type i) && = delete;
 
   /*! \brief
     Returns the logical position at i, including a zero-valued slot.
@@ -431,7 +474,10 @@ public:
 
     @satisfies PPL-SPEC-000291
   */
-  const_iterator lower_bound(dimension_type i) const;
+  const_iterator lower_bound(dimension_type i) const &;
+
+  /*! @satisfies PPL-SPEC-000291 Requires a live lvalue owner for the borrowed result. */
+  const_iterator lower_bound(dimension_type i) const && = delete;
 
   /*! \brief
     Returns the logical position at i, including a zero-valued slot.
@@ -440,7 +486,10 @@ public:
 
     @satisfies PPL-SPEC-000291
   */
-  iterator lower_bound(iterator itr, dimension_type i);
+  iterator lower_bound(iterator itr, dimension_type i) &;
+
+  /*! @satisfies PPL-SPEC-000291 Requires a live lvalue owner for the borrowed result. */
+  iterator lower_bound(iterator itr, dimension_type i) && = delete;
 
   /*! \brief
     Returns the logical position at i, including a zero-valued slot.
@@ -449,7 +498,10 @@ public:
 
     @satisfies PPL-SPEC-000291
   */
-  const_iterator lower_bound(const_iterator itr, dimension_type i) const;
+  const_iterator lower_bound(const_iterator itr, dimension_type i) const &;
+
+  /*! @satisfies PPL-SPEC-000291 Requires a live lvalue owner for the borrowed result. */
+  const_iterator lower_bound(const_iterator itr, dimension_type i) const && = delete;
 
   /*! \brief
     Assigns x to the existing slot i and returns its position.
@@ -458,7 +510,10 @@ public:
 
     @satisfies PPL-SPEC-000292
   */
-  iterator insert(dimension_type i, Coefficient_traits::const_reference x);
+  iterator insert(dimension_type i, Coefficient_traits::const_reference x) &;
+
+  /*! @satisfies PPL-SPEC-000292 Requires a live lvalue owner for the borrowed result. */
+  iterator insert(dimension_type i, Coefficient_traits::const_reference x) && = delete;
 
   /*! \brief
     Returns the existing slot i without changing its value.
@@ -467,7 +522,10 @@ public:
 
     @satisfies PPL-SPEC-000292
   */
-  iterator insert(dimension_type i);
+  iterator insert(dimension_type i) &;
+
+  /*! @satisfies PPL-SPEC-000292 Requires a live lvalue owner for the borrowed result. */
+  iterator insert(dimension_type i) && = delete;
 
   /*! \brief
     Assigns x to the existing slot i and returns its position.
@@ -477,7 +535,11 @@ public:
     @satisfies PPL-SPEC-000292
   */
   iterator insert(iterator itr, dimension_type i,
-                       Coefficient_traits::const_reference x);
+                       Coefficient_traits::const_reference x) &;
+
+  /*! @satisfies PPL-SPEC-000292 Requires a live lvalue owner for the borrowed result. */
+  iterator insert(iterator itr, dimension_type i,
+                       Coefficient_traits::const_reference x) && = delete;
 
   /*! \brief
     Returns the existing slot i without changing its value.
@@ -486,7 +548,10 @@ public:
 
     @satisfies PPL-SPEC-000292
   */
-  iterator insert(iterator itr, dimension_type i);
+  iterator insert(iterator itr, dimension_type i) &;
+
+  /*! @satisfies PPL-SPEC-000292 Requires a live lvalue owner for the borrowed result. */
+  iterator insert(iterator itr, dimension_type i) && = delete;
 
   /*! \brief
     Calls g(x[i],y[i]), for each i.
@@ -893,6 +958,10 @@ public:
   */
   const_iterator(const Dense_Row& r, dimension_type i);
 
+  //! Prevent binding an iterator to a temporary owner.
+  /*! @satisfies PPL-SPEC-000289 Rejects a temporary backing owner. */
+  const_iterator(const Dense_Row&&, dimension_type) = delete;
+
   /*! \brief Borrows the coefficient at the current occupied position.
 
     @satisfies PPL-SPEC-000289
@@ -994,6 +1063,13 @@ void iter_swap(std::vector<Dense_Row>::iterator x,
 /*!
   @satisfies PPL-SPEC-000300
   Inequality expressions negate this comparison through C++20 rewriting.
+
+  \param x
+  The dense row operand.
+  \param y
+  The dense row operand.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
 */
 bool operator==(const Dense_Row& x, const Dense_Row& y);
 

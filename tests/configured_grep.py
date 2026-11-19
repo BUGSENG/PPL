@@ -10,6 +10,7 @@ import re
 import shlex
 import subprocess
 import sys
+import tempfile
 
 
 MATCHERS = {"grep", "ggrep", "egrep", "fgrep"}
@@ -172,6 +173,44 @@ def source_files(root):
     return files
 
 
+
+def serial_matchers_configured(path, root):
+    """Check serial environments in project-local shared Automake includes.
+
+    Require configured matchers in every environment reset. A later override
+    cannot borrow the guarantee from an earlier included definition.
+    """
+    def included_text(current, stack):
+        current = current.resolve()
+        try:
+            current.relative_to(root.resolve())
+        except ValueError:
+            return None
+        if current in stack or not current.is_file():
+            return None
+        lines = []
+        for line in current.read_text().splitlines():
+            match = re.fullmatch(
+                r'include\s+"?\$\((top_srcdir|srcdir)\)/([^"\s]+)"?\s*', line)
+            if match:
+                base = root if match[1] == "top_srcdir" else current.parent
+                nested = included_text(base / match[2], stack | {current})
+                if nested is None:
+                    return None
+                lines.append(nested)
+            else:
+                lines.append(line)
+        return "\n".join(lines)
+
+    text = included_text(path, set())
+    if text is None:
+        return False
+    text = text.replace("\\\n", " ")
+    resets = re.findall(r"^TESTS_ENVIRONMENT\s*(?::|\?)?=\s*(.*)$", text, re.M)
+    return bool(resets) and all(
+        value.startswith("$(ppl_configured_grep_environment)") for value in resets)
+
+
 def audit(root, documentation=True):
     issues = []
     for path in source_files(root):
@@ -202,8 +241,7 @@ def audit(root, documentation=True):
             tests = re.search(r"^(?:TESTS|TESTS_ENVIRONMENT|LOG_COMPILER)\s*\+?=", text, re.M)
             if tests and not re.search(r"^include .*tests/(?:configured_tools|test_driver)\.am", text, re.M):
                 issues.append(name + ": test commands need tests/configured_tools.am")
-            if "serial-tests" in text and not re.search(
-                    r"^TESTS_ENVIRONMENT\s*=\s*\$\(ppl_configured_grep_environment\)", text, re.M):
+            if "serial-tests" in text and not serial_matchers_configured(path, root):
                 issues.append(name + ": serial test commands need configured matchers")
             if re.search(r"^\t[^\n]*\$\(SHELL\)\s+(?:\"?\$\((?:top_|abs_)*srcdir\))", text, re.M):
                 issues.append(name + ": explicit PPL helper commands must use $(ppl_shell)")
@@ -226,6 +264,29 @@ def self_test():
     assert template_calls("result=$(shell grep x file)\n")
     assert python_calls("import subprocess\nsubprocess.run(['grep', 'x'])\n")
     assert not python_calls("message = 'grep x'\n")
+
+    with tempfile.TemporaryDirectory(prefix="ppl-grep-includes-") as tmp:
+        root = Path(tmp)
+        (root / "tests").mkdir()
+        serial = root / "Makefile.am"
+        serial.write_text("AUTOMAKE_OPTIONS = serial-tests\n"
+                          "include $(top_srcdir)/tests/serial.am\n")
+        shared = root / "tests/serial.am"
+        shared.write_text("include $(top_srcdir)/tests/environment.am\n")
+        environment = root / "tests/environment.am"
+        environment.write_text("TESTS_ENVIRONMENT = $(ppl_configured_grep_environment) $(CHECKER)\n")
+        assert serial_matchers_configured(serial, root)
+        serial.write_text(serial.read_text() + "TESTS_ENVIRONMENT = $(CHECKER)\n")
+        assert not serial_matchers_configured(serial, root)
+        serial.write_text("include $(top_srcdir)/tests/missing.am\n")
+        assert not serial_matchers_configured(serial, root)
+        serial.write_text("TESTS_ENVIRONMENT = $(ppl_configured_grep_environment)\n")
+        assert serial_matchers_configured(serial, root)
+        serial.write_text("TESTS_ENVIRONMENT = $(CHECKER)\n")
+        assert not serial_matchers_configured(serial, root)
+        serial.write_text("include $(top_srcdir)/tests/serial.am\n")
+        shared.write_text("include $(top_srcdir)/tests/serial.am\n")
+        assert not serial_matchers_configured(serial, root)
 
 
 if __name__ == "__main__":

@@ -409,7 +409,13 @@ operator!=(const Constraint_System& x, const Constraint_System& y) {
   return !(x == y);
 }
 
-/*! \relates Constraint_System */
+/*! \relates Constraint_System
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 inline void
 swap(Constraint_System& x, Constraint_System& y) noexcept {
   x.m_swap(y);

@@ -523,6 +523,13 @@ owner's lifetime and observe updated end positions after structural
 changes, assignment, clearing and member/free owner swaps. This special
 reference guarantee shall not extend to copies of an end iterator or to
 ordinary entry iterators.
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
+Direct iterator construction shall also reject a temporary tree owner.
 <<<
 INTERFACE: >>>
 Internal source header: ``CO_Tree_defs.hh``. Names belong to
@@ -533,11 +540,11 @@ indicated nested iterator type.
 
    explicit iterator(CO_Tree& tree);
    explicit const_iterator(const CO_Tree& tree);
-   iterator begin();
-   const iterator& end();
-   const_iterator begin() const;
-   const const_iterator& end() const;
-   const_iterator cbegin() const;
+   iterator begin() &;
+   const iterator& end() &;
+   const_iterator begin() const &;
+   const const_iterator& end() const &;
+   const_iterator cbegin() const &;
    const const_iterator& cend() const;
 <<<
 RATIONALE: >>>
@@ -545,6 +552,9 @@ Cached ends support traversal loops across tree storage replacement without reta
 <<<
 VERIFICATION_CRITERIA: >>>
 Check begin construction/access and the identity of cached end references across insertion growth, erase/shrink, clear, copy assignment and swaps, reacquiring ordinary iterators after each structural change.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``tests/rowmovespec1.cc``;
@@ -552,6 +562,7 @@ SOURCE: >>>
 ``src/CO_Tree_templates.hh``; ``src/CO_Tree.cc``;
 ``tests/CO_Tree/cotreespec1.cc``; ``tests/CO_Tree/cotree1.cc``;
 ``tests/CO_Tree/memory1.cc``.
+``tests/rowstoragespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -583,6 +594,12 @@ map or promise the ``lower_bound`` choice. Every ``dimension_type`` query
 shall be admitted, including the reserved value as an absent query.
 Mutable and const overloads shall preserve all entries and return
 positions with the corresponding mutability.
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
 <<<
 INTERFACE: >>>
 Internal source header: ``CO_Tree_defs.hh``. Names belong to
@@ -591,20 +608,24 @@ indicated nested iterator type.
 
 .. code-block:: cpp
 
-   iterator bisect(dimension_type key);
-   const_iterator bisect(dimension_type key) const;
+   iterator bisect(dimension_type key) &;
+   const_iterator bisect(dimension_type key) const &;
 <<<
 RATIONALE: >>>
 Tree insertion and sparse lookups use a neighboring candidate rather than a lower-bound/end convention.
 <<<
 VERIFICATION_CRITERIA: >>>
 Compare every present and absent query against independent predecessor/successor sets for many sparse maps, including empty maps, both extremes, stored zeros and the maximum query value.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
 ``src/CO_Tree_templates.hh``; ``src/CO_Tree.cc``;
 ``tests/CO_Tree/cotreespec1.cc``; ``tests/CO_Tree/cotree1.cc``;
 ``tests/CO_Tree/memory1.cc``.
+``tests/rowstoragespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -635,6 +656,12 @@ predecessor or successor within that window, using its available endpoint
 when the query lies outside the window's key interval. A singleton
 window shall always return its sole entry. The map and both endpoints
 shall be preserved.
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
 <<<
 INTERFACE: >>>
 Internal source header: ``CO_Tree_defs.hh``. Names belong to
@@ -643,21 +670,25 @@ indicated nested iterator type.
 
 .. code-block:: cpp
 
-   iterator bisect_in(iterator first, iterator last, dimension_type key);
+   iterator bisect_in(iterator first, iterator last, dimension_type key) &;
    const_iterator bisect_in(const_iterator first, const_iterator last,
-                            dimension_type key) const;
+                            dimension_type key) const &;
 <<<
 RATIONALE: >>>
 Internal sparse operations need bounded searches whose inclusive last endpoint differs from conventional half-open ranges.
 <<<
 VERIFICATION_CRITERIA: >>>
 Enumerate every closed window in small sparse maps and all inside/outside queries; compare candidates with an independent submap and include singleton windows and exact endpoints.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
 ``src/CO_Tree_templates.hh``; ``src/CO_Tree.cc``;
 ``tests/CO_Tree/cotreespec1.cc``; ``tests/CO_Tree/cotree1.cc``;
 ``tests/CO_Tree/memory1.cc``.
+``tests/rowstoragespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -686,6 +717,12 @@ and empty-map guarantees of [LINK: PPL-SPEC-000610] over the whole tree,
 regardless of the hint's location. It shall preserve the map and hint.
 The hint may affect search strategy and the permitted choice between two
 adjacent absent-key candidates; it shall not restrict the search window.
+
+Member overloads that return references, iterators or nonowning views into
+the owner shall require an lvalue owner. Matching rvalue calls that would
+produce such borrows shall be rejected during overload resolution. Temporary
+iterator and row-view values shall remain usable while their backing owner
+remains alive.
 <<<
 INTERFACE: >>>
 Internal source header: ``CO_Tree_defs.hh``. Names belong to
@@ -694,20 +731,24 @@ indicated nested iterator type.
 
 .. code-block:: cpp
 
-   iterator bisect_near(iterator hint, dimension_type key);
-   const_iterator bisect_near(const_iterator hint, dimension_type key) const;
+   iterator bisect_near(iterator hint, dimension_type key) &;
+   const_iterator bisect_near(const_iterator hint, dimension_type key) const &;
 <<<
 RATIONALE: >>>
 Locality hints are search aids and cannot exclude a valid exact key elsewhere in the tree.
 <<<
 VERIFICATION_CRITERIA: >>>
 Check every occupied/end hint against all queries in independent sparse dictionaries, including searches far above/below the hint and empty-map end hints.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
 ``src/CO_Tree_templates.hh``; ``src/CO_Tree.cc``;
 ``tests/CO_Tree/cotreespec1.cc``; ``tests/CO_Tree/cotree1.cc``;
 ``tests/CO_Tree/memory1.cc``.
+``tests/rowstoragespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -844,6 +885,10 @@ an ordinary mutable iterator, by construction or assignment, shall
 preserve the occupied node's key/value position. Such conversions shall
 require a valid occupied private node and shall not extend private
 node-layout access to clients without the corresponding access rights.
+
+Borrowing iterator constructors shall reject temporary backing owners.
+Copying temporary iterator values shall remain admitted when their backing
+storage remains alive.
 <<<
 INTERFACE: >>>
 Internal source header: ``CO_Tree_defs.hh``. Names belong to
@@ -862,12 +907,16 @@ Logical keys and physical DFS slots are different coordinates; the internal brid
 <<<
 VERIFICATION_CRITERIA: >>>
 Use permitted internal test access to obtain occupied slot identifiers and the true end slot, construct matching ordinary iterators, and check private-node conversions without manufacturing invalid slots.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/CO_Tree_defs.hh``; ``src/CO_Tree_inlines.hh``;
 ``src/CO_Tree_templates.hh``; ``src/CO_Tree.cc``;
 ``tests/CO_Tree/cotreespec1.cc``; ``tests/CO_Tree/cotree1.cc``;
 ``tests/CO_Tree/memory1.cc``.
+``tests/rowstoragespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -929,6 +978,10 @@ present or at its prospective parent if absent. Navigation shall preserve
 the tree's keys and coefficients. The local ``OK()`` check shall accept
 exactly the admitted physical range with the matching stored offset; it
 shall not establish map ordering or coefficient validity.
+
+Borrowing iterator constructors shall reject temporary backing owners.
+Copying temporary iterator values shall remain admitted when their backing
+storage remains alive.
 <<<
 INTERFACE: >>>
 Names belong to ``Parma_Polyhedra_Library``; member excerpts apply to
@@ -970,12 +1023,16 @@ Physical tree navigation needs an explicit complete-tree position and borrowed l
 <<<
 VERIFICATION_CRITERIA: >>>
 Enumerate every physical slot of small complete layouts and compare navigation with an independent root-to-leaf topology. Check copies, same-owner assignments, const/mutable accesses, subtree extrema and present/absent searches against literal ordered maps. Inspect the invariant rejection cases.
+Check lvalue admission and temporary-owner rejection with compile-time
+client expressions. Preserve temporary iterator/view use and lvalue storage
+identity in runtime checks.
 <<<
 SOURCE: >>>
 ``src/CO_Tree_defs.hh``;
 ``src/CO_Tree_inlines.hh``;
 ``src/CO_Tree.cc``;
 ``tests/CO_Tree/cotreespec1.cc``.
+``tests/rowstoragespec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

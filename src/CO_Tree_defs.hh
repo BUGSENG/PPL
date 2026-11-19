@@ -205,6 +205,8 @@ public:
     /*!
       @satisfies PPL-SPEC-000609 Borrows the first entry or the empty end. */
     explicit const_iterator(const CO_Tree& source_tree);
+    /*! @satisfies PPL-SPEC-000609 Rejects a temporary backing owner. */
+    const_iterator(const CO_Tree&&) = delete;
 
     /*! \brief
       Constructs a const_iterator pointing to the i-th node of the tree.
@@ -223,6 +225,8 @@ public:
     /*!
       @satisfies PPL-SPEC-000615 Borrows an occupied physical slot or the true end slot. */
     const_iterator(const CO_Tree& source_tree, dimension_type i);
+    /*! @satisfies PPL-SPEC-000615 Rejects a temporary backing owner. */
+    const_iterator(const CO_Tree&&, dimension_type) = delete;
 
     /*! \brief
       The copy constructor.
@@ -269,7 +273,11 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*!
-      @satisfies PPL-SPEC-000606 Assigns the borrowed const position. */
+      @satisfies PPL-SPEC-000606 Assigns the borrowed const position.
+
+      \return
+      A reference to \p *this after the update.
+    */
     const_iterator& operator=(const const_iterator& itr) &;
 
     /*! \brief
@@ -281,7 +289,11 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*!
-      @satisfies PPL-SPEC-000606 Assigns a mutable position to its const view. */
+      @satisfies PPL-SPEC-000606 Assigns a mutable position to its const view.
+
+      \return
+      A reference to \p *this after the update.
+    */
     const_iterator& operator=(const iterator& itr) &;
 
     /*! \brief
@@ -290,7 +302,11 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*!
-      @satisfies PPL-SPEC-000608 Advances to the next stored key or end. */
+      @satisfies PPL-SPEC-000608 Advances to the next stored key or end.
+
+      \return
+      A reference to the updated iterator.
+    */
     const_iterator& operator++() &;
 
     /*! \brief
@@ -299,7 +315,11 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*!
-      @satisfies PPL-SPEC-000608 Moves to the preceding occupied entry. */
+      @satisfies PPL-SPEC-000608 Moves to the preceding occupied entry.
+
+      \return
+      A reference to the updated iterator.
+    */
     const_iterator& operator--() &;
 
     /*! \brief
@@ -308,7 +328,11 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*!
-      @satisfies PPL-SPEC-000608 Advances while returning the preceding position. */
+      @satisfies PPL-SPEC-000608 Advances while returning the preceding position.
+
+      \return
+      The iterator value before the update.
+    */
     const_iterator operator++(int);
 
     /*! \brief
@@ -317,13 +341,20 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*!
-      @satisfies PPL-SPEC-000608 Retreats while returning the preceding position. */
+      @satisfies PPL-SPEC-000608 Retreats while returning the preceding position.
+
+      \return
+      The iterator value before the update.
+    */
     const_iterator operator--(int);
 
     /*! \brief
       Returns the current element.
 
       @satisfies PPL-SPEC-000607 Reads the coefficient at the occupied position.
+
+      \return
+      The current element.
     */
     data_type_const_reference operator*() const;
 
@@ -344,7 +375,11 @@ public:
       The %iterator that will be compared with *this.
     */
     /*!
-      @satisfies PPL-SPEC-000606 Compares compatible borrowed const positions. */
+      @satisfies PPL-SPEC-000606 Compares compatible borrowed const positions.
+
+      \return
+      \c true if the operands compare equal; \c false otherwise.
+    */
     bool operator==(const const_iterator& x) const;
 
     /*! \brief
@@ -354,7 +389,11 @@ public:
       The %iterator that will be compared with *this.
     */
     /*!
-      @satisfies PPL-SPEC-000606 Negates compatible-position equality. */
+      @satisfies PPL-SPEC-000606 Negates compatible-position equality.
+
+      \return
+      \c true if the operands compare unequal; \c false otherwise.
+    */
     bool operator!=(const const_iterator& x) const;
 
   private:
@@ -480,7 +519,11 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*!
-      @satisfies PPL-SPEC-000606 Assigns the borrowed mutable position. */
+      @satisfies PPL-SPEC-000606 Assigns the borrowed mutable position.
+
+      \return
+      A reference to \p *this after the update.
+    */
     iterator& operator=(const iterator& itr) &;
 
     /*! \brief
@@ -492,7 +535,11 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*!
-      @satisfies PPL-SPEC-000615 Assigns the live internal node position. */
+      @satisfies PPL-SPEC-000615 Assigns the live internal node position.
+
+      \return
+      A reference to \p *this after the update.
+    */
     iterator& operator=(const tree_iterator& itr) &;
 
     /*! \brief
@@ -501,7 +548,11 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*!
-      @satisfies PPL-SPEC-000608 Advances to the next stored key or end. */
+      @satisfies PPL-SPEC-000608 Advances to the next stored key or end.
+
+      \return
+      A reference to the updated iterator.
+    */
     iterator& operator++() &;
 
     /*! \brief
@@ -510,7 +561,11 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*!
-      @satisfies PPL-SPEC-000608 Moves to the preceding occupied entry. */
+      @satisfies PPL-SPEC-000608 Moves to the preceding occupied entry.
+
+      \return
+      A reference to the updated iterator.
+    */
     iterator& operator--() &;
 
     /*! \brief
@@ -519,7 +574,11 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*!
-      @satisfies PPL-SPEC-000608 Advances while returning the preceding position. */
+      @satisfies PPL-SPEC-000608 Advances while returning the preceding position.
+
+      \return
+      The iterator value before the update.
+    */
     iterator operator++(int);
 
     /*! \brief
@@ -528,7 +587,11 @@ public:
       This method takes \f$O(1)\f$ time.
     */
     /*!
-      @satisfies PPL-SPEC-000608 Retreats while returning the preceding position. */
+      @satisfies PPL-SPEC-000608 Retreats while returning the preceding position.
+
+      \return
+      The iterator value before the update.
+    */
     iterator operator--(int);
 
     /*! \brief
@@ -538,6 +601,9 @@ public:
       Use const_iterator for read-only access.
 
       @satisfies PPL-SPEC-000607 Borrows the occupied coefficient for direct value updates.
+
+      \return
+      The current element.
     */
     data_type& operator*() const;
 
@@ -558,7 +624,11 @@ public:
       The %iterator that will be compared with *this.
     */
     /*!
-      @satisfies PPL-SPEC-000606 Compares compatible borrowed mutable positions. */
+      @satisfies PPL-SPEC-000606 Compares compatible borrowed mutable positions.
+
+      \return
+      \c true if the operands compare equal; \c false otherwise.
+    */
     bool operator==(const iterator& x) const;
 
     /*! \brief
@@ -568,7 +638,11 @@ public:
       The %iterator that will be compared with *this.
     */
     /*!
-      @satisfies PPL-SPEC-000606 Negates compatible-position equality. */
+      @satisfies PPL-SPEC-000606 Negates compatible-position equality.
+
+      \return
+      \c true if the operands compare unequal; \c false otherwise.
+    */
     bool operator!=(const iterator& x) const;
 
   private:
@@ -748,7 +822,10 @@ public:
     @satisfies PPL-SPEC-000616 Retains an existing coefficient or creates an explicit zero entry.
       @satisfies PPL-SPEC-000624 Preserves the prior map if replacement-array allocation fails.
   */
-  iterator insert(dimension_type key);
+  iterator insert(dimension_type key) &;
+
+  /*! @satisfies PPL-SPEC-000616 Requires a live lvalue owner for the borrowed result. */
+  iterator insert(dimension_type key) && = delete;
 
   /*! \brief
     Inserts an element in the tree.
@@ -779,7 +856,10 @@ public:
     @satisfies PPL-SPEC-000617 Stores the coefficient argument value from entry, including a live borrowed donor.
       @satisfies PPL-SPEC-000624 Preserves the prior map if replacement-array allocation fails.
   */
-  iterator insert(dimension_type key, data_type_const_reference value);
+  iterator insert(dimension_type key, data_type_const_reference value) &;
+
+  /*! @satisfies PPL-SPEC-000617 Requires a live lvalue owner for the borrowed result. */
+  iterator insert(dimension_type key, data_type_const_reference value) && = delete;
 
   /*! \brief
     Inserts an element in the tree.
@@ -812,7 +892,10 @@ public:
     @satisfies PPL-SPEC-000618 Uses a live hint without changing default-insertion semantics.
       @satisfies PPL-SPEC-000624 Preserves the prior map if replacement-array allocation fails.
   */
-  iterator insert(iterator itr, dimension_type key);
+  iterator insert(iterator itr, dimension_type key) &;
+
+  /*! @satisfies PPL-SPEC-000618 Requires a live lvalue owner for the borrowed result. */
+  iterator insert(iterator itr, dimension_type key) && = delete;
 
   /*! \brief
     Inserts an element in the tree.
@@ -853,7 +936,11 @@ public:
       @satisfies PPL-SPEC-000624 Preserves the prior map if replacement-array allocation fails.
   */
   iterator insert(iterator itr, dimension_type key,
-                  data_type_const_reference value);
+                  data_type_const_reference value) &;
+
+  /*! @satisfies PPL-SPEC-000618 Requires a live lvalue owner for the borrowed result. */
+  iterator insert(iterator itr, dimension_type key,
+                  data_type_const_reference value) && = delete;
 
   /*! \brief
     Erases the element with key \p key from the tree.
@@ -874,7 +961,10 @@ public:
     @satisfies PPL-SPEC-000619 Removes a stored key and returns its strict remaining successor.
       @satisfies PPL-SPEC-000624 Preserves the prior map if replacement-array allocation fails.
   */
-  iterator erase(dimension_type key);
+  iterator erase(dimension_type key) &;
+
+  /*! @satisfies PPL-SPEC-000619 Requires a live lvalue owner for the borrowed result. */
+  iterator erase(dimension_type key) && = delete;
 
   /*! \brief
     Erases the element pointed to by \p itr from the tree.
@@ -895,7 +985,10 @@ public:
     @satisfies PPL-SPEC-000620 Removes the occupied entry and returns its strict remaining successor.
       @satisfies PPL-SPEC-000624 Preserves the prior map if replacement-array allocation fails.
   */
-  iterator erase(iterator itr);
+  iterator erase(iterator itr) &;
+
+  /*! @satisfies PPL-SPEC-000620 Requires a live lvalue owner for the borrowed result. */
+  iterator erase(iterator itr) && = delete;
 
   /*!
     \brief Removes the element with key \p key (if it exists) and decrements
@@ -980,7 +1073,10 @@ public:
   */
   /*!
     @satisfies PPL-SPEC-000609 Returns the first mutable entry or empty end. */
-  iterator begin();
+  iterator begin() &;
+
+  /*! @satisfies PPL-SPEC-000609 Requires a live lvalue owner for the borrowed result. */
+  iterator begin() && = delete;
 
   /*! \brief
     Returns an iterator that points after the last element.
@@ -1001,7 +1097,10 @@ public:
 
     @satisfies PPL-SPEC-000609 Returns the first const entry or empty end.
   */
-  const_iterator begin() const;
+  const_iterator begin() const &;
+
+  /*! @satisfies PPL-SPEC-000609 Requires a live lvalue owner for the borrowed result. */
+  const_iterator begin() const && = delete;
 
   /*! \brief
     Equivalent to cend().
@@ -1020,7 +1119,10 @@ public:
   */
   /*!
     @satisfies PPL-SPEC-000609 Returns the first const entry or empty end. */
-  const_iterator cbegin() const;
+  const_iterator cbegin() const &;
+
+  /*! @satisfies PPL-SPEC-000609 Requires a live lvalue owner for the borrowed result. */
+  const_iterator cbegin() const && = delete;
 
   /*! \brief
     Returns a const_iterator that points after the last element.
@@ -1054,7 +1156,10 @@ public:
   */
   /*!
     @satisfies PPL-SPEC-000610 Returns an exact key or an adjacent mutable candidate. */
-  iterator bisect(dimension_type key);
+  iterator bisect(dimension_type key) &;
+
+  /*! @satisfies PPL-SPEC-000610 Requires a live lvalue owner for the borrowed result. */
+  iterator bisect(dimension_type key) && = delete;
 
   /*! \brief
     Searches an element with key \p key using bisection.
@@ -1071,7 +1176,10 @@ public:
   */
   /*!
     @satisfies PPL-SPEC-000610 Returns an exact key or an adjacent const candidate. */
-  const_iterator bisect(dimension_type key) const;
+  const_iterator bisect(dimension_type key) const &;
+
+  /*! @satisfies PPL-SPEC-000610 Requires a live lvalue owner for the borrowed result. */
+  const_iterator bisect(dimension_type key) const && = delete;
 
   /*! \brief
     Searches an element with key \p key in [first, last] using bisection.
@@ -1098,7 +1206,10 @@ public:
   */
   /*!
     @satisfies PPL-SPEC-000611 Searches the nonempty inclusive occupied-entry window. */
-  iterator bisect_in(iterator first, iterator last, dimension_type key);
+  iterator bisect_in(iterator first, iterator last, dimension_type key) &;
+
+  /*! @satisfies PPL-SPEC-000611 Requires a live lvalue owner for the borrowed result. */
+  iterator bisect_in(iterator first, iterator last, dimension_type key) && = delete;
 
   /*! \brief
     Searches an element with key \p key in [first, last] using bisection.
@@ -1126,7 +1237,11 @@ public:
   /*!
     @satisfies PPL-SPEC-000611 Searches the nonempty inclusive const-entry window. */
   const_iterator bisect_in(const_iterator first, const_iterator last,
-                           dimension_type key) const;
+                           dimension_type key) const &;
+
+  /*! @satisfies PPL-SPEC-000611 Requires a live lvalue owner for the borrowed result. */
+  const_iterator bisect_in(const_iterator first, const_iterator last,
+                           dimension_type key) const && = delete;
 
   /*! \brief
     Searches an element with key \p key near \p hint.
@@ -1149,7 +1264,10 @@ public:
   */
   /*!
     @satisfies PPL-SPEC-000612 Uses any live hint while retaining the whole-tree candidate guarantee. */
-  iterator bisect_near(iterator hint, dimension_type key);
+  iterator bisect_near(iterator hint, dimension_type key) &;
+
+  /*! @satisfies PPL-SPEC-000612 Requires a live lvalue owner for the borrowed result. */
+  iterator bisect_near(iterator hint, dimension_type key) && = delete;
 
   /*! \brief
     Searches an element with key \p key near \p hint.
@@ -1172,7 +1290,10 @@ public:
   */
   /*!
     @satisfies PPL-SPEC-000612 Uses any live const hint while retaining the whole-tree candidate guarantee. */
-  const_iterator bisect_near(const_iterator hint, dimension_type key) const;
+  const_iterator bisect_near(const_iterator hint, dimension_type key) const &;
+
+  /*! @satisfies PPL-SPEC-000612 Requires a live lvalue owner for the borrowed result. */
+  const_iterator bisect_near(const_iterator hint, dimension_type key) const && = delete;
 
 private:
 
@@ -1231,7 +1352,11 @@ private:
     The key that will be searched for.
   */
   dimension_type bisect_in(dimension_type first, dimension_type last,
-                           dimension_type key) const;
+                           dimension_type key) const &;
+
+  /*! @satisfies PPL-SPEC-000611 Requires a live lvalue owner for the borrowed result. */
+  dimension_type bisect_in(dimension_type first, dimension_type last,
+                           dimension_type key) const && = delete;
 
   /*! \brief
     Searches an element with key \p key near \p hint.
@@ -1255,7 +1380,10 @@ private:
     \param key
     The key that will be searched for.
   */
-  dimension_type bisect_near(dimension_type hint, dimension_type key) const;
+  dimension_type bisect_near(dimension_type hint, dimension_type key) const &;
+
+  /*! @satisfies PPL-SPEC-000612 Requires a live lvalue owner for the borrowed result. */
+  dimension_type bisect_near(dimension_type hint, dimension_type key) const && = delete;
 
   /*! \brief
     Inserts an element in the tree.
@@ -1330,7 +1458,10 @@ private:
 
     This method takes \f$O(\log^2 n)\f$ amortized time.
   */
-  iterator erase(tree_iterator itr);
+  iterator erase(tree_iterator itr) &;
+
+  /*! @satisfies PPL-SPEC-000620 Requires a live lvalue owner for the borrowed result. */
+  iterator erase(tree_iterator itr) && = delete;
 
   /*! \brief
     Initializes a tree with reserved size at least \p n .
@@ -1705,6 +1836,8 @@ public:
     It must not be empty.
   */
   explicit basic_tree_iterator(tree_type& source_tree);
+  /*! @satisfies PPL-SPEC-001629 Rejects a temporary backing owner. */
+  basic_tree_iterator(const CO_Tree&&) = delete;
 
   /*! \brief
     Constructs a basic_tree_iterator pointing at the specified node of the
@@ -1719,6 +1852,8 @@ public:
     to.
   */
   basic_tree_iterator(tree_type& source_tree, dimension_type node_index);
+  /*! @satisfies PPL-SPEC-001629 Rejects a temporary backing owner. */
+  basic_tree_iterator(const CO_Tree&&, dimension_type) = delete;
 
   //! Converts a writable position into a read-only position.
   template <bool Other>
@@ -1740,6 +1875,8 @@ public:
     It must not be empty.
   */
   basic_tree_iterator(const iterator& itr, tree_type& source_tree);
+  /*! @satisfies PPL-SPEC-001629 Rejects a temporary backing owner. */
+  basic_tree_iterator(const iterator&, const CO_Tree&&) = delete;
 
   /*! \brief
     The assignment operator.

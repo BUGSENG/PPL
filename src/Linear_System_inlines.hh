@@ -269,31 +269,31 @@ Linear_System<Row>::is_necessarily_closed() const {
 
 template <typename Row>
 inline const Row&
-Linear_System<Row>::operator[](const dimension_type k) const {
+Linear_System<Row>::operator[](const dimension_type k) const & {
   return rows[k];
 }
 
 template <typename Row>
 inline typename Linear_System<Row>::iterator
-Linear_System<Row>::begin() {
+Linear_System<Row>::begin() & {
   return rows.begin();
 }
 
 template <typename Row>
 inline typename Linear_System<Row>::iterator
-Linear_System<Row>::end() {
+Linear_System<Row>::end() & {
   return rows.end();
 }
 
 template <typename Row>
 inline typename Linear_System<Row>::const_iterator
-Linear_System<Row>::begin() const {
+Linear_System<Row>::begin() const & {
   return rows.begin();
 }
 
 template <typename Row>
 inline typename Linear_System<Row>::const_iterator
-Linear_System<Row>::end() const {
+Linear_System<Row>::end() const & {
   return rows.end();
 }
 

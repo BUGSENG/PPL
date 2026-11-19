@@ -36,6 +36,16 @@ then
     MAKE=make
 fi
 
+# Keep the Makefile's capability gate. An explicitly supplied checker is
+# forwarded as CHECKER, never as a replacement for TESTS_ENVIRONMENT.
+check_profile() {
+  if test "${CHECKER+set}" = set; then
+    $MAKE check "CHECKER=$CHECKER" "$@"
+  else
+    $MAKE check "$@"
+  fi
+}
+
 instances=`MAKEFLAGS='' $MAKE -s print_INSTANCES`
 
 check_PROGRAMS=`MAKEFLAGS='' $MAKE -s print_check_PROGRAMS`
@@ -48,7 +58,7 @@ do
   touch dirty_marker
   analyzer_fp_format=${instance%/*}
   analyzed_fp_format=${instance#*/}
-  $MAKE check TESTS="$check_PROGRAMS" TESTS_ENVIRONMENT="$CHECKER" TEST_CPPFLAGS="-DANALYZER_FP_FORMAT=$analyzer_fp_format -DANALYZED_FP_FORMAT=$analyzed_fp_format" XFAIL_TESTS=$xfail_tests || exit 1
+  check_profile TESTS="$check_PROGRAMS" TEST_CPPFLAGS="-DANALYZER_FP_FORMAT=$analyzer_fp_format -DANALYZED_FP_FORMAT=$analyzed_fp_format" XFAIL_TESTS=$xfail_tests || exit 1
   $MAKE clean && rm dirty_marker
 done
 exit 0

@@ -41,6 +41,9 @@ public class Variable implements Comparable<Variable> {
     /*!
       \exception RuntimeErrorException
       Thrown if <CODE>i</CODE> is has negative value.
+
+      \param i
+      The index of the selected element or space dimension.
     */
     public Variable(long i) {
         if (i < 0)
@@ -53,6 +56,10 @@ public class Variable implements Comparable<Variable> {
     }
 
     //! Returns the index of the Cartesian axis associated to \p this.
+    /*!
+      \return
+      The index of the Cartesian axis associated to \p this.
+    */
     public long id() {
         return varid;
     }
@@ -61,6 +68,12 @@ public class Variable implements Comparable<Variable> {
       Returns a negative number if \p this is smaller than \p v,
       a zero if \p this equals \p v, a positive number if \p v
       is greater than \p v.
+
+      \param v
+      The value to inspect or modify.
+      \return
+      A negative number if \p this is smaller than \p v, a zero if \p this
+      equals \p v, a positive number if \p v is greater than \p v.
     */
     public int compareTo(Variable v) {
         if (varid < v.varid)
@@ -78,6 +91,9 @@ public class Variable implements Comparable<Variable> {
       \c toString method; if no variable stringifier object is set
       (or if it is set to a null refeerence value), the PPL default
       variable output function will be used.
+
+      \param vs
+      The set of selected variables.
     */
     public static native void setStringifier(Variable_Stringifier vs);
 

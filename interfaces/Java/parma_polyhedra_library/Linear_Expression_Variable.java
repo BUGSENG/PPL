@@ -29,16 +29,29 @@ extends Linear_Expression {
     protected Variable arg;
 
     //! Builds the object associated to the copy of \p v.
+    /*!
+      \param v
+      The value to inspect or modify.
+    */
     public Linear_Expression_Variable(Variable v) {
         arg = new Variable(v.id());
     }
 
     //! Returns the variable representing the linear expression.
+    /*!
+      \return
+      The variable representing the linear expression.
+    */
     public Variable argument() {
         return arg;
     }
 
     //! Builds a copy of this.
+    /*!
+      \return
+      A newly allocated copy of this node and its owned subtree; ownership
+      passes to the caller.
+    */
     public Linear_Expression_Variable clone() {
         return new Linear_Expression_Variable(arg);
     }

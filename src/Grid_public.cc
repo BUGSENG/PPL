@@ -3404,7 +3404,7 @@ PPL::Grid::ascii_dump(std::ostream& s) const {
     for (Dimension_Kinds::const_iterator i = dim_kinds.begin();
          i != dim_kinds.end();
          ++i) {
-      s << " " << *i;
+      s << " " << static_cast<int>(*i);
     }
   }
   s << endl;

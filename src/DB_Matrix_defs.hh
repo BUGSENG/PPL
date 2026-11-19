@@ -231,14 +231,20 @@ public:
 
   @satisfies PPL-SPEC-000758 Returns the first read-only row position or empty end.
   */
-  const_iterator begin() const;
+  const_iterator begin() const &;
+
+  /*! @satisfies PPL-SPEC-000757 Requires a live lvalue owner for the borrowed result. */
+  const_iterator begin() const && = delete;
 
   /*! \brief
     Returns the past-the-end const_iterator.
 
     @satisfies PPL-SPEC-000758 Returns the one-past read-only row position.
   */
-  const_iterator end() const;
+  const_iterator end() const &;
+
+  /*! @satisfies PPL-SPEC-000757 Requires a live lvalue owner for the borrowed result. */
+  const_iterator end() const && = delete;
 
 private:
   template <typename U> friend class DB_Matrix;
@@ -304,14 +310,20 @@ public:
 
     @satisfies PPL-SPEC-000757 Borrows the actual indexed mutable row.
   */
-  DB_Row<T>& operator[](dimension_type k);
+  DB_Row<T>& operator[](dimension_type k) &;
+
+  /*! @satisfies PPL-SPEC-000758 Requires a live lvalue owner for the borrowed result. */
+  DB_Row<T>& operator[](dimension_type k) && = delete;
 
   /*! \brief
     Returns a constant reference to the \p k-th row of the matrix.
 
     @satisfies PPL-SPEC-000757 Borrows the actual indexed const row.
   */
-  const DB_Row<T>& operator[](dimension_type k) const;
+  const DB_Row<T>& operator[](dimension_type k) const &;
+
+  /*! @satisfies PPL-SPEC-000758 Requires a live lvalue owner for the borrowed result. */
+  const DB_Row<T>& operator[](dimension_type k) const && = delete;
   //@}
 
   PPL_OUTPUT_DECLARATIONS
@@ -399,6 +411,13 @@ void swap(DB_Matrix<T>& x, DB_Matrix<T>& y);
 /*!
   @satisfies PPL-SPEC-000757 Compares dimensions and every coordinate value.
   Inequality expressions negate this comparison through C++20 rewriting.
+
+  \param x
+  The matrix operand.
+  \param y
+  The matrix operand.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
 */
 template <typename T>
 bool operator==(const DB_Matrix<T>& x, const DB_Matrix<T>& y);

@@ -31,6 +31,65 @@
   \[\adjustbox{max width=\linewidth}{\(\displaystyle #1\)}\]%
 }
 
+%% Requirement indexes can contain thousands of long titles and relation
+%% lists. Old tabularray versions parse an entire table with register-backed
+%% l3regex storage. Use longtable for this index only, retaining every row,
+%% anchor and link and repeating the heading across page boundaries.
+\RequirePackage{longtable}
+\RequirePackage{array}
+%% Legacy tabularray allocates three permanent font-backed integer arrays
+%% per table, exhausting pdfTeX's hard 9000-font limit in large API manuals.
+%% Reuse zeroed arrays of the same size at the same table nesting level.
+%% The guard leaves newer tabularray implementations unchanged.
+\ExplSyntaxOn
+\bool_lazy_and:nnT
+  { \cs_if_exist_p:N \g_tblr_level_int }
+  { \cs_if_exist_p:N \g__tblr_data_cell_count_tl }
+  {
+    %% Clearing the values alone leaves an ever-growing list of old keys.
+    %% Release that list too, after the original cleanup has used it.
+    \cs_new_eq:NN \__ppl_tblr_clear_spec_list:n
+      \__tblr_clear_one_spec_lists:n
+    \cs_set_protected:Npn \__tblr_clear_one_spec_lists:n #1
+      {
+        \__ppl_tblr_clear_spec_list:n {#1}
+        \clist_gclear:c { g__tblr_#1_ \int_use:N \g_tblr_level_int _clist }
+      }
+    \int_new:N \l__ppl_tblr_array_size_int
+    \tl_new:N \l__ppl_tblr_array_name_tl
+    \cs_set_protected:Npn \__tblr_init_one_data:n #1
+      {
+        \int_gincr:N \g__tblr_array_int
+        \int_set:Nn \l__ppl_tblr_array_size_int
+          {
+            \int_use:c { g__tblr_data_#1_key_count_int }
+              * \tl_use:c { g__tblr_data_#1_count_tl }
+          }
+        \tl_set:Nx \l__ppl_tblr_array_name_tl
+          {
+            g__ppl_tblr_#1_ \int_use:N \g_tblr_level_int
+              _ \int_use:N \l__ppl_tblr_array_size_int _intarray
+          }
+        \cs_if_exist:cF { \l__ppl_tblr_array_name_tl }
+          {
+            \intarray_new:cn { \l__ppl_tblr_array_name_tl }
+              { \l__ppl_tblr_array_size_int }
+          }
+        \int_step_inline:nn { \l__ppl_tblr_array_size_int }
+          { \intarray_gset:cnn { \l__ppl_tblr_array_name_tl } {##1} {0} }
+        \cs_set_eq:cc
+          { g__tblr_#1_ \int_use:N \g_tblr_level_int _intarray }
+          { \l__ppl_tblr_array_name_tl }
+      }
+  }
+\ExplSyntaxOff
+\newenvironment{PPLRequirementsTable}{%
+  \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr.23\linewidth-2\tabcolsep-\arrayrulewidth\relax}|>{\raggedright\arraybackslash}p{\dimexpr.77\linewidth-2\tabcolsep-2\arrayrulewidth\relax}|}%
+  \hline
+  \rowcolor{\tableheadbgcolor}\textbf{ID}&\textbf{Title}\\\hline
+  \endhead
+}{\end{longtable}}
+
 %% Format index labels when they are read, rather than adding commands to
 %% the .idx sorting/display data. Makeindex uses that data for grouping too.
 \RequirePackage{etoolbox}

@@ -52,14 +52,28 @@ operator()(PSET& x, const PSET& y, unsigned* tp) const {
   (x.*lw_method)(y, limiting_cs, tp);
 }
 
-/*! \relates Pointset_Powerset */
+/*! \relates Pointset_Powerset
+
+  \param wm
+  The component widening method.
+  \return
+  The callable adapter retaining the selected widening method.
+*/
 template <typename PSET>
 inline Widening_Function<PSET>
 widen_fun_ref(void (PSET::* wm)(const PSET&, unsigned*)) {
   return Widening_Function<PSET>(wm);
 }
 
-/*! \relates Pointset_Powerset */
+/*! \relates Pointset_Powerset
+
+  \param lwm
+  The component limited-widening method.
+  \param cs
+  The constraint system operand.
+  \return
+  The callable adapter retaining the selected widening method.
+*/
 template <typename PSET, typename CSYS>
 inline Limited_Widening_Function<PSET, CSYS>
 widen_fun_ref(void (PSET::* lwm)(const PSET&, const CSYS&, unsigned*),

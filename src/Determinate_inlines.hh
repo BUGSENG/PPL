@@ -227,7 +227,15 @@ Determinate<PSET>::OK() const {
 
 namespace IO_Operators {
 
-/*! \relates Parma_Polyhedra_Library::Determinate */
+/*! \relates Parma_Polyhedra_Library::Determinate
+
+  \param s
+  The stream to which the representation is written.
+  \param x
+  The disjunct operand.
+  \return
+  The output stream, after insertion.
+*/
 template <typename PSET>
 inline std::ostream&
 operator<<(std::ostream& s, const Determinate<PSET>& x) {
@@ -237,14 +245,30 @@ operator<<(std::ostream& s, const Determinate<PSET>& x) {
 
 } // namespace IO_Operators
 
-/*! \relates Determinate */
+/*! \relates Determinate
+
+  \param x
+  The disjunct operand.
+  \param y
+  The disjunct operand.
+  \return
+  \c true if the operands compare equal; \c false otherwise.
+*/
 template <typename PSET>
 inline bool
 operator==(const Determinate<PSET>& x, const Determinate<PSET>& y) {
   return (x.prep == y.prep) || (x.prep->pset == y.prep->pset);
 }
 
-/*! \relates Determinate */
+/*! \relates Determinate
+
+  \param x
+  The disjunct operand.
+  \param y
+  The disjunct operand.
+  \return
+  \c true if the operands compare unequal; \c false otherwise.
+*/
 template <typename PSET>
 inline bool
 operator!=(const Determinate<PSET>& x, const Determinate<PSET>& y) {
@@ -275,7 +299,13 @@ Determinate<PSET>::lift_op_assign(Binary_Operator_Assign op_assign) {
   return Binary_Operator_Assign_Lifter<Binary_Operator_Assign>(op_assign);
 }
 
-/*! \relates Determinate */
+/*! \relates Determinate
+
+  \param x
+  The object whose value is exchanged with the other operand.
+  \param y
+  The object whose value is exchanged with the other operand.
+*/
 template <typename PSET>
 inline void
 swap(Determinate<PSET>& x, Determinate<PSET>& y) {

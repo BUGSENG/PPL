@@ -34,6 +34,10 @@ public class PIP_Solution_Node extends PIP_Tree_Node {
 
       \param var
       The variable being queried.
+
+      \return
+      The parametric expression of the values of variable \p var in solution
+      node \p this.
     */
     public native Linear_Expression parametric_values(Variable var);
 }
