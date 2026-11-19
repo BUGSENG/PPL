@@ -25,22 +25,60 @@ site: https://bugseng.com/ppl . */
 #include "projection_test.hh"
 namespace coupled_test {
 using namespace projection_test;
+/*!
+  \brief Test access to the coupled equality-projection attempt.
+  @verifies PPL-SPEC-001684
+*/
 struct Coupled_Access_Tag {
   using type = bool (Polyhedron::*)(const Variables_Set&);
   friend type projection_member(Coupled_Access_Tag);
 };
+/*!
+  \brief Test access to the coupled equality-projection attempt.
+  \tparam Tag Tag selecting the private member or temporary-storage strategy.
+  \tparam Member Private member pointer exposed by this access-control
+    fixture.
+  @verifies PPL-SPEC-001684
+*/
 template<class Tag, typename Tag::type Member>
 struct Coupled_Access {
+  /*!
+    \brief Test access to the coupled equality-projection attempt.
+    \return Reference value produced by this independent control.
+    @verifies PPL-SPEC-001684
+  */
   friend typename Tag::type projection_member(Tag) { return Member; }
 };
 template struct Coupled_Access<Coupled_Access_Tag,
                                  &Polyhedron::try_coupled_equality_projection>;
+/*!
+  \brief Test access to the coupled equality-projection attempt.
+  \param p Receiver whose representation is captured for comparison.
+  \param vars Coordinates selected for exact projection.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-001684
+*/
 inline bool coupled_attempt(Polyhedron& p, const Variables_Set& vars) {
   return (p.*projection_member(Coupled_Access_Tag{}))(vars);
 }
+/*!
+  \brief Builds triangular or residual equality systems and independently
+    predicts the coupled projection preflight/selection policy.
+  \param count Counter recording the observed action.
+  \return Coordinates selected for this projection control.
+  @verifies PPL-SPEC-001684
+*/
 inline Variables_Set first_coordinates(dimension_type count) {
   return Variables_Set(Variable(0), Variable(count - 1));
 }
+/*!
+  \brief Builds triangular or residual equality systems and independently
+    predicts the coupled projection preflight/selection policy.
+  \param count Counter recording the observed action.
+  \param coefficient Exact coefficient supplied to the independent model.
+  \return Independent literal constraint description for the selected case.
+  @verifies PPL-SPEC-001684
+*/
 inline Constraint_System triangular_rows(dimension_type count = 2,
                                         int coefficient = 1) {
   Constraint_System cs;
@@ -55,6 +93,14 @@ inline Constraint_System triangular_rows(dimension_type count = 2,
   cs.insert(Variable(4) <= 2);
   return cs;
 }
+/*!
+  \brief Builds triangular or residual equality systems and independently
+    predicts the coupled projection preflight/selection policy.
+  \tparam P Concrete polyhedral/domain type used by the control.
+  \param cs Constraint system describing the test input.
+  \param vars Coordinates selected for exact projection.
+  @verifies PPL-SPEC-001684
+*/
 template<class P>void expected_policy(const Constraint_System& cs,
                                      const Variables_Set& vars) {
 #if PPL_COEFFICIENT_BITS == 0
@@ -63,6 +109,12 @@ template<class P>void expected_policy(const Constraint_System& cs,
   rejected_unchanged(P(cs), vars);
 #endif
 }
+/*!
+  \brief Builds triangular or residual equality systems and independently
+    predicts the coupled projection preflight/selection policy.
+  \param trials Number of independently generated cases to compare.
+  @verifies PPL-SPEC-001684
+*/
 inline void random_complete(unsigned trials) {
   std::mt19937 random(831546);
   const Variable x(0), y(1);
@@ -88,6 +140,13 @@ inline void random_complete(unsigned trials) {
     check_rows<NNC_Polyhedron>(cs, Variables_Set(x, y));
   }
 }
+/*!
+  \brief Builds triangular or residual equality systems and independently
+    predicts the coupled projection preflight/selection policy.
+  \param negative Select the negative range/overflow case.
+  \return Independent literal constraint description for the selected case.
+  @verifies PPL-SPEC-001684
+*/
 inline Constraint_System residual_rows(bool negative = false) {
   Constraint_System cs;
   cs.set_space_dimension(6);
@@ -97,6 +156,12 @@ inline Constraint_System residual_rows(bool negative = false) {
   cs.insert((negative ? y : -y) - z < x);
   return cs;
 }
+/*!
+  \brief Builds triangular or residual equality systems and independently
+    predicts the coupled projection preflight/selection policy.
+  \param trials Number of independently generated cases to compare.
+  @verifies PPL-SPEC-001684
+*/
 inline void random_residual(unsigned trials) {
   std::mt19937 random(612975);
   const Variable x(0), y(1);

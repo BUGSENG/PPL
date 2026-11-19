@@ -202,7 +202,9 @@ bool one_parameter_literal(const PIP_Problem& value) {
   return value.OK();
 }
 
-/*! @verifies PPL-SPEC-001484 */
+/*! @verifies PPL-SPEC-001484
+    @verifies PPL-SPEC-001706 Checks both command input formats against a literal native model.
+*/
 bool both_input_formats_use_the_same_bulk_model() {
   PIP_PipLib_Parser dat;
   PIP_PolyLib_Parser pip;
