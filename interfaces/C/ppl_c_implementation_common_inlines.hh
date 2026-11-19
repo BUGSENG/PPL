@@ -60,6 +60,7 @@ DECLARE_CONVERSIONS(Congruence, Congruence)
 
 DECLARE_CONVERSIONS(Congruence_System, Congruence_System)
 
+/* @satisfies PPL-SPEC-001538 */
 typedef Congruence_System::const_iterator Congruence_System_const_iterator;
 DECLARE_CONVERSIONS(Congruence_System_const_iterator,
                     Congruence_System_const_iterator)
@@ -68,20 +69,24 @@ DECLARE_CONVERSIONS(Grid_Generator, Grid_Generator)
 
 DECLARE_CONVERSIONS(Grid_Generator_System, Grid_Generator_System)
 
+/* @satisfies PPL-SPEC-001538 */
 typedef Grid_Generator_System::const_iterator
 Grid_Generator_System_const_iterator;
 DECLARE_CONVERSIONS(Grid_Generator_System_const_iterator,
                     Grid_Generator_System_const_iterator)
 
+/* @satisfies PPL-SPEC-001550 */
 typedef PIP_Tree_Node::Artificial_Parameter
 Artificial_Parameter;
 DECLARE_CONVERSIONS(Artificial_Parameter, Artificial_Parameter)
 
+/* @satisfies PPL-SPEC-001551 */
 typedef PIP_Tree_Node::Artificial_Parameter_Sequence
 Artificial_Parameter_Sequence;
 DECLARE_CONVERSIONS(Artificial_Parameter_Sequence,
                     Artificial_Parameter_Sequence)
 
+/* @satisfies PPL-SPEC-001551 */
 typedef PIP_Tree_Node::Artificial_Parameter_Sequence::const_iterator
 Artificial_Parameter_Sequence_const_iterator;
 DECLARE_CONVERSIONS(Artificial_Parameter_Sequence_const_iterator,
@@ -145,6 +150,7 @@ bounded_integer_type_representation(enum ppl_enum_Bounded_Integer_Type_Represent
   }
 }
 
+/* @satisfies PPL-SPEC-001564 */
 inline Bounded_Integer_Type_Overflow
 bounded_integer_type_overflow(enum ppl_enum_Bounded_Integer_Type_Overflow o) {
   switch (o) {

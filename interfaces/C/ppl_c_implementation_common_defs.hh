@@ -43,7 +43,7 @@ namespace Interfaces {
 
 namespace C {
 
-extern "C" typedef void
+extern "C" /* @satisfies PPL-SPEC-001516 */ typedef void
 (*error_handler_type)(enum ppl_enum_error_code code, const char* description);
 
 extern PPL_C_TLS error_handler_type user_error_handler;
@@ -62,35 +62,47 @@ report_error(enum ppl_enum_error_code code, const char* description) {
   return code;
 }
 
+/* @satisfies PPL-SPEC-001526
+   @satisfies PPL-SPEC-001558 */
 Relation_Symbol relation_symbol(enum ppl_enum_Constraint_Type t);
 
+/* @satisfies PPL-SPEC-001564 */
 Bounded_Integer_Type_Width
 bounded_integer_type_width(enum ppl_enum_Bounded_Integer_Type_Width w);
 
+/* @satisfies PPL-SPEC-001564 */
 Bounded_Integer_Type_Representation
 bounded_integer_type_representation(enum ppl_enum_Bounded_Integer_Type_Representation r);
 
 /*! \brief
   A class to wrap an array of fixed length into a partial function interface
   suitable for the map_space_dimension() methods.
+
+  @satisfies PPL-SPEC-001559
 */
 class Array_Partial_Function_Wrapper {
 public:
   /*! \brief
     Borrows the fixed mapping range \p v. The array must remain live
     and unchanged while the wrapper and its cached queries are used.
+
+    @satisfies PPL-SPEC-001559
   */
   explicit Array_Partial_Function_Wrapper(std::span<const dimension_type> v);
 
   /*! \brief
     Returns <CODE>true</CODE> if and only if the represented partial
     function has an empty codomain (i.e., it is always undefined).
+
+    @satisfies PPL-SPEC-001559
   */
   bool has_empty_codomain() const;
 
   /*! \brief
     Returns the maximum value that belongs to the codomain
     of the partial function.
+
+    @satisfies PPL-SPEC-001559
   */
   dimension_type max_in_codomain() const;
 
@@ -102,6 +114,8 @@ public:
     \f$f(k)\f$ is assigned to \p j and <CODE>true</CODE> is returned.
     If \f$f\f$ is undefined in \f$k\f$, then <CODE>false</CODE> is
     returned.
+
+    @satisfies PPL-SPEC-001559
   */
   bool maps(dimension_type i, dimension_type& j) const;
 
@@ -117,9 +131,11 @@ private:
   mutable int empty;
 };
 
+/* @satisfies PPL-SPEC-001552 */
 class timeout_exception : public Parma_Polyhedra_Library::Throwable {
 public:
   void throw_me() const override;
+  /* @satisfies PPL-SPEC-001552 */
   int priority() const {
     return 0;
   }
@@ -127,10 +143,12 @@ public:
 
 void reset_timeout();
 
+/* @satisfies PPL-SPEC-001553 */
 class deterministic_timeout_exception
   : public Parma_Polyhedra_Library::Throwable {
 public:
   void throw_me() const override;
+  /* @satisfies PPL-SPEC-001553 */
   int priority() const {
     return 0;
   }

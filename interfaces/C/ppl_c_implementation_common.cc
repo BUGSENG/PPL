@@ -33,6 +33,7 @@ namespace Interfaces {
 
 namespace C {
 
+/* @satisfies PPL-SPEC-001516 */
 PPL_C_TLS error_handler_type user_error_handler = nullptr;
 
 /*! C library and thread session ownership.
@@ -40,19 +41,24 @@ PPL_C_TLS error_handler_type user_error_handler = nullptr;
     @satisfies PPL-SPEC-001515
 */
 static bool c_initialized = false;
+/* @satisfies PPL-SPEC-001515 */
 enum class C_Thread_State : unsigned char { idle, library, worker };
+/* @satisfies PPL-SPEC-001515 */
 static PPL_C_TLS C_Thread_State c_thread_state = C_Thread_State::idle;
 
+/* @satisfies PPL-SPEC-001552 */
 void
 timeout_exception::throw_me() const {
   throw *this;
 }
 
+/* @satisfies PPL-SPEC-001553 */
 void
 deterministic_timeout_exception::throw_me() const {
   throw *this;
 }
 
+/* @satisfies PPL-SPEC-001519 */
 static const char*
 c_variable_default_output_function(ppl_dimension_type var) {
   // On a 64-bits architecture, `var' will not be more than 2^64-1,
@@ -78,6 +84,7 @@ c_variable_default_output_function(ppl_dimension_type var) {
 }
 
 // Holds a pointer to the C current output function.
+/* @satisfies PPL-SPEC-001519 */
 static PPL_C_TLS ppl_io_variable_output_function_type*
 c_variable_output_function;
 
@@ -94,10 +101,11 @@ cxx_Variable_output_function(std::ostream& s, const Variable v) {
   s << f;
 }
 
-extern "C" typedef const char*
+extern "C" /* @satisfies PPL-SPEC-001519 */ typedef const char*
 c_variable_output_function_type(ppl_dimension_type var);
 
 // Holds a pointer to the C++ saved output function.
+/* @satisfies PPL-SPEC-001519 */
 static PPL_C_TLS Variable::output_function_type*
 saved_cxx_Variable_output_function;
 
@@ -110,16 +118,22 @@ notify_error(enum ppl_enum_error_code code, const char* description) {
 
 // Signal-based timeouts use process-wide state and are unavailable
 // in thread-safe builds.
+/* @satisfies PPL-SPEC-001552 */
 static Parma_Polyhedra_Library::Watchdog* p_timeout_object = nullptr;
+/* @satisfies PPL-SPEC-001552 */
 static timeout_exception timeout_flag;
 
+/* @satisfies PPL-SPEC-001553 */
 typedef
 Parma_Polyhedra_Library::Threshold_Watcher
 <Parma_Polyhedra_Library::Weightwatch_Traits> Weightwatch;
 
+/* @satisfies PPL-SPEC-001553 */
 static PPL_C_TLS Weightwatch* p_deterministic_timeout_object = nullptr;
+/* @satisfies PPL-SPEC-001553 */
 static deterministic_timeout_exception deterministic_timeout_flag;
 
+/* @satisfies PPL-SPEC-001552 */
 void
 reset_timeout() {
 #ifndef PPL_THREAD_SAFE
@@ -133,6 +147,7 @@ reset_timeout() {
 #endif // !defined(PPL_THREAD_SAFE)
 }
 
+/* @satisfies PPL-SPEC-001553 */
 void
 reset_deterministic_timeout() {
   delete p_deterministic_timeout_object;
@@ -194,6 +209,7 @@ ppl_set_error_handler(error_handler_type h) {
 }
 
 // Helper function: C-interface specific library initialization.
+/* @satisfies PPL-SPEC-001515 */
 static inline void
 ppl_initialize_aux() {
   PPL_POLY_CON_RELATION_IS_DISJOINT
@@ -248,6 +264,7 @@ ppl_initialize_aux() {
 }
 
 // Helper function: C-interface specific library finalization.
+/* @satisfies PPL-SPEC-001515 */
 static inline void
 ppl_finalize_aux() {
   reset_timeout();
@@ -255,6 +272,7 @@ ppl_finalize_aux() {
 }
 
 // Helper function: C-interface specific thread initialization.
+/* @satisfies PPL-SPEC-001515 */
 static inline void
 ppl_thread_initialize_aux() {
   c_variable_output_function = c_variable_default_output_function;
@@ -263,6 +281,7 @@ ppl_thread_initialize_aux() {
 }
 
 // Helper function: C-interface specific thread finalization.
+/* @satisfies PPL-SPEC-001515 */
 static inline void
 ppl_thread_finalize_aux() {
   reset_deterministic_timeout();
