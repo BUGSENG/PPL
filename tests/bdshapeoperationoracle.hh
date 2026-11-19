@@ -172,6 +172,7 @@ difference(const Hull& a, const Hull& b) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001094 */
 inline Hull
 forget(const Hull& entry, const std::vector<unsigned>& coordinates) {
   Halfspaces rows = C::denotation(entry);

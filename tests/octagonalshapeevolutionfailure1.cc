@@ -31,6 +31,10 @@ namespace C = BD_Shape_Conversion_Oracle;
 namespace O = Octagonal_Shape_Value_Oracle;
 namespace V = BD_Shape_Value_Oracle;
 
+/* @verifies PPL-SPEC-001222
+   @verifies PPL-SPEC-001223
+   @verifies PPL-SPEC-001224
+   @verifies PPL-SPEC-001225 */
 struct Case {
   unsigned operation;
   bool alias = false, guard = false, individual = true;

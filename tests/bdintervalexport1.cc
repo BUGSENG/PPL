@@ -23,31 +23,38 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001136 */
 using Shape = BD_Shape<mpq_class>;
 
 // A real destination domain implementing the documented native-bound callback
 // contract. A false restriction result means its point set is actually empty.
+/* @verifies PPL-SPEC-001136 */
 class Exact_Destination {
   C_Polyhedron polyhedron;
 
 public:
+  /* @verifies PPL-SPEC-001136 */
   explicit Exact_Destination(dimension_type dimension)
     : polyhedron(dimension) {
   }
 
+  /* @verifies PPL-SPEC-001136 */
   explicit Exact_Destination(const C_Polyhedron& value) : polyhedron(value) {
   }
 
+  /* @verifies PPL-SPEC-001136 */
   dimension_type
   space_dimension() const {
     return polyhedron.space_dimension();
   }
 
+  /* @verifies PPL-SPEC-001136 */
   void
   set_empty() {
     polyhedron = C_Polyhedron(space_dimension(), EMPTY);
   }
 
+  /* @verifies PPL-SPEC-001136 */
   bool
   restrict_lower(dimension_type dimension, const mpq_class& value) {
     polyhedron.add_constraint(value.get_den() * Variable(dimension) >=
@@ -55,6 +62,7 @@ public:
     return !polyhedron.is_empty();
   }
 
+  /* @verifies PPL-SPEC-001136 */
   bool
   restrict_upper(dimension_type dimension, const mpq_class& value) {
     polyhedron.add_constraint(value.get_den() * Variable(dimension) <=
@@ -64,20 +72,24 @@ public:
 
   // Reject an accidental Checked_Number callback instead of accepting a copy
   // through an implicit conversion; the published callback type is native T.
+  /* @verifies PPL-SPEC-001136 */
   template <typename Other>
   bool
   restrict_lower(dimension_type, const Other&) = delete;
 
+  /* @verifies PPL-SPEC-001136 */
   template <typename Other>
   bool
   restrict_upper(dimension_type, const Other&) = delete;
 
+  /* @verifies PPL-SPEC-001136 */
   const C_Polyhedron&
   pointset() const {
     return polyhedron;
   }
 };
 
+/* @verifies PPL-SPEC-001136 */
 C_Polyhedron
 literal_rectangle(int lower_a, int upper_a, int lower_b, int upper_b,
                   int denominator = 1, bool free_c = false) {
@@ -93,11 +105,17 @@ literal_rectangle(int lower_a, int upper_a, int lower_b, int upper_b,
   return C_Polyhedron(generators);
 }
 
+/* @verifies PPL-SPEC-001136 */
 bool
 same_source(const Shape& source, const Shape& saved) {
   return source.OK() && saved.OK() && source == saved;
 }
 
+/*!
+  \brief Check closure exports the exact unary hull of correlated bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001136
+*/
 bool
 closure_exports_the_exact_unary_hull_of_correlated_bounds() {
   const Variable A(0), B(1);
@@ -115,6 +133,11 @@ closure_exports_the_exact_unary_hull_of_correlated_bounds() {
          destination.pointset() == expected;
 }
 
+/*!
+  \brief Check fractional bounds retain exact numerators and denominators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001136
+*/
 bool
 fractional_bounds_retain_exact_numerators_and_denominators() {
   const Variable A(0), B(1);
@@ -146,6 +169,12 @@ fractional_bounds_retain_exact_numerators_and_denominators() {
          destination.pointset() == expected;
 }
 
+/*!
+  \brief Check one sided export preserves free and extra destination
+  coordinates.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001136
+*/
 bool
 one_sided_export_preserves_free_and_extra_destination_coordinates() {
   const Variable A(0), B(1), C(2), D(3);
@@ -170,6 +199,12 @@ one_sided_export_preserves_free_and_extra_destination_coordinates() {
          destination.pointset() == expected;
 }
 
+/*!
+  \brief Check closure detects a lazy empty source and empties the
+  destination.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001136
+*/
 bool
 closure_detects_a_lazy_empty_source_and_empties_the_destination() {
   const Variable A(0);
@@ -184,6 +219,11 @@ closure_detects_a_lazy_empty_source_and_empties_the_destination() {
          destination.pointset().is_empty();
 }
 
+/*!
+  \brief Check an exported upper bound can empty an existing destination.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001136
+*/
 bool
 an_exported_upper_bound_can_empty_an_existing_destination() {
   const Variable C(2);
@@ -199,6 +239,11 @@ an_exported_upper_bound_can_empty_an_existing_destination() {
          destination.pointset().is_empty();
 }
 
+/*!
+  \brief Check an exported lower bound can empty an existing destination.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001136
+*/
 bool
 an_exported_lower_bound_can_empty_an_existing_destination() {
   const Variable C(2);
@@ -214,6 +259,11 @@ an_exported_lower_bound_can_empty_an_existing_destination() {
          destination.pointset().is_empty();
 }
 
+/*!
+  \brief Check zero dimensional sources have the expected existential effect.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001136
+*/
 bool
 zero_dimensional_sources_have_the_expected_existential_effect() {
   const C_Polyhedron segment = literal_rectangle(-1, 2, 3, 3);
@@ -230,6 +280,11 @@ zero_dimensional_sources_have_the_expected_existential_effect() {
          erased.space_dimension() == 2 && erased.pointset().is_empty();
 }
 
+/*!
+  \brief Check dimension rejection precedes a fresh successful export.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001136
+*/
 bool
 dimension_rejection_precedes_a_fresh_successful_export() {
   const Variable A(0), B(1), C(2), D(3);

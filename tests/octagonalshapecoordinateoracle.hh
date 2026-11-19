@@ -218,6 +218,14 @@ matches(const Octagonal_Shape<T>& value, const Set& expected,
           C::subset(expected.dimension, observed.rows, expected.rows));
 }
 
+/* @verifies PPL-SPEC-001198
+   @verifies PPL-SPEC-001199
+   @verifies PPL-SPEC-001200
+   @verifies PPL-SPEC-001201
+   @verifies PPL-SPEC-001202
+   @verifies PPL-SPEC-001203
+   @verifies PPL-SPEC-001204
+   @verifies PPL-SPEC-001205 */
 template <typename T>
 bool
 matches(const Octagonal_Shape<T>& value, const Hull& expected,

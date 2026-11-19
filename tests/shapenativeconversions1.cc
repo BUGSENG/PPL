@@ -28,6 +28,8 @@ namespace {
 
 // These literal vertices are an independent geometric oracle; none is
 // extracted by converting the shape under test or rounding a native number.
+/* @verifies PPL-SPEC-001059
+   @verifies PPL-SPEC-001149 */
 C_Polyhedron
 quadrilateral(int a0, int b0, int a1, int b1, int a2, int b2, int a3, int b3,
               int denominator = 1, bool free_c = false) {
@@ -43,6 +45,8 @@ quadrilateral(int a0, int b0, int a1, int b1, int a2, int b2, int a3, int b3,
   return C_Polyhedron(generators);
 }
 
+/* @verifies PPL-SPEC-001059
+   @verifies PPL-SPEC-001149 */
 C_Polyhedron
 triangle(int a0, int b0, int a1, int b1, int a2, int b2) {
   const Variable A(0), B(1);
@@ -53,6 +57,8 @@ triangle(int a0, int b0, int a1, int b1, int a2, int b2) {
   return C_Polyhedron(generators);
 }
 
+/* @verifies PPL-SPEC-001059
+   @verifies PPL-SPEC-001149 */
 template <template <typename> class Shape>
 Shape<mpq_class>
 dyadic_source(bool octagonal) {
@@ -89,6 +95,8 @@ dyadic_source(bool octagonal) {
   return source;
 }
 
+/* @verifies PPL-SPEC-001059
+   @verifies PPL-SPEC-001149 */
 template <template <typename> class Shape, typename Native>
 bool
 dyadic_conversion(bool octagonal) {
@@ -126,6 +134,8 @@ dyadic_conversion(bool octagonal) {
   return true;
 }
 
+/* @verifies PPL-SPEC-001059
+   @verifies PPL-SPEC-001149 */
 template <template <typename> class Shape, typename Native>
 bool
 nonbinary_conversion(bool octagonal) {
@@ -186,6 +196,8 @@ nonbinary_conversion(bool octagonal) {
          actual.contains(exact_expected) && exact_outer.contains(actual);
 }
 
+/* @verifies PPL-SPEC-001059
+   @verifies PPL-SPEC-001149 */
 template <template <typename> class Shape, typename Native>
 bool
 empty_and_universe_conversion() {
@@ -216,6 +228,8 @@ empty_and_universe_conversion() {
          converted_latent_empty.is_empty() && latent_empty.is_empty();
 }
 
+/* @verifies PPL-SPEC-001059
+   @verifies PPL-SPEC-001149 */
 template <template <typename> class Shape, typename Native>
 bool
 conversion_and_copy_histories(bool octagonal) {
@@ -271,6 +285,8 @@ conversion_and_copy_histories(bool octagonal) {
          C_Polyhedron(source) == changed_source;
 }
 
+/* @verifies PPL-SPEC-001059
+   @verifies PPL-SPEC-001149 */
 template <template <typename> class Shape, typename Native>
 bool
 conversion_group(unsigned int which, bool octagonal,
@@ -291,6 +307,8 @@ conversion_group(unsigned int which, bool octagonal,
 #endif // PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
        // || PPL_SUPPORTED_LONG_DOUBLE)
 
+/* @verifies PPL-SPEC-001059
+   @verifies PPL-SPEC-001149 */
 template <template <typename> class Shape>
 bool
 supported_conversion_group(unsigned int which, bool octagonal) {
@@ -316,41 +334,81 @@ supported_conversion_group(unsigned int which, bool octagonal) {
   return ok;
 }
 
+/*!
+  \brief Check bd dyadic correlations.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001059
+*/
 bool
 bd_dyadic_correlations() {
   return supported_conversion_group<BD_Shape>(0, false);
 }
 
+/*!
+  \brief Check octagonal dyadic correlations.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001149
+*/
 bool
 octagonal_dyadic_correlations() {
   return supported_conversion_group<Octagonal_Shape>(0, true);
 }
 
+/*!
+  \brief Check bd nonbinary outward witnesses.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001059
+*/
 bool
 bd_nonbinary_outward_witnesses() {
   return supported_conversion_group<BD_Shape>(1, false);
 }
 
+/*!
+  \brief Check octagonal nonbinary outward witnesses.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001149
+*/
 bool
 octagonal_nonbinary_outward_witnesses() {
   return supported_conversion_group<Octagonal_Shape>(1, true);
 }
 
+/*!
+  \brief Check bd empty universe and latent emptiness.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001059
+*/
 bool
 bd_empty_universe_and_latent_emptiness() {
   return supported_conversion_group<BD_Shape>(2, false);
 }
 
+/*!
+  \brief Check octagonal empty universe and latent emptiness.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001149
+*/
 bool
 octagonal_empty_universe_and_latent_emptiness() {
   return supported_conversion_group<Octagonal_Shape>(2, true);
 }
 
+/*!
+  \brief Check bd conversion copy and mutation histories.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001059
+*/
 bool
 bd_conversion_copy_and_mutation_histories() {
   return supported_conversion_group<BD_Shape>(3, false);
 }
 
+/*!
+  \brief Check octagonal conversion copy and mutation histories.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001149
+*/
 bool
 octagonal_conversion_copy_and_mutation_histories() {
   return supported_conversion_group<Octagonal_Shape>(3, true);

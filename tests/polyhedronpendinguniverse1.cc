@@ -23,6 +23,7 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001340 */
 enum class Added_Kind {
   POINT,
   RAY,
@@ -32,6 +33,7 @@ enum class Added_Kind {
 
 // At dimensions 1, 2 and 4 the direction is respectively
 // (2), (2,-3), and (2,-3,4,-5), so every ray and line is nonzero.
+/* @verifies PPL-SPEC-001340 */
 Generator
 literal_generator(dimension_type dimension, Representation representation,
                   Added_Kind kind) {
@@ -54,6 +56,7 @@ literal_generator(dimension_type dimension, Representation representation,
   PPL_UNREACHABLE;
 }
 
+/* @verifies PPL-SPEC-001340 */
 template <typename PH>
 bool
 all_coordinates_are_free(const PH& actual, dimension_type dimension) {
@@ -70,6 +73,7 @@ all_coordinates_are_free(const PH& actual, dimension_type dimension) {
   return true;
 }
 
+/* @verifies PPL-SPEC-001340 */
 template <typename PH>
 bool
 one_contained_addition(dimension_type dimension,
@@ -136,6 +140,7 @@ one_contained_addition(dimension_type dimension,
          actual.OK() && copied.OK() && assigned.OK() && added == saved_added;
 }
 
+/* @verifies PPL-SPEC-001340 */
 template <typename PH>
 bool
 contained_additions(Added_Kind kind) {
@@ -149,32 +154,63 @@ contained_additions(Added_Kind kind) {
   return true;
 }
 
+/*!
+  \brief Check closed universe keeps free coordinates after rational points.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001340
+*/
 bool
 closed_universe_keeps_free_coordinates_after_rational_points() {
   return contained_additions<C_Polyhedron>(Added_Kind::POINT);
 }
 
+/*!
+  \brief Check closed universe keeps free coordinates after rays.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001340
+*/
 bool
 closed_universe_keeps_free_coordinates_after_rays() {
   return contained_additions<C_Polyhedron>(Added_Kind::RAY);
 }
 
+/*!
+  \brief Check closed universe keeps free coordinates after lines.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001340
+*/
 bool
 closed_universe_keeps_free_coordinates_after_lines() {
   return contained_additions<C_Polyhedron>(Added_Kind::LINE);
 }
 
+/*!
+  \brief Check nnc universe keeps free coordinates after points and closure
+  points.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001340
+*/
 bool
 nnc_universe_keeps_free_coordinates_after_points_and_closure_points() {
   return contained_additions<NNC_Polyhedron>(Added_Kind::POINT) &&
          contained_additions<NNC_Polyhedron>(Added_Kind::CLOSURE_POINT);
 }
 
+/*!
+  \brief Check nnc universe keeps free coordinates after rays.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001340
+*/
 bool
 nnc_universe_keeps_free_coordinates_after_rays() {
   return contained_additions<NNC_Polyhedron>(Added_Kind::RAY);
 }
 
+/*!
+  \brief Check nnc universe keeps free coordinates after lines.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001340
+*/
 bool
 nnc_universe_keeps_free_coordinates_after_lines() {
   return contained_additions<NNC_Polyhedron>(Added_Kind::LINE);

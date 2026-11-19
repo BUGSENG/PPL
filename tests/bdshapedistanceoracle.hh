@@ -152,6 +152,7 @@ meaning(const Table& table) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001145 */
 inline bool
 empty(const Table& t) {
   return C::project(t.dimension, meaning(t),
@@ -159,6 +160,7 @@ empty(const Table& t) {
     .empty;
 }
 
+/* @verifies PPL-SPEC-001145 */
 inline Table
 canonical(unsigned n, const Halfspaces& rows) {
   const unsigned m = n + 1;

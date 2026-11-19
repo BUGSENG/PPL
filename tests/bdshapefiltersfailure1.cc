@@ -40,14 +40,23 @@ record(const T& value) {
   return out.str();
 }
 
+/* @verifies PPL-SPEC-001133
+   @verifies PPL-SPEC-001134
+   @verifies PPL-SPEC-001135 */
 struct Environment {
   std::fenv_t saved;
 
+  /* @verifies PPL-SPEC-001133
+     @verifies PPL-SPEC-001134
+     @verifies PPL-SPEC-001135 */
   Environment() {
     std::feholdexcept(&saved);
     fpu_set_rounding_direction(round_fpu_dir(ROUND_UP));
   }
 
+  /* @verifies PPL-SPEC-001133
+     @verifies PPL-SPEC-001134
+     @verifies PPL-SPEC-001135 */
   ~Environment() {
     std::fesetenv(&saved);
   }

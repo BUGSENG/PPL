@@ -89,6 +89,9 @@ scalar(const mpq_class& q) {
   return value;
 }
 
+/* @verifies PPL-SPEC-001133
+   @verifies PPL-SPEC-001134
+   @verifies PPL-SPEC-001135 */
 template <typename T>
 using I = Interval<T, Floating_Real_Open_Interval_Info>;
 

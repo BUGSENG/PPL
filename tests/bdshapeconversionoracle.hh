@@ -49,6 +49,10 @@ using Range = BD_Shape_Value_Oracle::Range;
 */
 using Halfspaces = std::vector<Halfspace>;
 
+/* @verifies PPL-SPEC-001072
+   @verifies PPL-SPEC-001073
+   @verifies PPL-SPEC-001075
+   @verifies PPL-SPEC-001076 */
 struct Hull {
   unsigned dimension;
   bool empty;
@@ -501,6 +505,10 @@ affine_dimension(const Hull& h) {
   return h.dimension - BD_Shape_Value_Oracle::rank(equations, h.dimension);
 }
 
+/* @verifies PPL-SPEC-001072
+   @verifies PPL-SPEC-001073
+   @verifies PPL-SPEC-001075
+   @verifies PPL-SPEC-001076 */
 template <typename T>
 bool
 matches(const BD_Shape<T>& value, const Hull& expected) {

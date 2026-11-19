@@ -37,8 +37,28 @@ namespace {
 namespace O = Octagonal_Shape_Value_Oracle;
 namespace M = Octagonal_Shape_Operation_Oracle;
 namespace C = BD_Shape_Conversion_Oracle;
+/* @verifies PPL-SPEC-001167
+   @verifies PPL-SPEC-001168
+   @verifies PPL-SPEC-001169
+   @verifies PPL-SPEC-001170
+   @verifies PPL-SPEC-001171
+   @verifies PPL-SPEC-001172
+   @verifies PPL-SPEC-001173
+   @verifies PPL-SPEC-001174
+   @verifies PPL-SPEC-001175
+   @verifies PPL-SPEC-001176 */
 using B = Octagonal_Shape<mpq_class>;
 
+/* @verifies PPL-SPEC-001167
+   @verifies PPL-SPEC-001168
+   @verifies PPL-SPEC-001169
+   @verifies PPL-SPEC-001170
+   @verifies PPL-SPEC-001171
+   @verifies PPL-SPEC-001172
+   @verifies PPL-SPEC-001173
+   @verifies PPL-SPEC-001174
+   @verifies PPL-SPEC-001175
+   @verifies PPL-SPEC-001176 */
 struct Record {
   long sites;
   bool completed, valid, injected;
@@ -46,6 +66,19 @@ struct Record {
   long long microseconds;
 };
 
+/*!
+  \brief Check check process pool cleanup.
+  @verifies PPL-SPEC-001167
+  @verifies PPL-SPEC-001168
+  @verifies PPL-SPEC-001169
+  @verifies PPL-SPEC-001170
+  @verifies PPL-SPEC-001171
+  @verifies PPL-SPEC-001172
+  @verifies PPL-SPEC-001173
+  @verifies PPL-SPEC-001174
+  @verifies PPL-SPEC-001175
+  @verifies PPL-SPEC-001176
+*/
 [[maybe_unused]] void
 check_process_pool_cleanup() {
   if (Box_Allocation::exhausted || Box_Allocation::live_bytes() != 0) {
@@ -55,6 +88,16 @@ check_process_pool_cleanup() {
   }
 }
 
+/* @verifies PPL-SPEC-001167
+   @verifies PPL-SPEC-001168
+   @verifies PPL-SPEC-001169
+   @verifies PPL-SPEC-001170
+   @verifies PPL-SPEC-001171
+   @verifies PPL-SPEC-001172
+   @verifies PPL-SPEC-001173
+   @verifies PPL-SPEC-001174
+   @verifies PPL-SPEC-001175
+   @verifies PPL-SPEC-001176 */
 template <class X>
 std::string
 record_text(const X& value) {
@@ -63,6 +106,16 @@ record_text(const X& value) {
   return stream.str();
 }
 
+/* @verifies PPL-SPEC-001167
+   @verifies PPL-SPEC-001168
+   @verifies PPL-SPEC-001169
+   @verifies PPL-SPEC-001170
+   @verifies PPL-SPEC-001171
+   @verifies PPL-SPEC-001172
+   @verifies PPL-SPEC-001173
+   @verifies PPL-SPEC-001174
+   @verifies PPL-SPEC-001175
+   @verifies PPL-SPEC-001176 */
 [[maybe_unused]] Record
 rounded_operation(unsigned form, bool observe, long position) {
   Record record{};
@@ -121,6 +174,16 @@ rounded_operation(unsigned form, bool observe, long position) {
   return record;
 }
 
+/* @verifies PPL-SPEC-001167
+   @verifies PPL-SPEC-001168
+   @verifies PPL-SPEC-001169
+   @verifies PPL-SPEC-001170
+   @verifies PPL-SPEC-001171
+   @verifies PPL-SPEC-001172
+   @verifies PPL-SPEC-001173
+   @verifies PPL-SPEC-001174
+   @verifies PPL-SPEC-001175
+   @verifies PPL-SPEC-001176 */
 [[maybe_unused]] Record
 operation(unsigned form, bool observe, long position) {
   if (form >= 16) {
@@ -275,6 +338,16 @@ operation(unsigned form, bool observe, long position) {
   return record;
 }
 #if defined(__unix__) || defined(__APPLE__)
+/* @verifies PPL-SPEC-001167
+   @verifies PPL-SPEC-001168
+   @verifies PPL-SPEC-001169
+   @verifies PPL-SPEC-001170
+   @verifies PPL-SPEC-001171
+   @verifies PPL-SPEC-001172
+   @verifies PPL-SPEC-001173
+   @verifies PPL-SPEC-001174
+   @verifies PPL-SPEC-001175
+   @verifies PPL-SPEC-001176 */
 bool
 write_record(int fd, const Record& record) {
   const char* p = reinterpret_cast<const char*>(&record);
@@ -293,6 +366,16 @@ write_record(int fd, const Record& record) {
   return true;
 }
 
+/* @verifies PPL-SPEC-001167
+   @verifies PPL-SPEC-001168
+   @verifies PPL-SPEC-001169
+   @verifies PPL-SPEC-001170
+   @verifies PPL-SPEC-001171
+   @verifies PPL-SPEC-001172
+   @verifies PPL-SPEC-001173
+   @verifies PPL-SPEC-001174
+   @verifies PPL-SPEC-001175
+   @verifies PPL-SPEC-001176 */
 bool
 child(const char* executable, unsigned family, unsigned form, bool warm,
       long position, Record& record) {

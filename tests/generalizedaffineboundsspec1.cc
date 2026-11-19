@@ -171,13 +171,43 @@ images(bool octagonal) {
   return true;
 }
 
+/*!
+  \brief Check rational bd.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001115
+*/
 bool rational_bd() { return images<BD_Shape<mpq_class>>(false); }
+/*!
+  \brief Check rational octagonal.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001210
+*/
 bool rational_octagonal() { return images<Octagonal_Shape<mpq_class>>(true); }
 #if PPL_SUPPORTED_DOUBLE
+/*!
+  \brief Check floating bd.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001115
+*/
 bool floating_bd() { return images<BD_Shape<double>>(false); }
+/*!
+  \brief Check floating octagonal.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001210
+*/
 bool floating_octagonal() { return images<Octagonal_Shape<double>>(true); }
 #endif
+/*!
+  \brief Check integral bd.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001115
+*/
 bool integral_bd() { return images<BD_Shape<int>>(false); }
+/*!
+  \brief Check integral octagonal.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001210
+*/
 bool integral_octagonal() { return images<Octagonal_Shape<int>>(true); }
 
 } // namespace

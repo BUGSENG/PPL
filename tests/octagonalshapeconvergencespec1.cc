@@ -598,6 +598,8 @@ repeated_limiting_rows() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001217
+   @verifies PPL-SPEC-001219 */
 template <typename T>
 bool
 limiting_rows_profile(bool constants) {
@@ -605,6 +607,8 @@ limiting_rows_profile(bool constants) {
                    : repeated_limiting_rows<T>();
 }
 
+/* @verifies PPL-SPEC-001217
+   @verifies PPL-SPEC-001219 */
 bool
 limiting_rows_profiles(bool constants) {
   bool okay = limiting_rows_profile<mpq_class>(constants) &&
@@ -624,11 +628,23 @@ limiting_rows_profiles(bool constants) {
   return okay;
 }
 
+/*!
+  \brief Check constant limits all profiles.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001217
+  @verifies PPL-SPEC-001219
+*/
 bool
 constant_limits_all_profiles() {
   return limiting_rows_profiles(true);
 }
 
+/*!
+  \brief Check repeated limits all profiles.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001217
+  @verifies PPL-SPEC-001219
+*/
 bool
 repeated_limits_all_profiles() {
   return limiting_rows_profiles(false);
@@ -786,6 +802,16 @@ invalid_arguments() {
   return tokens == 2 && O::matches(actual, 1, before);
 }
 
+/*!
+  \brief Check invalid arguments all profiles.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001214
+  @verifies PPL-SPEC-001215
+  @verifies PPL-SPEC-001216
+  @verifies PPL-SPEC-001217
+  @verifies PPL-SPEC-001218
+  @verifies PPL-SPEC-001219
+*/
 bool
 invalid_arguments_all_profiles() {
   bool okay =

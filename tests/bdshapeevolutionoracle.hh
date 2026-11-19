@@ -210,6 +210,7 @@ integer_slices(const Hull& entry, const std::vector<unsigned>& selected) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001130 */
 inline bool
 integer_restriction(const Hull& entry, const Halfspaces& actual,
                     const std::vector<unsigned>& selected) {

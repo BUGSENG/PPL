@@ -532,6 +532,7 @@ floating_profile() {
          fpu_get_rounding_direction() == round_fpu_dir(ROUND_UP);
 }
 
+/* @verifies PPL-SPEC-001072 */
 template <typename F>
 bool
 binary_oracle_admission() {
@@ -591,6 +592,11 @@ floating_profiles() {
 
 // Controls the domain and one-sided tightness of the independent support
 // model.
+/*!
+  \brief Check support oracle admission.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001073
+*/
 bool
 support_oracle_admission() {
   if (!C::constraint_coefficients_fit({1, false, {{{1}, 0, false}}})) {

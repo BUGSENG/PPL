@@ -30,9 +30,19 @@ site: https://bugseng.com/ppl . */
 
 namespace Coordinate_Mapping_Fixture {
 
+/* @verifies PPL-SPEC-000966
+   @verifies PPL-SPEC-001106
+   @verifies PPL-SPEC-001202
+   @verifies PPL-SPEC-001300
+   @verifies PPL-SPEC-001357 */
 struct Query_Failure {};
 
 //! A stable partial injection with query-order, multiplicity and failure checks.
+/* @verifies PPL-SPEC-000966
+   @verifies PPL-SPEC-001106
+   @verifies PPL-SPEC-001202
+   @verifies PPL-SPEC-001300
+   @verifies PPL-SPEC-001357 */
 struct Map {
   std::array<int, 128> image;
   dimension_type size, extent = 0;
@@ -42,6 +52,11 @@ struct Map {
   bool once;
   int fail_at = -1;
 
+  /* @verifies PPL-SPEC-000966
+     @verifies PPL-SPEC-001106
+     @verifies PPL-SPEC-001202
+     @verifies PPL-SPEC-001300
+     @verifies PPL-SPEC-001357 */
   Map(dimension_type n, unsigned kind, bool at_most_once = false)
     : size(n), once(at_most_once) {
     image.fill(-1);
@@ -69,12 +84,22 @@ struct Map {
     }
   }
 
+  /* @verifies PPL-SPEC-000966
+     @verifies PPL-SPEC-001106
+     @verifies PPL-SPEC-001202
+     @verifies PPL-SPEC-001300
+     @verifies PPL-SPEC-001357 */
   void query() const {
     if (static_cast<int>(queries++) == fail_at) {
       throw Query_Failure();
     }
   }
 
+  /* @verifies PPL-SPEC-000966
+     @verifies PPL-SPEC-001106
+     @verifies PPL-SPEC-001202
+     @verifies PPL-SPEC-001300
+     @verifies PPL-SPEC-001357 */
   bool has_empty_codomain() const {
     valid &= phase == 0;
     phase = 1;
@@ -82,6 +107,11 @@ struct Map {
     return extent == 0;
   }
 
+  /* @verifies PPL-SPEC-000966
+     @verifies PPL-SPEC-001106
+     @verifies PPL-SPEC-001202
+     @verifies PPL-SPEC-001300
+     @verifies PPL-SPEC-001357 */
   dimension_type max_in_codomain() const {
     valid &= phase == 1 && extent != 0;
     phase = 2;
@@ -89,6 +119,11 @@ struct Map {
     return extent - 1;
   }
 
+  /* @verifies PPL-SPEC-000966
+     @verifies PPL-SPEC-001106
+     @verifies PPL-SPEC-001202
+     @verifies PPL-SPEC-001300
+     @verifies PPL-SPEC-001357 */
   bool maps(dimension_type i, dimension_type& j) const {
     valid &= phase == 2 && i < size;
     if (i >= size) {
@@ -109,6 +144,11 @@ template <typename P>
 constexpr bool once = std::is_same_v<P, Grid>;
 
 //! Build a literal Cartesian oracle, independently of the remapping operation.
+/* @verifies PPL-SPEC-000966
+   @verifies PPL-SPEC-001106
+   @verifies PPL-SPEC-001202
+   @verifies PPL-SPEC-001300
+   @verifies PPL-SPEC-001357 */
 template <typename P>
 P literal(dimension_type n, unsigned pattern, const Map* map = nullptr) {
   const dimension_type dimension = map ? map->extent : n;
@@ -145,6 +185,11 @@ P literal(dimension_type n, unsigned pattern, const Map* map = nullptr) {
   return value;
 }
 
+/* @verifies PPL-SPEC-000966
+   @verifies PPL-SPEC-001106
+   @verifies PPL-SPEC-001202
+   @verifies PPL-SPEC-001300
+   @verifies PPL-SPEC-001357 */
 template <typename P>
 void cache(P& value) {
   if constexpr (std::is_same_v<P, Grid>) {
@@ -155,6 +200,11 @@ void cache(P& value) {
   }
 }
 
+/* @verifies PPL-SPEC-000966
+   @verifies PPL-SPEC-001106
+   @verifies PPL-SPEC-001202
+   @verifies PPL-SPEC-001300
+   @verifies PPL-SPEC-001357 */
 template <typename P>
 std::string dump(const P& value) {
   std::ostringstream stream;
@@ -163,6 +213,11 @@ std::string dump(const P& value) {
 }
 
 //! Check identity semantics, cache preservation and already-owned capacity.
+/* @verifies PPL-SPEC-000966
+   @verifies PPL-SPEC-001106
+   @verifies PPL-SPEC-001202
+   @verifies PPL-SPEC-001300
+   @verifies PPL-SPEC-001357 */
 template <typename P>
 bool identities() {
   for (dimension_type n : {1U, 2U, 6U, 64U, 128U}) {
@@ -217,6 +272,11 @@ bool identities() {
 }
 
 //! Compare identity, permutations and projections with literal factor oracles.
+/* @verifies PPL-SPEC-000966
+   @verifies PPL-SPEC-001106
+   @verifies PPL-SPEC-001202
+   @verifies PPL-SPEC-001300
+   @verifies PPL-SPEC-001357 */
 template <typename P>
 bool fallback_values() {
   for (dimension_type n : {0U, 1U, 2U, 6U}) {
@@ -245,6 +305,11 @@ bool fallback_values() {
 }
 
 //! Inject each query exception and check propagation, replacement and cleanup.
+/* @verifies PPL-SPEC-000966
+   @verifies PPL-SPEC-001106
+   @verifies PPL-SPEC-001202
+   @verifies PPL-SPEC-001300
+   @verifies PPL-SPEC-001357 */
 template <typename P>
 bool query_failures() {
   P original = literal<P>(6, 3);
@@ -283,6 +348,11 @@ bool query_failures() {
 }
 
 //! Make any temporary C++ allocation fail during a verified identity mapping.
+/* @verifies PPL-SPEC-000966
+   @verifies PPL-SPEC-001106
+   @verifies PPL-SPEC-001202
+   @verifies PPL-SPEC-001300
+   @verifies PPL-SPEC-001357 */
 template <typename P>
 bool allocation_free_identity() {
   for (dimension_type n : {1U, 6U, 64U, 128U}) {

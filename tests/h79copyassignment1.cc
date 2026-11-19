@@ -25,6 +25,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check h79 assignment copies both rank components.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001371
+*/
 bool
 h79_assignment_copies_both_rank_components() {
   const Variable A(0);
@@ -56,6 +61,11 @@ h79_assignment_copies_both_rank_components() {
          interval_rank.compare(ray_rank) == 1;
 }
 
+/*!
+  \brief Check h79 self and chained assignment preserve owned snapshots.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001371
+*/
 bool
 h79_self_and_chained_assignment_preserve_owned_snapshots() {
   const Variable A(0);
@@ -82,6 +92,11 @@ h79_self_and_chained_assignment_preserve_owned_snapshots() {
          second.compare(original_rank) == -1;
 }
 
+/*!
+  \brief Check certificate sorting preserves total order and equivalence.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001371
+*/
 bool
 certificate_sorting_preserves_total_order_and_equivalence() {
   const Variable A(0);

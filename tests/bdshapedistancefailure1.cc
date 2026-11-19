@@ -49,6 +49,13 @@ struct Record {
   std::size_t retained;
 };
 
+/*!
+  \brief Check check process pool cleanup.
+  @verifies PPL-SPEC-001142
+  @verifies PPL-SPEC-001143
+  @verifies PPL-SPEC-001144
+  @verifies PPL-SPEC-001145
+*/
 [[maybe_unused]] void
 check_process_pool_cleanup() {
   if (Box_Allocation::exhausted || Box_Allocation::live_bytes() != 0) {

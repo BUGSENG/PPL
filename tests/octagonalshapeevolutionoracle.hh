@@ -54,6 +54,10 @@ conjunction(unsigned n, const std::vector<C::Linear>& rows) {
   return {n, O::empty(n, primitive), std::move(primitive)};
 }
 
+/* @verifies PPL-SPEC-001222
+   @verifies PPL-SPEC-001223
+   @verifies PPL-SPEC-001224
+   @verifies PPL-SPEC-001225 */
 template <typename T>
 Hull
 observed(const Octagonal_Shape<T>& value) {

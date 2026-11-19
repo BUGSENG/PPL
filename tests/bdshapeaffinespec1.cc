@@ -52,6 +52,15 @@ record(const T& value) {
   return stream.str();
 }
 
+/* @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001112
+   @verifies PPL-SPEC-001113
+   @verifies PPL-SPEC-001114
+   @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116
+   @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118
+   @verifies PPL-SPEC-001119 */
 struct Case {
   unsigned operation, n, target;
   std::vector<Linear> input;

@@ -863,6 +863,14 @@ binary_dimension_validation() {
 
 // Literal controls distinguish real unions, integer unions and closures of
 // strict pieces independently of any library operation result.
+/*!
+  \brief Check mathematical oracle controls.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001098
+  @verifies PPL-SPEC-001099
+  @verifies PPL-SPEC-001100
+  @verifies PPL-SPEC-001101
+*/
 bool
 mathematical_oracle_controls() {
   const Hull zero = O::conjunction<mpz_class>(1, {{{1}, 0, 0}});
@@ -1140,13 +1148,46 @@ integral_boundary_profiles() {
          numerical_binary_profile<std::int64_t>();
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/* @verifies PPL-SPEC-001090
+   @verifies PPL-SPEC-001091
+   @verifies PPL-SPEC-001092
+   @verifies PPL-SPEC-001093
+   @verifies PPL-SPEC-001094
+   @verifies PPL-SPEC-001095
+   @verifies PPL-SPEC-001096
+   @verifies PPL-SPEC-001097
+   @verifies PPL-SPEC-001098
+   @verifies PPL-SPEC-001100
+   @verifies PPL-SPEC-001101 */
 struct Rounding_Scope {
   fpu_rounding_control_word_type saved;
 
+  /* @verifies PPL-SPEC-001090
+     @verifies PPL-SPEC-001091
+     @verifies PPL-SPEC-001092
+     @verifies PPL-SPEC-001093
+     @verifies PPL-SPEC-001094
+     @verifies PPL-SPEC-001095
+     @verifies PPL-SPEC-001096
+     @verifies PPL-SPEC-001097
+     @verifies PPL-SPEC-001098
+     @verifies PPL-SPEC-001100
+     @verifies PPL-SPEC-001101 */
   Rounding_Scope()
     : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }
 
+  /* @verifies PPL-SPEC-001090
+     @verifies PPL-SPEC-001091
+     @verifies PPL-SPEC-001092
+     @verifies PPL-SPEC-001093
+     @verifies PPL-SPEC-001094
+     @verifies PPL-SPEC-001095
+     @verifies PPL-SPEC-001096
+     @verifies PPL-SPEC-001097
+     @verifies PPL-SPEC-001098
+     @verifies PPL-SPEC-001100
+     @verifies PPL-SPEC-001101 */
   ~Rounding_Scope() {
     fpu_restore_rounding_direction(saved);
   }
@@ -1479,6 +1520,11 @@ join_reduction_history() {
   return left == right && exported == right && left.OK();
 }
 
+/*!
+  \brief Check join reduction cache histories.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001097
+*/
 bool
 join_reduction_cache_histories() {
   bool okay = join_reduction_history<mpq_class>()

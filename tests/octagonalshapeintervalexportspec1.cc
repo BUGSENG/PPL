@@ -64,6 +64,7 @@ struct Endpoint {
 template <typename T>
 class Destination {
 public:
+  /* @verifies PPL-SPEC-001240 */
   struct Call {
     dimension_type coordinate;
     bool lower;

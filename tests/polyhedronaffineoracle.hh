@@ -28,6 +28,14 @@ namespace Polyhedron_Affine_Oracle {
 
 using namespace Box_Affine_Oracle;
 
+/* @verifies PPL-SPEC-001346
+   @verifies PPL-SPEC-001347
+   @verifies PPL-SPEC-001348
+   @verifies PPL-SPEC-001349
+   @verifies PPL-SPEC-001350
+   @verifies PPL-SPEC-001351
+   @verifies PPL-SPEC-001352
+   @verifies PPL-SPEC-001353 */
 inline Coefficient
 coefficient(const mpz_class& n) {
   Coefficient result;
@@ -35,6 +43,14 @@ coefficient(const mpz_class& n) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001346
+   @verifies PPL-SPEC-001347
+   @verifies PPL-SPEC-001348
+   @verifies PPL-SPEC-001349
+   @verifies PPL-SPEC-001350
+   @verifies PPL-SPEC-001351
+   @verifies PPL-SPEC-001352
+   @verifies PPL-SPEC-001353 */
 inline Constraint
 halfspace(const Halfspace& h, unsigned n, unsigned offset) {
   mpz_class scale = h.b.get_den();
@@ -51,6 +67,14 @@ halfspace(const Halfspace& h, unsigned n, unsigned offset) {
   return h.strict ? e > 0 : e >= 0;
 }
 
+/* @verifies PPL-SPEC-001346
+   @verifies PPL-SPEC-001347
+   @verifies PPL-SPEC-001348
+   @verifies PPL-SPEC-001349
+   @verifies PPL-SPEC-001350
+   @verifies PPL-SPEC-001351
+   @verifies PPL-SPEC-001352
+   @verifies PPL-SPEC-001353 */
 inline std::vector<Halfspace>
 bounds(const Product& p, unsigned full, unsigned offset) {
   std::vector<Halfspace> hs;
@@ -70,6 +94,14 @@ bounds(const Product& p, unsigned full, unsigned offset) {
   return hs;
 }
 
+/* @verifies PPL-SPEC-001346
+   @verifies PPL-SPEC-001347
+   @verifies PPL-SPEC-001348
+   @verifies PPL-SPEC-001349
+   @verifies PPL-SPEC-001350
+   @verifies PPL-SPEC-001351
+   @verifies PPL-SPEC-001352
+   @verifies PPL-SPEC-001353 */
 inline bool
 closed(const Product& p) {
   for (const Axis& a : p.axes) {
@@ -81,6 +113,14 @@ closed(const Product& p) {
   return true;
 }
 
+/* @verifies PPL-SPEC-001346
+   @verifies PPL-SPEC-001347
+   @verifies PPL-SPEC-001348
+   @verifies PPL-SPEC-001349
+   @verifies PPL-SPEC-001350
+   @verifies PPL-SPEC-001351
+   @verifies PPL-SPEC-001352
+   @verifies PPL-SPEC-001353 */
 template <class P>
 P
 value(const Product& p, unsigned history = 0) {
@@ -104,6 +144,14 @@ value(const Product& p, unsigned history = 0) {
 // Keep the projection and comparison in GMP rationals. Reconstructing a PPL
 // polyhedron as the expected value makes its generator conversions part of
 // the oracle, with the same bounded Coefficient arithmetic as the SUT.
+/* @verifies PPL-SPEC-001346
+   @verifies PPL-SPEC-001347
+   @verifies PPL-SPEC-001348
+   @verifies PPL-SPEC-001349
+   @verifies PPL-SPEC-001350
+   @verifies PPL-SPEC-001351
+   @verifies PPL-SPEC-001352
+   @verifies PPL-SPEC-001353 */
 inline std::vector<Halfspace>
 project_halfspaces(const Product& p, const std::vector<Linear>& relation,
                    bool backward) {
@@ -141,6 +189,14 @@ project_halfspaces(const Product& p, const std::vector<Linear>& relation,
   return BD_Shape_Conversion_Oracle::parallel_tighten(result);
 }
 
+/* @verifies PPL-SPEC-001346
+   @verifies PPL-SPEC-001347
+   @verifies PPL-SPEC-001348
+   @verifies PPL-SPEC-001349
+   @verifies PPL-SPEC-001350
+   @verifies PPL-SPEC-001351
+   @verifies PPL-SPEC-001352
+   @verifies PPL-SPEC-001353 */
 template <class P>
 bool
 matches(const P& actual, unsigned n,
@@ -153,6 +209,10 @@ matches(const P& actual, unsigned n,
     && BD_Shape_Conversion_Oracle::subset(n, expected, rows);
 }
 
+/* @verifies PPL-SPEC-001350
+   @verifies PPL-SPEC-001351
+   @verifies PPL-SPEC-001352
+   @verifies PPL-SPEC-001353 */
 inline std::vector<Linear>
 compact_expressions(unsigned n) {
   const auto all = expressions(n);

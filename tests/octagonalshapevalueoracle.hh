@@ -533,6 +533,12 @@ objectives(unsigned n) {
   return r;
 }
 
+/* @verifies PPL-SPEC-001158
+   @verifies PPL-SPEC-001162
+   @verifies PPL-SPEC-001163
+   @verifies PPL-SPEC-001164
+   @verifies PPL-SPEC-001165
+   @verifies PPL-SPEC-001166 */
 inline mpq_class
 rational(Coefficient_traits::const_reference n,
          Coefficient_traits::const_reference d) {
@@ -541,6 +547,12 @@ rational(Coefficient_traits::const_reference n,
   return r;
 }
 
+/* @verifies PPL-SPEC-001158
+   @verifies PPL-SPEC-001162
+   @verifies PPL-SPEC-001163
+   @verifies PPL-SPEC-001164
+   @verifies PPL-SPEC-001165
+   @verifies PPL-SPEC-001166 */
 inline bool
 coefficients_fit(const Halfspaces& rows, unsigned n) {
   return C::constraint_coefficients_fit(C::Hull{n, false, rows});

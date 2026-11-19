@@ -67,6 +67,11 @@ support(const Hull& value, const std::vector<int>& normal) {
 
 // Every implication is checked by exact rational elimination, independently
 // of the library's shortest-path closure and reduction algorithms.
+/* @verifies PPL-SPEC-001120
+   @verifies PPL-SPEC-001122
+   @verifies PPL-SPEC-001124
+   @verifies PPL-SPEC-001126
+   @verifies PPL-SPEC-001127 */
 inline Halfspaces
 irredundant(const Hull& value) {
   Halfspaces result = C::denotation(value);
@@ -83,6 +88,11 @@ irredundant(const Hull& value) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001120
+   @verifies PPL-SPEC-001122
+   @verifies PPL-SPEC-001124
+   @verifies PPL-SPEC-001126
+   @verifies PPL-SPEC-001127 */
 inline Hull
 standard_equal_dimension(const Hull& current, const Hull& previous) {
   if (current.dimension != previous.dimension ||
@@ -273,6 +283,11 @@ limiting_shape(const Hull& current, const std::vector<Linear>& limits) {
   return C::projected_hull(current.dimension, result);
 }
 
+/* @verifies PPL-SPEC-001120
+   @verifies PPL-SPEC-001122
+   @verifies PPL-SPEC-001124
+   @verifies PPL-SPEC-001126
+   @verifies PPL-SPEC-001127 */
 inline Halfspaces
 polyhedral_limits(const Hull& current, const std::vector<Linear>& limits) {
   Halfspaces result;

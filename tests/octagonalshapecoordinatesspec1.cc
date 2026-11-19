@@ -421,6 +421,14 @@ template <typename T>
 bool
 validation_precedes_mutation();
 
+/* @verifies PPL-SPEC-001198
+   @verifies PPL-SPEC-001199
+   @verifies PPL-SPEC-001200
+   @verifies PPL-SPEC-001201
+   @verifies PPL-SPEC-001202
+   @verifies PPL-SPEC-001203
+   @verifies PPL-SPEC-001204
+   @verifies PPL-SPEC-001205 */
 template <typename T>
 bool
 profile() {
@@ -431,17 +439,53 @@ profile() {
          validation_precedes_mutation<T>();
 }
 
+/*!
+  \brief Check rational profile.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001198
+  @verifies PPL-SPEC-001199
+  @verifies PPL-SPEC-001200
+  @verifies PPL-SPEC-001201
+  @verifies PPL-SPEC-001202
+  @verifies PPL-SPEC-001203
+  @verifies PPL-SPEC-001204
+  @verifies PPL-SPEC-001205
+*/
 bool
 rational_profile() {
   return profile<mpq_class>();
 }
 
+/*!
+  \brief Check integer profiles.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001198
+  @verifies PPL-SPEC-001199
+  @verifies PPL-SPEC-001200
+  @verifies PPL-SPEC-001201
+  @verifies PPL-SPEC-001202
+  @verifies PPL-SPEC-001203
+  @verifies PPL-SPEC-001204
+  @verifies PPL-SPEC-001205
+*/
 bool
 integer_profiles() {
   return profile<mpz_class>() && profile<signed char>() &&
          profile<std::int32_t>();
 }
 
+/*!
+  \brief Check floating profiles.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001198
+  @verifies PPL-SPEC-001199
+  @verifies PPL-SPEC-001200
+  @verifies PPL-SPEC-001201
+  @verifies PPL-SPEC-001202
+  @verifies PPL-SPEC-001203
+  @verifies PPL-SPEC-001204
+  @verifies PPL-SPEC-001205
+*/
 bool
 floating_profiles() {
   bool okay = true;

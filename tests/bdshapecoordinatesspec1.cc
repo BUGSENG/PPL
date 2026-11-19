@@ -838,6 +838,12 @@ projected_reduction_history() {
     && reordered.OK();
 }
 
+/*!
+  \brief Check projected reduction cache histories.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001105
+  @verifies PPL-SPEC-001106
+*/
 bool
 projected_reduction_cache_histories() {
   bool okay = projected_reduction_history<mpq_class>()

@@ -45,6 +45,12 @@ struct Range {
   Axis axis;
 };
 
+/* @verifies PPL-SPEC-001064
+   @verifies PPL-SPEC-001065
+   @verifies PPL-SPEC-001068
+   @verifies PPL-SPEC-001069
+   @verifies PPL-SPEC-001070
+   @verifies PPL-SPEC-001071 */
 inline Constraint_System
 constraints(unsigned n, const std::vector<Linear>& rows) {
   Constraint_System cs;

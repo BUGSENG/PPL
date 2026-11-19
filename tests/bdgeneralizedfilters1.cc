@@ -27,6 +27,7 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 #if PPL_SUPPORTED_DOUBLE
+/* @verifies PPL-SPEC-001134 */
 using Native = double;
 #elif PPL_SUPPORTED_LONG_DOUBLE
 using Native = long double;
@@ -36,30 +37,38 @@ using Native = float;
        // PPL_SUPPORTED_FLOAT
 
 #if PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE || PPL_SUPPORTED_FLOAT
+/* @verifies PPL-SPEC-001134 */
 using Native_Interval = Interval<Native, Floating_Real_Open_Interval_Info>;
+/* @verifies PPL-SPEC-001134 */
 using Form = Linear_Form<Native_Interval>;
+/* @verifies PPL-SPEC-001134 */
 using Shape = BD_Shape<Native>;
 
+/* @verifies PPL-SPEC-001134 */
 class Environment_Guard {
   std::fenv_t saved;
   bool held;
 
 public:
+  /* @verifies PPL-SPEC-001134 */
   Environment_Guard() : held(std::feholdexcept(&saved) == 0) {
   }
 
+  /* @verifies PPL-SPEC-001134 */
   ~Environment_Guard() {
     if (held) {
       std::fesetenv(&saved);
     }
   }
 
+  /* @verifies PPL-SPEC-001134 */
   bool
   valid() const {
     return held;
   }
 };
 
+/* @verifies PPL-SPEC-001134 */
 Shape
 rectangle(int lower_a, int upper_a, int lower_b, int upper_b) {
   const Variable A(0), B(1);
@@ -73,6 +82,7 @@ rectangle(int lower_a, int upper_a, int lower_b, int upper_b) {
 
 // Literal rational vertices are independent of the floating refinement
 // routine.
+/* @verifies PPL-SPEC-001134 */
 C_Polyhedron
 polygon(std::initializer_list<std::pair<int, int>> vertices,
         int denominator = 1) {
@@ -85,6 +95,7 @@ polygon(std::initializer_list<std::pair<int, int>> vertices,
   return C_Polyhedron(generators);
 }
 
+/* @verifies PPL-SPEC-001134 */
 bool
 refine_and_compare(const Shape& input, const Form& left, const Form& right,
                    Relation_Symbol relation, const C_Polyhedron& expected) {
@@ -102,6 +113,7 @@ refine_and_compare(const Shape& input, const Form& left, const Form& right,
          left == saved_left && right == saved_right;
 }
 
+/* @verifies PPL-SPEC-001134 */
 bool
 run_native_case(unsigned scenario) {
   Environment_Guard environment;
@@ -218,6 +230,7 @@ run_native_case(unsigned scenario) {
 #endif // PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE ||
        // PPL_SUPPORTED_FLOAT
 
+/* @verifies PPL-SPEC-001134 */
 bool
 supported_case(unsigned scenario) {
 #if PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE || PPL_SUPPORTED_FLOAT
@@ -232,41 +245,81 @@ supported_case(unsigned scenario) {
        // PPL_SUPPORTED_FLOAT
 }
 
+/*!
+  \brief Check equality retains the exact dyadic segment.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001134
+*/
 bool
 equality_retains_the_exact_dyadic_segment() {
   return supported_case(0);
 }
 
+/*!
+  \brief Check nonstrict upper filter has the literal polygon.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001134
+*/
 bool
 nonstrict_upper_filter_has_the_literal_polygon() {
   return supported_case(1);
 }
 
+/*!
+  \brief Check nonstrict lower filter reverses the relation.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001134
+*/
 bool
 nonstrict_lower_filter_reverses_the_relation() {
   return supported_case(2);
 }
 
+/*!
+  \brief Check strict filters compute the closed dyadic hull.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001134
+*/
 bool
 strict_filters_compute_the_closed_dyadic_hull() {
   return supported_case(3);
 }
 
+/*!
+  \brief Check disequality retains the closed convex hull.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001134
+*/
 bool
 disequality_retains_the_closed_convex_hull() {
   return supported_case(4);
 }
 
+/*!
+  \brief Check bounded constant uncertainty retains feasible corners.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001134
+*/
 bool
 bounded_constant_uncertainty_retains_feasible_corners() {
   return supported_case(5);
 }
 
+/*!
+  \brief Check dimensions are rejected before a fresh valid filter.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001134
+*/
 bool
 dimensions_are_rejected_before_a_fresh_valid_filter() {
   return supported_case(6);
 }
 
+/*!
+  \brief Check scalar tautologies preserve the zero dimensional point.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001134
+*/
 bool
 scalar_tautologies_preserve_the_zero_dimensional_point() {
   return supported_case(7);

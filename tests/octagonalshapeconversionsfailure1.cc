@@ -37,8 +37,18 @@ namespace {
 namespace O = Octagonal_Shape_Value_Oracle;
 namespace H = Octagonal_Shape_Conversion_Oracle;
 namespace C = BD_Shape_Conversion_Oracle;
+/* @verifies PPL-SPEC-001162
+   @verifies PPL-SPEC-001163
+   @verifies PPL-SPEC-001164
+   @verifies PPL-SPEC-001165
+   @verifies PPL-SPEC-001166 */
 using B = Octagonal_Shape<mpq_class>;
 
+/* @verifies PPL-SPEC-001162
+   @verifies PPL-SPEC-001163
+   @verifies PPL-SPEC-001164
+   @verifies PPL-SPEC-001165
+   @verifies PPL-SPEC-001166 */
 struct Record {
   long sites;
   bool completed, valid, injected;
@@ -46,6 +56,14 @@ struct Record {
   long long microseconds;
 };
 
+/*!
+  \brief Check check process pool cleanup.
+  @verifies PPL-SPEC-001162
+  @verifies PPL-SPEC-001163
+  @verifies PPL-SPEC-001164
+  @verifies PPL-SPEC-001165
+  @verifies PPL-SPEC-001166
+*/
 [[maybe_unused]] void
 check_process_pool_cleanup() {
   if (Box_Allocation::exhausted || Box_Allocation::live_bytes() != 0) {
@@ -55,6 +73,11 @@ check_process_pool_cleanup() {
   }
 }
 
+/* @verifies PPL-SPEC-001162
+   @verifies PPL-SPEC-001163
+   @verifies PPL-SPEC-001164
+   @verifies PPL-SPEC-001165
+   @verifies PPL-SPEC-001166 */
 [[maybe_unused]] Record
 operation(unsigned form, bool observe, long position) {
   const unsigned n = 1;
@@ -134,6 +157,11 @@ operation(unsigned form, bool observe, long position) {
   return record;
 }
 #if defined(__unix__) || defined(__APPLE__)
+/* @verifies PPL-SPEC-001162
+   @verifies PPL-SPEC-001163
+   @verifies PPL-SPEC-001164
+   @verifies PPL-SPEC-001165
+   @verifies PPL-SPEC-001166 */
 bool
 write_record(int fd, const Record& record) {
   const char* p = reinterpret_cast<const char*>(&record);
@@ -152,6 +180,11 @@ write_record(int fd, const Record& record) {
   return true;
 }
 
+/* @verifies PPL-SPEC-001162
+   @verifies PPL-SPEC-001163
+   @verifies PPL-SPEC-001164
+   @verifies PPL-SPEC-001165
+   @verifies PPL-SPEC-001166 */
 bool
 child(const char* executable, unsigned family, unsigned form, bool warm,
       long position, Record& record) {

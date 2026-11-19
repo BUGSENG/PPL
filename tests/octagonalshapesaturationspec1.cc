@@ -52,6 +52,10 @@ struct Octagonal_Shape_Status_Test_Access {
     return rejected && value.OK();
   }
 
+  /* @verifies PPL-SPEC-001146
+     @verifies PPL-SPEC-001229
+     @verifies PPL-SPEC-001230
+     @verifies PPL-SPEC-001231 */
   template <typename T>
   static bool
   strongly_closed(const Octagonal_Shape<T>& x) {
@@ -187,6 +191,7 @@ endpoint_average() {
 template <typename T, typename = void>
 struct Has_Checked_Integer_Specials : std::false_type {};
 
+/* @verifies PPL-SPEC-001146 */
 template <typename T>
 struct Has_Checked_Integer_Specials<
   T,

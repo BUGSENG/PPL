@@ -37,6 +37,15 @@ namespace {
 
 namespace O = Octagonal_Shape_Value_Oracle;
 namespace C = BD_Shape_Conversion_Oracle;
+/* @verifies PPL-SPEC-001146
+   @verifies PPL-SPEC-001147
+   @verifies PPL-SPEC-001148
+   @verifies PPL-SPEC-001149
+   @verifies PPL-SPEC-001151
+   @verifies PPL-SPEC-001152
+   @verifies PPL-SPEC-001154
+   @verifies PPL-SPEC-001155
+   @verifies PPL-SPEC-001160 */
 using B = Octagonal_Shape<mpq_class>;
 
 /*!
@@ -49,6 +58,18 @@ struct Record {
   long long microseconds;
 };
 
+/*!
+  \brief Check check process pool cleanup.
+  @verifies PPL-SPEC-001146
+  @verifies PPL-SPEC-001147
+  @verifies PPL-SPEC-001148
+  @verifies PPL-SPEC-001149
+  @verifies PPL-SPEC-001151
+  @verifies PPL-SPEC-001152
+  @verifies PPL-SPEC-001154
+  @verifies PPL-SPEC-001155
+  @verifies PPL-SPEC-001160
+*/
 [[maybe_unused]] void
 check_process_pool_cleanup() {
   if (Box_Allocation::exhausted || Box_Allocation::live_bytes() != 0) {
@@ -58,6 +79,15 @@ check_process_pool_cleanup() {
   }
 }
 
+/* @verifies PPL-SPEC-001146
+   @verifies PPL-SPEC-001147
+   @verifies PPL-SPEC-001148
+   @verifies PPL-SPEC-001149
+   @verifies PPL-SPEC-001151
+   @verifies PPL-SPEC-001152
+   @verifies PPL-SPEC-001154
+   @verifies PPL-SPEC-001155
+   @verifies PPL-SPEC-001160 */
 [[maybe_unused]] Record
 operation(unsigned form, bool observe, long position) {
   const unsigned n = form == 4 || form == 9 ? 2 : 1;
@@ -165,6 +195,15 @@ operation(unsigned form, bool observe, long position) {
   return record;
 }
 #if defined(__unix__) || defined(__APPLE__)
+/* @verifies PPL-SPEC-001146
+   @verifies PPL-SPEC-001147
+   @verifies PPL-SPEC-001148
+   @verifies PPL-SPEC-001149
+   @verifies PPL-SPEC-001151
+   @verifies PPL-SPEC-001152
+   @verifies PPL-SPEC-001154
+   @verifies PPL-SPEC-001155
+   @verifies PPL-SPEC-001160 */
 bool
 write_record(int fd, const Record& record) {
   const char* p = reinterpret_cast<const char*>(&record);
@@ -236,6 +275,7 @@ child(const char* executable, unsigned family, unsigned form, bool warm,
          record.valid;
 }
 #endif
+/* @verifies PPL-SPEC-001160 */
 [[maybe_unused]] Record
 witness_operation(unsigned form, bool observe, long position) {
   const unsigned n = form == 0 ? 1 : 2;

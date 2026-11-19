@@ -30,7 +30,15 @@ namespace {
   @verifies PPL-SPEC-001145
 */
 using Metric_Number = Checked_Number<mpq_class, Extended_Number_Policy>;
+/* @verifies PPL-SPEC-001142
+   @verifies PPL-SPEC-001143
+   @verifies PPL-SPEC-001144
+   @verifies PPL-SPEC-001145 */
 using Rational_BD_Shape = BD_Shape<mpq_class>;
+/* @verifies PPL-SPEC-001230
+   @verifies PPL-SPEC-001231
+   @verifies PPL-SPEC-001232
+   @verifies PPL-SPEC-001233 */
 using Rational_Octagonal_Shape = Octagonal_Shape<mpq_class>;
 
 /*!
@@ -213,21 +221,43 @@ bd_l_infinity_boundaries() {
   return metric_boundaries<Rational_BD_Shape>(2);
 }
 
+/*!
+  \brief Check octagonal rectilinear boundaries.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001230
+  @verifies PPL-SPEC-001231
+*/
 bool
 octagonal_rectilinear_boundaries() {
   return metric_boundaries<Rational_Octagonal_Shape>(0);
 }
 
+/*!
+  \brief Check octagonal euclidean boundaries.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001230
+  @verifies PPL-SPEC-001232
+*/
 bool
 octagonal_euclidean_boundaries() {
   return metric_boundaries<Rational_Octagonal_Shape>(1);
 }
 
+/*!
+  \brief Check octagonal l infinity boundaries.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001230
+  @verifies PPL-SPEC-001233
+*/
 bool
 octagonal_l_infinity_boundaries() {
   return metric_boundaries<Rational_Octagonal_Shape>(2);
 }
 
+/* @verifies PPL-SPEC-001230
+   @verifies PPL-SPEC-001231
+   @verifies PPL-SPEC-001232
+   @verifies PPL-SPEC-001233 */
 template <typename Work>
 bool
 directed_component_call(unsigned metric, unsigned form,
@@ -287,6 +317,10 @@ directed_component_call(unsigned metric, unsigned form,
                                     *scratch[1], *scratch[2]);
 }
 
+/* @verifies PPL-SPEC-001230
+   @verifies PPL-SPEC-001231
+   @verifies PPL-SPEC-001232
+   @verifies PPL-SPEC-001233 */
 template <typename Work>
 bool
 public_directed_components_type() {
@@ -354,6 +388,14 @@ public_directed_components_type() {
   return true;
 }
 
+/*!
+  \brief Check octagonal downward conversion bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001230
+  @verifies PPL-SPEC-001231
+  @verifies PPL-SPEC-001232
+  @verifies PPL-SPEC-001233
+*/
 bool
 octagonal_downward_conversion_bounds() {
   struct Precision_State {

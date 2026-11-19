@@ -31,6 +31,22 @@ namespace V = BD_Shape_Value_Oracle;
 namespace O = Octagonal_Shape_Value_Oracle;
 using A::Linear;
 
+/* @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001112
+   @verifies PPL-SPEC-001113
+   @verifies PPL-SPEC-001114
+   @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116
+   @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118
+   @verifies PPL-SPEC-001206
+   @verifies PPL-SPEC-001207
+   @verifies PPL-SPEC-001208
+   @verifies PPL-SPEC-001209
+   @verifies PPL-SPEC-001210
+   @verifies PPL-SPEC-001211
+   @verifies PPL-SPEC-001212
+   @verifies PPL-SPEC-001213 */
 struct Transfer {
   unsigned operation;
   unsigned dimension;
@@ -43,6 +59,22 @@ struct Transfer {
   Relation_Symbol relation;
 };
 
+/* @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001112
+   @verifies PPL-SPEC-001113
+   @verifies PPL-SPEC-001114
+   @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116
+   @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118
+   @verifies PPL-SPEC-001206
+   @verifies PPL-SPEC-001207
+   @verifies PPL-SPEC-001208
+   @verifies PPL-SPEC-001209
+   @verifies PPL-SPEC-001210
+   @verifies PPL-SPEC-001211
+   @verifies PPL-SPEC-001212
+   @verifies PPL-SPEC-001213 */
 template <typename T>
 std::string
 record(const T& value) {
@@ -51,18 +83,50 @@ record(const T& value) {
   return out.str();
 }
 
+/* @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001112
+   @verifies PPL-SPEC-001113
+   @verifies PPL-SPEC-001114
+   @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116
+   @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118 */
 template <typename T>
 C::Halfspaces
 observe(const BD_Shape<T>& value) {
   return C::observe(value.constraints());
 }
 
+/* @verifies PPL-SPEC-001206
+   @verifies PPL-SPEC-001207
+   @verifies PPL-SPEC-001208
+   @verifies PPL-SPEC-001209
+   @verifies PPL-SPEC-001210
+   @verifies PPL-SPEC-001211
+   @verifies PPL-SPEC-001212
+   @verifies PPL-SPEC-001213 */
 template <typename T>
 C::Halfspaces
 observe(const Octagonal_Shape<T>& value) {
   return O::observe(value).rows;
 }
 
+/* @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001112
+   @verifies PPL-SPEC-001113
+   @verifies PPL-SPEC-001114
+   @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116
+   @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118
+   @verifies PPL-SPEC-001206
+   @verifies PPL-SPEC-001207
+   @verifies PPL-SPEC-001208
+   @verifies PPL-SPEC-001209
+   @verifies PPL-SPEC-001210
+   @verifies PPL-SPEC-001211
+   @verifies PPL-SPEC-001212
+   @verifies PPL-SPEC-001213 */
 std::vector<Linear>
 relation(const Transfer& t) {
   if (t.operation < 4) {
@@ -78,6 +142,22 @@ relation(const Transfer& t) {
                              t.denominator);
 }
 
+/* @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001112
+   @verifies PPL-SPEC-001113
+   @verifies PPL-SPEC-001114
+   @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116
+   @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118
+   @verifies PPL-SPEC-001206
+   @verifies PPL-SPEC-001207
+   @verifies PPL-SPEC-001208
+   @verifies PPL-SPEC-001209
+   @verifies PPL-SPEC-001210
+   @verifies PPL-SPEC-001211
+   @verifies PPL-SPEC-001212
+   @verifies PPL-SPEC-001213 */
 template <typename Shape>
 void
 apply(const Transfer& t, Shape& value, const Linear_Expression& expression,
@@ -112,6 +192,22 @@ apply(const Transfer& t, Shape& value, const Linear_Expression& expression,
   }
 }
 
+/* @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001112
+   @verifies PPL-SPEC-001113
+   @verifies PPL-SPEC-001114
+   @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116
+   @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118
+   @verifies PPL-SPEC-001206
+   @verifies PPL-SPEC-001207
+   @verifies PPL-SPEC-001208
+   @verifies PPL-SPEC-001209
+   @verifies PPL-SPEC-001210
+   @verifies PPL-SPEC-001211
+   @verifies PPL-SPEC-001212
+   @verifies PPL-SPEC-001213 */
 void
 describe(const Transfer& t) {
   std::cerr << "unsigned affine operation=" << t.operation
@@ -120,6 +216,22 @@ describe(const Transfer& t) {
             << '\n';
 }
 
+/* @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001112
+   @verifies PPL-SPEC-001113
+   @verifies PPL-SPEC-001114
+   @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116
+   @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118
+   @verifies PPL-SPEC-001206
+   @verifies PPL-SPEC-001207
+   @verifies PPL-SPEC-001208
+   @verifies PPL-SPEC-001209
+   @verifies PPL-SPEC-001210
+   @verifies PPL-SPEC-001211
+   @verifies PPL-SPEC-001212
+   @verifies PPL-SPEC-001213 */
 template <typename Shape>
 bool
 run(const Transfer& t, bool shared_arguments = false,
@@ -186,6 +298,22 @@ run(const Transfer& t, bool shared_arguments = false,
   return true;
 }
 
+/* @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001112
+   @verifies PPL-SPEC-001113
+   @verifies PPL-SPEC-001114
+   @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116
+   @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118
+   @verifies PPL-SPEC-001206
+   @verifies PPL-SPEC-001207
+   @verifies PPL-SPEC-001208
+   @verifies PPL-SPEC-001209
+   @verifies PPL-SPEC-001210
+   @verifies PPL-SPEC-001211
+   @verifies PPL-SPEC-001212
+   @verifies PPL-SPEC-001213 */
 template <typename Shape>
 bool
 zero_singleton() {
@@ -201,6 +329,22 @@ zero_singleton() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001112
+   @verifies PPL-SPEC-001113
+   @verifies PPL-SPEC-001114
+   @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116
+   @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118
+   @verifies PPL-SPEC-001206
+   @verifies PPL-SPEC-001207
+   @verifies PPL-SPEC-001208
+   @verifies PPL-SPEC-001209
+   @verifies PPL-SPEC-001210
+   @verifies PPL-SPEC-001211
+   @verifies PPL-SPEC-001212
+   @verifies PPL-SPEC-001213 */
 template <typename Shape>
 bool
 finite_transfers() {
@@ -252,6 +396,22 @@ finite_transfers() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001112
+   @verifies PPL-SPEC-001113
+   @verifies PPL-SPEC-001114
+   @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116
+   @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118
+   @verifies PPL-SPEC-001206
+   @verifies PPL-SPEC-001207
+   @verifies PPL-SPEC-001208
+   @verifies PPL-SPEC-001209
+   @verifies PPL-SPEC-001210
+   @verifies PPL-SPEC-001211
+   @verifies PPL-SPEC-001212
+   @verifies PPL-SPEC-001213 */
 template <typename Shape>
 bool
 noninvertible_preimages() {
@@ -286,6 +446,22 @@ noninvertible_preimages() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001112
+   @verifies PPL-SPEC-001113
+   @verifies PPL-SPEC-001114
+   @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116
+   @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118
+   @verifies PPL-SPEC-001206
+   @verifies PPL-SPEC-001207
+   @verifies PPL-SPEC-001208
+   @verifies PPL-SPEC-001209
+   @verifies PPL-SPEC-001210
+   @verifies PPL-SPEC-001211
+   @verifies PPL-SPEC-001212
+   @verifies PPL-SPEC-001213 */
 template <typename Shape>
 bool
 borrowed_scalar_and_shared_expressions() {
@@ -316,6 +492,22 @@ borrowed_scalar_and_shared_expressions() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001112
+   @verifies PPL-SPEC-001113
+   @verifies PPL-SPEC-001114
+   @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116
+   @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118
+   @verifies PPL-SPEC-001206
+   @verifies PPL-SPEC-001207
+   @verifies PPL-SPEC-001208
+   @verifies PPL-SPEC-001209
+   @verifies PPL-SPEC-001210
+   @verifies PPL-SPEC-001211
+   @verifies PPL-SPEC-001212
+   @verifies PPL-SPEC-001213 */
 template <typename Shape>
 bool
 unsigned_profile() {

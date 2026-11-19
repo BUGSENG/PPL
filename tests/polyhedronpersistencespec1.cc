@@ -332,21 +332,41 @@ malformed_rows_are_rejected() {
          rejects<C_Polyhedron>(bad);
 }
 
+/*!
+  \brief Check closed reload histories.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001373
+*/
 bool
 closed_reload_histories() {
   return valid_reload_histories<C_Polyhedron>();
 }
 
+/*!
+  \brief Check nnc reload histories.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001373
+*/
 bool
 nnc_reload_histories() {
   return valid_reload_histories<NNC_Polyhedron>();
 }
 
+/*!
+  \brief Check closed pending nonemptiness.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001373
+*/
 bool
 closed_pending_nonemptiness() {
   return pending_nonemptiness<C_Polyhedron>();
 }
 
+/*!
+  \brief Check nnc pending nonemptiness.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001373
+*/
 bool
 nnc_pending_nonemptiness() {
   return pending_nonemptiness<NNC_Polyhedron>();

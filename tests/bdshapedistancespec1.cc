@@ -64,9 +64,17 @@ const Rounding_Dir directions[] = {ROUND_DOWN, ROUND_UP,
                                    ROUND_DOWN | ROUND_STRICT_RELATION,
                                    ROUND_UP | ROUND_STRICT_RELATION};
 
+/* @verifies PPL-SPEC-001142
+   @verifies PPL-SPEC-001143
+   @verifies PPL-SPEC-001144
+   @verifies PPL-SPEC-001145 */
 struct Precision_Guard {
   unsigned saved = irrational_precision();
 
+  /* @verifies PPL-SPEC-001142
+     @verifies PPL-SPEC-001143
+     @verifies PPL-SPEC-001144
+     @verifies PPL-SPEC-001145 */
   ~Precision_Guard() {
     set_irrational_precision(saved);
   }
@@ -496,13 +504,25 @@ integral_bound_profiles() {
          integral_source<std::int8_t>();
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/* @verifies PPL-SPEC-001142
+   @verifies PPL-SPEC-001143
+   @verifies PPL-SPEC-001144
+   @verifies PPL-SPEC-001145 */
 struct Rounding_Scope {
   fpu_rounding_control_word_type saved;
 
+  /* @verifies PPL-SPEC-001142
+     @verifies PPL-SPEC-001143
+     @verifies PPL-SPEC-001144
+     @verifies PPL-SPEC-001145 */
   Rounding_Scope()
     : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }
 
+  /* @verifies PPL-SPEC-001142
+     @verifies PPL-SPEC-001143
+     @verifies PPL-SPEC-001144
+     @verifies PPL-SPEC-001145 */
   ~Rounding_Scope() {
     fpu_restore_rounding_direction(saved);
   }

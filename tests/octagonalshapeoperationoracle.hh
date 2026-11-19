@@ -108,6 +108,11 @@ matches(const Octagonal_Shape<T>& value, const Hull& expected) {
          same(observe(value), expected);
 }
 
+/* @verifies PPL-SPEC-001171
+   @verifies PPL-SPEC-001172
+   @verifies PPL-SPEC-001173
+   @verifies PPL-SPEC-001175
+   @verifies PPL-SPEC-001176 */
 inline Halfspaces
 together(const Hull& a, const Hull& b) {
   if (a.dimension != b.dimension) {
@@ -131,6 +136,11 @@ intersection(const Hull& a, const Hull& b) {
   return from_rows(a.dimension, together(a, b));
 }
 
+/* @verifies PPL-SPEC-001171
+   @verifies PPL-SPEC-001172
+   @verifies PPL-SPEC-001173
+   @verifies PPL-SPEC-001175
+   @verifies PPL-SPEC-001176 */
 inline Halfspace
 complement(Halfspace row) {
   for (auto& a : row.a) {

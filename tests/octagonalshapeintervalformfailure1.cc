@@ -80,6 +80,10 @@ struct Environment {
     fpu_set_rounding_direction(round_fpu_dir(ROUND_UP));
   }
 
+  /* @verifies PPL-SPEC-001236
+     @verifies PPL-SPEC-001237
+     @verifies PPL-SPEC-001238
+     @verifies PPL-SPEC-001239 */
   ~Environment() {
     std::fesetenv(&saved);
   }

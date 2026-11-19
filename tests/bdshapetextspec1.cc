@@ -175,6 +175,8 @@ struct BD_Shape_Status_Test_Access {
     return value.OK();
   }
 
+  /* @verifies PPL-SPEC-001137
+     @verifies PPL-SPEC-001141 */
   template <typename T>
   static bool
   rounded_cache_negative() {
@@ -197,6 +199,8 @@ struct BD_Shape_Status_Test_Access {
     return false;
   }
 
+  /* @verifies PPL-SPEC-001137
+     @verifies PPL-SPEC-001141 */
   template <typename T>
   static bool
   invalid_coefficient_negative() {

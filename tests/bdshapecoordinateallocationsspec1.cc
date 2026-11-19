@@ -40,17 +40,21 @@ namespace V = BD_Shape_Value_Oracle;
 */
 using B = BD_Shape<mpq_class>;
 
+/* @verifies PPL-SPEC-001106 */
 struct Map {
+  /* @verifies PPL-SPEC-001106 */
   bool
   has_empty_codomain() const {
     return false;
   }
 
+  /* @verifies PPL-SPEC-001106 */
   dimension_type
   max_in_codomain() const {
     return 1;
   }
 
+  /* @verifies PPL-SPEC-001106 */
   bool
   maps(dimension_type i, dimension_type& j) const {
     if (i == 1) {

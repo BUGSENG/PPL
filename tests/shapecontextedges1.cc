@@ -27,6 +27,7 @@ namespace {
 // These constraints describe literal rational geometry independently of
 // the shape closure/reduction being checked. Every inserted native bound
 // is a power of two or zero, hence is represented exactly.
+/* @verifies PPL-SPEC-001101 */
 template <typename T>
 void
 context_rows(unsigned scenario, Constraint_System& input,
@@ -81,6 +82,7 @@ context_rows(unsigned scenario, Constraint_System& input,
   }
 }
 
+/* @verifies PPL-SPEC-001101 */
 template <typename Shape>
 bool
 context_history(const Constraint_System& input,
@@ -145,6 +147,7 @@ context_history(const Constraint_System& input,
   return true;
 }
 
+/* @verifies PPL-SPEC-001101 */
 template <typename T>
 bool
 run_context(unsigned scenario) {
@@ -163,6 +166,8 @@ run_context(unsigned scenario) {
 #endif // defined(PPL_GMP_INTEGERS)
 }
 
+/* @verifies PPL-SPEC-001065
+   @verifies PPL-SPEC-001155 */
 template <template <typename> class Shape, typename T>
 bool
 integer_point_edges() {
@@ -185,6 +190,8 @@ integer_point_edges() {
   return !latent.contains_integer_point() && latent.is_empty() && latent.OK();
 }
 
+/* @verifies PPL-SPEC-001093
+   @verifies PPL-SPEC-001170 */
 template <template <typename> class Shape, typename T>
 bool
 proper_congruence_edges() {
@@ -222,6 +229,8 @@ proper_congruence_edges() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001118
+   @verifies PPL-SPEC-001213 */
 template <template <typename> class Shape, typename T>
 bool
 empty_preimage_edges() {
@@ -248,6 +257,8 @@ empty_preimage_edges() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001123
+   @verifies PPL-SPEC-001156 */
 template <typename T>
 bool
 empty_widening_and_equality_edges() {
@@ -274,6 +285,16 @@ empty_widening_and_equality_edges() {
          nonempty == Octagonal_Shape<T>(2);
 }
 
+/* @verifies PPL-SPEC-001065
+   @verifies PPL-SPEC-001093
+   @verifies PPL-SPEC-001101
+   @verifies PPL-SPEC-001118
+   @verifies PPL-SPEC-001123
+   @verifies PPL-SPEC-001155
+   @verifies PPL-SPEC-001156
+   @verifies PPL-SPEC-001170
+   @verifies PPL-SPEC-001176
+   @verifies PPL-SPEC-001213 */
 template <typename T>
 bool
 run_edge_case(unsigned scenario) {
@@ -292,12 +313,32 @@ run_edge_case(unsigned scenario) {
   return empty_widening_and_equality_edges<T>();
 }
 
+/* @verifies PPL-SPEC-001065
+   @verifies PPL-SPEC-001093
+   @verifies PPL-SPEC-001101
+   @verifies PPL-SPEC-001118
+   @verifies PPL-SPEC-001123
+   @verifies PPL-SPEC-001155
+   @verifies PPL-SPEC-001156
+   @verifies PPL-SPEC-001170
+   @verifies PPL-SPEC-001176
+   @verifies PPL-SPEC-001213 */
 template <typename T>
 bool
 run_case(unsigned scenario) {
   return scenario < 4 ? run_context<T>(scenario) : run_edge_case<T>(scenario);
 }
 
+/* @verifies PPL-SPEC-001065
+   @verifies PPL-SPEC-001093
+   @verifies PPL-SPEC-001101
+   @verifies PPL-SPEC-001118
+   @verifies PPL-SPEC-001123
+   @verifies PPL-SPEC-001155
+   @verifies PPL-SPEC-001156
+   @verifies PPL-SPEC-001170
+   @verifies PPL-SPEC-001176
+   @verifies PPL-SPEC-001213 */
 bool
 all_supported_types(unsigned scenario) {
   bool ok = run_case<mpq_class>(scenario);
@@ -316,41 +357,85 @@ all_supported_types(unsigned scenario) {
   return ok;
 }
 
+/*!
+  \brief Check bd wide thin parallelogram context.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001101
+*/
 bool
 bd_wide_thin_parallelogram_context() {
   return all_supported_types(0);
 }
 
+/*!
+  \brief Check bd thin chain context.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001101
+*/
 bool
 bd_thin_chain_context() {
   return all_supported_types(1);
 }
 
+/*!
+  \brief Check oct wide thin signed rectangle context.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001176
+*/
 bool
 oct_wide_thin_signed_rectangle_context() {
   return all_supported_types(2);
 }
 
+/*!
+  \brief Check oct reflected cross coordinate context.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001176
+*/
 bool
 oct_reflected_cross_coordinate_context() {
   return all_supported_types(3);
 }
 
+/*!
+  \brief Check integer point bottom and zero dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001065
+  @verifies PPL-SPEC-001155
+*/
 bool
 integer_point_bottom_and_zero_dimension() {
   return all_supported_types(4);
 }
 
+/*!
+  \brief Check inconsistent proper congruence refinement.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001093
+  @verifies PPL-SPEC-001170
+*/
 bool
 inconsistent_proper_congruence_refinement() {
   return all_supported_types(5);
 }
 
+/*!
+  \brief Check empty bounded preimage histories.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001118
+  @verifies PPL-SPEC-001213
+*/
 bool
 empty_bounded_preimage_histories() {
   return all_supported_types(6);
 }
 
+/*!
+  \brief Check empty widening and equality histories.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001123
+  @verifies PPL-SPEC-001156
+*/
 bool
 empty_widening_and_equality_histories() {
   return all_supported_types(7);

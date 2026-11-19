@@ -90,6 +90,14 @@ struct Environment {
     fpu_set_rounding_direction(round_fpu_dir(ROUND_UP));
   }
 
+  /* @verifies PPL-SPEC-001082
+     @verifies PPL-SPEC-001119
+     @verifies PPL-SPEC-001133
+     @verifies PPL-SPEC-001134
+     @verifies PPL-SPEC-001236
+     @verifies PPL-SPEC-001237
+     @verifies PPL-SPEC-001238
+     @verifies PPL-SPEC-001239 */
   ~Environment() {
     std::fesetenv(&saved);
   }
@@ -234,6 +242,14 @@ native_profiles(Action action) {
 
 // Exact old/new-coordinate elimination for one chosen affine coefficient
 // tuple. Checking every corner suffices because the receiver is convex.
+/* @verifies PPL-SPEC-001082
+   @verifies PPL-SPEC-001119
+   @verifies PPL-SPEC-001133
+   @verifies PPL-SPEC-001134
+   @verifies PPL-SPEC-001236
+   @verifies PPL-SPEC-001237
+   @verifies PPL-SPEC-001238
+   @verifies PPL-SPEC-001239 */
 [[maybe_unused]] C::Halfspaces
 image(unsigned n, const C::Halfspaces& entry, unsigned target,
       const std::vector<mpq_class>& coefficients, const mpq_class& constant) {
@@ -690,7 +706,23 @@ generalized_relations_and_aliases() {
   return native_profiles(Generalized_Cases());
 }
 
+/* @verifies PPL-SPEC-001082
+   @verifies PPL-SPEC-001119
+   @verifies PPL-SPEC-001133
+   @verifies PPL-SPEC-001134
+   @verifies PPL-SPEC-001236
+   @verifies PPL-SPEC-001237
+   @verifies PPL-SPEC-001238
+   @verifies PPL-SPEC-001239 */
 struct Empty_Choices {
+  /* @verifies PPL-SPEC-001082
+     @verifies PPL-SPEC-001119
+     @verifies PPL-SPEC-001133
+     @verifies PPL-SPEC-001134
+     @verifies PPL-SPEC-001236
+     @verifies PPL-SPEC-001237
+     @verifies PPL-SPEC-001238
+     @verifies PPL-SPEC-001239 */
   template <typename T, typename Info>
   bool
   operator()() const {
@@ -734,7 +766,23 @@ independent_empty_factors() {
   return native_profiles(Empty_Choices());
 }
 
+/* @verifies PPL-SPEC-001082
+   @verifies PPL-SPEC-001119
+   @verifies PPL-SPEC-001133
+   @verifies PPL-SPEC-001134
+   @verifies PPL-SPEC-001236
+   @verifies PPL-SPEC-001237
+   @verifies PPL-SPEC-001238
+   @verifies PPL-SPEC-001239 */
 struct Validation_Cases {
+  /* @verifies PPL-SPEC-001082
+     @verifies PPL-SPEC-001119
+     @verifies PPL-SPEC-001133
+     @verifies PPL-SPEC-001134
+     @verifies PPL-SPEC-001236
+     @verifies PPL-SPEC-001237
+     @verifies PPL-SPEC-001238
+     @verifies PPL-SPEC-001239 */
   template <typename T, typename Info>
   bool
   operator()() const {
@@ -822,7 +870,23 @@ dimensions_empty_and_relation_validation() {
   return native_profiles(Validation_Cases());
 }
 
+/* @verifies PPL-SPEC-001082
+   @verifies PPL-SPEC-001119
+   @verifies PPL-SPEC-001133
+   @verifies PPL-SPEC-001134
+   @verifies PPL-SPEC-001236
+   @verifies PPL-SPEC-001237
+   @verifies PPL-SPEC-001238
+   @verifies PPL-SPEC-001239 */
 struct Product_Cases {
+  /* @verifies PPL-SPEC-001082
+     @verifies PPL-SPEC-001119
+     @verifies PPL-SPEC-001133
+     @verifies PPL-SPEC-001134
+     @verifies PPL-SPEC-001236
+     @verifies PPL-SPEC-001237
+     @verifies PPL-SPEC-001238
+     @verifies PPL-SPEC-001239 */
   template <typename T, typename Info>
   bool
   operator()() const {
@@ -953,7 +1017,23 @@ unbounded_and_derived_infinite_products() {
   return native_profiles(Product_Cases());
 }
 
+/* @verifies PPL-SPEC-001082
+   @verifies PPL-SPEC-001119
+   @verifies PPL-SPEC-001133
+   @verifies PPL-SPEC-001134
+   @verifies PPL-SPEC-001236
+   @verifies PPL-SPEC-001237
+   @verifies PPL-SPEC-001238
+   @verifies PPL-SPEC-001239 */
 struct Derived_Guards {
+  /* @verifies PPL-SPEC-001082
+     @verifies PPL-SPEC-001119
+     @verifies PPL-SPEC-001133
+     @verifies PPL-SPEC-001134
+     @verifies PPL-SPEC-001236
+     @verifies PPL-SPEC-001237
+     @verifies PPL-SPEC-001238
+     @verifies PPL-SPEC-001239 */
   template <typename T, typename Info>
   bool
   operator()() const {

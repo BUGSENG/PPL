@@ -54,6 +54,14 @@ record(const T& value) {
   return stream.str();
 }
 
+/* @verifies PPL-SPEC-001206
+   @verifies PPL-SPEC-001207
+   @verifies PPL-SPEC-001208
+   @verifies PPL-SPEC-001209
+   @verifies PPL-SPEC-001210
+   @verifies PPL-SPEC-001211
+   @verifies PPL-SPEC-001212
+   @verifies PPL-SPEC-001213 */
 struct Case {
   unsigned operation, n, target;
   std::vector<Linear> input;
@@ -652,6 +660,18 @@ invalid_affine_arguments() {
   return true;
 }
 
+/*!
+  \brief Check invalid affine arguments all profiles.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001207
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+  @verifies PPL-SPEC-001212
+  @verifies PPL-SPEC-001213
+*/
 bool
 invalid_affine_arguments_all_profiles() {
   bool okay = invalid_affine_arguments<mpq_class>() &&
@@ -831,6 +851,18 @@ unbounded_affine_paths() {
   return run_case<T>(disjoint, 0);
 }
 
+/*!
+  \brief Check unbounded affine paths all profiles.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001206
+  @verifies PPL-SPEC-001207
+  @verifies PPL-SPEC-001208
+  @verifies PPL-SPEC-001209
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+  @verifies PPL-SPEC-001212
+  @verifies PPL-SPEC-001213
+*/
 bool
 unbounded_affine_paths_all_profiles() {
   bool okay = unbounded_affine_paths<mpq_class>() &&

@@ -39,17 +39,21 @@ namespace O = Octagonal_Shape_Value_Oracle;
 */
 using Shape = Octagonal_Shape<mpq_class>;
 
+/* @verifies PPL-SPEC-001202 */
 struct Mapping {
+  /* @verifies PPL-SPEC-001202 */
   bool
   has_empty_codomain() const {
     return false;
   }
 
+  /* @verifies PPL-SPEC-001202 */
   dimension_type
   max_in_codomain() const {
     return 1;
   }
 
+  /* @verifies PPL-SPEC-001202 */
   bool
   maps(dimension_type i, dimension_type& j) const {
     if (i == 1) {

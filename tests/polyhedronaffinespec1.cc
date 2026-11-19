@@ -87,6 +87,18 @@ affine_models(unsigned n) {
   return result;
 }
 
+/*!
+  \brief Check oracle controls.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001346
+  @verifies PPL-SPEC-001347
+  @verifies PPL-SPEC-001348
+  @verifies PPL-SPEC-001349
+  @verifies PPL-SPEC-001350
+  @verifies PPL-SPEC-001351
+  @verifies PPL-SPEC-001352
+  @verifies PPL-SPEC-001353
+*/
 bool
 oracle_controls() {
   const Variable x(0), y(1);

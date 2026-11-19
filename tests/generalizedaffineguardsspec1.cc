@@ -224,23 +224,89 @@ preimages(bool octagonal) {
   return true;
 }
 
+/*!
+  \brief Check rational bd guards.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001116
+*/
 bool rational_bd_guards() { return guards<BD_Shape<mpq_class>>(); }
+/*!
+  \brief Check rational octagonal guards.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+*/
 bool rational_octagonal_guards() { return guards<Octagonal_Shape<mpq_class>>(); }
+/*!
+  \brief Check rational bd preimages.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001116
+*/
 bool rational_bd_preimages() { return preimages<BD_Shape<mpq_class>>(false); }
+/*!
+  \brief Check rational octagonal preimages.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001211
+*/
 bool rational_octagonal_preimages() {
   return preimages<Octagonal_Shape<mpq_class>>(true);
 }
 #if PPL_SUPPORTED_DOUBLE
+/*!
+  \brief Check floating bd guards.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001116
+*/
 bool floating_bd_guards() { return guards<BD_Shape<double>>(); }
+/*!
+  \brief Check floating octagonal guards.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+*/
 bool floating_octagonal_guards() { return guards<Octagonal_Shape<double>>(); }
+/*!
+  \brief Check floating bd preimages.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001116
+*/
 bool floating_bd_preimages() { return preimages<BD_Shape<double>>(false); }
+/*!
+  \brief Check floating octagonal preimages.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001211
+*/
 bool floating_octagonal_preimages() {
   return preimages<Octagonal_Shape<double>>(true);
 }
 #endif
+/*!
+  \brief Check integral bd guards.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001115
+  @verifies PPL-SPEC-001116
+*/
 bool integral_bd_guards() { return guards<BD_Shape<int>>(); }
+/*!
+  \brief Check integral octagonal guards.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001210
+  @verifies PPL-SPEC-001211
+*/
 bool integral_octagonal_guards() { return guards<Octagonal_Shape<int>>(); }
+/*!
+  \brief Check integral bd preimages.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001116
+*/
 bool integral_bd_preimages() { return preimages<BD_Shape<int>>(false); }
+/*!
+  \brief Check integral octagonal preimages.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001211
+*/
 bool integral_octagonal_preimages() {
   return preimages<Octagonal_Shape<int>>(true);
 }

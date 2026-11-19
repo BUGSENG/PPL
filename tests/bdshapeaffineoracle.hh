@@ -138,6 +138,8 @@ single_relation(unsigned n, unsigned k, const Linear& e, int d,
   return result;
 }
 
+/* @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118 */
 inline std::vector<Linear>
 bounded_relation(unsigned n, unsigned k, const Linear& low,
                  const Linear& high, int d) {
@@ -146,6 +148,8 @@ bounded_relation(unsigned n, unsigned k, const Linear& low,
   return result;
 }
 
+/* @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116 */
 inline std::vector<Linear>
 expression_relation(unsigned n, const Linear& lhs, Relation_Symbol rel,
                     const Linear& rhs) {
@@ -161,6 +165,14 @@ expression_relation(unsigned n, const Linear& lhs, Relation_Symbol rel,
   return result;
 }
 
+/* @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001112
+   @verifies PPL-SPEC-001113
+   @verifies PPL-SPEC-001114
+   @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116
+   @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118 */
 inline std::vector<bool>
 modified(unsigned n, unsigned operation, unsigned k, const Linear& lhs) {
   std::vector<bool> result(n);
@@ -189,6 +201,14 @@ preserved(unsigned n, const std::vector<Linear>& entry,
   return result;
 }
 
+/* @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001112
+   @verifies PPL-SPEC-001113
+   @verifies PPL-SPEC-001114
+   @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116
+   @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118 */
 inline bool
 preserves_difference_class(const Linear& e, int denominator) {
   unsigned count = 0;
@@ -203,6 +223,14 @@ preserves_difference_class(const Linear& e, int denominator) {
   return count <= 1;
 }
 
+/* @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001112
+   @verifies PPL-SPEC-001113
+   @verifies PPL-SPEC-001114
+   @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116
+   @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118 */
 inline Linear_Expression
 expression(const Linear& row) {
   Linear_Expression result(row.b);
@@ -214,6 +242,15 @@ expression(const Linear& row) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001112
+   @verifies PPL-SPEC-001113
+   @verifies PPL-SPEC-001114
+   @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116
+   @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118
+   @verifies PPL-SPEC-001119 */
 inline bool
 member(const Halfspaces& rows, const std::vector<mpq_class>& point) {
   for (const Halfspace& h : rows) {
@@ -263,6 +300,14 @@ inputs(unsigned n) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001112
+   @verifies PPL-SPEC-001113
+   @verifies PPL-SPEC-001114
+   @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116
+   @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118 */
 inline std::vector<Linear>
 expressions(unsigned n) {
   std::vector<Linear> result{{std::vector<int>(n), 0, 0},

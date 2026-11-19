@@ -161,6 +161,7 @@ meaning(const Table& table) {
   return rows;
 }
 
+/* @verifies PPL-SPEC-001230 */
 inline bool
 empty(const Table& table) {
   return C::project(table.dimension, meaning(table),
@@ -168,6 +169,7 @@ empty(const Table& table) {
     .empty;
 }
 
+/* @verifies PPL-SPEC-001230 */
 inline Table
 canonical(unsigned n, const Halfspaces& rows) {
   Table result{n, C::project(n, rows, std::vector<mpq_class>(n)).empty,

@@ -25,9 +25,21 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001285
+   @verifies PPL-SPEC-001344
+   @verifies PPL-SPEC-001348
+   @verifies PPL-SPEC-001350 */
 const Variable A(0);
+/* @verifies PPL-SPEC-001285
+   @verifies PPL-SPEC-001344
+   @verifies PPL-SPEC-001348
+   @verifies PPL-SPEC-001350 */
 const Variable B(1);
 
+/* @verifies PPL-SPEC-001285
+   @verifies PPL-SPEC-001344
+   @verifies PPL-SPEC-001348
+   @verifies PPL-SPEC-001350 */
 template <typename Shape>
 Shape
 bounded_or_empty(bool empty) {
@@ -40,6 +52,8 @@ bounded_or_empty(bool empty) {
   return shape;
 }
 
+/* @verifies PPL-SPEC-001285
+   @verifies PPL-SPEC-001344 */
 template <typename Receiver, typename Context>
 bool
 reject_context(Receiver& receiver, const Context& context) {
@@ -57,6 +71,7 @@ reject_context(Receiver& receiver, const Context& context) {
          receiver.OK() && context.OK();
 }
 
+/* @verifies PPL-SPEC-001344 */
 template <typename Shape>
 bool
 reject_context_dimensions() {
@@ -74,6 +89,11 @@ reject_context_dimensions() {
   return true;
 }
 
+/*!
+  \brief Check context simplification rejects opposite polyhedron topology.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001344
+*/
 bool
 context_simplification_rejects_opposite_polyhedron_topology() {
   for (bool empty_receiver : {false, true}) {
@@ -93,12 +113,22 @@ context_simplification_rejects_opposite_polyhedron_topology() {
   return true;
 }
 
+/*!
+  \brief Check context simplification rejects other vector lengths.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001344
+*/
 bool
 context_simplification_rejects_other_vector_lengths() {
   return reject_context_dimensions<C_Polyhedron>() &&
          reject_context_dimensions<NNC_Polyhedron>();
 }
 
+/*!
+  \brief Check grid context simplification rejects other vector lengths.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001285
+*/
 bool
 grid_context_simplification_rejects_other_vector_lengths() {
   for (bool empty_receiver : {false, true}) {
@@ -119,6 +149,7 @@ grid_context_simplification_rejects_other_vector_lengths() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001348 */
 template <typename Shape, typename Action>
 bool
 reject_relation(Relation_Symbol relation, Action action) {
@@ -140,6 +171,11 @@ reject_relation(Relation_Symbol relation, Action action) {
   return true;
 }
 
+/*!
+  \brief Check variable generalized image rejects disequality.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001348
+*/
 bool
 variable_generalized_image_rejects_disequality() {
   for (int denominator : {-2, 2}) {
@@ -154,6 +190,11 @@ variable_generalized_image_rejects_disequality() {
   return true;
 }
 
+/*!
+  \brief Check expression generalized image rejects disequality.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001350
+*/
 bool
 expression_generalized_image_rejects_disequality() {
   const auto action = [](auto& shape, Relation_Symbol relation) {
@@ -163,6 +204,11 @@ expression_generalized_image_rejects_disequality() {
          reject_relation<NNC_Polyhedron>(NOT_EQUAL, action);
 }
 
+/*!
+  \brief Check closed variable generalized image rejects strict relations.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001348
+*/
 bool
 closed_variable_generalized_image_rejects_strict_relations() {
   const auto action = [](auto& shape, Relation_Symbol relation) {
@@ -172,6 +218,11 @@ closed_variable_generalized_image_rejects_strict_relations() {
          reject_relation<C_Polyhedron>(GREATER_THAN, action);
 }
 
+/*!
+  \brief Check closed expression generalized image rejects strict relations.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001350
+*/
 bool
 closed_expression_generalized_image_rejects_strict_relations() {
   const auto action = [](auto& shape, Relation_Symbol relation) {

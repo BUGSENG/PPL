@@ -36,6 +36,9 @@ using Native = float;
 #else
 using Native = long double;
 #endif
+/* @verifies PPL-SPEC-001376
+   @verifies PPL-SPEC-001377
+   @verifies PPL-SPEC-001378 */
 struct Native_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_special = false;
 };

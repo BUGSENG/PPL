@@ -29,6 +29,18 @@ namespace {
 namespace O = BD_Shape_Operation_Oracle;
 namespace C = BD_Shape_Conversion_Oracle;
 namespace V = BD_Shape_Value_Oracle;
+/* @verifies PPL-SPEC-001090
+   @verifies PPL-SPEC-001091
+   @verifies PPL-SPEC-001092
+   @verifies PPL-SPEC-001093
+   @verifies PPL-SPEC-001094
+   @verifies PPL-SPEC-001095
+   @verifies PPL-SPEC-001096
+   @verifies PPL-SPEC-001097
+   @verifies PPL-SPEC-001098
+   @verifies PPL-SPEC-001099
+   @verifies PPL-SPEC-001100
+   @verifies PPL-SPEC-001101 */
 using Linear = C::Linear;
 
 /*!

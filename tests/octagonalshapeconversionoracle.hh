@@ -164,6 +164,7 @@ encloses(const Octagonal_Shape<T>& actual, unsigned n,
   return actual.OK() && got.dimension == n && C::subset(n, source, got.rows);
 }
 
+/* @verifies PPL-SPEC-001162 */
 inline Halfspaces
 polyhedron(const Polyhedron& value) {
   return C::observe(value.constraints());

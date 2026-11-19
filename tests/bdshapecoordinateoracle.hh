@@ -58,6 +58,13 @@ model(unsigned n, const std::vector<Linear>& rows) {
   return {n, V::halfspaces(n, rows)};
 }
 
+/* @verifies PPL-SPEC-001102
+   @verifies PPL-SPEC-001103
+   @verifies PPL-SPEC-001104
+   @verifies PPL-SPEC-001105
+   @verifies PPL-SPEC-001106
+   @verifies PPL-SPEC-001107
+   @verifies PPL-SPEC-001108 */
 inline Hull
 hull(const Set& x) {
   return C::projected_hull(x.dimension, x.rows);
@@ -72,6 +79,13 @@ empty(const Set& x) {
     .empty;
 }
 
+/* @verifies PPL-SPEC-001102
+   @verifies PPL-SPEC-001103
+   @verifies PPL-SPEC-001104
+   @verifies PPL-SPEC-001105
+   @verifies PPL-SPEC-001106
+   @verifies PPL-SPEC-001107
+   @verifies PPL-SPEC-001108 */
 inline bool
 same(const Set& a, const Set& b) {
   return a.dimension == b.dimension &&

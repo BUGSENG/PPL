@@ -692,6 +692,18 @@ public:
     return zero ? result && Poly_Con_Relation::saturates() : result;
   }
 
+  /* @verifies PPL-SPEC-001018
+     @verifies PPL-SPEC-001023
+     @verifies PPL-SPEC-001025
+     @verifies PPL-SPEC-001037
+     @verifies PPL-SPEC-001119
+     @verifies PPL-SPEC-001133
+     @verifies PPL-SPEC-001139
+     @verifies PPL-SPEC-001158
+     @verifies PPL-SPEC-001236
+     @verifies PPL-SPEC-001237
+     @verifies PPL-SPEC-001238
+     @verifies PPL-SPEC-001239 */
   Poly_Con_Relation relation_with(const Congruence& c) const {
     const auto r = range(Linear_Expression(c.expression()));
     if (r.empty)

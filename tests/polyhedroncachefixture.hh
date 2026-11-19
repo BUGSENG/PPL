@@ -28,6 +28,7 @@ site: https://bugseng.com/ppl . */
 
 namespace Polyhedron_Cache_Fixture {
 
+/* @verifies PPL-SPEC-001318 */
 struct Result {
   long sites = 0;
   bool completed = false;
@@ -36,6 +37,7 @@ struct Result {
 };
 
 // Keep preparation and every observer outside the injected operation.
+/* @verifies PPL-SPEC-001318 */
 template <class Value, class Make, class Operation, class Check>
 Result
 trial(Make make, Operation operation, Check check, bool observe,
@@ -80,6 +82,7 @@ trial(Make make, Operation operation, Check check, bool observe,
 
 // Sweep every measured C++ allocation, including successful internal
 // recovery.
+/* @verifies PPL-SPEC-001318 */
 template <class Value, class Make, class Operation, class Check>
 bool
 frontier(const char* name, Make make, Operation operation, Check check) {

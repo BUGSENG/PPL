@@ -488,13 +488,28 @@ integral_profiles() {
          grid_cases<std::int8_t>() && difference_cases<std::int8_t>();
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/* @verifies PPL-SPEC-001162
+   @verifies PPL-SPEC-001163
+   @verifies PPL-SPEC-001164
+   @verifies PPL-SPEC-001165
+   @verifies PPL-SPEC-001166 */
 struct Rounding_Scope {
   fpu_rounding_control_word_type saved;
 
+  /* @verifies PPL-SPEC-001162
+     @verifies PPL-SPEC-001163
+     @verifies PPL-SPEC-001164
+     @verifies PPL-SPEC-001165
+     @verifies PPL-SPEC-001166 */
   Rounding_Scope()
     : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }
 
+  /* @verifies PPL-SPEC-001162
+     @verifies PPL-SPEC-001163
+     @verifies PPL-SPEC-001164
+     @verifies PPL-SPEC-001165
+     @verifies PPL-SPEC-001166 */
   ~Rounding_Scope() {
     fpu_restore_rounding_direction(saved);
   }
