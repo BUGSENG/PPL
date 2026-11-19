@@ -488,84 +488,117 @@ namespace Checked {
                           const Numeric_Format&, Rounding_Dir)
 
 
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN2_0_0(copy,
                      void, PPL_NONCONST, Type1, const, Type2)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN1_0_0(sgn,
                      Result_Relation, const, From)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN2_0_0(cmp,
                      Result_Relation, const, Type1, const, Type2)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN1_0_3(classify,
                      Result, const, Type, bool, bool, bool)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN1_0_0(is_nan,
                      bool, const, Type)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN1_0_0(is_minf,
                      bool, const, Type)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN1_0_0(is_pinf,
                      bool, const, Type)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN1_0_0(is_int,
                      bool, const, Type)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN1_0_2(assign_special,
                      Result, PPL_NONCONST, Type, Result_Class, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN1_0_2(construct_special,
                      Result, PPL_NONCONST, Type, Result_Class, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN2_0_1(construct,
                      Result, PPL_NONCONST, To, const, From, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN2_0_1(assign,
                      Result, PPL_NONCONST, To, const, From, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN2_0_1(floor,
                      Result, PPL_NONCONST, To, const, From, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN2_0_1(ceil,
                      Result, PPL_NONCONST, To, const, From, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN2_0_1(trunc,
                      Result, PPL_NONCONST, To, const, From, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN2_0_1(neg,
                      Result, PPL_NONCONST, To, const, From, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN2_0_1(abs,
                      Result, PPL_NONCONST, To, const, From, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN2_0_1(sqrt,
                      Result, PPL_NONCONST, To, const, From, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN3_0_1(add,
                      Result, PPL_NONCONST, To,
                      const, From1, const, From2, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN3_0_1(sub,
                      Result, PPL_NONCONST, To,
                      const, From1, const, From2, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN3_0_1(mul,
                      Result, PPL_NONCONST, To,
                      const, From1, const, From2, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN3_0_1(div,
                      Result, PPL_NONCONST, To,
                      const, From1, const, From2, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN3_0_1(rem,
                      Result, PPL_NONCONST, To,
                      const, From1, const, From2, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN3_0_1(idiv,
                      Result, PPL_NONCONST, To,
                      const, From1, const, From2, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN2_0_2(add_2exp,
                      Result, PPL_NONCONST, To,
                      const, From, unsigned int, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN2_0_2(sub_2exp,
                      Result, PPL_NONCONST, To,
                      const, From, unsigned int, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN2_0_2(mul_2exp,
                      Result, PPL_NONCONST, To,
                      const, From, unsigned int, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN2_0_2(div_2exp,
                      Result, PPL_NONCONST, To,
                      const, From, unsigned int, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN2_0_2(smod_2exp,
                      Result, PPL_NONCONST, To,
                      const, From, unsigned int, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN2_0_2(umod_2exp,
                      Result, PPL_NONCONST, To,
                      const, From, unsigned int, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN3_0_1(add_mul,
                      Result, PPL_NONCONST, To,
                      const, From1, const, From2, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN3_0_1(sub_mul,
                      Result, PPL_NONCONST, To,
                      const, From1, const, From2, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN3_0_1(gcd,
                      Result, PPL_NONCONST, To,
                      const, From1, const, From2, Rounding_Dir)
@@ -578,14 +611,18 @@ PPL_DECLARE_FUN3_0_1(gcd,
   return the specialization's Result without conversions or result handling.
 */
 #endif
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN5_0_1(gcdext,
                      Result, PPL_NONCONST, To1, PPL_NONCONST, To2, PPL_NONCONST, To3,
                      const, From1, const, From2, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN3_0_1(lcm,
                      Result, PPL_NONCONST, To,
                      const, From1, const, From2, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN1_0_2(input,
                      Result, PPL_NONCONST, Type, std::istream&, Rounding_Dir)
+/* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN1_1_2(output,
                      Result, std::ostream&, const, Type,
                      const Numeric_Format&, Rounding_Dir)

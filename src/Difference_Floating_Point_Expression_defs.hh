@@ -252,6 +252,7 @@ private:
     Copy construction is disabled.
   */
   #endif // PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /* @satisfies PPL-SPEC-001000 */
   Difference_Floating_Point_Expression(
          const Difference_Floating_Point_Expression<FP_Interval_Type,
                                                     FP_Format>& e) = delete;
@@ -261,6 +262,7 @@ private:
     Inhibited asssignment operator.
   */
   #endif // PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /* @satisfies PPL-SPEC-001000 */
   Difference_Floating_Point_Expression<FP_Interval_Type, FP_Format>&
   operator=(const Difference_Floating_Point_Expression<FP_Interval_Type,
                                                        FP_Format>& e) = delete;

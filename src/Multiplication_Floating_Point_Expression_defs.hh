@@ -282,6 +282,7 @@ private:
     Copy construction is disabled.
   */
   #endif // PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /* @satisfies PPL-SPEC-001000 */
   Multiplication_Floating_Point_Expression(
          const Multiplication_Floating_Point_Expression<FP_Interval_Type,
                                                         FP_Format>& e) = delete;
@@ -291,6 +292,7 @@ private:
     Copy assignment is disabled.
   */
   #endif // PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /* @satisfies PPL-SPEC-001000 */
   Multiplication_Floating_Point_Expression<FP_Interval_Type, FP_Format>&
   operator=(const Multiplication_Floating_Point_Expression<FP_Interval_Type,
             FP_Format>& e) = delete;

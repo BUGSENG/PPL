@@ -245,6 +245,7 @@ private:
     Copy construction is disabled.
   */
   #endif // PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /* @satisfies PPL-SPEC-001000 */
   Sum_Floating_Point_Expression(
          const Sum_Floating_Point_Expression<FP_Interval_Type, FP_Format>& e) = delete;
 
@@ -253,6 +254,7 @@ private:
     Copy assignment is disabled.
   */
   #endif // PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /* @satisfies PPL-SPEC-001000 */
   Sum_Floating_Point_Expression<FP_Interval_Type, FP_Format>&
   operator=(const Sum_Floating_Point_Expression<FP_Interval_Type,
             FP_Format>& e) = delete;

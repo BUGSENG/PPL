@@ -193,6 +193,7 @@ private:
     Inhibited copy constructor.
   */
   #endif // PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /* @satisfies PPL-SPEC-001000 */
   Variable_Floating_Point_Expression(
                           const Variable_Floating_Point_Expression& y);
 
@@ -201,6 +202,7 @@ private:
     Inhibited assignment operator.
   */
   #endif // PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /* @satisfies PPL-SPEC-001000 */
   Variable_Floating_Point_Expression& operator=(
                           const Variable_Floating_Point_Expression& y);
 

@@ -651,21 +651,37 @@ f_OK(const T& to) {
 
 #define FOK(T) inline bool f_OK(const T&) { return true; }
 
+/* @satisfies PPL-SPEC-001633 */
 FOK(char)
+/* @satisfies PPL-SPEC-001633 */
 FOK(signed char)
+/* @satisfies PPL-SPEC-001633 */
 FOK(unsigned char)
+/* @satisfies PPL-SPEC-001633 */
 FOK(signed short)
+/* @satisfies PPL-SPEC-001633 */
 FOK(unsigned short)
+/* @satisfies PPL-SPEC-001633 */
 FOK(signed int)
+/* @satisfies PPL-SPEC-001633 */
 FOK(unsigned int)
+/* @satisfies PPL-SPEC-001633 */
 FOK(signed long)
+/* @satisfies PPL-SPEC-001633 */
 FOK(unsigned long)
+/* @satisfies PPL-SPEC-001633 */
 FOK(signed long long)
+/* @satisfies PPL-SPEC-001633 */
 FOK(unsigned long long)
+/* @satisfies PPL-SPEC-001633 */
 FOK(float)
+/* @satisfies PPL-SPEC-001633 */
 FOK(double)
+/* @satisfies PPL-SPEC-001633 */
 FOK(long double)
+/* @satisfies PPL-SPEC-001633 */
 FOK(mpz_class)
+/* @satisfies PPL-SPEC-001633 */
 FOK(mpq_class)
 
 void ascii_dump(std::ostream& s, Representation r);

@@ -34,6 +34,7 @@ namespace Parma_Polyhedra_Library {
 */
 class Weight_Profiler {
 private:
+  /* @satisfies PPL-SPEC-001600 */
   enum { DISCARDED = 0, VALID = 1 };
 
 public:
@@ -138,6 +139,7 @@ public:
   double max_threshold;
 
   //! Statistical data for samples (both DISCARDED and VALID)
+  /* @satisfies PPL-SPEC-001600 */
   struct {
     //! Number of collected samples.
     unsigned int samples;

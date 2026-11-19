@@ -206,6 +206,7 @@ public:
   /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */
   static Type denorm_min() { return Type(); }
 
+  /* @satisfies PPL-SPEC-000579 */
   static Type infinity() {
     Type v;
     Checked::assign_special<Policy>(v.raw_value(), VC_PLUS_INFINITY,
@@ -213,6 +214,7 @@ public:
     return v;
   }
 
+  /* @satisfies PPL-SPEC-000579 */
   static Type quiet_NaN() {
     Type v;
     Checked::assign_special<Policy>(v.raw_value(), VC_NAN, ROUND_IGNORE);
@@ -249,6 +251,7 @@ public:
   /*! @satisfies PPL-SPEC-000579 Returns an owned checked zero placeholder. */
   static Type denorm_min() { return Type(); }
 
+  /* @satisfies PPL-SPEC-000579 */
   static Type infinity() {
     Type v;
     Checked::assign_special<Policy>(v.raw_value(), VC_PLUS_INFINITY,
@@ -256,6 +259,7 @@ public:
     return v;
   }
 
+  /* @satisfies PPL-SPEC-000579 */
   static Type quiet_NaN() {
     Type v;
     Checked::assign_special<Policy>(v.raw_value(), VC_NAN, ROUND_IGNORE);

@@ -232,6 +232,7 @@ private:
     Copy construction is disabled.
   */
   #endif // PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /* @satisfies PPL-SPEC-001000 */
   Opposite_Floating_Point_Expression(
                           const Opposite_Floating_Point_Expression& y) = delete;
 
@@ -240,6 +241,7 @@ private:
     Copy assignment is disabled.
   */
   #endif // PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /* @satisfies PPL-SPEC-001000 */
   Opposite_Floating_Point_Expression& operator=(
                           const Opposite_Floating_Point_Expression& y) = delete;
 

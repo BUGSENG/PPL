@@ -53,26 +53,35 @@ public:
     using iterator_category = std::bidirectional_iterator_tag;
     using iterator_concept = std::bidirectional_iterator_tag;
 
+    /* @satisfies PPL-SPEC-000081 */
     iterator() = default;
 
+    /* @satisfies PPL-SPEC-000081 */
     reference operator*() const { return *position_; }
 
+    /* @satisfies PPL-SPEC-000081 */
     iterator& operator++() {
       ++position_;
       skip_forward();
       return *this;
     }
+    /* @satisfies PPL-SPEC-000081 */
     iterator operator++(int) { auto old = *this; ++*this; return old; }
+    /* @satisfies PPL-SPEC-000081 */
     iterator& operator--() {
       do { --position_; } while (*position_ == 0);
       PPL_ASSERT(position_.index() != 0);
       return *this;
     }
+    /* @satisfies PPL-SPEC-000081 */
     iterator operator--(int) { auto old = *this; --*this; return old; }
 
+    /* @satisfies PPL-SPEC-000081 */
     Variable variable() const { return Variable(index() - 1); }
+    /* @satisfies PPL-SPEC-000081 */
     dimension_type index() const { return position_.index(); }
 
+    /* @satisfies PPL-SPEC-000081 */
     bool operator==(const iterator& other) const {
       PPL_ASSERT(row_ == other.row_);
       return row_ == nullptr || position_ == other.position_;
@@ -80,13 +89,16 @@ public:
 
   private:
     friend class Linear_Expression_Coefficients;
+    /* @satisfies PPL-SPEC-000081 */
     iterator(const Row& row, dimension_type index)
       : row_(&row), position_(row.lower_bound(index)) {
       skip_forward();
     }
+    /* @satisfies PPL-SPEC-000081 */
     iterator(const Row& row, const typename Row::const_iterator& position)
       : row_(&row), position_(position) {
     }
+    /* @satisfies PPL-SPEC-000081 */
     void skip_forward() {
       const auto end = row_->end();
       while (position_ != end && *position_ == 0) { ++position_; }
@@ -95,23 +107,30 @@ public:
     typename Row::const_iterator position_;
   };
 
+  /* @satisfies PPL-SPEC-000081 */
   Linear_Expression_Coefficients() = default;
+  /* @satisfies PPL-SPEC-000081 */
   explicit Linear_Expression_Coefficients(const Row& row)
     : row_(&row), dimension_(row.size() - 1),
       first_(row.lower_bound(1)), last_(row.end()) {
     PPL_ASSERT(row.size() != 0);
     while (first_ != last_ && *first_ == 0) { ++first_; }
   }
+  /* @satisfies PPL-SPEC-000081 */
   Linear_Expression_Coefficients(const Row&&) = delete;
 
+  /* @satisfies PPL-SPEC-000081 */
   dimension_type space_dimension() const { return dimension_; }
 
+  /* @satisfies PPL-SPEC-000081 */
   iterator begin() const {
     return row_ == nullptr ? iterator() : iterator(*row_, first_);
   }
+  /* @satisfies PPL-SPEC-000081 */
   iterator end() const {
     return row_ == nullptr ? iterator() : iterator(*row_, last_);
   }
+  /* @satisfies PPL-SPEC-000081 */
   iterator lower_bound(Variable v) const {
     PPL_ASSERT(v.space_dimension() <= dimension_ + 1);
     return row_ == nullptr ? iterator() : iterator(*row_, v.space_dimension());
@@ -125,6 +144,7 @@ public:
     A borrowed coefficient view restricted to the selected initial
     dimensions.
   */
+  /* @satisfies PPL-SPEC-000081 */
   Linear_Expression_Coefficients first_dimensions(dimension_type n) const {
     PPL_ASSERT(n <= dimension_);
     auto result = *this;
@@ -143,6 +163,7 @@ private:
 };
 
 // Deduction deliberately preserves the borrowed row's concrete storage type.
+/* @satisfies PPL-SPEC-000081 */
 template <typename Row>
 Linear_Expression_Coefficients(const Row&) -> Linear_Expression_Coefficients<Row>;
 
