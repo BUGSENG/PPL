@@ -2290,9 +2290,11 @@ protected:
 
 protected:
   //! Clears the reduced flag.
+  /* @satisfies PPL-SPEC-001442 */
   void clear_reduced_flag() const;
 
   //! Sets the reduced flag.
+  /* @satisfies PPL-SPEC-001442 */
   void set_reduced_flag() const;
 
   //! Return <CODE>true</CODE> if and only if the reduced flag is set.
@@ -2300,6 +2302,7 @@ protected:
     \return
     <CODE>true</CODE> if and only if the reduced flag is set.
   */
+  /* @satisfies PPL-SPEC-001442 */
   bool is_reduced() const;
 
   /*! \brief
@@ -2310,6 +2313,7 @@ protected:
 
 private:
   //! Throws std::length_error naming the product method and overflow reason.
+  /* @satisfies PPL-SPEC-001434 */
   void throw_space_dimension_overflow(const char* method,
                                       const char* reason);
 };

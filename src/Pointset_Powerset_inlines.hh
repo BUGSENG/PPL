@@ -306,6 +306,16 @@ Pointset_Powerset<PSET>
   return xx.geometrically_covers(yy) && yy.geometrically_covers(xx);
 }
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Checks geometric coverage/equality of the represented unions rather
+    than only structural disjunct containment.
+  \param y Source value for the indicated operation.
+  \return True exactly when the specified predicate holds.
+  @satisfies PPL-SPEC-001403
+*/
+#endif
+/* @satisfies PPL-SPEC-001403 */
 template <>
 inline bool
 Pointset_Powerset<Grid>
@@ -317,6 +327,16 @@ Pointset_Powerset<Grid>
   return x.geometrically_covers(y) && y.geometrically_covers(x);
 }
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Checks geometric coverage/equality of the represented unions rather
+    than only structural disjunct containment.
+  \param y Source value for the indicated operation.
+  \return True exactly when the specified predicate holds.
+  @satisfies PPL-SPEC-001403
+*/
+#endif
+/* @satisfies PPL-SPEC-001403 */
 template <>
 inline bool
 Pointset_Powerset<NNC_Polyhedron>
@@ -389,6 +409,7 @@ check_containment(const PSET& ph, const Pointset_Powerset<PSET>& ps) {
   The powerset operand.
   \return
   \c true if the pointset is covered by the powerset; \c false otherwise.
+@satisfies PPL-SPEC-001403
 */
 template <>
 inline bool

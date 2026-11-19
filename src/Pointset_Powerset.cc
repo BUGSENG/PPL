@@ -26,6 +26,12 @@ site: https://bugseng.com/ppl . */
 
 namespace PPL = Parma_Polyhedra_Library;
 
+/*!
+  \brief Computes the admitted powerset set difference through the
+    specialized base-domain partitions.
+  \param y Source value for the indicated operation.
+  @satisfies PPL-SPEC-001411
+*/
 template <>
 void
 PPL::Pointset_Powerset<PPL::NNC_Polyhedron>
@@ -59,6 +65,13 @@ PPL::Pointset_Powerset<PPL::NNC_Polyhedron>
   PPL_ASSERT_HEAVY(x.OK());
 }
 
+/*!
+  \brief Computes semantic union coverage through the specialized polyhedron
+    or grid partition.
+  \param y Source value for the indicated operation.
+  \return True exactly when the specified predicate holds.
+  @satisfies PPL-SPEC-001403
+*/
 template <>
 bool
 PPL::Pointset_Powerset<PPL::NNC_Polyhedron>
@@ -293,6 +306,12 @@ PPL::check_containment(const Grid& ph,
   return false;
 }
 
+/*!
+  \brief Computes the admitted powerset set difference through the
+    specialized base-domain partitions.
+  \param y Source value for the indicated operation.
+  @satisfies PPL-SPEC-001411
+*/
 template <>
 void
 PPL::Pointset_Powerset<PPL::Grid>
@@ -327,6 +346,13 @@ PPL::Pointset_Powerset<PPL::Grid>
   PPL_ASSERT_HEAVY(x.OK());
 }
 
+/*!
+  \brief Computes semantic union coverage through the specialized polyhedron
+    or grid partition.
+  \param y Source value for the indicated operation.
+  \return True exactly when the specified predicate holds.
+  @satisfies PPL-SPEC-001403
+*/
 template <>
 bool
 PPL::Pointset_Powerset<PPL::Grid>
@@ -345,6 +371,12 @@ PPL::Pointset_Powerset<PPL::Grid>
   return true;
 }
 
+/*!
+  \brief Converts the source powerset disjuncts into the destination
+    base-domain owners.
+  \param y Source value for the indicated operation.
+  @satisfies PPL-SPEC-001396
+*/
 template <>
 template <>
 PPL::Pointset_Powerset<PPL::NNC_Polyhedron>
@@ -363,6 +395,12 @@ PPL::Pointset_Powerset<PPL::NNC_Polyhedron>
   PPL_ASSERT_HEAVY(x.OK());
 }
 
+/*!
+  \brief Converts the source powerset disjuncts into the destination
+    base-domain owners.
+  \param y Source value for the indicated operation.
+  @satisfies PPL-SPEC-001396
+*/
 template <>
 template <>
 PPL::Pointset_Powerset<PPL::NNC_Polyhedron>
@@ -381,6 +419,12 @@ PPL::Pointset_Powerset<PPL::NNC_Polyhedron>
   PPL_ASSERT_HEAVY(x.OK());
 }
 
+/*!
+  \brief Converts the source powerset disjuncts into the destination
+    base-domain owners.
+  \param y Source value for the indicated operation.
+  @satisfies PPL-SPEC-001396
+*/
 template <>
 template <>
 PPL::Pointset_Powerset<PPL::C_Polyhedron>

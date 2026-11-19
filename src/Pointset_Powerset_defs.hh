@@ -410,6 +410,7 @@ public:
     The powerset operand.
     \return
     <CODE>true</CODE> if and only if \p *this and \p y are disjoint.
+  @satisfies PPL-SPEC-001402
   */
   bool is_disjoint_from(const Pointset_Powerset& y) const;
 
@@ -1742,6 +1743,7 @@ private:
     \note
     It is assumed that \p *this is nonempty and that \p *this and
     \p dest are topology-compatible and dimension-compatible.
+  @satisfies PPL-SPEC-001412
   */
   bool intersection_preserving_enlarge_element(PSET& dest) const;
 
@@ -1792,6 +1794,7 @@ private:
     strict-intersection witness.
 
 
+  @satisfies PPL-SPEC-001406
   */
   template <typename Cons_or_Congr>
   Poly_Con_Relation relation_with_aux(const Cons_or_Congr& c) const;

@@ -192,7 +192,7 @@ RELATIONS:
 
 [SW_SPEC]
 UID: PPL-SPEC-001402
-TITLE: Structural pointset-powerset containments
+TITLE: Pointset-powerset structural set relations
 STATUS: APPROVED
 COMPONENT: DOMAIN_COMBINATIONS
 APPLICABILITY: IF_CPP
@@ -209,6 +209,18 @@ receiver. Neither result shall be substituted for strict geometric containment
 of represented unions. Dimension-incompatible operands shall throw
 ``std::invalid_argument``.
 
+``is_disjoint_from(y)`` shall apply the selected base domain's disjointness
+predicate to each pair of retained receiver and source disjuncts. It shall
+return true exactly when every pair reports disjointness. For a base satisfying
+an exact disjointness contract, this shall decide whether the two represented
+unions have empty intersection, independently of their decomposition. An empty
+stored collection shall be disjoint from every dimension-compatible powerset.
+Stored bottom disjuncts and self-aliasing shall retain the base predicate's
+meaning. The query shall preserve the stored collections and represented
+values; logically const component queries may update their permitted caches.
+Incompatible ambient dimensions shall throw ``std::invalid_argument`` before
+pair visitation, including when both collections are empty.
+
 The valid-use conditions in [LINK: PPL-SPEC-001379] shall apply.
 Unless dimension-changing behavior is specified, ambient dimension shall be
 preserved. Deferred reduction and representation changes shall preserve the
@@ -222,15 +234,22 @@ Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of `
 
    bool contains(const Pointset_Powerset&) const;
    bool strictly_contains(const Pointset_Powerset&) const;
+   bool is_disjoint_from(const Pointset_Powerset&) const;
 <<<
 RATIONALE: >>>
-The API uses disjunctwise matching and its stated strictness condition rather than strictness in the geometric subset order.
+Containment uses disjunctwise matching and its stated strictness condition.
+Disjointness is the conjunction of base-domain disjointness over all pairs;
+it does not require the union-coverage algorithm used for geometric inclusion.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check split coverage, proper per-disjunct inclusion, equal decompositions, empty collections and dimension rejection.
+Check split coverage, proper per-disjunct inclusion, equal decompositions,
+empty collections and dimension rejection. Check symmetric zero/positive-
+dimensional disjointness, strict endpoint contacts, one intersecting pair,
+self queries, retained empty components and rejected mismatched dimensions.
 <<<
 SOURCE: >>>
-``src/Pointset_Powerset.cc``; ``src/Pointset_Powerset_defs.hh``; ``src/Pointset_Powerset_inlines.hh``; ``src/Pointset_Powerset_templates.hh``; ``src/Pointset_Powerset_types.hh``; ``tests/Powerset/contains1.cc``.
+``src/Pointset_Powerset.cc``; ``src/Pointset_Powerset_defs.hh``; ``src/Pointset_Powerset_inlines.hh``; ``src/Pointset_Powerset_templates.hh``; ``src/Pointset_Powerset_types.hh``; ``tests/Powerset/contains1.cc``; ``tests/Powerset/disjoint1.cc``;
+``tests/Powerset/argumentadmission1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

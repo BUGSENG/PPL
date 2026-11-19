@@ -2224,6 +2224,7 @@ namespace Pointset_Powersets {
   strict complement otherwise. The caller splits equalities into two cuts.
 */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/* @satisfies PPL-SPEC-001429 */
 template <typename PSET>
 void
 linear_partition_aux(const Constraint& c,

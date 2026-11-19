@@ -24,6 +24,12 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // Powerset of C polyhedra: is_disjoint_from().
+/*!
+  \brief Check powerset disjointness against literal empty, universal or
+    endpoint-contact sets.
+  \return True exactly when the specified predicate holds.
+  @verifies PPL-SPEC-001402
+*/
 bool
 zero_dimensional_disjointness_is_symmetric() {
   Pointset_Powerset<C_Polyhedron> ps1(0, EMPTY);
@@ -44,6 +50,12 @@ zero_dimensional_disjointness_is_symmetric() {
 }
 
 // Powerset of NNC polyhedra: is_disjoint_from().
+/*!
+  \brief Check powerset disjointness against literal empty, universal or
+    endpoint-contact sets.
+  \return True exactly when the specified predicate holds.
+  @verifies PPL-SPEC-001402
+*/
 bool
 nnc_disjunction_endpoint_contacts_control_disjointness() {
   Variable x(0);
@@ -80,6 +92,12 @@ nnc_disjunction_endpoint_contacts_control_disjointness() {
 }
 
 // Powerset of C polyhedra: is_disjoint_from().
+/*!
+  \brief Check powerset disjointness against literal empty, universal or
+    endpoint-contact sets.
+  \return True exactly when the specified predicate holds.
+  @verifies PPL-SPEC-001402
+*/
 bool
 positive_dimensional_empty_and_universal_disjointness() {
   Variable x(0);

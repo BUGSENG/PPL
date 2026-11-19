@@ -690,6 +690,8 @@ protected:
     \return
     The updated beginning of the compared range, which need not identify the
     inserted disjunct.
+  @satisfies PPL-SPEC-001383
+    @satisfies PPL-SPEC-001384
   */
   iterator add_non_bottom_disjunct_preserve_reduction(const D& d,
                                                       iterator first,
@@ -704,6 +706,8 @@ protected:
 
     \param d
     The non-bottom disjunct to add.
+  @satisfies PPL-SPEC-001383
+    @satisfies PPL-SPEC-001384
   */
   void add_non_bottom_disjunct_preserve_reduction(const D& d);
 
@@ -738,6 +742,7 @@ private:
     synchronization prerequisites.
 
 
+  @satisfies PPL-SPEC-001383
   */
   bool check_omega_reduced() const;
 

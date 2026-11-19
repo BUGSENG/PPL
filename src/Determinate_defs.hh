@@ -195,6 +195,7 @@ public:
   const PSET& pointset() const &;
 
   //! Pointset borrows require a live lvalue wrapper.
+  /* @satisfies PPL-SPEC-001388 */
   const PSET& pointset() const && = delete;
 
   /*! \brief
@@ -334,6 +335,7 @@ public:
   PSET& pointset() &;
 
   //! Pointset borrows require a live lvalue wrapper.
+  /* @satisfies PPL-SPEC-001388 */
   PSET& pointset() && = delete;
 
 /*! \if Include_Implementation_Details
@@ -461,9 +463,11 @@ private:
     Rep& operator=(const Rep& y) = delete;
 
     //! Copies are not allowed.
+    /* @satisfies PPL-SPEC-001388 */
     Rep(const Rep& y) = delete;
 
     //! Default construction is not allowed.
+    /* @satisfies PPL-SPEC-001388 */
     Rep() = delete;
 
   public:
@@ -517,9 +521,31 @@ private:
   */
   Rep* prep;
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Compares determinate values through the underlying semantic
+      entailment/equality protocol.
+    \param x Left operand of the comparison or arithmetic operation.
+    \param y Right operand of the comparison or arithmetic operation.
+    \return True exactly when the indicated comparison holds.
+    @satisfies PPL-SPEC-001389
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001389 */
   friend bool
   operator==<PSET>(const Determinate<PSET>& x, const Determinate<PSET>& y);
 
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Compares determinate values through the underlying semantic
+      entailment/equality protocol.
+    \param x Left operand of the comparison or arithmetic operation.
+    \param y Right operand of the comparison or arithmetic operation.
+    \return True exactly when the indicated comparison holds.
+    @satisfies PPL-SPEC-001389
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001389 */
   friend bool
   operator!=<PSET>(const Determinate<PSET>& x, const Determinate<PSET>& y);
 };
