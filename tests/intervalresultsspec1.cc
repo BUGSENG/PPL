@@ -28,11 +28,26 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check interval result claims against independently observed
+    geometry.
+  \param value Input value inspected or supplied by this control.
+  \return Exact value computed by the independent reference model.
+  @verifies PPL-SPEC-000681
+*/
 mpq_class
 exact(int value) {
   return mpq_class(value);
 }
 
+/*!
+  \brief Check interval result claims against independently observed
+    geometry.
+  \tparam T Scalar or control type selected for this verification family.
+  \param value Input value inspected or supplied by this control.
+  \return Exact value computed by the independent reference model.
+  @verifies PPL-SPEC-000681
+*/
 template <typename T>
 mpq_class
 exact(const T& value) {
@@ -41,6 +56,16 @@ exact(const T& value) {
   return out;
 }
 
+/*!
+  \brief Check interval result claims against independently observed
+    geometry.
+  \tparam I Interval or geometric-domain type selected for the reference
+    comparison.
+  \param lower Lower endpoint of the reference interval.
+  \param upper Upper endpoint of the reference interval.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000681
+*/
 template <typename I>
 I
 bounded(int lower, int upper) {
@@ -50,6 +75,19 @@ bounded(int lower, int upper) {
   return out;
 }
 
+/*!
+  \brief Check interval result claims against independently observed
+    geometry.
+  \tparam I Interval or geometric-domain type selected for the reference
+    comparison.
+  \param value Input value inspected or supplied by this control.
+  \param lower Lower endpoint of the reference interval.
+  \param upper Upper endpoint of the reference interval.
+  \param lower_open Whether the lower endpoint is excluded.
+  \param upper_open Whether the upper endpoint is excluded.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000681
+*/
 template <typename I>
 bool
 endpoints(const I& value, const mpq_class& lower, const mpq_class& upper,
@@ -62,8 +100,18 @@ endpoints(const I& value, const mpq_class& lower, const mpq_class& upper,
          value.upper_is_open() == upper_open;
 }
 
-// Shape and definite status facts are checked against the independent image
-// used by each caller. Absence of an optional status makes no opposite claim.
+/*!
+  \brief Shape and definite status facts are checked against the independent
+    image used by each caller. Absence of an optional status makes no
+    opposite claim.
+  \param flags Endpoint or result flags selected by the control.
+  \param shape Geometric receiver or independently expected shape.
+  \param exact_image Independent exact image used to compare the enclosure.
+  \param unchanged Independent entry snapshot that must remain unchanged.
+  \param singularities Expected singularity flags of the divisor case.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000681
+*/
 bool
 claims(I_Result flags, I_Result shape, bool exact_image, bool unchanged,
        bool singularities = false) {
@@ -206,11 +254,21 @@ assignment_profile() {
   return true;
 }
 
+/*!
+  \brief Extended interval policies for result-shape claim checks.
+  @verifies PPL-SPEC-000681
+  @verifies PPL-SPEC-000703
+*/
 struct Extended_Number_Policy : Checked_Number_Transparent_Policy<mpq_class> {
   static constexpr bool has_infinity = true;
   static constexpr bool has_nan = true;
 };
 
+/*!
+  \brief Extended interval policies for result-shape claim checks.
+  @verifies PPL-SPEC-000681
+  @verifies PPL-SPEC-000703
+*/
 struct Extended_Info_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_special = false;
   static constexpr bool may_contain_infinity = true;
@@ -339,12 +397,30 @@ set_images_preserve_truthful_result_claims() {
          set_profile<Interval<int, Rational_Interval_Info>>();
 }
 
+/*!
+  \brief Reject unintended cutoff access for unconditional interval
+    relations.
+  @verifies PPL-SPEC-000718
+*/
 struct Unread_Constraint : I_Constraint_Base {
+  /*!
+    \brief Reject unintended cutoff access for unconditional interval
+      relations.
+    \return Arithmetic or interval result flags produced by the selected
+      operation.
+    @verifies PPL-SPEC-000718
+  */
   Result
   rel() const {
     return V_NAN;
   }
 
+  /*!
+    \brief Reject unintended cutoff access for unconditional interval
+      relations.
+    \return Exact value computed by the independent reference model.
+    @verifies PPL-SPEC-000718
+  */
   mpq_class
   value() const {
     throw std::logic_error("ignored cutoff was read");
@@ -752,13 +828,28 @@ constraint_results_keep_their_logical_meaning() {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  \brief Restore hardware direction after interval result-claim controls.
+  @verifies PPL-SPEC-000681
+  @verifies PPL-SPEC-000732
+*/
 struct Upward_Rounding {
   fpu_rounding_control_word_type saved;
 
+  /*!
+    \brief Restore hardware direction after interval result-claim controls.
+    @verifies PPL-SPEC-000681
+    @verifies PPL-SPEC-000732
+  */
   Upward_Rounding()
     : saved(fpu_save_rounding_direction(round_fpu_dir(ROUND_UP))) {
   }
 
+  /*!
+    \brief Restore hardware direction after interval result-claim controls.
+    @verifies PPL-SPEC-000681
+    @verifies PPL-SPEC-000732
+  */
   ~Upward_Rounding() {
     fpu_restore_rounding_direction(saved);
   }

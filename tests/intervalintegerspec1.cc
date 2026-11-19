@@ -33,6 +33,11 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  \brief Interval policy used by exact integer-point controls.
+  @verifies PPL-SPEC-000709
+  @verifies PPL-SPEC-000710
+*/
 struct Closed_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_open = false;
 };
@@ -573,6 +578,14 @@ inactive_endpoints_stay_unbounded_during_integer_hulls() {
 
 } // namespace
 
+/*!
+  \brief Run the intervalintegerspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000709
+  @verifies PPL-SPEC-000710
+*/
 int
 main() {
 #define RUN_CASE(name)                                                       \

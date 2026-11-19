@@ -59,6 +59,13 @@ using C = Info<true, false, false>;
   @verifies PPL-SPEC-001085
 */
 using E = Info<false, true, true>;
+/*!
+  \brief Exact scalar carrier for outward boundary update controls.
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+  @verifies PPL-SPEC-001085
+*/
 using ME = Info<true, true, true>;
 /*!
   @verifies PPL-SPEC-001082
@@ -758,11 +765,23 @@ floating_conversions_and_environment() {
   return ok;
 }
 
+/*!
+  \brief Strict metadata policy for exact endpoint conversion controls.
+  \tparam Open Whether the interval policy can represent excluded endpoints.
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+*/
 template <bool Open>
 struct Strict_Update_Policy : Policy<true, Open, false> {
   static constexpr bool check_inexact = true;
 };
 
+/*!
+  \brief Strict metadata policy for exact endpoint conversion controls.
+  \tparam Open Whether the interval policy can represent excluded endpoints.
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+*/
 template <bool Open>
 using Strict_Update_Info =
   Interval_Info_Bitset<unsigned, Strict_Update_Policy<Open>>;
@@ -815,6 +834,11 @@ strict_policy_conversions() {
   return transform_profiles<mpq_class, SI, mpq_class, M>();
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  \brief Native strict conversion policy for outward endpoint controls.
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+*/
 struct Native_Strict_Update_Policy : Policy<false, false, false> {
   static constexpr bool check_inexact = true;
 };
@@ -1420,6 +1444,16 @@ guarded_native_metadata_updates() {
 }
 } // namespace
 
+/*!
+  \brief Run the intervalboundaryupdatesspec1 contract controls and report
+    their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+  @verifies PPL-SPEC-001085
+*/
 int
 main() {
   const bool outcomes[] = {

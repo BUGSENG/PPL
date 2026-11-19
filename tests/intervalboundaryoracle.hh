@@ -57,6 +57,16 @@ compare(const Cut& a, const Cut& b) {
   return a.rank < b.rank ? -1 : a.rank > b.rank ? 1 : 0;
 }
 
+/*!
+  \brief Independent literal model of interval boundary meaning and order.
+  \param a First exact input of the independent arithmetic model.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001077
+  @verifies PPL-SPEC-001078
+  @verifies PPL-SPEC-001079
+  @verifies PPL-SPEC-001080
+  @verifies PPL-SPEC-001081
+*/
 inline int
 value_sign(const Cut& a) {
   if (a.infinity) {

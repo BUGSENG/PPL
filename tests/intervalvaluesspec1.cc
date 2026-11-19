@@ -45,10 +45,26 @@ struct Interval_Test_Singleton {};
 struct Interval_Test_Custom {};
 }
 namespace Parma_Polyhedra_Library {
+/*!
+  \brief Compile-time controls for interval and singleton source admission.
+  @verifies PPL-SPEC-000701
+*/
 template <> struct Is_Singleton<Interval_Test_Singleton> {
+  /*!
+    \brief Compile-time controls for interval and singleton source admission.
+    @verifies PPL-SPEC-000701
+  */
   enum { value = 1 };
 };
+/*!
+  \brief Compile-time controls for interval and singleton source admission.
+  @verifies PPL-SPEC-000701
+*/
 template <> struct Is_Interval<Interval_Test_Custom> {
+  /*!
+    \brief Compile-time controls for interval and singleton source admission.
+    @verifies PPL-SPEC-000701
+  */
   enum { value = 1 };
 };
 }
@@ -75,6 +91,10 @@ struct Public_Interval_Source : Interval_Base {};
   @verifies PPL-SPEC-000701
 */
 struct Private_Interval_Source : private Interval_Base {};
+/*!
+  \brief Compile-time controls for interval and singleton source admission.
+  @verifies PPL-SPEC-000701
+*/
 struct Other_Interval_Source : Interval_Base {};
 /*!
   \brief Compile-time interval-source classification control.
@@ -118,6 +138,10 @@ struct Public_Constraint_Source : I_Constraint_Base {};
   @verifies PPL-SPEC-000718
 */
 struct Private_Constraint_Source : private I_Constraint_Base {};
+/*!
+  \brief Compile-time controls for interval and singleton source admission.
+  @verifies PPL-SPEC-000701
+*/
 struct Other_Constraint_Source : I_Constraint_Base {};
 /*!
   \brief Compile-time interval-constraint source conversion control.
@@ -239,6 +263,11 @@ source_constraints() {
     && empty.is_empty() && text == scalar;
 }
 
+/*!
+  \brief Closed interval policy used by owned value controls.
+  @verifies PPL-SPEC-000701
+  @verifies PPL-SPEC-000711
+*/
 struct Closed_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_open = false;
 };
@@ -782,6 +811,11 @@ logical_emptiness_queries() {
          values[2].is_universe();
 }
 
+/*!
+  \brief Nonempty-only interval policy for valid shape controls.
+  @verifies PPL-SPEC-000701
+  @verifies PPL-SPEC-000703
+*/
 struct Nonempty_Policy : Closed_Policy {
   static constexpr bool may_be_empty = false;
 };
@@ -978,6 +1012,15 @@ universe_requires_every_carrier_extent_member() {
 
 } // namespace
 
+/*!
+  \brief Run the intervalvaluesspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000701
+  @verifies PPL-SPEC-000703
+  @verifies PPL-SPEC-000711
+*/
 int
 main() {
 #define RUN_CASE(name)                                                       \

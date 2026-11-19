@@ -246,6 +246,14 @@ struct Extended_Number_Policy : Checked_Number_Transparent_Policy<mpq_class> {
   static constexpr bool has_nan = true;
 };
 
+/*!
+  \brief Run exact interval set-operation controls.
+  @verifies PPL-SPEC-000711
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000713
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+*/
 struct Extended_Info_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_special = false;
   static constexpr bool may_contain_infinity = true;
@@ -517,6 +525,17 @@ scalar_policy_and_alias_cases() {
 }
 } // namespace
 
+/*!
+  \brief Run the intervalsetsspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000711
+  @verifies PPL-SPEC-000712
+  @verifies PPL-SPEC-000713
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000715
+*/
 int
 main() {
   const std::array<bool (*)(), 7> checks{

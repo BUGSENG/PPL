@@ -118,6 +118,13 @@ exact(const Checked_Number<T, Policy>& value) {
   return exact(value.raw_value());
 }
 
+/*!
+  \brief Scalar carrier for independent interval cutoff conversion controls.
+  \tparam T Scalar or control type selected for this verification family.
+  @verifies PPL-SPEC-000686
+  @verifies PPL-SPEC-000687
+  @verifies PPL-SPEC-000688
+*/
 template <typename T>
 using Checked = Checked_Number<T, Checked_Number_Transparent_Policy<T>>;
 
@@ -535,6 +542,15 @@ native_cutoffs() {
 #endif
 } // namespace
 
+/*!
+  \brief Run the intervalconversionspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000686
+  @verifies PPL-SPEC-000687
+  @verifies PPL-SPEC-000688
+*/
 int
 main() {
 #define RUN_CASE(name)                                                       \

@@ -218,6 +218,13 @@ bounded_flag_words() {
          word_operations<unsigned long long>();
 }
 
+/*!
+  \brief Metadata carrier for exact property and record controls.
+  @verifies PPL-SPEC-000665
+  @verifies PPL-SPEC-000666
+  @verifies PPL-SPEC-000667
+  @verifies PPL-SPEC-000668
+*/
 struct Other_Property {
   using Value = unsigned;
   static constexpr Value default_value = 3;
@@ -914,6 +921,16 @@ metadata_text() {
 
 } // namespace
 
+/*!
+  \brief Run the intervalinfospec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000665
+  @verifies PPL-SPEC-000666
+  @verifies PPL-SPEC-000667
+  @verifies PPL-SPEC-000668
+*/
 int
 main() {
 #define RUN_CASE(name)                                                       \

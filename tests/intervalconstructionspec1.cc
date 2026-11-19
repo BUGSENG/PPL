@@ -516,6 +516,11 @@ endpoint_extension() {
   return value.is_universe();
 }
 
+/*!
+  \brief Payload policies for interval construction and ownership controls.
+  @verifies PPL-SPEC-000701
+  @verifies PPL-SPEC-000702
+*/
 struct Payload_Policy : Checked_Number_Transparent_Policy<int32_t> {
   [[maybe_unused]] static constexpr Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR =
     ROUND_IGNORE;
@@ -536,6 +541,13 @@ payload_bounds(const I& value, int lower, int upper) {
          !value.upper_is_open();
 }
 
+/*!
+  \brief Payload policies for interval construction and ownership controls.
+  \tparam B Interval or geometric-domain type selected for the reference
+    comparison.
+  @verifies PPL-SPEC-000701
+  @verifies PPL-SPEC-000702
+*/
 template <typename B>
 struct Payload_Info_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_special = !std::numeric_limits<B>::has_infinity;
@@ -635,6 +647,14 @@ inactive_payload_copy_swap_and_activation() {
 
 } // namespace
 
+/*!
+  \brief Run the intervalconstructionspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000701
+  @verifies PPL-SPEC-000702
+*/
 int
 main() {
   try {

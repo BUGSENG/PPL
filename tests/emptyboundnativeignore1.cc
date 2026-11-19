@@ -23,6 +23,15 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check inactive boundary descriptors preserve their literal interval
+    meaning.
+  \param lower Lower endpoint of the reference interval.
+  \param upper Upper endpoint of the reference interval.
+  \param upper_open Whether the upper endpoint is excluded.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001079
+*/
 Rational_Interval
 bounded(const mpq_class& lower, const mpq_class& upper,
         bool upper_open = false) {
@@ -34,6 +43,12 @@ bounded(const mpq_class& lower, const mpq_class& upper,
   return result;
 }
 
+/*!
+  \brief Check inactive boundary descriptors preserve their literal interval
+    meaning.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001079
+*/
 bool
 empty_lower_descriptor_preserves_a_literal_interval() {
   const mpq_class low(-2, 3), high(7, 5), unused(11, 13);
@@ -57,6 +72,12 @@ empty_lower_descriptor_preserves_a_literal_interval() {
          empty_bound.value() == unused;
 }
 
+/*!
+  \brief Check inactive boundary descriptors preserve their literal interval
+    meaning.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001079
+*/
 bool
 empty_upper_descriptor_preserves_open_endpoint_history() {
   const mpq_class low(-2, 3), high(7, 5), unused(-11, 13);
@@ -79,6 +100,15 @@ empty_upper_descriptor_preserves_open_endpoint_history() {
          empty_bound.value() == unused;
 }
 
+/*!
+  \brief Check delegated native overflow signs and finite destination
+    recovery.
+  \tparam Native Scalar or control type selected for this verification
+    family.
+  \param positive Select the positive rather than negative reference case.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000205
+*/
 template <typename Native>
 bool
 ignored_overflow_for_type(bool positive) {
@@ -111,6 +141,12 @@ ignored_overflow_for_type(bool positive) {
          raw_value(output) == Native(7) && input == saved;
 }
 
+/*!
+  \brief Check delegated native overflow signs and finite destination
+    recovery.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000205
+*/
 bool
 ignored_positive_overflow_reports_its_sign_and_recovers() {
   return ignored_overflow_for_type<signed char>(true) &&
@@ -118,6 +154,12 @@ ignored_positive_overflow_reports_its_sign_and_recovers() {
          ignored_overflow_for_type<int>(true);
 }
 
+/*!
+  \brief Check delegated native overflow signs and finite destination
+    recovery.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000205
+*/
 bool
 ignored_negative_overflow_reports_its_sign_and_recovers() {
   return ignored_overflow_for_type<signed char>(false) &&

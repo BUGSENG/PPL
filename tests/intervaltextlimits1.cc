@@ -28,14 +28,34 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  @verifies PPL-SPEC-000726
+*/
 struct Native_Real_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_special = false;
 };
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  \tparam T Scalar or control type selected for this verification family.
+  @verifies PPL-SPEC-000726
+*/
 template <typename T>
 using Native_Real =
   Interval<T, Interval_Info_Bitset<unsigned, Native_Real_Policy>>;
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  \tparam Interval_Type Interval or geometric-domain type selected for the
+    reference comparison.
+  \param lower Lower endpoint of the reference interval.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000726
+*/
 template <typename Interval_Type>
 bool
 reversed_infinite_limits(bool lower) {
@@ -55,6 +75,14 @@ reversed_infinite_limits(bool lower) {
   return true;
 }
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  \tparam Interval_Type Interval or geometric-domain type selected for the
+    reference comparison.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000726
+*/
 template <typename Interval_Type>
 bool
 nan_is_not_an_interval_number() {
@@ -82,6 +110,15 @@ nan_is_not_an_interval_number() {
   return true;
 }
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  \tparam Operation Callable type applying the selected operation or
+    independent check.
+  \param operation Operation index selected by the independent model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000726
+*/
 template <typename Operation>
 bool
 supported_text_types(const Operation& operation) {
@@ -106,7 +143,19 @@ supported_text_types(const Operation& operation) {
   return true;
 }
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  @verifies PPL-SPEC-000726
+*/
 struct Reversed_Lower {
+  /*!
+    \brief Check interval text conversion against exact native range-boundary
+      models.
+    \tparam T Scalar or control type selected for this verification family.
+    \return Observed or independently modeled condition used by this control.
+    @verifies PPL-SPEC-000726
+  */
   template <typename T>
   bool
   check() const {
@@ -114,7 +163,19 @@ struct Reversed_Lower {
   }
 };
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  @verifies PPL-SPEC-000726
+*/
 struct Reversed_Upper {
+  /*!
+    \brief Check interval text conversion against exact native range-boundary
+      models.
+    \tparam T Scalar or control type selected for this verification family.
+    \return Observed or independently modeled condition used by this control.
+    @verifies PPL-SPEC-000726
+  */
   template <typename T>
   bool
   check() const {
@@ -122,7 +183,19 @@ struct Reversed_Upper {
   }
 };
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  @verifies PPL-SPEC-000726
+*/
 struct Reject_Nan {
+  /*!
+    \brief Check interval text conversion against exact native range-boundary
+      models.
+    \tparam T Scalar or control type selected for this verification family.
+    \return Observed or independently modeled condition used by this control.
+    @verifies PPL-SPEC-000726
+  */
   template <typename T>
   bool
   check() const {
@@ -130,23 +203,47 @@ struct Reject_Nan {
   }
 };
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000726
+*/
 bool
 reversed_positive_infinite_lower_limits_are_empty() {
   return supported_text_types(Reversed_Lower());
 }
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000726
+*/
 bool
 reversed_negative_infinite_upper_limits_are_empty() {
   return supported_text_types(Reversed_Upper());
 }
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000726
+*/
 bool
 nan_text_is_rejected_instead_of_becoming_an_interval() {
   return supported_text_types(Reject_Nan());
 }
 
-// Read finite rational text far outside a native format's exponent range.
-// The rational model is constructed independently of the text reader.
+/*!
+  \brief Read finite rational text far outside a native format's exponent
+    range. The rational model is constructed independently of the text
+    reader.
+  \param exponent Exponent of the exact power of two.
+  \return Exact value computed by the independent reference model.
+  @verifies PPL-SPEC-000726
+*/
 mpq_class
 text_power_of_two(int exponent) {
   mpz_class value = 1;
@@ -156,6 +253,14 @@ text_power_of_two(int exponent) {
   return exponent < 0 ? mpq_class(1, value) : mpq_class(value);
 }
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  \tparam T Scalar or control type selected for this verification family.
+  \param value Input value inspected or supplied by this control.
+  \return Exact value computed by the independent reference model.
+  @verifies PPL-SPEC-000726
+*/
 template <typename T>
 mpq_class
 exact_native_text_boundary(T value) {
@@ -184,6 +289,15 @@ exact_native_text_boundary(T value) {
   return negative ? -result : result;
 }
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  \tparam T Scalar or control type selected for this verification family.
+  \param value Input value inspected or supplied by this control.
+  \param history Selected sequence of ownership or state transitions.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000726
+*/
 template <typename T>
 bool
 prepare_native_text_history(Native_Real<T>& value, unsigned history) {
@@ -203,6 +317,18 @@ prepare_native_text_history(Native_Real<T>& value, unsigned history) {
   }
 }
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  \tparam T Scalar or control type selected for this verification family.
+  \param value Input value inspected or supplied by this control.
+  \param lower Lower endpoint of the reference interval.
+  \param upper Upper endpoint of the reference interval.
+  \param lower_open Whether the lower endpoint is excluded.
+  \param upper_open Whether the upper endpoint is excluded.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000726
+*/
 template <typename T>
 bool
 read_native_finite_text(Native_Real<T>& value, const mpq_class& lower,
@@ -225,6 +351,11 @@ read_native_finite_text(Native_Real<T>& value, const mpq_class& lower,
     ;
 }
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  @verifies PPL-SPEC-000726
+*/
 enum Finite_Native_Text_Case {
   NEGATIVE_OVERFLOW,
   POSITIVE_OPEN_OVERFLOW,
@@ -237,6 +368,14 @@ enum Finite_Native_Text_Case {
   UNDERFLOW_SEGMENT
 };
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  \tparam T Scalar or control type selected for this verification family.
+  \param kind Selected finite or special value class.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000726
+*/
 template <typename T>
 bool
 finite_native_text_case(Finite_Native_Text_Case kind) {
@@ -391,6 +530,13 @@ finite_native_text_case(Finite_Native_Text_Case kind) {
   return true;
 }
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  \tparam Kind Selected expression classification tag.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000726
+*/
 template <Finite_Native_Text_Case Kind>
 bool
 supported_finite_native_text() {
@@ -412,46 +558,100 @@ supported_finite_native_text() {
   return true;
 }
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000726
+*/
 bool
 finite_negative_overflow_input_replaces_cached_history() {
   return supported_finite_native_text<NEGATIVE_OVERFLOW>();
 }
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000726
+*/
 bool
 finite_positive_open_overflow_input_replaces_cached_history() {
   return supported_finite_native_text<POSITIVE_OPEN_OVERFLOW>();
 }
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000726
+*/
 bool
 finite_spanning_open_overflow_input_encloses_the_original_segment() {
   return supported_finite_native_text<SPANNING_OPEN_OVERFLOW>();
 }
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000726
+*/
 bool
 finite_negative_overflow_singleton_input_has_literal_native_ray_bounds() {
   return supported_finite_native_text<NEGATIVE_OVERFLOW_POINT>();
 }
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000726
+*/
 bool
 finite_positive_closed_overflow_input_preserves_the_finite_lower_bracket() {
   return supported_finite_native_text<POSITIVE_CLOSED_OVERFLOW>();
 }
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000726
+*/
 bool
 finite_positive_overflow_singleton_input_has_an_open_native_ray() {
   return supported_finite_native_text<POSITIVE_OVERFLOW_POINT>();
 }
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000726
+*/
 bool
 finite_spanning_closed_overflow_input_has_open_infinite_bounds() {
   return supported_finite_native_text<SPANNING_CLOSED_OVERFLOW>();
 }
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000726
+*/
 bool
 finite_underflow_singleton_input_has_adjacent_native_bounds() {
   return supported_finite_native_text<UNDERFLOW_POINT>();
 }
 
+/*!
+  \brief Check interval text conversion against exact native range-boundary
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000726
+*/
 bool
 finite_underflow_segment_input_preserves_exact_enclosure_and_frame() {
   return supported_finite_native_text<UNDERFLOW_SEGMENT>();

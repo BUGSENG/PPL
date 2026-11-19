@@ -761,11 +761,31 @@ floating_directions_and_environment() {
   return ok;
 }
 
+/*!
+  \brief Endpoint policy used by independent boundary arithmetic controls.
+  \tparam Open Whether the interval policy can represent excluded endpoints.
+  \tparam Strict Whether endpoint strictness is stored by the selected
+    policy.
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+  @verifies PPL-SPEC-001089
+*/
 template <bool Open, bool Strict>
 struct Arithmetic_Test_Policy : Policy<false, Open, false> {
   static constexpr bool check_inexact = Strict;
 };
 
+/*!
+  \brief Endpoint policy used by independent boundary arithmetic controls.
+  \tparam Open Whether the interval policy can represent excluded endpoints.
+  \tparam Strict Whether endpoint strictness is stored by the selected
+    policy.
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+  @verifies PPL-SPEC-001089
+*/
 template <bool Open, bool Strict>
 using Arithmetic_Test_Info =
   Interval_Info_Bitset<unsigned, Arithmetic_Test_Policy<Open, Strict>>;
@@ -987,6 +1007,16 @@ policy_and_information_alias_probe() {
 }
 } // namespace
 
+/*!
+  \brief Run the intervalboundaryarithmeticsspec1 contract controls and
+    report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+  @verifies PPL-SPEC-001089
+*/
 int
 main() {
   const bool results[] = {finite_exact_and_rounded_candidates(),

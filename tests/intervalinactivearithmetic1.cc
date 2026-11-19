@@ -35,9 +35,32 @@ site: https://bugseng.com/ppl . */
 using namespace Parma_Polyhedra_Library;
 
 namespace {
+/*!
+  \brief Probe inactive endpoint storage during boundary arithmetic.
+  @verifies PPL-SPEC-001079
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+*/
 using Info = Interval_Info_Bitset<unsigned int, Integer_Interval_Info_Policy>;
+/*!
+  \brief Probe inactive endpoint storage during boundary arithmetic.
+  @verifies PPL-SPEC-001079
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+*/
 using Probe_Interval = Interval<int, Info>;
 
+/*!
+  \brief Probe inactive endpoint storage during boundary arithmetic.
+  \param value Input value inspected or supplied by this control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001079
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+*/
 bool
 universe_storage_is_defined(const Probe_Interval& value) {
   // Observe storage definedness, not the numeric value of an inactive bound.
@@ -48,6 +71,16 @@ universe_storage_is_defined(const Probe_Interval& value) {
 
 } // namespace
 
+/*!
+  \brief Run the intervalinactivearithmetic1 contract controls and report
+    their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-001079
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+*/
 int
 main() {
   Probe_Interval universe(UNIVERSE), finite(2), result(17);

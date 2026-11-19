@@ -32,12 +32,38 @@ using namespace Parma_Polyhedra_Library;
 using namespace Interval_Boundary_Oracle;
 namespace NB = Parma_Polyhedra_Library::Boundary_NS;
 
+/*!
+  \brief Model outward endpoint conversion and complement properties
+    independently.
+  \tparam Special Scalar or control type selected for this verification
+    family.
+  \tparam Open Whether the interval policy can represent excluded endpoints.
+  \tparam Extended Whether the policy admits the tested special
+    representations.
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+  @verifies PPL-SPEC-001085
+*/
 template <bool Special, bool Open, bool Extended>
 struct Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_special = Special, store_open = Open,
                         may_contain_infinity = Extended;
 };
 
+/*!
+  \brief Model outward endpoint conversion and complement properties
+    independently.
+  \tparam Special Scalar or control type selected for this verification
+    family.
+  \tparam Open Whether the interval policy can represent excluded endpoints.
+  \tparam Extended Whether the policy admits the tested special
+    representations.
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+  @verifies PPL-SPEC-001085
+*/
 template <bool Special, bool Open, bool Extended>
 using Info = Interval_Info_Bitset<unsigned, Policy<Special, Open, Extended>>;
 
@@ -175,6 +201,18 @@ observe(NB::Boundary_Type side, const T& value, const I& info) {
   return result;
 }
 
+/*!
+  \brief Model outward endpoint conversion and complement properties
+    independently.
+  \param source Numerical input whose value and preservation are checked.
+  \param side Lower or upper boundary selected by the model.
+  \param shrink Whether to shrink rather than grow the owner.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+  @verifies PPL-SPEC-001085
+*/
 inline Cut
 requested(Cut source, NB::Boundary_Type side, bool shrink) {
   if (shrink) {
@@ -183,6 +221,16 @@ requested(Cut source, NB::Boundary_Type side, bool shrink) {
   return source;
 }
 
+/*!
+  \brief Model outward endpoint conversion and complement properties
+    independently.
+  \param source Numerical input whose value and preservation are checked.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+  @verifies PPL-SPEC-001085
+*/
 inline Cut
 inverted(Cut source) {
   source.infinity = -source.infinity;
@@ -191,6 +239,17 @@ inverted(Cut source) {
   return source;
 }
 
+/*!
+  \brief Model outward endpoint conversion and complement properties
+    independently.
+  \param source Numerical input whose value and preservation are checked.
+  \param to_side Receiving lower or upper boundary side.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001082
+  @verifies PPL-SPEC-001083
+  @verifies PPL-SPEC-001084
+  @verifies PPL-SPEC-001085
+*/
 inline Cut
 complemented(Cut source, NB::Boundary_Type to_side) {
   source.rank = source.rank ? 0 : open_rank(to_side);

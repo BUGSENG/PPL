@@ -324,10 +324,20 @@ universal_refinement() {
   return quantifier_matrix(true);
 }
 
+/*!
+  \brief Closed native interval carrier for quantified-refinement controls.
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 struct Native_Closed_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_special = false, store_open = false;
 };
 
+/*!
+  \brief Closed native interval carrier for quantified-refinement controls.
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 using Native_Closed =
   Interval<int, Interval_Info_Bitset<unsigned, Native_Closed_Policy>>;
 
@@ -424,6 +434,11 @@ mixed_integer_receivers() {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  \brief Extended interval carrier for quantified witness-set controls.
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 struct Extended_Open_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_special = false, may_contain_infinity = true;
 };
@@ -493,6 +508,12 @@ ext_predicate(const Extended_Model<F>& m, F a, unsigned r, bool universal) {
   return false;
 }
 
+/*!
+  \brief Extended interval carrier for quantified witness-set controls.
+  \tparam F Scalar or control type selected for this verification family.
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 template <typename F>
 using Extended_Interval =
   Interval<F, Interval_Info_Bitset<unsigned, Extended_Open_Policy>>;
@@ -695,7 +716,17 @@ struct Shared_Refinement_Info : Rational_Interval_Info {
 */
 using Tracked_Interval = Interval<mpq_class, Shared_Refinement_Info>;
 
+/*!
+  \brief Instrument the minimal scalar and constraint refinement protocol.
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 struct Refinement_Padding {
+  /*!
+    \brief Instrument the minimal scalar and constraint refinement protocol.
+    @verifies PPL-SPEC-000716
+    @verifies PPL-SPEC-000717
+  */
   virtual ~Refinement_Padding() = default;
   int value = 23;
 };
@@ -711,6 +742,13 @@ struct Derived_Refinement : Refinement_Padding, Tracked_Interval {
   }
 };
 
+/*!
+  \brief Instrument the minimal scalar and constraint refinement protocol.
+  \param value Input value inspected or supplied by this control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 [[maybe_unused]] bool
 f_OK(const Derived_Refinement& value) {
   return static_cast<const Tracked_Interval&>(value).OK();
@@ -732,6 +770,15 @@ struct Shared_Info_Refinement : Interval<B, Shared_Refinement_Info> {
   }
 };
 
+/*!
+  \brief Instrument the minimal scalar and constraint refinement protocol.
+  \tparam B Interval or geometric-domain type selected for the reference
+    comparison.
+  \param value Input value inspected or supplied by this control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 template <typename B>
 bool
 f_OK(const Shared_Info_Refinement<B>& value) {
@@ -759,6 +806,13 @@ struct Prvalue_Info_Refinement : Tracked_Interval {
   }
 };
 
+/*!
+  \brief Instrument the minimal scalar and constraint refinement protocol.
+  \param value Input value inspected or supplied by this control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 [[maybe_unused]] bool
 f_OK(const Prvalue_Info_Refinement& value) {
   return static_cast<const Tracked_Interval&>(value).OK();
@@ -952,6 +1006,14 @@ strict_refinement_shared_metadata_adapters() {
 
 } // namespace
 
+/*!
+  \brief Run the intervalrefinementspec1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 int
 main() {
   if (!existential_refinement()) {
