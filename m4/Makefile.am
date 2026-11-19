@@ -63,23 +63,26 @@ ltversion.m4 \
 lt~obsolete.m4
 
 m4macros += ppl_cxx_runtime.m4 \
-ppl_cxx_test_capabilities.m4
+ppl_cxx_test_capabilities.m4 \
+ppl_distcheck.m4
 
 EXTRA_DIST = $(m4macros) $(m4data_DATA) \
 check-java-tools check-java-tool-wrappers check-gmp-include check-gmp-runtime \
 check-ppl-fallbacks check-ppl-version check-ppl-config-path \
 check-ppl-prefix-flags
 
+EXTRA_DIST += check-distcheck-configure
+
 TESTS = check-gmp-include check-gmp-runtime check-java-tool-wrappers \
 check-ppl-fallbacks check-ppl-version check-ppl-config-path \
-check-ppl-prefix-flags
+check-ppl-prefix-flags check-distcheck-configure
 LOG_COMPILER = $(SHELL)
 TESTS_ENVIRONMENT = srcdir="$(srcdir)" SED="$(SED)" GREP="$(GREP)" \
   CC="$(CC)" CXX="$(CXX)" CPPFLAGS="$(CPPFLAGS)" \
   CFLAGS="$(CFLAGS)" CXXFLAGS="$(CXXFLAGS)" LDFLAGS="$(LDFLAGS)" \
   LIBS="$(LIBS)" GMP_TEST_CPPFLAGS="$(extra_includes)" \
   GMP_TEST_LIBS="$(extra_libraries)" \
-  GMP_TEST_LIBTOOL="$(abs_top_builddir)/libtool"
+  GMP_TEST_LIBTOOL="$(abs_top_builddir)/libtool" PYTHON3="$(PYTHON3)"
 
 if BUILD_JAVA_INTERFACE
 TESTS += check-java-tools

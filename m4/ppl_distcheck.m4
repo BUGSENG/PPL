@@ -1,0 +1,50 @@
+dnl Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
+dnl Distributed under the GNU Affero General Public License, version 3 only.
+
+dnl Save caller flags before PPL adds language, optimization and warning flags.
+AC_DEFUN([PPL_SAVE_DISTCHECK_FLAGS],
+[
+ppl_distcheck_CFLAGS=$CFLAGS
+ppl_distcheck_CXXFLAGS=$CXXFLAGS
+ppl_distcheck_CPPFLAGS=$CPPFLAGS
+ppl_distcheck_LDFLAGS=$LDFLAGS
+ppl_distcheck_LIBS=$LIBS
+])
+
+dnl The archive's nested configure runs in another directory and does not
+dnl otherwise inherit the compiler or dependency selections of this build.
+AC_DEFUN([PPL_CONFIGURE_DISTCHECK],
+[
+AC_REQUIRE([AC_PROG_SED])
+ppl_distcheck_configure_flags=
+ppl_distcheck_add_arg () {
+  ppl_distcheck_arg=$(printf '%s\n' "$[]1" | $SED "s/'/'\\\\''/g")
+  ppl_distcheck_configure_flags="$ppl_distcheck_configure_flags '$ppl_distcheck_arg'"
+}
+for ppl_distcheck_compiler in CC CXX; do
+  eval "ppl_distcheck_value=\${$ppl_distcheck_compiler}"
+  case "$ppl_distcheck_value" in
+    ./* | ../*) ppl_distcheck_value="$ac_pwd/$ppl_distcheck_value" ;;
+  esac
+  ppl_distcheck_add_arg "$ppl_distcheck_compiler=$ppl_distcheck_value"
+done
+for ppl_distcheck_flag in CFLAGS CXXFLAGS CPPFLAGS LDFLAGS LIBS; do
+  eval "ppl_distcheck_value=\${ppl_distcheck_$ppl_distcheck_flag}"
+  ppl_distcheck_add_arg "$ppl_distcheck_flag=$ppl_distcheck_value"
+done
+m4_foreach_w([ppl_gmp_option], [gmp gmp_include gmp_lib gmp_build],
+[
+AS_VAR_SET_IF([with_]ppl_gmp_option,
+  [AS_VAR_COPY([ppl_distcheck_value], [with_]ppl_gmp_option)
+   case "$ppl_distcheck_value" in
+     /* | ?:[[\\/]]* | yes | no | '') ;;
+     *) ppl_distcheck_value="$ac_pwd/$ppl_distcheck_value" ;;
+   esac
+   ppl_distcheck_add_arg "--with-[]m4_translit(ppl_gmp_option, [_], [-])=$ppl_distcheck_value"])
+])
+# Protect dollars from make expansion and hashes from make comments, even
+# when the caller supplied backslashes immediately before a hash.
+ppl_distcheck_configure_flags=$(printf '%s\n' "$ppl_distcheck_configure_flags" \
+  | $SED -e 's/\$/$$/g' -e 's/\(\\*\)#/\1\1\\#/g')
+AC_SUBST([ppl_distcheck_configure_flags])
+])

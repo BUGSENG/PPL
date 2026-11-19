@@ -44,8 +44,9 @@ ppl-config.h: config.h $(srcdir)/ppl-config.sed
 ppl-config.h.in: $(srcdir)/config.h.in $(srcdir)/ppl-config.sed
 	$(AM_V_GEN)$(SED) -f $(srcdir)/ppl-config.sed $(srcdir)/config.h.in >$@
 
-DISTCHECK_CONFIGURE_FLAGS = \
---enable-shared
+# Automake puts caller-supplied DISTCHECK_CONFIGURE_FLAGS after these defaults.
+AM_DISTCHECK_CONFIGURE_FLAGS = \
+--enable-shared @ppl_distcheck_configure_flags@
 
 # Kludge: we need to force building `ppl-config.h' on `make dist',
 # hence we list it in `EXTRA_DIST';  but we do not want to distribute
@@ -163,7 +164,7 @@ check-build-contracts:
 	+$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) dist-xz DIST_DOCS=
 	$(AM_V_at)PYTHONDONTWRITEBYTECODE=1 "$(PYTHON3)" \
 	  "$(srcdir)/tests/build_contracts.py" --archive "$(distdir).tar.xz" \
-	  --make "$(MAKE)" -- $(DISTCHECK_CONFIGURE_FLAGS)
+	  --make "$(MAKE)" -- $(AM_DISTCHECK_CONFIGURE_FLAGS) $(DISTCHECK_CONFIGURE_FLAGS)
 endif HAVE_PYTHON3
 
 # Catch unconfigured matcher calls before they reach a less permissive host.
