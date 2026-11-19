@@ -34,6 +34,10 @@ using namespace Parma_Polyhedra_Library;
   @verifies PPL-SPEC-001305
 */
 using Q = mpq_class;
+/*!
+  \brief Independent rational-grid model used by the test oracle.
+  @verifies PPL-SPEC-001241
+*/
 using Vector = std::vector<Q>;
 
 /*!
@@ -46,17 +50,29 @@ fraction(int n, int d) {
   return v;
 }
 
+/*!
+  \brief Independent rational-grid model used by the test oracle.
+  @verifies PPL-SPEC-001241
+*/
 struct Row {
   std::vector<int> a;
   int b, modulus;
 };
 
+/*!
+  \brief Independent rational-grid model used by the test oracle.
+  @verifies PPL-SPEC-001241
+*/
 struct Direction {
   char kind;
   std::vector<int> a;
   int divisor;
 };
 
+/*!
+  \brief Independent rational-grid model used by the test oracle.
+  @verifies PPL-SPEC-001241
+*/
 struct Model {
   unsigned n;
   std::vector<Row> rows;
@@ -64,6 +80,12 @@ struct Model {
   bool empty, universe, discrete, integer_point;
 };
 
+/*!
+  \brief Builds/evaluates the independent rational affine and congruence
+    model, with integer parameters and real line directions.
+  \return Reference value produced by this independent control.
+  @verifies PPL-SPEC-001241
+*/
 inline std::vector<Model>
 models() {
   return {
@@ -175,6 +197,13 @@ models() {
      false}};
 }
 
+/*!
+  \brief Builds/evaluates the independent rational affine and congruence
+    model, with integer parameters and real line directions.
+  \param a First exact reference factor, coordinate or vector.
+  \return Reference value produced by this independent control.
+  @verifies PPL-SPEC-001241
+*/
 inline Linear_Expression
 expression(const std::vector<int>& a) {
   Linear_Expression result;
@@ -185,6 +214,13 @@ expression(const std::vector<int>& a) {
   return result;
 }
 
+/*!
+  \brief Constructs the exact congruence representation of each independent
+    grid model.
+  \param m Independent rational-grid model.
+  \return Exact congruence description of the independent reference model.
+  @verifies PPL-SPEC-001245
+*/
 inline Congruence_System
 congruences(const Model& m) {
   Congruence_System result;
@@ -195,6 +231,14 @@ congruences(const Model& m) {
   return result;
 }
 
+/*!
+  \brief Constructs point/parameter/line descriptions independently of the
+    grid constructor under test.
+  \param m Independent rational-grid model.
+  \param order Permutation of the independent generator description.
+  \return Independent point/parameter/line description of the reference grid.
+  @verifies PPL-SPEC-001246
+*/
 inline Grid_Generator_System
 generators(const Model& m, const std::vector<unsigned>& order) {
   if (m.empty) {
@@ -216,6 +260,13 @@ generators(const Model& m, const std::vector<unsigned>& order) {
   return result;
 }
 
+/*!
+  \brief Constructs point/parameter/line descriptions independently of the
+    grid constructor under test.
+  \param m Independent rational-grid model.
+  \return Independent point/parameter/line description of the reference grid.
+  @verifies PPL-SPEC-001246
+*/
 inline Grid_Generator_System
 generators(const Model& m) {
   std::vector<unsigned> order(m.generators.size());
@@ -233,6 +284,14 @@ rational(const Coefficient& value) {
   return result;
 }
 
+/*!
+  \brief Builds/evaluates the independent rational affine and congruence
+    model, with integer parameters and real line directions.
+  \param a First exact reference factor, coordinate or vector.
+  \param p Reference point used while enumerating model membership.
+  \return Reference value produced by this independent control.
+  @verifies PPL-SPEC-001241
+*/
 inline Q
 dot(const std::vector<int>& a, const Vector& p) {
   Q result = 0;
@@ -242,6 +301,13 @@ dot(const std::vector<int>& a, const Vector& p) {
   return result;
 }
 
+/*!
+  \brief Evaluate exact congruence membership in the independent model.
+  \param m Independent rational-grid model.
+  \param p Reference point used while enumerating model membership.
+  \return Whether the point satisfies the independent congruence conditions.
+  @verifies PPL-SPEC-001241
+*/
 inline bool
 satisfies(const Model& m, const Vector& p) {
   for (const auto& row : m.rows) {
@@ -261,6 +327,13 @@ satisfies(const Model& m, const Vector& p) {
   return true;
 }
 
+/*!
+  \brief Evaluate exact congruence membership in the independent model.
+  \param system Independent constraint or congruence description.
+  \param p Reference point used while enumerating model membership.
+  \return Whether the point satisfies the independent congruence conditions.
+  @verifies PPL-SPEC-001241
+*/
 inline bool
 satisfies(const Congruence_System& system, const Vector& p) {
   for (const auto& row : system) {
@@ -284,6 +357,13 @@ satisfies(const Congruence_System& system, const Vector& p) {
   return true;
 }
 
+/*!
+  \brief Compute rational row rank without using the Grid implementation.
+  \param rows Independent input rows or expected row description.
+  \param n Literal value or size used to construct this test input.
+  \return Reference value produced by this independent control.
+  @verifies PPL-SPEC-001241
+*/
 inline unsigned
 rank(std::vector<Vector> rows, unsigned n) {
   unsigned pivot = 0;
@@ -311,6 +391,15 @@ rank(std::vector<Vector> rows, unsigned n) {
   return pivot;
 }
 
+/*!
+  \brief Builds/evaluates the independent rational affine and congruence
+    model, with integer parameters and real line directions.
+  \param m Independent rational-grid model.
+  \param lines_only Restrict the reference directions to continuous line
+    directions.
+  \return Reference value produced by this independent control.
+  @verifies PPL-SPEC-001241
+*/
 inline std::vector<Vector>
 directions(const Model& m, bool lines_only = false) {
   std::vector<Vector> result;
@@ -337,6 +426,17 @@ directions(const Model& m, bool lines_only = false) {
   return result;
 }
 
+/*!
+  \brief Compare bounded sample membership between the model and exported
+    congruences.
+  \param observed Value observed after the operation under test.
+  \param m Independent rational-grid model.
+  \param p Reference point used while enumerating model membership.
+  \param coordinate Coordinate retained by the projection input.
+  \return Whether every sampled point has matching model and congruence
+    membership.
+  @verifies PPL-SPEC-001241
+*/
 inline bool
 membership(const Congruence_System& observed, const Model& m, Vector& p,
            unsigned coordinate) {
@@ -354,6 +454,14 @@ membership(const Congruence_System& observed, const Model& m, Vector& p,
   return true;
 }
 
+/*!
+  \brief Compares borrowed congruence/generator views with the independent
+    mathematical grid model.
+  \param value Value supplied to this contract check.
+  \param m Independent rational-grid model.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-001250
+*/
 inline bool
 views(const Grid& value, const Model& m) {
   if (value.space_dimension() != m.n) {
@@ -382,6 +490,15 @@ views(const Grid& value, const Model& m) {
   return value.OK();
 }
 
+/*!
+  \brief Checks dimensions, empty/universe/singleton/discrete classifications
+    against the independent model.
+  \param value Value supplied to this contract check.
+  \param m Independent rational-grid model.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-001248
+  @verifies PPL-SPEC-001249
+*/
 inline bool
 classify(const Grid& value, const Model& m) {
   // Query discreteness before any operation that could normalize the rows.
@@ -416,6 +533,14 @@ classify(const Grid& value, const Model& m) {
   return value.OK();
 }
 
+/*!
+  \brief Captures the grid representation before/after single-generator
+    insertion checks so unintended state changes can be detected.
+  \tparam T Scalar or element type selected for this control.
+  \param value Value supplied to this contract check.
+  \return Captured representation used to compare unchanged state or output.
+  @verifies PPL-SPEC-001273
+*/
 template <class T>
 std::string
 record(const T& value) {

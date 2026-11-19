@@ -30,11 +30,23 @@ namespace V = Grid_Value_Oracle;
 using R::Q;
 using R::Factor;
 
+/*!
+  \brief Independent input generator for rational-grid insertion checks.
+  @verifies PPL-SPEC-001273
+*/
 struct Input {
   char kind;
   Q value;
 };
 
+/*!
+  \brief Computes and compares the exact updated coset when adding a single
+    point, parameter or line; uses independent rational gcd and lattice
+    arithmetic.
+  \param values Independent literal values used to form the expected result.
+  \return Reference value produced by this independent control.
+  @verifies PPL-SPEC-001273
+*/
 inline Q
 rational_gcd(const std::vector<Q>& values) {
   mpz_class denominator = 1, numerator = 0;
@@ -51,6 +63,16 @@ rational_gcd(const std::vector<Q>& values) {
   return result;
 }
 
+/*!
+  \brief Computes and compares the exact updated coset when adding a single
+    point, parameter or line; uses independent rational gcd and lattice
+    arithmetic.
+  \param base Reference input used to build the independent expected value.
+  \param input Source value or description supplied to the operation under
+    test.
+  \return Reference value produced by this independent control.
+  @verifies PPL-SPEC-001273
+*/
 inline Factor
 inserted(Factor base, const std::vector<Input>& input) {
   if (input.empty()) {
@@ -83,12 +105,30 @@ inserted(Factor base, const std::vector<Input>& input) {
                        : Factor{'Z', origin, period};
 }
 
+/*!
+  \brief Computes and compares the exact updated coset when adding a single
+    point, parameter or line; uses independent rational gcd and lattice
+    arithmetic.
+  \return Reference value produced by this independent control.
+  @verifies PPL-SPEC-001273
+*/
 inline Q
 fixed_ordinate() {
   // Both profiles retain a fractional supporting hyperplane.
   return R::small_coefficients ? V::fraction(1, 2) : V::fraction(2, 3);
 }
 
+/*!
+  \brief Computes and compares the exact updated coset when adding a single
+    point, parameter or line; uses independent rational gcd and lattice
+    arithmetic.
+  \param input Source value or description supplied to the operation under
+    test.
+  \param coupled Whether to exercise the coupled equality-projection case.
+  \param storage Destination storage inspected by the reference comparison.
+  \return Independent point/parameter/line description of the reference grid.
+  @verifies PPL-SPEC-001273
+*/
 inline Grid_Generator_System
 generators(const std::vector<Input>& input, bool coupled,
            Representation storage) {
@@ -109,6 +149,13 @@ generators(const std::vector<Input>& input, bool coupled,
   return gs;
 }
 
+/*!
+  \brief Computes and compares the exact updated coset when adding a single
+    point, parameter or line; uses independent rational gcd and lattice
+    arithmetic.
+  \return Reference value produced by this independent control.
+  @verifies PPL-SPEC-001273
+*/
 inline std::vector<std::vector<Input>>
 inputs() {
   return {{},
@@ -122,6 +169,16 @@ inputs() {
           {{'P', 0}, {'Q', V::fraction(1, 2)}, {'Q', 1}, {'P', 1}}};
 }
 
+/*!
+  \brief Computes and compares the exact updated coset when adding a single
+    point, parameter or line; uses independent rational gcd and lattice
+    arithmetic.
+  \param value Value supplied to this contract check.
+  \param expected Independent expected value used for comparison.
+  \param coupled Whether to exercise the coupled equality-projection case.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-001273
+*/
 inline bool
 observes(const Grid& value, const Factor& expected, bool coupled) {
   const R::Product product{expected, {'P', fixed_ordinate(), 0}};

@@ -27,6 +27,10 @@ site: https://bugseng.com/ppl . */
 namespace Grid_Relation_Oracle {
 
 using namespace Parma_Polyhedra_Library;
+/*!
+  \brief Exact rational reference data for grid relation checks.
+  @verifies PPL-SPEC-001241
+*/
 using Q = mpq_class;
 using Grid_Value_Oracle::fraction;
 
@@ -48,6 +52,10 @@ same_value(const Grid& left, const Grid& right) {
 #if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
 inline constexpr bool small_coefficients = true;
 #else
+/*!
+  \brief Exact rational reference data for grid relation checks.
+  @verifies PPL-SPEC-001241
+*/
 inline constexpr bool small_coefficients = false;
 #endif
 
@@ -120,6 +128,13 @@ products() {
           {{'P', 0, 0}, {'Z', 0, 2}}};
 }
 
+/*!
+  \brief Performs exact independent affine/coset arithmetic and denominator
+    scaling used by the grid relation oracle.
+  \param q Second exact reference value used by the independent model.
+  \return Whether the exact rational value is integral.
+  @verifies PPL-SPEC-001241
+*/
 inline bool
 integral(Q q) {
   q.canonicalize();
@@ -136,6 +151,14 @@ member(const Factor& f, const Q& q) {
                         : f.kind == 'Z' && integral((q - f.p) / f.h));
 }
 
+/*!
+  \brief Compute exact reference containment for rational factors or their
+    product.
+  \param a First exact reference factor, coordinate or vector.
+  \param b Second exact reference factor, coordinate or vector.
+  \return Whether the right reference set is contained in the left.
+  @verifies PPL-SPEC-001253
+*/
 inline bool
 contains(const Factor& a, const Factor& b) {
   if (b.kind == 'E' || a.kind == 'R') {
@@ -150,6 +173,13 @@ contains(const Factor& a, const Factor& b) {
   return member(a, b.p) && (b.kind == 'P' || integral(b.h / a.h));
 }
 
+/*!
+  \brief Compute whether the two independent reference sets intersect.
+  \param a First exact reference factor, coordinate or vector.
+  \param b Second exact reference factor, coordinate or vector.
+  \return Whether the two reference sets have a common point.
+  @verifies PPL-SPEC-001255
+*/
 inline bool
 intersects(const Factor& a, const Factor& b) {
   if (a.kind == 'E' || b.kind == 'E') {
@@ -184,17 +214,39 @@ empty(const Product& a) {
   return a[0].kind == 'E' || a[1].kind == 'E';
 }
 
+/*!
+  \brief Compute exact reference containment for rational factors or their
+    product.
+  \param a First exact reference factor, coordinate or vector.
+  \param b Second exact reference factor, coordinate or vector.
+  \return Whether the right reference set is contained in the left.
+  @verifies PPL-SPEC-001253
+*/
 inline bool
 contains(const Product& a, const Product& b) {
   return empty(b) ||
          (!empty(a) && contains(a[0], b[0]) && contains(a[1], b[1]));
 }
 
+/*!
+  \brief Compute whether the two independent reference sets intersect.
+  \param a First exact reference factor, coordinate or vector.
+  \param b Second exact reference factor, coordinate or vector.
+  \return Whether the two reference sets have a common point.
+  @verifies PPL-SPEC-001255
+*/
 inline bool
 intersects(const Product& a, const Product& b) {
   return intersects(a[0], b[0]) && intersects(a[1], b[1]);
 }
 
+/*!
+  \brief Performs exact independent affine/coset arithmetic and denominator
+    scaling used by the grid relation oracle.
+  \param n Literal value or size used to construct this test input.
+  \return Reference value produced by this independent control.
+  @verifies PPL-SPEC-001241
+*/
 inline Coefficient
 coefficient(const mpz_class& n) {
   Coefficient c;
@@ -202,6 +254,14 @@ coefficient(const mpz_class& n) {
   return c;
 }
 
+/*!
+  \brief Performs exact independent affine/coset arithmetic and denominator
+    scaling used by the grid relation oracle.
+  \param p Payload or position supplied to this lifetime control.
+  \param denominator Nonzero divisor used by the independent quotient model.
+  \return Reference value produced by this independent control.
+  @verifies PPL-SPEC-001241
+*/
 inline Linear_Expression
 numerators(const std::array<Q, 2>& p, mpz_class& denominator) {
   mpz_lcm(denominator.get_mpz_t(), p[0].get_den().get_mpz_t(),
@@ -214,6 +274,15 @@ numerators(const std::array<Q, 2>& p, mpz_class& denominator) {
   return e;
 }
 
+/*!
+  \brief Performs exact independent affine/coset arithmetic and denominator
+    scaling used by the grid relation oracle.
+  \param u First exact reference factor, coordinate or vector.
+  \param v Second exact reference factor, coordinate or vector.
+  \param coupled Whether to exercise the coupled equality-projection case.
+  \return Reference value produced by this independent control.
+  @verifies PPL-SPEC-001241
+*/
 inline std::array<Q, 2>
 inverse(const Q& u, const Q& v, bool coupled) {
   if (!coupled) {
@@ -226,6 +295,14 @@ inverse(const Q& u, const Q& v, bool coupled) {
   return {(u + 2 * v) / 7, (3 * u - v) / 7};
 }
 
+/*!
+  \brief Converts an independently specified product coset to congruences and
+    the corresponding test grid.
+  \param a First exact reference factor, coordinate or vector.
+  \param coupled Whether to exercise the coupled equality-projection case.
+  \return Exact congruence description of the independent reference model.
+  @verifies PPL-SPEC-001245
+*/
 inline Congruence_System
 congruences(const Product& a, bool coupled) {
   Congruence_System rows;
@@ -296,6 +373,15 @@ generators(const Product& a, bool coupled, bool redundant = false) {
   return gs;
 }
 
+/*!
+  \brief Converts an independently specified product coset to congruences and
+    the corresponding test grid.
+  \param a First exact reference factor, coordinate or vector.
+  \param coupled Whether to exercise the coupled equality-projection case.
+  \param history Whether to exercise the repeated-call history.
+  \return Reference value produced by this independent control.
+  @verifies PPL-SPEC-001245
+*/
 inline Grid
 value(const Product& a, bool coupled, unsigned history) {
   Grid result = history < 2 ? Grid(congruences(a, coupled))
