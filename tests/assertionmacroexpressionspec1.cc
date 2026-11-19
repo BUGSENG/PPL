@@ -27,6 +27,8 @@ site: https://bugseng.com/ppl . */
   !(defined(__CYGWIN__) && defined(__x86_64__)) && !defined(__MINGW32__)
 namespace {
 
+/* @verifies PPL-SPEC-001590
+   @verifies PPL-SPEC-001592 */
 struct Diagnostic_Call {};
 
 /*!
@@ -60,6 +62,8 @@ const char* function = nullptr;
 */
 unsigned location = 0;
 
+/* @verifies PPL-SPEC-001590
+   @verifies PPL-SPEC-001592 */
 [[maybe_unused]] const char*
 text() {
   ++expressions;

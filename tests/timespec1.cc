@@ -95,13 +95,40 @@ matches(const Time& value, const mpz_class& expected) {
          value.microseconds() < 1000000 && exact(value) == expected;
 }
 
+/* @verifies PPL-SPEC-000821
+   @verifies PPL-SPEC-000822
+   @verifies PPL-SPEC-000823
+   @verifies PPL-SPEC-000824
+   @verifies PPL-SPEC-000825
+   @verifies PPL-SPEC-000826
+   @verifies PPL-SPEC-000827
+   @verifies PPL-SPEC-000828
+   @verifies PPL-SPEC-000829 */
 struct Block_Allocation {
   long old;
 
+  /* @verifies PPL-SPEC-000821
+     @verifies PPL-SPEC-000822
+     @verifies PPL-SPEC-000823
+     @verifies PPL-SPEC-000824
+     @verifies PPL-SPEC-000825
+     @verifies PPL-SPEC-000826
+     @verifies PPL-SPEC-000827
+     @verifies PPL-SPEC-000828
+     @verifies PPL-SPEC-000829 */
   Block_Allocation() : old(Test_Allocation::countdown) {
     Test_Allocation::countdown = 0;
   }
 
+  /* @verifies PPL-SPEC-000821
+     @verifies PPL-SPEC-000822
+     @verifies PPL-SPEC-000823
+     @verifies PPL-SPEC-000824
+     @verifies PPL-SPEC-000825
+     @verifies PPL-SPEC-000826
+     @verifies PPL-SPEC-000827
+     @verifies PPL-SPEC-000828
+     @verifies PPL-SPEC-000829 */
   ~Block_Allocation() {
     Test_Allocation::countdown = old;
   }

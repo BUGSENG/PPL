@@ -32,9 +32,13 @@ namespace W = I::Watchdog;
 
 namespace {
 
+/* @verifies PPL-SPEC-000806
+   @verifies PPL-SPEC-000812
+   @verifies PPL-SPEC-000813 */
 struct Integer_Traits {
   typedef unsigned Threshold;
 
+  /* @verifies PPL-SPEC-000806 */
   static bool
   less_than(Threshold x, Threshold y) {
     return x < y;
@@ -43,13 +47,30 @@ struct Integer_Traits {
 
 // A list needs only link alignment; its separately allocated nodes may need
 // stronger alignment.  The placement below meets the list's actual contract.
+/* @verifies PPL-SPEC-000801
+   @verifies PPL-SPEC-000806
+   @verifies PPL-SPEC-000807
+   @verifies PPL-SPEC-000808
+   @verifies PPL-SPEC-000809
+   @verifies PPL-SPEC-000810
+   @verifies PPL-SPEC-000811
+   @verifies PPL-SPEC-000812 */
 struct alignas(64) Aligned_Threshold {
   unsigned value;
 };
 
+/* @verifies PPL-SPEC-000801
+   @verifies PPL-SPEC-000806
+   @verifies PPL-SPEC-000807
+   @verifies PPL-SPEC-000808
+   @verifies PPL-SPEC-000809
+   @verifies PPL-SPEC-000810
+   @verifies PPL-SPEC-000811
+   @verifies PPL-SPEC-000812 */
 struct Aligned_Traits {
   typedef Aligned_Threshold Threshold;
 
+  /* @verifies PPL-SPEC-000806 */
   static bool
   less_than(const Threshold& x, const Threshold& y) {
     return x.value < y.value;
@@ -85,11 +106,31 @@ empty_overaligned_threshold_list() {
 }
 
 // These tests use generic lists directly even on systems without timers.
+/* @verifies PPL-SPEC-000806
+   @verifies PPL-SPEC-000807
+   @verifies PPL-SPEC-000808
+   @verifies PPL-SPEC-000809
+   @verifies PPL-SPEC-000810
+   @verifies PPL-SPEC-000811
+   @verifies PPL-SPEC-000812 */
 class Counting_Handler : public W::Handler {
 public:
+  /* @verifies PPL-SPEC-000806
+     @verifies PPL-SPEC-000807
+     @verifies PPL-SPEC-000808
+     @verifies PPL-SPEC-000809
+     @verifies PPL-SPEC-000810
+     @verifies PPL-SPEC-000811
+     @verifies PPL-SPEC-000812 */
   explicit Counting_Handler(unsigned& count) : count_(count) {
   }
 
+  /* @verifies PPL-SPEC-000807
+     @verifies PPL-SPEC-000808
+     @verifies PPL-SPEC-000809
+     @verifies PPL-SPEC-000810
+     @verifies PPL-SPEC-000811
+     @verifies PPL-SPEC-000812 */
   void
   act() const override {
     ++count_;
@@ -99,6 +140,12 @@ private:
   unsigned& count_;
 };
 
+/* @verifies PPL-SPEC-000807
+   @verifies PPL-SPEC-000808
+   @verifies PPL-SPEC-000809
+   @verifies PPL-SPEC-000810
+   @verifies PPL-SPEC-000811
+   @verifies PPL-SPEC-000812 */
 template <typename List, std::size_t N>
 bool
 pending_order(List& list, const std::array<unsigned, N>& expected) {
@@ -185,25 +232,40 @@ pending_sorted_recycling_and_references() {
   return ok && called1 == 1 && called2 == 1 && expired1 && expired2;
 }
 
+/* @verifies PPL-SPEC-000806
+   @verifies PPL-SPEC-000810
+   @verifies PPL-SPEC-000812 */
 struct Counted_Threshold {
   static unsigned live;
   static unsigned constructed;
   static unsigned destroyed;
   unsigned value;
 
+  /* @verifies PPL-SPEC-000806
+     @verifies PPL-SPEC-000810
+     @verifies PPL-SPEC-000812 */
   explicit Counted_Threshold(unsigned v) : value(v) {
     ++live;
     ++constructed;
   }
 
+  /* @verifies PPL-SPEC-000806
+     @verifies PPL-SPEC-000810
+     @verifies PPL-SPEC-000812 */
   Counted_Threshold(const Counted_Threshold& other) : value(other.value) {
     ++live;
     ++constructed;
   }
 
+  /* @verifies PPL-SPEC-000806
+     @verifies PPL-SPEC-000810
+     @verifies PPL-SPEC-000812 */
   Counted_Threshold&
   operator=(const Counted_Threshold&) = default;
 
+  /* @verifies PPL-SPEC-000806
+     @verifies PPL-SPEC-000810
+     @verifies PPL-SPEC-000812 */
   ~Counted_Threshold() {
     --live;
     ++destroyed;
@@ -214,9 +276,13 @@ unsigned Counted_Threshold::live = 0;
 unsigned Counted_Threshold::constructed = 0;
 unsigned Counted_Threshold::destroyed = 0;
 
+/* @verifies PPL-SPEC-000806
+   @verifies PPL-SPEC-000810
+   @verifies PPL-SPEC-000812 */
 struct Counted_Traits {
   typedef Counted_Threshold Threshold;
 
+  /* @verifies PPL-SPEC-000806 */
   static bool
   less_than(const Threshold& x, const Threshold& y) {
     return x.value < y.value;

@@ -46,37 +46,237 @@ namespace Parma_Polyhedra_Library::Implementation::Test_Watchdog {
 
 namespace Timer {
 
+/* @verifies PPL-SPEC-000876
+   @verifies PPL-SPEC-000877
+   @verifies PPL-SPEC-000878
+   @verifies PPL-SPEC-000880
+   @verifies PPL-SPEC-000882
+   @verifies PPL-SPEC-000883
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000885
+   @verifies PPL-SPEC-000887
+   @verifies PPL-SPEC-000890 */
 inline itimerval value = {};
+/* @verifies PPL-SPEC-000881
+   @verifies PPL-SPEC-000888
+   @verifies PPL-SPEC-000889
+   @verifies PPL-SPEC-000890 */
 inline struct sigaction signal_action = {};
+/* @verifies PPL-SPEC-000874
+   @verifies PPL-SPEC-000876
+   @verifies PPL-SPEC-000877
+   @verifies PPL-SPEC-000878
+   @verifies PPL-SPEC-000879
+   @verifies PPL-SPEC-000880
+   @verifies PPL-SPEC-000881
+   @verifies PPL-SPEC-000882
+   @verifies PPL-SPEC-000883
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000885
+   @verifies PPL-SPEC-000886
+   @verifies PPL-SPEC-000887
+   @verifies PPL-SPEC-000890 */
 inline void (*handler)(int) = nullptr;
+/* @verifies PPL-SPEC-000815
+   @verifies PPL-SPEC-000874
+   @verifies PPL-SPEC-000876
+   @verifies PPL-SPEC-000877
+   @verifies PPL-SPEC-000878
+   @verifies PPL-SPEC-000879
+   @verifies PPL-SPEC-000880
+   @verifies PPL-SPEC-000881
+   @verifies PPL-SPEC-000882
+   @verifies PPL-SPEC-000883
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000885
+   @verifies PPL-SPEC-000886
+   @verifies PPL-SPEC-000887
+   @verifies PPL-SPEC-000890 */
 inline int signum = 0;
+/* @verifies PPL-SPEC-000876
+   @verifies PPL-SPEC-000877
+   @verifies PPL-SPEC-000878
+   @verifies PPL-SPEC-000880
+   @verifies PPL-SPEC-000882
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000885
+   @verifies PPL-SPEC-000887
+   @verifies PPL-SPEC-000890 */
 inline bool fail_get = false;
+/* @verifies PPL-SPEC-000876
+   @verifies PPL-SPEC-000877
+   @verifies PPL-SPEC-000878
+   @verifies PPL-SPEC-000879
+   @verifies PPL-SPEC-000880
+   @verifies PPL-SPEC-000883
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000885
+   @verifies PPL-SPEC-000886
+   @verifies PPL-SPEC-000887
+   @verifies PPL-SPEC-000890 */
 inline bool fail_set = false;
+/* @verifies PPL-SPEC-000874
+   @verifies PPL-SPEC-000876
+   @verifies PPL-SPEC-000877
+   @verifies PPL-SPEC-000878
+   @verifies PPL-SPEC-000879
+   @verifies PPL-SPEC-000880
+   @verifies PPL-SPEC-000881
+   @verifies PPL-SPEC-000882
+   @verifies PPL-SPEC-000883
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000885
+   @verifies PPL-SPEC-000886
+   @verifies PPL-SPEC-000887
+   @verifies PPL-SPEC-000890 */
 inline bool queued_signal = false;
+/* @verifies PPL-SPEC-000815
+   @verifies PPL-SPEC-000874
+   @verifies PPL-SPEC-000876
+   @verifies PPL-SPEC-000877
+   @verifies PPL-SPEC-000878
+   @verifies PPL-SPEC-000879
+   @verifies PPL-SPEC-000880
+   @verifies PPL-SPEC-000881
+   @verifies PPL-SPEC-000882
+   @verifies PPL-SPEC-000883
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000885
+   @verifies PPL-SPEC-000886
+   @verifies PPL-SPEC-000887
+   @verifies PPL-SPEC-000890 */
 inline bool in_handler = false;
+/* @verifies PPL-SPEC-000874
+   @verifies PPL-SPEC-000877
+   @verifies PPL-SPEC-000882
+   @verifies PPL-SPEC-000883
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000885
+   @verifies PPL-SPEC-000887
+   @verifies PPL-SPEC-000890 */
 inline bool clobber_get_errno = false;
+/* @verifies PPL-SPEC-000874
+   @verifies PPL-SPEC-000877
+   @verifies PPL-SPEC-000883
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000885
+   @verifies PPL-SPEC-000886
+   @verifies PPL-SPEC-000887
+   @verifies PPL-SPEC-000890 */
 inline bool clobber_set_errno = false;
+/* @verifies PPL-SPEC-000878
+   @verifies PPL-SPEC-000880
+   @verifies PPL-SPEC-000883
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000887
+   @verifies PPL-SPEC-000890 */
 enum class Malformed_Get {
   none,
   negative_seconds,
   negative_microseconds,
   large_microseconds
 };
+/* @verifies PPL-SPEC-000878
+   @verifies PPL-SPEC-000880
+   @verifies PPL-SPEC-000883
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000887
+   @verifies PPL-SPEC-000890 */
 inline Malformed_Get malformed_get = Malformed_Get::none;
+/* @verifies PPL-SPEC-000882
+   @verifies PPL-SPEC-000883
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000885
+   @verifies PPL-SPEC-000887
+   @verifies PPL-SPEC-000890 */
 inline bool expire_after_set = false;
+/* @verifies PPL-SPEC-000879
+   @verifies PPL-SPEC-000882
+   @verifies PPL-SPEC-000884 */
 inline bool deliver_after_get = false;
+/* @verifies PPL-SPEC-000879
+   @verifies PPL-SPEC-000882
+   @verifies PPL-SPEC-000883
+   @verifies PPL-SPEC-000884 */
 inline bool deliver_before_block = false;
+/* @verifies PPL-SPEC-000878
+   @verifies PPL-SPEC-000882
+   @verifies PPL-SPEC-000883 */
 inline bool fail_block = false;
+/* @verifies PPL-SPEC-000878
+   @verifies PPL-SPEC-000882
+   @verifies PPL-SPEC-000883 */
 inline bool fail_restore = false;
+/* @verifies PPL-SPEC-000815
+   @verifies PPL-SPEC-000874
+   @verifies PPL-SPEC-000876
+   @verifies PPL-SPEC-000877
+   @verifies PPL-SPEC-000878
+   @verifies PPL-SPEC-000879
+   @verifies PPL-SPEC-000880
+   @verifies PPL-SPEC-000881
+   @verifies PPL-SPEC-000882
+   @verifies PPL-SPEC-000883
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000885
+   @verifies PPL-SPEC-000886
+   @verifies PPL-SPEC-000887
+   @verifies PPL-SPEC-000890 */
 inline sigset_t blocked_signals = {};
+/* @verifies PPL-SPEC-000815
+   @verifies PPL-SPEC-000874
+   @verifies PPL-SPEC-000876
+   @verifies PPL-SPEC-000877
+   @verifies PPL-SPEC-000878
+   @verifies PPL-SPEC-000880
+   @verifies PPL-SPEC-000882
+   @verifies PPL-SPEC-000883
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000885
+   @verifies PPL-SPEC-000887
+   @verifies PPL-SPEC-000890 */
 inline long now = 0;
+/* @verifies PPL-SPEC-000883 */
 inline unsigned int mask_calls = 0;
+/* @verifies PPL-SPEC-000876
+   @verifies PPL-SPEC-000878
+   @verifies PPL-SPEC-000879
+   @verifies PPL-SPEC-000882 */
 inline unsigned int get_calls = 0;
+/* @verifies PPL-SPEC-000876
+   @verifies PPL-SPEC-000878
+   @verifies PPL-SPEC-000879
+   @verifies PPL-SPEC-000880
+   @verifies PPL-SPEC-000882
+   @verifies PPL-SPEC-000883
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000887
+   @verifies PPL-SPEC-000890 */
 inline unsigned int set_calls = 0;
+/* @verifies PPL-SPEC-000881
+   @verifies PPL-SPEC-000888
+   @verifies PPL-SPEC-000889
+   @verifies PPL-SPEC-000890 */
 inline unsigned int action_calls = 0;
+/* @verifies PPL-SPEC-000881
+   @verifies PPL-SPEC-000888
+   @verifies PPL-SPEC-000889
+   @verifies PPL-SPEC-000890 */
 inline unsigned int fail_action_at = 0;
+/* @verifies PPL-SPEC-000881
+   @verifies PPL-SPEC-000888
+   @verifies PPL-SPEC-000889
+   @verifies PPL-SPEC-000890 */
 inline bool clobber_action_errno = false;
+/* @verifies PPL-SPEC-000876
+   @verifies PPL-SPEC-000877
+   @verifies PPL-SPEC-000878
+   @verifies PPL-SPEC-000883
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000887
+   @verifies PPL-SPEC-000890 */
 inline long allocations_at_failure = 0;
+/* @verifies PPL-SPEC-000883 */
 inline void (*before_restore_mask)() = nullptr;
 
 /*!
@@ -90,8 +290,48 @@ allocations() {
   return static_cast<const volatile long&>(Test_Allocation::outstanding);
 }
 
+/*!
+  \brief Supplies the values, independent reference computation, resource
+  observation or scoped environment used by the recorded allocated controls;
+  the linked specifications govern those controls, not an unrelated
+  production API.
+  @verifies PPL-SPEC-000874
+  @verifies PPL-SPEC-000876
+  @verifies PPL-SPEC-000877
+  @verifies PPL-SPEC-000878
+  @verifies PPL-SPEC-000879
+  @verifies PPL-SPEC-000880
+  @verifies PPL-SPEC-000881
+  @verifies PPL-SPEC-000882
+  @verifies PPL-SPEC-000883
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000885
+  @verifies PPL-SPEC-000886
+  @verifies PPL-SPEC-000887
+  @verifies PPL-SPEC-000890
+*/
 void
 fire();
+/*!
+  \brief Supplies the values, independent reference computation, resource
+  observation or scoped environment used by the recorded allocated controls;
+  the linked specifications govern those controls, not an unrelated
+  production API.
+  @verifies PPL-SPEC-000874
+  @verifies PPL-SPEC-000876
+  @verifies PPL-SPEC-000877
+  @verifies PPL-SPEC-000878
+  @verifies PPL-SPEC-000879
+  @verifies PPL-SPEC-000880
+  @verifies PPL-SPEC-000881
+  @verifies PPL-SPEC-000882
+  @verifies PPL-SPEC-000883
+  @verifies PPL-SPEC-000884
+  @verifies PPL-SPEC-000885
+  @verifies PPL-SPEC-000886
+  @verifies PPL-SPEC-000887
+  @verifies PPL-SPEC-000890
+*/
 void
 deliver();
 
@@ -106,6 +346,7 @@ blocked(int signal_number) {
   return sigismember(&blocked_signals, signal_number) == 1;
 }
 
+/* @verifies PPL-SPEC-000883 */
 inline int
 mask(int how, const sigset_t* next, sigset_t* previous) {
   ++mask_calls;
@@ -151,6 +392,12 @@ mask(int how, const sigset_t* next, sigset_t* previous) {
   return 0;
 }
 
+/* @verifies PPL-SPEC-000877
+   @verifies PPL-SPEC-000878
+   @verifies PPL-SPEC-000880
+   @verifies PPL-SPEC-000885
+   @verifies PPL-SPEC-000887
+   @verifies PPL-SPEC-000890 */
 inline int
 get(int, itimerval* result) {
   ++get_calls;
@@ -187,6 +434,10 @@ get(int, itimerval* result) {
   return 0;
 }
 
+/* @verifies PPL-SPEC-000883
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000887
+   @verifies PPL-SPEC-000890 */
 inline int
 set(int, const itimerval* next, itimerval* previous) {
   ++set_calls;
@@ -213,6 +464,10 @@ set(int, const itimerval* next, itimerval* previous) {
   return 0;
 }
 
+/* @verifies PPL-SPEC-000881
+   @verifies PPL-SPEC-000888
+   @verifies PPL-SPEC-000889
+   @verifies PPL-SPEC-000890 */
 inline int
 action(int signal_number, const struct sigaction* next,
        struct sigaction* previous) {
@@ -247,6 +502,16 @@ remaining(long csecs) {
          value.it_value.tv_usec == (csecs % 100) * 10000;
 }
 
+/* @verifies PPL-SPEC-000876
+   @verifies PPL-SPEC-000877
+   @verifies PPL-SPEC-000878
+   @verifies PPL-SPEC-000880
+   @verifies PPL-SPEC-000882
+   @verifies PPL-SPEC-000883
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000885
+   @verifies PPL-SPEC-000887
+   @verifies PPL-SPEC-000890 */
 inline void
 elapse(long remaining_csecs) {
   const long before =

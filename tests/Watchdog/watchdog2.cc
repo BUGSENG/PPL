@@ -44,11 +44,74 @@ struct Flag {
   }
 };
 
+/* @verifies PPL-SPEC-000815
+   @verifies PPL-SPEC-000874
+   @verifies PPL-SPEC-000876
+   @verifies PPL-SPEC-000877
+   @verifies PPL-SPEC-000878
+   @verifies PPL-SPEC-000879
+   @verifies PPL-SPEC-000880
+   @verifies PPL-SPEC-000881
+   @verifies PPL-SPEC-000882
+   @verifies PPL-SPEC-000883
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000885
+   @verifies PPL-SPEC-000886
+   @verifies PPL-SPEC-000887
+   @verifies PPL-SPEC-000890 */
 volatile std::sig_atomic_t new_interrupts = 0;
+/* @verifies PPL-SPEC-000876
+   @verifies PPL-SPEC-000877
+   @verifies PPL-SPEC-000878
+   @verifies PPL-SPEC-000879
+   @verifies PPL-SPEC-000880
+   @verifies PPL-SPEC-000881
+   @verifies PPL-SPEC-000882
+   @verifies PPL-SPEC-000883
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000885
+   @verifies PPL-SPEC-000886
+   @verifies PPL-SPEC-000887
+   @verifies PPL-SPEC-000890 */
 volatile std::sig_atomic_t existing_interrupts = 0;
+/* @verifies PPL-SPEC-000815
+   @verifies PPL-SPEC-000874
+   @verifies PPL-SPEC-000876
+   @verifies PPL-SPEC-000877
+   @verifies PPL-SPEC-000878
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000885
+   @verifies PPL-SPEC-000890 */
 long new_time = -1;
+/* @verifies PPL-SPEC-000876
+   @verifies PPL-SPEC-000877
+   @verifies PPL-SPEC-000878
+   @verifies PPL-SPEC-000880
+   @verifies PPL-SPEC-000882
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000885
+   @verifies PPL-SPEC-000887
+   @verifies PPL-SPEC-000890 */
 long existing_time = -1;
+/* @verifies PPL-SPEC-000815
+   @verifies PPL-SPEC-000874
+   @verifies PPL-SPEC-000876
+   @verifies PPL-SPEC-000877
+   @verifies PPL-SPEC-000878
+   @verifies PPL-SPEC-000879
+   @verifies PPL-SPEC-000882
+   @verifies PPL-SPEC-000883
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000885
+   @verifies PPL-SPEC-000887
+   @verifies PPL-SPEC-000890 */
 bool callback_context = true;
+/* @verifies PPL-SPEC-000815
+   @verifies PPL-SPEC-000878
+   @verifies PPL-SPEC-000883
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000887
+   @verifies PPL-SPEC-000890 */
 bool clobber_callback_errno = false;
 
 /*!
@@ -105,6 +168,15 @@ public:
     }
   }
 
+  /* @verifies PPL-SPEC-000877
+     @verifies PPL-SPEC-000878
+     @verifies PPL-SPEC-000881
+     @verifies PPL-SPEC-000882
+     @verifies PPL-SPEC-000883
+     @verifies PPL-SPEC-000884
+     @verifies PPL-SPEC-000885
+     @verifies PPL-SPEC-000887
+     @verifies PPL-SPEC-000890 */
   ~Caller_Mask() {
     restore();
   }
@@ -1554,13 +1626,29 @@ signal_dispatch_preserves_errno() {
 // Access checking does not apply to explicit template-instantiation
 // arguments. This narrow fixture exercises the retained private critical
 // branch without changing production visibility or adding a production hook.
+/* @verifies PPL-SPEC-000877
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000885
+   @verifies PPL-SPEC-000886
+   @verifies PPL-SPEC-000890 */
 struct Critical_Access {
   using type = volatile bool*;
+  /* @verifies PPL-SPEC-000877
+     @verifies PPL-SPEC-000884
+     @verifies PPL-SPEC-000885
+     @verifies PPL-SPEC-000886
+     @verifies PPL-SPEC-000890 */
   friend type critical_flag(Critical_Access);
 };
 
+/* @verifies PPL-SPEC-000885 */
 template <typename Tag, typename Tag::type Address>
 struct Private_Access {
+  /* @verifies PPL-SPEC-000877
+     @verifies PPL-SPEC-000884
+     @verifies PPL-SPEC-000885
+     @verifies PPL-SPEC-000886
+     @verifies PPL-SPEC-000890 */
   friend typename Tag::type
   critical_flag(Tag) {
     return Address;
@@ -1570,8 +1658,18 @@ struct Private_Access {
 template struct Private_Access<Critical_Access,
                                &Watchdog::in_critical_section>;
 
+/* @verifies PPL-SPEC-000877
+   @verifies PPL-SPEC-000884
+   @verifies PPL-SPEC-000885
+   @verifies PPL-SPEC-000886
+   @verifies PPL-SPEC-000890 */
 class Legacy_Critical_State {
 public:
+  /* @verifies PPL-SPEC-000877
+     @verifies PPL-SPEC-000884
+     @verifies PPL-SPEC-000885
+     @verifies PPL-SPEC-000886
+     @verifies PPL-SPEC-000890 */
   explicit Legacy_Critical_State(bool enable)
     : flag(critical_flag(Critical_Access{})), previous(*flag) {
     if (enable) {
@@ -1579,6 +1677,11 @@ public:
     }
   }
 
+  /* @verifies PPL-SPEC-000877
+     @verifies PPL-SPEC-000884
+     @verifies PPL-SPEC-000885
+     @verifies PPL-SPEC-000886
+     @verifies PPL-SPEC-000890 */
   ~Legacy_Critical_State() {
     *flag = previous;
   }

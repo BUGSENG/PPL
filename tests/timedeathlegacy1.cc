@@ -47,12 +47,21 @@ check(bool condition, const char* description) {
   return condition;
 }
 
+/* @verifies PPL-SPEC-000823
+   @verifies PPL-SPEC-000827
+   @verifies PPL-SPEC-000829 */
 class Fail_Allocation {
 public:
+  /* @verifies PPL-SPEC-000823
+     @verifies PPL-SPEC-000827
+     @verifies PPL-SPEC-000829 */
   explicit Fail_Allocation(long successful_allocations) {
     Test_Allocation::countdown = successful_allocations;
   }
 
+  /* @verifies PPL-SPEC-000823
+     @verifies PPL-SPEC-000827
+     @verifies PPL-SPEC-000829 */
   ~Fail_Allocation() {
     Test_Allocation::countdown = -1;
   }

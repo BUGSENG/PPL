@@ -29,11 +29,17 @@ namespace W = Parma_Polyhedra_Library::Implementation::Watchdog;
 
 namespace {
 
+/* @verifies PPL-SPEC-000815
+   @verifies PPL-SPEC-000817
+   @verifies PPL-SPEC-000818
+   @verifies PPL-SPEC-000819 */
 struct Failure {
   unsigned identity;
 };
 
+/* @verifies PPL-SPEC-000815 */
 struct Prefix {
+  /* @verifies PPL-SPEC-000815 */
   virtual ~Prefix() = default;
   long padding = 17;
 };
@@ -87,13 +93,25 @@ struct Flag : Prefix, Flag_Base {
 */
 using Flag_Handler = W::Handler_Flag<Flag_Base, Flag>;
 
+/* @verifies PPL-SPEC-000816
+   @verifies PPL-SPEC-000817
+   @verifies PPL-SPEC-000818
+   @verifies PPL-SPEC-000819 */
 struct Block_Allocation {
   long saved;
 
+  /* @verifies PPL-SPEC-000816
+     @verifies PPL-SPEC-000817
+     @verifies PPL-SPEC-000818
+     @verifies PPL-SPEC-000819 */
   Block_Allocation() : saved(Test_Allocation::countdown) {
     Test_Allocation::countdown = 0;
   }
 
+  /* @verifies PPL-SPEC-000816
+     @verifies PPL-SPEC-000817
+     @verifies PPL-SPEC-000818
+     @verifies PPL-SPEC-000819 */
   ~Block_Allocation() {
     Test_Allocation::countdown = saved;
   }

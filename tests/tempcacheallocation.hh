@@ -29,27 +29,34 @@ site: https://bugseng.com/ppl . */
 
 namespace Cache_Allocation {
 
+/* @verifies PPL-SPEC-000901 */
 inline constinit std::atomic<long> outstanding{0};
+/* @verifies PPL-SPEC-000901 */
 inline thread_local long countdown = -1;
 
+/* @verifies PPL-SPEC-000901 */
 inline long
 live() {
   return outstanding.load(std::memory_order_relaxed);
 }
 
+/* @verifies PPL-SPEC-000901 */
 struct Failure {
   long saved;
 
+  /* @verifies PPL-SPEC-000901 */
   explicit Failure(long n) : saved(countdown) {
     countdown = n;
   }
 
+  /* @verifies PPL-SPEC-000901 */
   ~Failure() {
     countdown = saved;
   }
 };
 } // namespace Cache_Allocation
 
+/* @verifies PPL-SPEC-000901 */
 void*
 operator new(std::size_t n) {
   if (Cache_Allocation::countdown >= 0 &&
@@ -64,6 +71,7 @@ operator new(std::size_t n) {
   return p;
 }
 
+/* @verifies PPL-SPEC-000901 */
 void
 operator delete(void* p) noexcept {
   if (p) {
@@ -72,26 +80,31 @@ operator delete(void* p) noexcept {
   std::free(p);
 }
 
+/* @verifies PPL-SPEC-000901 */
 void*
 operator new[](std::size_t n) {
   return ::operator new(n);
 }
 
+/* @verifies PPL-SPEC-000901 */
 void
 operator delete[](void* p) noexcept {
   ::operator delete(p);
 }
 
+/* @verifies PPL-SPEC-000901 */
 void
 operator delete(void* p, std::size_t) noexcept {
   ::operator delete(p);
 }
 
+/* @verifies PPL-SPEC-000901 */
 void
 operator delete[](void* p, std::size_t) noexcept {
   ::operator delete(p);
 }
 
+/* @verifies PPL-SPEC-000901 */
 void*
 operator new(std::size_t n, std::align_val_t requested) {
   const std::size_t alignment = static_cast<std::size_t>(requested);
@@ -109,6 +122,7 @@ operator new(std::size_t n, std::align_val_t requested) {
   return p;
 }
 
+/* @verifies PPL-SPEC-000901 */
 void
 operator delete(void* p, std::align_val_t) noexcept {
   if (p) {
@@ -116,6 +130,7 @@ operator delete(void* p, std::align_val_t) noexcept {
   }
 }
 
+/* @verifies PPL-SPEC-000901 */
 void
 operator delete(void* p, std::size_t, std::align_val_t a) noexcept {
   ::operator delete(p, a);

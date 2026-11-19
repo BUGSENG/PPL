@@ -26,10 +26,24 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-000851
+   @verifies PPL-SPEC-000852
+   @verifies PPL-SPEC-000853
+   @verifies PPL-SPEC-000854
+   @verifies PPL-SPEC-000860 */
 struct Threshold_Conversion_Failure {};
 
 // Each instantiation has its own pending list.  In particular, a cached node
 // from another test must not hide a pending-node allocation failure.
+/* @verifies PPL-SPEC-000851
+   @verifies PPL-SPEC-000852
+   @verifies PPL-SPEC-000853
+   @verifies PPL-SPEC-000854
+   @verifies PPL-SPEC-000855
+   @verifies PPL-SPEC-000856
+   @verifies PPL-SPEC-000857
+   @verifies PPL-SPEC-000859
+   @verifies PPL-SPEC-000860 */
 template <unsigned Id>
 struct Watcher_Test_Traits {
   typedef Weightwatch_Traits::Threshold Threshold;
@@ -39,16 +53,21 @@ struct Watcher_Test_Traits {
   static bool fail_conversion;
   static void (*check_function)();
 
+  /* @verifies PPL-SPEC-000851 */
   static const Threshold&
   get() noexcept {
     return weight;
   }
 
+  /* @verifies PPL-SPEC-000851
+     @verifies PPL-SPEC-000855 */
   static bool
   less_than(const Threshold& a, const Threshold& b) noexcept {
     return Weightwatch_Traits::less_than(a, b);
   }
 
+  /* @verifies PPL-SPEC-000851
+     @verifies PPL-SPEC-000854 */
   static void
   from_delta(Threshold& threshold, const Delta& delta) {
     if (fail_conversion) {
@@ -68,7 +87,19 @@ bool Watcher_Test_Traits<Id>::fail_conversion = false;
 template <unsigned Id>
 void (*Watcher_Test_Traits<Id>::check_function)() = nullptr;
 
+/* @verifies PPL-SPEC-000815
+   @verifies PPL-SPEC-000851
+   @verifies PPL-SPEC-000852
+   @verifies PPL-SPEC-000853
+   @verifies PPL-SPEC-000854
+   @verifies PPL-SPEC-000855
+   @verifies PPL-SPEC-000856
+   @verifies PPL-SPEC-000857
+   @verifies PPL-SPEC-000859
+   @verifies PPL-SPEC-000860 */
 struct Watcher_Test_Flag {
+  /* @verifies PPL-SPEC-000815
+     @verifies PPL-SPEC-000852 */
   int
   priority() const {
     return 0;
@@ -134,13 +165,40 @@ make_test_watcher(typename Traits::Delta delta,
   }
 }
 
+/* @verifies PPL-SPEC-000851
+   @verifies PPL-SPEC-000852
+   @verifies PPL-SPEC-000853
+   @verifies PPL-SPEC-000854
+   @verifies PPL-SPEC-000855
+   @verifies PPL-SPEC-000856
+   @verifies PPL-SPEC-000857
+   @verifies PPL-SPEC-000859
+   @verifies PPL-SPEC-000860 */
 class Fail_Allocation {
 public:
+  /* @verifies PPL-SPEC-000851
+     @verifies PPL-SPEC-000852
+     @verifies PPL-SPEC-000853
+     @verifies PPL-SPEC-000854
+     @verifies PPL-SPEC-000855
+     @verifies PPL-SPEC-000856
+     @verifies PPL-SPEC-000857
+     @verifies PPL-SPEC-000859
+     @verifies PPL-SPEC-000860 */
   explicit Fail_Allocation(long countdown)
     : saved_countdown(Test_Allocation::countdown) {
     Test_Allocation::countdown = countdown;
   }
 
+  /* @verifies PPL-SPEC-000851
+     @verifies PPL-SPEC-000852
+     @verifies PPL-SPEC-000853
+     @verifies PPL-SPEC-000854
+     @verifies PPL-SPEC-000855
+     @verifies PPL-SPEC-000856
+     @verifies PPL-SPEC-000857
+     @verifies PPL-SPEC-000859
+     @verifies PPL-SPEC-000860 */
   ~Fail_Allocation() {
     Test_Allocation::countdown = saved_countdown;
   }

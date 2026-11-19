@@ -58,7 +58,16 @@ callback() {
   callbacks = 1;
 }
 
+/* @verifies PPL-SPEC-000871
+   @verifies PPL-SPEC-000872
+   @verifies PPL-SPEC-000873
+   @verifies PPL-SPEC-000874
+   @verifies PPL-SPEC-000875
+   @verifies PPL-SPEC-000879
+   @verifies PPL-SPEC-000881 */
 struct Flag {
+  /* @verifies PPL-SPEC-000872
+     @verifies PPL-SPEC-000875 */
   int
   priority() const noexcept {
     return 1;

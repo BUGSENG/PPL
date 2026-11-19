@@ -46,6 +46,9 @@ struct Marker {};
 */
 Marker marker;
 
+/* @verifies PPL-SPEC-001590
+   @verifies PPL-SPEC-001591
+   @verifies PPL-SPEC-001592 */
 [[maybe_unused]] constexpr unsigned unreachable_line = __LINE__ + 9;
 
 /*!
@@ -58,6 +61,9 @@ macro_unreachable() {
   PPL_UNREACHABLE_MSG("test marker");
 }
 
+/* @verifies PPL-SPEC-001590
+   @verifies PPL-SPEC-001591
+   @verifies PPL-SPEC-001592 */
 [[maybe_unused]] constexpr unsigned assertion_line = __LINE__ + 9;
 
 /*!
@@ -201,6 +207,8 @@ macro_failure_paths_use_the_selected_diagnostic_form() {
 #endif
 }
 
+/* @verifies PPL-SPEC-000868
+   @verifies PPL-SPEC-001591 */
 [[maybe_unused]] bool
 heavy_condition(unsigned& calls) {
   ++calls;
@@ -213,6 +221,12 @@ heavy_condition(unsigned& calls) {
   return true;
 }
 
+/*!
+  \brief Check throwing condition.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000868
+  @verifies PPL-SPEC-001591
+*/
 [[maybe_unused]] bool
 throwing_condition() {
   throw &marker;

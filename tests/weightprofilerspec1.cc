@@ -34,7 +34,9 @@ namespace {
 
 // Constant initialization also supplies the clock used by startup
 // calibration.
+/* @verifies PPL-SPEC-001598 */
 unsigned long long clock_time = 0;
+/* @verifies PPL-SPEC-001598 */
 unsigned long long clock_step = 10;
 /*!
   @verifies PPL-SPEC-000867
@@ -42,9 +44,11 @@ unsigned long long clock_step = 10;
   @verifies PPL-SPEC-001598
 */
 unsigned int clock_calls = 0;
+/* @verifies PPL-SPEC-001598 */
 bool wrong_clock = false;
 } // namespace
 
+/* @verifies PPL-SPEC-001598 */
 int
 ppl_test_weight_profiler_clock_gettime(clockid_t id, struct timespec* value) {
   wrong_clock |= id != CLOCK_THREAD_CPUTIME_ID;
@@ -67,6 +71,7 @@ PPL_TLS constinit unsigned int In_Assert::count = 0;
 namespace {
 
 using namespace Parma_Polyhedra_Library;
+/* @verifies PPL-SPEC-001598 */
 using Traits = Weightwatch_Traits;
 
 #if PPL_TEST_WEIGHT_PROFILE

@@ -193,6 +193,15 @@ gmp_observer_installed() {
          free == counted_free;
 }
 
+/*!
+  \brief Check install gmp observer.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+  @verifies PPL-SPEC-000047
+*/
 bool
 install_gmp_observer() {
   // Keep this allocator family installed until process exit. All GMP objects
@@ -208,16 +217,31 @@ install_gmp_observer() {
          gmp_bytes == 0 && gmp_observer_installed();
 }
 
+/* @verifies PPL-SPEC-000031
+   @verifies PPL-SPEC-000032
+   @verifies PPL-SPEC-000033
+   @verifies PPL-SPEC-000034
+   @verifies PPL-SPEC-000047 */
 struct Storage {
   long cpp;
   std::size_t blocks;
   std::size_t bytes;
 
+  /* @verifies PPL-SPEC-000031
+     @verifies PPL-SPEC-000032
+     @verifies PPL-SPEC-000033
+     @verifies PPL-SPEC-000034
+     @verifies PPL-SPEC-000047 */
   Storage()
     : cpp(Test_Allocation::observed_outstanding()), blocks(gmp_blocks),
       bytes(gmp_bytes) {
   }
 
+  /* @verifies PPL-SPEC-000031
+     @verifies PPL-SPEC-000032
+     @verifies PPL-SPEC-000033
+     @verifies PPL-SPEC-000034
+     @verifies PPL-SPEC-000047 */
   bool
   restored() const {
     const bool ok = Test_Allocation::observed_outstanding() == cpp &&
@@ -331,7 +355,11 @@ coefficient_stage_unpublished() {
 }
 
 #if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
+/* @verifies PPL-SPEC-000888
+   @verifies PPL-SPEC-000889 */
 struct sigaction old_alarm_action;
+/* @verifies PPL-SPEC-000888
+   @verifies PPL-SPEC-000889 */
 struct sigaction old_profile_action;
 
 /*!
@@ -347,6 +375,12 @@ void
 preceding_signal_handler(int) {
 }
 
+/*!
+  \brief Check install signal handlers.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000888
+  @verifies PPL-SPEC-000889
+*/
 bool
 install_signal_handlers() {
   struct sigaction action = {};
@@ -387,6 +421,12 @@ signal_handlers_restored() {
   return true;
 }
 
+/*!
+  \brief Check restore original signal handlers.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000888
+  @verifies PPL-SPEC-000889
+*/
 bool
 restore_original_signal_handlers() {
   const int alarm = sigaction(SIGALRM, &old_alarm_action, nullptr);
@@ -700,6 +740,11 @@ thread_failure_retries(bool direct) {
   return false;
 }
 
+/*!
+  \brief Check thread entry failures.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000033
+*/
 bool
 thread_entry_failures() {
   initialize();

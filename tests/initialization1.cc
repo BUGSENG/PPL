@@ -110,6 +110,10 @@ counted_reallocate(void* address, std::size_t old_bytes,
   return original_reallocate(address, old_bytes, new_bytes);
 }
 
+/*!
+  \brief Check install gmp allocation counter.
+  @verifies PPL-SPEC-000506
+*/
 void
 install_gmp_allocation_counter() {
   mp_get_memory_functions(&original_allocate, &original_reallocate,
@@ -134,23 +138,33 @@ gmp_allocation_counter_is_installed() {
          free == original_free;
 }
 
+/* @verifies PPL-SPEC-000506 */
 class Count_GMP_Allocations {
 public:
+  /* @verifies PPL-SPEC-000506 */
   Count_GMP_Allocations() {
     PPL_ASSERT(!allocation_counting_armed);
     allocation_calls = 0;
     allocation_counting_armed = true;
   }
 
+  /* @verifies PPL-SPEC-000506 */
   ~Count_GMP_Allocations() {
     allocation_counting_armed = false;
   }
 
+  /* @verifies PPL-SPEC-000506 */
   Count_GMP_Allocations(const Count_GMP_Allocations&) = delete;
+  /* @verifies PPL-SPEC-000506 */
   Count_GMP_Allocations&
   operator=(const Count_GMP_Allocations&) = delete;
 };
 
+/*!
+  \brief Check allocation measurement dispatch and scope.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000506
+*/
 bool
 allocation_measurement_dispatch_and_scope() {
   // Establish actual GMP dispatch, rather than relying on a vacuous zero.
@@ -181,6 +195,7 @@ allocation_measurement_dispatch_and_scope() {
   return !allocation_counting_armed && gmp_allocation_counter_is_installed();
 }
 
+/* @verifies PPL-SPEC-000506 */
 template <typename T>
 struct Integer_Division_Allocation_Policy : public Check_Overflow_Policy<T> {
   static const bool check_inf_add_inf = true;
@@ -190,6 +205,7 @@ struct Integer_Division_Allocation_Policy : public Check_Overflow_Policy<T> {
   static const bool check_div_zero = true;
 };
 
+/* @verifies PPL-SPEC-000506 */
 template <typename T>
 bool
 check_integer_division_allocations() {
@@ -258,6 +274,11 @@ check_integer_division_allocations() {
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
        // PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  \brief Check integer division allocations.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000506
+*/
 bool
 integer_division_allocations() {
   bool result = true;
@@ -277,6 +298,7 @@ integer_division_allocations() {
   return result;
 }
 
+/* @verifies PPL-SPEC-001636 */
 template <typename T>
 T
 staged_native_copy_source(unsigned index) {
@@ -314,6 +336,7 @@ staged_native_copy_source(unsigned index) {
   return value;
 }
 
+/* @verifies PPL-SPEC-001636 */
 template <typename T>
 bool
 same_native_copy_construction() {
@@ -345,6 +368,8 @@ same_native_copy_construction() {
   return true;
 }
 
+/* @verifies PPL-SPEC-000849
+   @verifies PPL-SPEC-001636 */
 template <typename T>
 bool
 special_native_construction() {
@@ -376,6 +401,11 @@ special_native_construction() {
   return same_native_copy_construction<T>();
 }
 
+/*!
+  \brief Check native integer copy construction.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001636
+*/
 bool
 native_integer_copy_construction() {
   return same_native_copy_construction<signed char>() &&

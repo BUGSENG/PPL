@@ -60,9 +60,15 @@ callback() {
   ++calls;
 }
 
+/* @verifies PPL-SPEC-000871
+   @verifies PPL-SPEC-000872
+   @verifies PPL-SPEC-000873
+   @verifies PPL-SPEC-000874 */
 struct Flag {
   mutable unsigned queries = 0;
 
+  /* @verifies PPL-SPEC-000871
+     @verifies PPL-SPEC-000872 */
   int
   priority() const {
     ++queries;

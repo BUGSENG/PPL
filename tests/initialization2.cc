@@ -33,13 +33,19 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 
 namespace {
 
+/* @verifies PPL-SPEC-000031
+   @verifies PPL-SPEC-000032 */
 class Static_Model {
 public:
+  /* @verifies PPL-SPEC-000031
+     @verifies PPL-SPEC-000032 */
   Static_Model() : model_(1) {
     model_.add_constraint(Variable(0) >= 0);
     model_.add_constraint(Variable(0) <= 2);
   }
 
+  /* @verifies PPL-SPEC-000031
+     @verifies PPL-SPEC-000032 */
   ~Static_Model() {
     try {
       if (!ok()) {

@@ -43,11 +43,30 @@ namespace Initialization_Test {
 
 namespace {
 
+/* @verifies PPL-SPEC-000031
+   @verifies PPL-SPEC-000032
+   @verifies PPL-SPEC-000033
+   @verifies PPL-SPEC-000034 */
 PPL_TLS bool failure_armed;
+/* @verifies PPL-SPEC-000031
+   @verifies PPL-SPEC-000032
+   @verifies PPL-SPEC-000033
+   @verifies PPL-SPEC-000034 */
 PPL_TLS bool failure_injected;
+/* @verifies PPL-SPEC-000031
+   @verifies PPL-SPEC-000032
+   @verifies PPL-SPEC-000033
+   @verifies PPL-SPEC-000034 */
 PPL_TLS fpu_rounding_direction_type preceding_direction;
 } // namespace
 
+/*!
+  \brief Check arm rounding failure.
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+*/
 void
 arm_rounding_failure() {
   preceding_direction = fpu_get_rounding_direction();
@@ -55,11 +74,26 @@ arm_rounding_failure() {
   failure_armed = true;
 }
 
+/*!
+  \brief Check rounding failure was injected.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+*/
 bool
 rounding_failure_was_injected() {
   return failure_injected && !failure_armed;
 }
 
+/*!
+  \brief Check initialize rounding.
+  @verifies PPL-SPEC-000031
+  @verifies PPL-SPEC-000032
+  @verifies PPL-SPEC-000033
+  @verifies PPL-SPEC-000034
+*/
 void
 initialize_rounding() {
   const bool fail = failure_armed;

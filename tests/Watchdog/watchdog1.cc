@@ -31,13 +31,26 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-000873
+   @verifies PPL-SPEC-000884 */
 volatile std::sig_atomic_t interrupt = 0;
 
+/*!
+  \brief Check do interrupt.
+  @verifies PPL-SPEC-000873
+  @verifies PPL-SPEC-000884
+*/
 void
 do_interrupt() {
   interrupt = 1;
 }
 
+/*!
+  \brief Check native watchdog interrupts busy loop.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000873
+  @verifies PPL-SPEC-000884
+*/
 bool
 native_watchdog_interrupts_busy_loop() {
   const int csecs = 10;
@@ -75,6 +88,20 @@ native_watchdog_interrupts_busy_loop() {
   // Should never get here.
 }
 
+/*!
+  \brief Check time comparisons and saturating arithmetic match exact
+  microseconds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000821
+  @verifies PPL-SPEC-000822
+  @verifies PPL-SPEC-000823
+  @verifies PPL-SPEC-000824
+  @verifies PPL-SPEC-000825
+  @verifies PPL-SPEC-000826
+  @verifies PPL-SPEC-000827
+  @verifies PPL-SPEC-000828
+  @verifies PPL-SPEC-000829
+*/
 bool
 time_comparisons_and_saturating_arithmetic_match_exact_microseconds() {
   typedef Parma_Polyhedra_Library::Implementation::Watchdog::Time Time;
@@ -147,12 +174,18 @@ time_comparisons_and_saturating_arithmetic_match_exact_microseconds() {
 
 #if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
 
+/* @verifies PPL-SPEC-000882
+   @verifies PPL-SPEC-000883 */
 class Timer_Signal_Mask {
 public:
+  /* @verifies PPL-SPEC-000882
+     @verifies PPL-SPEC-000883 */
   explicit Timer_Signal_Mask(int timer_kind)
     : previous(), timer(timer_kind), active(false) {
   }
 
+  /* @verifies PPL-SPEC-000882
+     @verifies PPL-SPEC-000883 */
   ~Timer_Signal_Mask() {
     // Even the old faulty handler can mark a still-armed replacement
     // expired, so its destructor alone need not stop the physical timer.
@@ -161,6 +194,8 @@ public:
     restore();
   }
 
+  /* @verifies PPL-SPEC-000882
+     @verifies PPL-SPEC-000883 */
   bool block(int signal_number) {
     sigset_t mask;
     sigemptyset(&mask);
@@ -169,6 +204,8 @@ public:
     return active;
   }
 
+  /* @verifies PPL-SPEC-000882
+     @verifies PPL-SPEC-000883 */
   bool restore() {
     if (active) {
       if (sigprocmask(SIG_SETMASK, &previous, nullptr) != 0)
@@ -186,6 +223,12 @@ private:
 
 #endif // PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
 
+/*!
+  \brief Check canceled pending signal does not expire replacement.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000882
+  @verifies PPL-SPEC-000883
+*/
 bool
 canceled_pending_signal_does_not_expire_replacement() {
 #if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
@@ -247,12 +290,15 @@ canceled_pending_signal_does_not_expire_replacement() {
 
 #if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
 
+/* @verifies PPL-SPEC-000877 */
 struct Timeout_Flag {
+  /* @verifies PPL-SPEC-000877 */
   int priority() const {
     return 0;
   }
 };
 
+/* @verifies PPL-SPEC-000877 */
 bool
 bounded_native_timer(int timer, long maximum_seconds) {
   itimerval status = {};
@@ -264,6 +310,7 @@ bounded_native_timer(int timer, long maximum_seconds) {
     && (status.it_value.tv_sec != 0 || status.it_value.tv_usec != 0);
 }
 
+/* @verifies PPL-SPEC-000877 */
 template <bool Flag_Handler>
 bool
 native_huge_timeout(int timer) {
@@ -308,6 +355,11 @@ native_huge_timeout(int timer) {
 
 #endif // PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
 
+/*!
+  \brief Check native huge timeout is split without kernel wrap.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000877
+*/
 bool
 native_huge_timeout_is_split_without_kernel_wrap() {
 #if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED

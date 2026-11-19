@@ -68,6 +68,11 @@ struct Constructor_Failure {
   unsigned identity;
 };
 
+/* @verifies PPL-SPEC-000891
+   @verifies PPL-SPEC-000893
+   @verifies PPL-SPEC-000894
+   @verifies PPL-SPEC-000896
+   @verifies PPL-SPEC-000901 */
 static std::atomic<unsigned> all_live{0};
 
 /*!
@@ -157,6 +162,16 @@ struct Slow_Copy<::Owned<Slow_Tag, Id>> : std::true_type {};
 
 namespace {
 
+/* @verifies PPL-SPEC-000891
+   @verifies PPL-SPEC-000892
+   @verifies PPL-SPEC-000893
+   @verifies PPL-SPEC-000894
+   @verifies PPL-SPEC-000895
+   @verifies PPL-SPEC-000896
+   @verifies PPL-SPEC-000897
+   @verifies PPL-SPEC-000898
+   @verifies PPL-SPEC-000901
+   @verifies PPL-SPEC-000902 */
 template <class T>
 using Item = PPL::Temp_Item<T>;
 /*!
@@ -703,6 +718,10 @@ type_and_context_pools_respect_active_lease_ownership() {
   return true;
 }
 
+/*!
+  \brief Check verify all returned elements are destroyed at exit.
+  @verifies PPL-SPEC-000902
+*/
 void
 verify_all_returned_elements_are_destroyed_at_exit() {
   if (all_live.load(std::memory_order_relaxed) != 0) {

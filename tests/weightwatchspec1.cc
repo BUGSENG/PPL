@@ -48,7 +48,15 @@ using Weight = Traits::Threshold;
   @verifies PPL-SPEC-000867
 */
 using Delta = Traits::Delta;
+/* @verifies PPL-SPEC-000863
+   @verifies PPL-SPEC-000864
+   @verifies PPL-SPEC-000866 */
 const unsigned bits = std::numeric_limits<Weight>::digits;
+/* @verifies PPL-SPEC-000863
+   @verifies PPL-SPEC-000865
+   @verifies PPL-SPEC-000866
+   @verifies PPL-SPEC-000867
+   @verifies PPL-SPEC-000868 */
 const Weight maximum = std::numeric_limits<Weight>::max();
 
 /*!
@@ -120,7 +128,17 @@ struct State {
   }
 };
 
+/* @verifies PPL-SPEC-000866
+   @verifies PPL-SPEC-000869
+   @verifies PPL-SPEC-000870 */
 std::array<unsigned, 64> events{};
+/* @verifies PPL-SPEC-000863
+   @verifies PPL-SPEC-000865
+   @verifies PPL-SPEC-000866
+   @verifies PPL-SPEC-000867
+   @verifies PPL-SPEC-000868
+   @verifies PPL-SPEC-000869
+   @verifies PPL-SPEC-000870 */
 unsigned used = 0;
 
 /*!
@@ -141,19 +159,27 @@ notification() {
   event(1);
 }
 
+/* @verifies PPL-SPEC-000869
+   @verifies PPL-SPEC-000870 */
 struct Failure {
   unsigned identity;
 };
 
+/* @verifies PPL-SPEC-000869
+   @verifies PPL-SPEC-000870 */
 struct Request : Throwable {
   mutable unsigned calls = 0;
   unsigned identity;
   bool fails = false;
   static inline unsigned destroyed = 0;
 
+  /* @verifies PPL-SPEC-000869
+     @verifies PPL-SPEC-000870 */
   explicit Request(unsigned n) : identity(n) {
   }
 
+  /* @verifies PPL-SPEC-000869
+     @verifies PPL-SPEC-000870 */
   void
   throw_me() const override {
     ++calls;
@@ -163,6 +189,10 @@ struct Request : Throwable {
     }
   }
 
+  /* @verifies PPL-SPEC-000867
+     @verifies PPL-SPEC-000868
+     @verifies PPL-SPEC-000869
+     @verifies PPL-SPEC-000870 */
   ~Request() override {
     ++destroyed;
   }

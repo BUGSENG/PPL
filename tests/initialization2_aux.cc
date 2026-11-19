@@ -74,6 +74,7 @@ private:
   C_Polyhedron model_;
 };
 
+/* @verifies PPL-SPEC-000031 */
 const Auxiliary_Static_Model static_model;
 
 } // namespace

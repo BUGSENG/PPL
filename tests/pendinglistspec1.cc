@@ -33,6 +33,9 @@ site: https://bugseng.com/ppl . */
 #include <limits>
 
 // Apply the same one-shot observer to this suite's over-aligned nodes.
+/* @verifies PPL-SPEC-000806
+   @verifies PPL-SPEC-000812
+   @verifies PPL-SPEC-000813 */
 void*
 operator new(std::size_t size, std::align_val_t alignment_value) {
   const std::size_t alignment = static_cast<std::size_t>(alignment_value);
@@ -50,6 +53,9 @@ operator new(std::size_t size, std::align_val_t alignment_value) {
   return result;
 }
 
+/* @verifies PPL-SPEC-000806
+   @verifies PPL-SPEC-000812
+   @verifies PPL-SPEC-000813 */
 void
 operator delete(void* memory, std::align_val_t) noexcept {
   if (memory) {
@@ -57,6 +63,9 @@ operator delete(void* memory, std::align_val_t) noexcept {
   }
 }
 
+/* @verifies PPL-SPEC-000806
+   @verifies PPL-SPEC-000812
+   @verifies PPL-SPEC-000813 */
 void
 operator delete(void* memory, std::size_t,
                 std::align_val_t alignment) noexcept {
