@@ -29,10 +29,13 @@ namespace Parma_Polyhedra_Library {
 */
 class Random_Number_Generator {
 public:
+  /* @verifies PPL-SPEC-000423 */
   Random_Number_Generator();
 
+  /* @verifies PPL-SPEC-000423 */
   explicit Random_Number_Generator(unsigned long seed);
 
+  /* @verifies PPL-SPEC-000423 */
   template <typename T>
   void get(T& x, unsigned int info);
 

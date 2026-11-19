@@ -180,6 +180,15 @@ set_handlers() {
   std::set_terminate(uncaught_exception_handler);
 }
 
+/* @verifies PPL-SPEC-001142
+   @verifies PPL-SPEC-001143
+   @verifies PPL-SPEC-001144
+   @verifies PPL-SPEC-001231
+   @verifies PPL-SPEC-001232
+   @verifies PPL-SPEC-001233
+   @verifies PPL-SPEC-001579
+   @verifies PPL-SPEC-001580
+   @verifies PPL-SPEC-001581 */
 bool
 check_distance(const Checked_Number<mpq_class, Extended_Number_Policy>& d,
                const char* max_d_s, const char* d_name) {
@@ -202,6 +211,7 @@ check_distance(const Checked_Number<mpq_class, Extended_Number_Policy>& d,
     return true;
 }
 
+/* @verifies PPL-SPEC-001066 */
 bool
 check_result(const BD_Shape<mpq_class>& computed_result,
              const BD_Shape<mpq_class>& known_result) {
@@ -219,6 +229,7 @@ check_result(const BD_Shape<mpq_class>& computed_result,
   }
 }
 
+/* @verifies PPL-SPEC-000960 */
 bool
 check_result(const Rational_Box& computed_result,
              const Rational_Box& known_result) {
@@ -236,6 +247,7 @@ check_result(const Rational_Box& computed_result,
   }
 }
 
+/* @verifies PPL-SPEC-000191 */
 bool
 check_result(const Generator& computed_result,
              const Generator& known_result,
@@ -279,6 +291,10 @@ check_result(const Generator& computed_result,
   return ok;
 }
 
+/* @verifies PPL-SPEC-000191
+   @verifies PPL-SPEC-001579
+   @verifies PPL-SPEC-001580
+   @verifies PPL-SPEC-001581 */
 bool
 check_result(const Checked_Number<mpq_class, Extended_Number_Policy>& computed,
              const Checked_Number<mpq_class, Extended_Number_Policy>& known,
@@ -314,6 +330,7 @@ check_result(const Checked_Number<mpq_class, Extended_Number_Policy>& computed,
   return ok;
 }
 
+/* @verifies PPL-SPEC-001387 */
 std::ostream&
 operator<<(std::ostream& s, const FCAIBVP& x) {
   s << "{";
@@ -329,6 +346,7 @@ operator<<(std::ostream& s, const FCAIBVP& x) {
   return s;
 }
 
+/* @verifies PPL-SPEC-000112 */
 void
 print_constraint(const Constraint& c,
                  const std::string& intro, std::ostream& s) {
@@ -338,12 +356,14 @@ print_constraint(const Constraint& c,
   s << c << std::endl;
 }
 
+/* @verifies PPL-SPEC-000112 */
 void
 print_constraints(const Polyhedron& ph,
                   const std::string& intro, std::ostream& s) {
   print_constraints(ph.constraints(), intro, s);
 }
 
+/* @verifies PPL-SPEC-000112 */
 void
 print_constraints(const Constraint_System& cs,
                   const std::string& intro, std::ostream& s) {
@@ -361,6 +381,7 @@ print_constraints(const Constraint_System& cs,
   s << (printed_something ? "." : "true.") << std::endl;
 }
 
+/* @verifies PPL-SPEC-000154 */
 void
 print_congruence(const Congruence& c,
                  const std::string& intro, std::ostream& s) {
@@ -370,6 +391,7 @@ print_congruence(const Congruence& c,
   s << c << std::endl;
 }
 
+/* @verifies PPL-SPEC-000154 */
 void
 print_congruences(const Congruence_System& cs,
                   const std::string& intro, std::ostream& s) {
@@ -387,12 +409,14 @@ print_congruences(const Congruence_System& cs,
   s << (printed_something ? "." : "true.") << std::endl;
 }
 
+/* @verifies PPL-SPEC-000154 */
 void
 print_congruences(const Grid& gr,
                   const std::string& intro, std::ostream& s) {
   print_congruences(gr.congruences(), intro, s);
 }
 
+/* @verifies PPL-SPEC-000193 */
 void
 print_generator(const Generator& g,
                 const std::string& intro, std::ostream& s) {
@@ -402,6 +426,7 @@ print_generator(const Generator& g,
   s << g << std::endl;
 }
 
+/* @verifies PPL-SPEC-000193 */
 void
 print_generator(const Grid_Generator& g,
                 const std::string& intro, std::ostream& s) {
@@ -411,18 +436,21 @@ print_generator(const Grid_Generator& g,
   s << g << std::endl;
 }
 
+/* @verifies PPL-SPEC-000193 */
 void
 print_generators(const Polyhedron& ph,
                  const std::string& intro, std::ostream& s) {
   print_generators(ph.generators(), intro, s);
 }
 
+/* @verifies PPL-SPEC-000193 */
 void
 print_generators(const Grid& gr,
                  const std::string& intro, std::ostream& s) {
   print_generators(gr.grid_generators(), intro, s);
 }
 
+/* @verifies PPL-SPEC-000193 */
 void
 print_generators(const Generator_System& gs,
                  const std::string& intro, std::ostream& s) {
@@ -440,6 +468,7 @@ print_generators(const Generator_System& gs,
   s << (printed_something ? "." : "false.") << std::endl;
 }
 
+/* @verifies PPL-SPEC-000193 */
 void
 print_generators(const Grid_Generator_System& gs,
                  const std::string& intro, std::ostream& s) {

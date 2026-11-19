@@ -425,8 +425,11 @@ void
 set_handlers();
 
 //! Utility typedef to allow a macro argument to denote the long double type.
+/* @verifies PPL-SPEC-000991
+   @verifies PPL-SPEC-001000 */
 typedef long double long_double;
 
+/* @verifies PPL-SPEC-000701 */
 struct Floating_Real_Open_Interval_Info_Policy {
   static constexpr bool store_special = false;
   static constexpr bool store_open = true;
@@ -482,6 +485,7 @@ typedef Interval<double, Floating_Real_Open_Interval_Info> db_r_oc;
 */
 typedef Interval<long double, Floating_Real_Open_Interval_Info> ld_r_oc;
 
+/* @verifies PPL-SPEC-000701 */
 struct Rational_Real_Open_Interval_Info_Policy {
   static constexpr bool store_special = true;
   static constexpr bool store_open = true;
@@ -495,6 +499,7 @@ struct Rational_Real_Open_Interval_Info_Policy {
   static constexpr bool check_inexact = false;
 };
 
+/* @verifies PPL-SPEC-000701 */
 typedef Interval_Info_Bitset<unsigned int,
                              Rational_Real_Open_Interval_Info_Policy> Rational_Real_Open_Interval_Info;
 
@@ -554,10 +559,14 @@ typedef Octagonal_Shape<OCTAGONAL_SHAPE_INSTANCE> TOctagonal_Shape;
 #ifdef ANALYZER_FP_FORMAT
 #ifdef ANALYZED_FP_FORMAT
 //! The type of an interval with floating point boundaries.
+/* @verifies PPL-SPEC-000991
+   @verifies PPL-SPEC-001000 */
 typedef Interval<ANALYZER_FP_FORMAT,
                  Floating_Real_Open_Interval_Info> FP_Interval;
 
 //! The type of an interval linear form.
+/* @verifies PPL-SPEC-000991
+   @verifies PPL-SPEC-001000 */
 typedef Linear_Form<FP_Interval> FP_Linear_Form;
 
 //! The type of an interval abstract store.
@@ -613,12 +622,18 @@ typedef Octagonal_Shape<ANALYZER_FP_FORMAT> FP_Octagonal_Shape;
 #endif // ANALYZED_FP_FORMAT
 #endif // ANALYZER_FP_FORMAT
 
+/* @verifies PPL-SPEC-000951
+   @verifies PPL-SPEC-001056
+   @verifies PPL-SPEC-001146 */
 template <typename Shape>
 inline bool
 has_exact_coefficient_type(const Shape&) {
   return std::numeric_limits<typename Shape::coefficient_type>::is_exact;
 }
 
+/* @verifies PPL-SPEC-000951
+   @verifies PPL-SPEC-001056
+   @verifies PPL-SPEC-001146 */
 template <typename Interval>
 inline bool
 has_exact_coefficient_type(const Box<Interval>&) {
@@ -629,6 +644,11 @@ bool
 check_distance(const Checked_Number<mpq_class, Extended_Number_Policy>& d,
                const char* max_d_s, const char* d_name);
 
+/* @verifies PPL-SPEC-001059
+   @verifies PPL-SPEC-001066
+   @verifies PPL-SPEC-001142
+   @verifies PPL-SPEC-001143
+   @verifies PPL-SPEC-001144 */
 template <typename T>
 bool
 check_result_i(const BD_Shape<T>& computed_result,
@@ -685,6 +705,11 @@ check_result_i(const BD_Shape<T>& computed_result,
   return ok;
 }
 
+/* @verifies PPL-SPEC-001059
+   @verifies PPL-SPEC-001066
+   @verifies PPL-SPEC-001142
+   @verifies PPL-SPEC-001143
+   @verifies PPL-SPEC-001144 */
 template <typename T>
 bool
 check_result(const BD_Shape<T>& computed_result,
@@ -699,6 +724,11 @@ check_result(const BD_Shape<T>& computed_result,
                      max_r_d_s, max_e_d_s, max_l_d_s);
 }
 
+/* @verifies PPL-SPEC-001059
+   @verifies PPL-SPEC-001066
+   @verifies PPL-SPEC-001142
+   @verifies PPL-SPEC-001143
+   @verifies PPL-SPEC-001144 */
 template <typename T>
 bool
 check_result(const BD_Shape<T>& computed_result,
@@ -717,6 +747,11 @@ check_result(const BD_Shape<T>& computed_result,
   }
 }
 
+/* @verifies PPL-SPEC-001059
+   @verifies PPL-SPEC-001066
+   @verifies PPL-SPEC-001142
+   @verifies PPL-SPEC-001143
+   @verifies PPL-SPEC-001144 */
 template <typename T>
 bool
 check_result(const BD_Shape<T>& computed_result,
@@ -730,6 +765,11 @@ bool
 check_result(const BD_Shape<mpq_class>& computed_result,
              const BD_Shape<mpq_class>& known_result);
 
+/* @verifies PPL-SPEC-001149
+   @verifies PPL-SPEC-001156
+   @verifies PPL-SPEC-001231
+   @verifies PPL-SPEC-001232
+   @verifies PPL-SPEC-001233 */
 template <typename T>
 bool
 check_result_i(const Octagonal_Shape<T>& computed_result,
@@ -786,6 +826,11 @@ check_result_i(const Octagonal_Shape<T>& computed_result,
   return ok;
 }
 
+/* @verifies PPL-SPEC-001149
+   @verifies PPL-SPEC-001156
+   @verifies PPL-SPEC-001231
+   @verifies PPL-SPEC-001232
+   @verifies PPL-SPEC-001233 */
 template <typename T>
 bool
 check_result(const Octagonal_Shape<T>& computed_result,
@@ -976,9 +1021,13 @@ check_result(const Checked_Number<mpq_class, Extended_Number_Policy>& computed,
 
 class FCAIBVP;
 
+/* @verifies PPL-SPEC-001379
+   @verifies PPL-SPEC-001381 */
 bool
 operator==(const FCAIBVP& x, const FCAIBVP& y);
 
+/* @verifies PPL-SPEC-001379
+   @verifies PPL-SPEC-001381 */
 bool
 operator!=(const FCAIBVP& x, const FCAIBVP& y);
 
@@ -988,6 +1037,9 @@ operator<<(std::ostream& s, const FCAIBVP& x);
 /*! \brief
   A class for representing Finite Conjunctions of Attribute
   Independent Boolean Variable Properties.
+
+  @verifies PPL-SPEC-001379
+  @verifies PPL-SPEC-001381
 */
 class FCAIBVP {
 private:
@@ -998,26 +1050,48 @@ private:
   Set set;
 
 public:
+  /* @verifies PPL-SPEC-001379
+     @verifies PPL-SPEC-001381 */
   FCAIBVP();
 
+  /* @verifies PPL-SPEC-001379
+     @verifies PPL-SPEC-001381 */
   explicit FCAIBVP(const Variable x);
 
+  /* @verifies PPL-SPEC-001379
+     @verifies PPL-SPEC-001381 */
   explicit FCAIBVP(const Variables_Set& y);
 
+  /* @verifies PPL-SPEC-001379
+     @verifies PPL-SPEC-001387 */
   memory_size_type total_memory_in_bytes() const;
 
+  /* @verifies PPL-SPEC-001379
+     @verifies PPL-SPEC-001387 */
   memory_size_type external_memory_in_bytes() const;
 
+  /* @verifies PPL-SPEC-001379
+     @verifies PPL-SPEC-001381 */
   bool is_top() const;
 
+  /* @verifies PPL-SPEC-001379
+     @verifies PPL-SPEC-001381 */
   bool is_bottom() const;
 
+  /* @verifies PPL-SPEC-001379
+     @verifies PPL-SPEC-001381 */
   bool definitely_entails(const FCAIBVP& y) const;
 
+  /* @verifies PPL-SPEC-001379
+     @verifies PPL-SPEC-001381 */
   void upper_bound_assign(const FCAIBVP& y);
 
+  /* @verifies PPL-SPEC-001379
+     @verifies PPL-SPEC-001381 */
   void meet_assign(const FCAIBVP& y);
 
+  /* @verifies PPL-SPEC-001379
+     @verifies PPL-SPEC-001381 */
   bool OK() const;
 
   friend std::ostream&
@@ -1169,6 +1243,7 @@ print_constraints(const Octagonal_Shape<T>& oc,
   s << oc << std::endl;
 }
 
+/* @verifies PPL-SPEC-000112 */
 template <typename PH>
 void
 print_constraints(const Pointset_Powerset<PH>& pps,
@@ -1239,6 +1314,7 @@ print_generators(const Grid& gr,
                  const std::string& intro = "",
                  std::ostream& s = nout);
 
+/* @verifies PPL-SPEC-000112 */
 template <typename D1, typename D2, typename R>
 void
 print_constraints(const Partially_Reduced_Product<D1, D2, R>& pd,
@@ -1247,6 +1323,7 @@ print_constraints(const Partially_Reduced_Product<D1, D2, R>& pd,
   print_constraints(pd.constraints(), intro, s);
 }
 
+/* @verifies PPL-SPEC-000154 */
 template <typename D1, typename D2, typename R>
 void
 print_congruences(const Partially_Reduced_Product<D1, D2, R>& pd,

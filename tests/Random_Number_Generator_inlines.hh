@@ -29,9 +29,11 @@ namespace Parma_Polyhedra_Library {
 namespace Implementation {
 namespace Random_Numbers {
 
+/* @verifies PPL-SPEC-000423 */
 template <typename T>
 class Random_Number_Generator_Aux {
 public:
+  /* @verifies PPL-SPEC-000423 */
   Random_Number_Generator_Aux(unsigned int max_bits) {
     if (std::numeric_limits<T>::is_bounded) {
       assign_r(zmin, std::numeric_limits<T>::min(), ROUND_NOT_NEEDED);

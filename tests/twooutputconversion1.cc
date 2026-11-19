@@ -27,14 +27,17 @@ namespace {
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/* @verifies PPL-SPEC-000687 */
 class Environment_Guard {
   std::fenv_t saved;
   bool held;
 
 public:
+  /* @verifies PPL-SPEC-000687 */
   Environment_Guard() : held(std::feholdexcept(&saved) == 0) {
   }
 
+  /* @verifies PPL-SPEC-000687 */
   ~Environment_Guard() {
     if (held) {
       std::fesetenv(&saved);
