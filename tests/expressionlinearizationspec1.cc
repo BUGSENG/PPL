@@ -45,6 +45,12 @@ namespace {
   @verifies PPL-SPEC-000999
 */
 using Target = PPL_Test_Expression::Target;
+/* @verifies PPL-SPEC-000991
+   @verifies PPL-SPEC-000994
+   @verifies PPL-SPEC-000995
+   @verifies PPL-SPEC-000996
+   @verifies PPL-SPEC-000997
+   @verifies PPL-SPEC-000998 */
 using Base = Concrete_Expression<Target>;
 /*!
   @verifies PPL-SPEC-000991
@@ -176,6 +182,18 @@ binary32(const mpq_class& input) {
   return negative ? -out : out;
 }
 
+/*!
+  \brief Check rounding oracle controls.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000992
+  @verifies PPL-SPEC-000993
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000995
+  @verifies PPL-SPEC-000996
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-000998
+*/
 bool
 rounding_oracle_controls() {
   return binary32(1 + pow2(-24)) == 1 &&
@@ -184,10 +202,25 @@ rounding_oracle_controls() {
          binary32(3 * pow2(-150)) == 2 * pow2(-149);
 }
 
+/* @verifies PPL-SPEC-000991
+   @verifies PPL-SPEC-000994
+   @verifies PPL-SPEC-000995
+   @verifies PPL-SPEC-000996
+   @verifies PPL-SPEC-000997
+   @verifies PPL-SPEC-000998 */
 struct Native_Policy : public Rational_Interval_Info_Policy {
   static constexpr bool store_special = false;
 };
 
+/* @verifies PPL-SPEC-000991
+   @verifies PPL-SPEC-000992
+   @verifies PPL-SPEC-000993
+   @verifies PPL-SPEC-000994
+   @verifies PPL-SPEC-000995
+   @verifies PPL-SPEC-000996
+   @verifies PPL-SPEC-000997
+   @verifies PPL-SPEC-000998
+   @verifies PPL-SPEC-000999 */
 template <typename Number>
 struct Model {
   using I =
@@ -195,6 +228,15 @@ struct Model {
   using F = Linear_Form<I>;
   using Store = std::map<dimension_type, F>;
 
+  /* @verifies PPL-SPEC-000991
+     @verifies PPL-SPEC-000992
+     @verifies PPL-SPEC-000993
+     @verifies PPL-SPEC-000994
+     @verifies PPL-SPEC-000995
+     @verifies PPL-SPEC-000996
+     @verifies PPL-SPEC-000997
+     @verifies PPL-SPEC-000998
+     @verifies PPL-SPEC-000999 */
   class Oracle final : public FP_Oracle<Target, I> {
   public:
     std::map<dimension_type, I> coordinates;
@@ -205,6 +247,9 @@ struct Model {
          refuse_association = false, throw_constant = false;
     mutable std::array<unsigned, 4> calls = {{0, 0, 0, 0}};
 
+    /* @verifies PPL-SPEC-000991
+       @verifies PPL-SPEC-000994
+       @verifies PPL-SPEC-000995 */
     bool
     get_interval(dimension_type id, I& out) const override {
       ++calls[0];
@@ -216,6 +261,9 @@ struct Model {
       return true;
     }
 
+    /* @verifies PPL-SPEC-000991
+       @verifies PPL-SPEC-000994
+       @verifies PPL-SPEC-000995 */
     bool
     get_fp_constant_value(const Constant& x, I& out) const override {
       ++calls[1];
@@ -236,6 +284,9 @@ struct Model {
       return true;
     }
 
+    /* @verifies PPL-SPEC-000991
+       @verifies PPL-SPEC-000994
+       @verifies PPL-SPEC-000995 */
     bool
     get_integer_expr_value(const Base& x, I& out) const override {
       ++calls[2];
@@ -246,6 +297,9 @@ struct Model {
       return true;
     }
 
+    /* @verifies PPL-SPEC-000991
+       @verifies PPL-SPEC-000994
+       @verifies PPL-SPEC-000995 */
     bool
     get_associated_dimensions(const Reference& x,
                               std::set<dimension_type>& out) const override {
@@ -263,6 +317,13 @@ struct Model {
     }
   };
 
+  /* @verifies PPL-SPEC-000991
+     @verifies PPL-SPEC-000992
+     @verifies PPL-SPEC-000994
+     @verifies PPL-SPEC-000995
+     @verifies PPL-SPEC-000996
+     @verifies PPL-SPEC-000997
+     @verifies PPL-SPEC-000998 */
   static mpq_class
   exact(Number x) {
     mpq_class out;
@@ -281,6 +342,12 @@ struct Model {
                                                  q <= exact(i.upper())));
   }
 
+  /* @verifies PPL-SPEC-000991
+     @verifies PPL-SPEC-000994
+     @verifies PPL-SPEC-000995
+     @verifies PPL-SPEC-000996
+     @verifies PPL-SPEC-000997
+     @verifies PPL-SPEC-000998 */
   static bool
   encloses(const F& f, const std::array<mpq_class, 3>& x,
            const mpq_class& expected) {
@@ -299,6 +366,11 @@ struct Model {
     return lower <= expected && expected <= upper;
   }
 
+  /* @verifies PPL-SPEC-000991
+     @verifies PPL-SPEC-000994
+     @verifies PPL-SPEC-000995
+     @verifies PPL-SPEC-000996
+     @verifies PPL-SPEC-000997 */
   static bool
   absolute_error_present(const F& f) {
     const I& c = f.inhomogeneous_term();
@@ -306,6 +378,11 @@ struct Model {
            pow2(-149) <= exact(c.upper());
   }
 
+  /* @verifies PPL-SPEC-000991
+     @verifies PPL-SPEC-000994
+     @verifies PPL-SPEC-000995
+     @verifies PPL-SPEC-000996
+     @verifies PPL-SPEC-000997 */
   static bool
   coefficient_covers(const F& f, unsigned variable, const mpq_class& lower,
                      const mpq_class& upper) {
@@ -1000,6 +1077,12 @@ struct Model {
     return true;
   }
 
+  /* @verifies PPL-SPEC-000991
+     @verifies PPL-SPEC-000994
+     @verifies PPL-SPEC-000995
+     @verifies PPL-SPEC-000996
+     @verifies PPL-SPEC-000997
+     @verifies PPL-SPEC-000998 */
   static I
   unbounded_interval(unsigned kind) {
     I value(UNIVERSE);
@@ -1011,6 +1094,12 @@ struct Model {
     return value;
   }
 
+  /* @verifies PPL-SPEC-000991
+     @verifies PPL-SPEC-000994
+     @verifies PPL-SPEC-000995
+     @verifies PPL-SPEC-000996
+     @verifies PPL-SPEC-000997
+     @verifies PPL-SPEC-000998 */
   static Rational_Interval
   unbounded_literal(unsigned kind) {
     Rational_Interval value(UNIVERSE);
@@ -1233,6 +1322,15 @@ struct Model {
     return true;
   }
 
+  /* @verifies PPL-SPEC-000991
+     @verifies PPL-SPEC-000992
+     @verifies PPL-SPEC-000993
+     @verifies PPL-SPEC-000994
+     @verifies PPL-SPEC-000995
+     @verifies PPL-SPEC-000996
+     @verifies PPL-SPEC-000997
+     @verifies PPL-SPEC-000998
+     @verifies PPL-SPEC-000999 */
   static bool
   run() {
     struct Test {

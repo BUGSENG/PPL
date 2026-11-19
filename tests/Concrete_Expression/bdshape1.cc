@@ -24,6 +24,11 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // Tests space_dimensions and trivial cases.
+/*!
+  \brief Check bd affine form image dimension and empty cases.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001119
+*/
 bool
 bd_affine_form_image_dimension_and_empty_cases() {
   Variable A(0);
@@ -60,6 +65,11 @@ bd_affine_form_image_dimension_and_empty_cases() {
 
 
 // Tests affine_form_image(A, [-2, 1]).
+/*!
+  \brief Check bd assign interval constant.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001119
+*/
 bool
 bd_assign_interval_constant() {
   Variable A(0);
@@ -87,6 +97,11 @@ bd_assign_interval_constant() {
 }
 
 // Tests affine_form_image(A, [-1, -1]*A + [0.5, 2]).
+/*!
+  \brief Check bd negate self with positive interval offset.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001119
+*/
 bool bd_negate_self_with_positive_interval_offset() {
   Variable A(0);
   Variable B(1);
@@ -112,6 +127,11 @@ bool bd_negate_self_with_positive_interval_offset() {
 }
 
 // Tests affine_form_image(B, [1, 1]*B + [-1.5, 3.5]).
+/*!
+  \brief Check bd translate self with mixed interval offset.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001119
+*/
 bool bd_translate_self_with_mixed_interval_offset() {
   Variable A(0);
   Variable B(1);
@@ -139,6 +159,11 @@ bool bd_translate_self_with_mixed_interval_offset() {
 }
 
 // Tests affine_form_image(A, [1, 1]*B + [-1, 0.5]).
+/*!
+  \brief Check bd copy other coordinate with interval offset.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001119
+*/
 bool bd_copy_other_coordinate_with_interval_offset() {
   Variable A(0);
   Variable B(1);
@@ -167,6 +192,11 @@ bool bd_copy_other_coordinate_with_interval_offset() {
 }
 
 // Tests affine_form_image(B, [1, 1]*A + [-3, 1]).
+/*!
+  \brief Check bd copy first coordinate into second with interval offset.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001119
+*/
 bool bd_copy_first_coordinate_into_second_with_interval_offset() {
   Variable A(0);
   Variable B(1);
@@ -195,6 +225,11 @@ bool bd_copy_first_coordinate_into_second_with_interval_offset() {
 }
 
 // Tests affine_form_image(B, [-1, -1]*A + [0, 4]).
+/*!
+  \brief Check bd negate first coordinate into second.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001119
+*/
 bool bd_negate_first_coordinate_into_second() {
   Variable A(0);
   Variable B(1);
@@ -222,6 +257,11 @@ bool bd_negate_first_coordinate_into_second() {
 }
 
 // Tests affine_form_image(A, [-1, -1]*B + [0, 2]).
+/*!
+  \brief Check bd negate second coordinate into first.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001119
+*/
 bool bd_negate_second_coordinate_into_first() {
   Variable A(0);
   Variable B(1);
@@ -253,6 +293,11 @@ bool bd_negate_second_coordinate_into_first() {
 }
 
 // Tests affine_form_image(B, [-0.5, 0.5]*A).
+/*!
+  \brief Check bd assign zero crossing interval coefficient.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001119
+*/
 bool bd_assign_zero_crossing_interval_coefficient() {
   Variable A(0);
   Variable B(1);
@@ -280,6 +325,11 @@ bool bd_assign_zero_crossing_interval_coefficient() {
 
 // Tests affine_form_image(A, i + i0*A + i1*B) where
 // i = [0, 2], i0 = [1, 1] and i1 = [1, 2].
+/*!
+  \brief Check bd assign sum with uncertain positive coefficient.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001119
+*/
 bool bd_assign_sum_with_uncertain_positive_coefficient() {
 
   Variable A(0);

@@ -25,6 +25,10 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001029
+   @verifies PPL-SPEC-001119
+   @verifies PPL-SPEC-001236
+   @verifies PPL-SPEC-001377 */
 FP_Interval
 bounded_interval(int lower, int upper) {
   FP_Interval result(lower);
@@ -32,6 +36,12 @@ bounded_interval(int lower, int upper) {
   return result;
 }
 
+/*!
+  \brief Check interval affine image with negative coefficient and uncertain
+  addend.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001029
+*/
 bool
 interval_affine_image_with_negative_coefficient_and_uncertain_addend() {
   const Variable A(0), B(1);
@@ -53,6 +63,10 @@ interval_affine_image_with_negative_coefficient_and_uncertain_addend() {
   return box.OK() && Rational_Box(box) == expected;
 }
 
+/* @verifies PPL-SPEC-001029
+   @verifies PPL-SPEC-001119
+   @verifies PPL-SPEC-001236
+   @verifies PPL-SPEC-001377 */
 template <typename Domain>
 bool
 empty_and_dimensions() {
@@ -77,6 +91,14 @@ empty_and_dimensions() {
   return empty.OK() && empty.is_empty();
 }
 
+/*!
+  \brief Check affine form image checks empty and dimension contracts.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001029
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001377
+*/
 bool
 affine_form_image_checks_empty_and_dimension_contracts() {
   return empty_and_dimensions<FP_Interval_Abstract_Store>() &&
@@ -84,6 +106,10 @@ affine_form_image_checks_empty_and_dimension_contracts() {
          empty_and_dimensions<FP_Octagonal_Shape>();
 }
 
+/* @verifies PPL-SPEC-001029
+   @verifies PPL-SPEC-001119
+   @verifies PPL-SPEC-001236
+   @verifies PPL-SPEC-001377 */
 template <typename Domain>
 bool
 sparse_dyadic_image() {
@@ -105,6 +131,14 @@ sparse_dyadic_image() {
   return input.OK() && C_Polyhedron(input) == expected;
 }
 
+/*!
+  \brief Check sparse dyadic affine image normalizes integer expression.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001029
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001377
+*/
 bool
 sparse_dyadic_affine_image_normalizes_integer_expression() {
   return sparse_dyadic_image<FP_Interval_Abstract_Store>() &&
@@ -114,6 +148,7 @@ sparse_dyadic_affine_image_normalizes_integer_expression() {
          sparse_dyadic_image<NNC_Polyhedron>();
 }
 
+/* @verifies PPL-SPEC-001377 */
 template <typename Poly>
 bool
 polyhedral_overflow() {
@@ -133,12 +168,23 @@ polyhedral_overflow() {
   return input.OK() && input.is_universe() && input.space_dimension() == 2;
 }
 
+/*!
+  \brief Check polyhedral affine form overflow is detected.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001377
+*/
 bool
 polyhedral_affine_form_overflow_is_detected() {
   return polyhedral_overflow<C_Polyhedron>() &&
          polyhedral_overflow<NNC_Polyhedron>();
 }
 
+/*!
+  \brief Check signed zero conversion and dyadic inequality refinement.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000919
+  @verifies PPL-SPEC-001376
+*/
 bool
 signed_zero_conversion_and_dyadic_inequality_refinement() {
   typedef FP_Interval::boundary_type Boundary;
@@ -160,6 +206,11 @@ signed_zero_conversion_and_dyadic_inequality_refinement() {
   return ph.OK() && ph == expected;
 }
 
+/*!
+  \brief Check subnormal affine coefficient preserves exact rational value.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001377
+*/
 bool
 subnormal_affine_coefficient_preserves_exact_rational_value() {
   typedef FP_Interval::boundary_type Boundary;

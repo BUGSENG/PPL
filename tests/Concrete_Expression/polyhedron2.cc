@@ -28,6 +28,11 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // Tests incompatible dimensions.
+/*!
+  \brief Check polyhedral linear form refinement rejects dimension mismatch.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001376
+*/
 bool
 polyhedral_linear_form_refinement_rejects_dimension_mismatch() {
   C_Polyhedron pol(1);
@@ -54,6 +59,12 @@ polyhedral_linear_form_refinement_rejects_dimension_mismatch() {
 }
 
 // Tests A <= [57, 57].
+/*!
+  \brief Check polyhedral linear form refinement imposes constant upper
+  bound.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001376
+*/
 bool
 polyhedral_linear_form_refinement_imposes_constant_upper_bound() {
   C_Polyhedron ph(1);
@@ -72,6 +83,11 @@ polyhedral_linear_form_refinement_imposes_constant_upper_bound() {
 }
 
 // Tests -A <= 0 && A <= 2 && -A <= 1 && -B <= -1 && C = 0.
+/*!
+  \brief Check polyhedral mixed linear form relations preserve equalities.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001376
+*/
 bool
 polyhedral_mixed_linear_form_relations_preserve_equalities() {
   Variable A(0);
@@ -110,6 +126,12 @@ polyhedral_mixed_linear_form_relations_preserve_equalities() {
 
 // Tests -A <= -1/3 && A <= 2/3 && -B <= 0 && B <= 1/3
 // and refine_fp_interval_abstract_store.
+/*!
+  \brief Check polyhedral rational refinement tightens interval store.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001376
+  @verifies PPL-SPEC-001378
+*/
 bool
 polyhedral_rational_refinement_tightens_interval_store() {
   Variable A(0);
@@ -170,6 +192,12 @@ polyhedral_rational_refinement_tightens_interval_store() {
 
 // Tests (2/3)*B + [-0.5, 0.5] >= (1/3)*A
 // where A = B = [-1, 1].
+/*!
+  \brief Check nnc uncertain rational relation tightens interval store.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001376
+  @verifies PPL-SPEC-001378
+*/
 bool
 nnc_uncertain_rational_relation_tightens_interval_store() {
   Variable A(0);
@@ -225,6 +253,7 @@ nnc_uncertain_rational_relation_tightens_interval_store() {
 // subtraction or their coordinate-box overapproximation can overflow.
 // The mandatory oracle is exact_filter <= result <= initial; these cases
 // deliberately do not prescribe the precision of an overflow fallback.
+/* @verifies PPL-SPEC-001376 */
 template <typename PH>
 PH
 bounded_form_frame() {
@@ -236,6 +265,7 @@ bounded_form_frame() {
   return result;
 }
 
+/* @verifies PPL-SPEC-001376 */
 FP_Interval
 finite_form_coefficient(FP_Interval::boundary_type lower,
                         FP_Interval::boundary_type upper) {
@@ -244,6 +274,7 @@ finite_form_coefficient(FP_Interval::boundary_type lower,
   return result;
 }
 
+/* @verifies PPL-SPEC-001376 */
 template <typename PH>
 bool
 check_bounded_form_enclosure(const PH& initial, const PH& exact_filter,
@@ -286,6 +317,11 @@ check_bounded_form_enclosure(const PH& initial, const PH& exact_filter,
   return ok;
 }
 
+/*!
+  \brief Check finite max difference preserves negative halfline.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001376
+*/
 bool
 finite_max_difference_preserves_negative_halfline() {
   const Variable A(0);
@@ -301,6 +337,11 @@ finite_max_difference_preserves_negative_halfline() {
                                       LESS_OR_EQUAL, "2*maximum*A <= 0");
 }
 
+/*!
+  \brief Check finite max difference preserves positive halfline.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001376
+*/
 bool
 finite_max_difference_preserves_positive_halfline() {
   const Variable A(0);
@@ -316,6 +357,11 @@ finite_max_difference_preserves_positive_halfline() {
                                       LESS_OR_EQUAL, "-2*maximum*A <= 0");
 }
 
+/*!
+  \brief Check finite max difference preserves strict negative halfline.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001376
+*/
 bool
 finite_max_difference_preserves_strict_negative_halfline() {
   const Variable A(0);
@@ -331,6 +377,11 @@ finite_max_difference_preserves_strict_negative_halfline() {
                                       LESS_THAN, "2*maximum*A < 0");
 }
 
+/*!
+  \brief Check finite max reversed filter preserves strict positive halfline.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001376
+*/
 bool
 finite_max_reversed_filter_preserves_strict_positive_halfline() {
   const Variable A(0);
@@ -346,6 +397,11 @@ finite_max_reversed_filter_preserves_strict_positive_halfline() {
                                       GREATER_THAN, "2*maximum*A > 0");
 }
 
+/*!
+  \brief Check finite constant difference preserves tautological filter.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001376
+*/
 bool
 finite_constant_difference_preserves_tautological_filter() {
   const Variable A(0);
@@ -365,6 +421,11 @@ finite_constant_difference_preserves_tautological_filter() {
   return ok;
 }
 
+/*!
+  \brief Check finite max difference retains a rational correlated filter.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001376
+*/
 bool
 finite_max_difference_retains_a_rational_correlated_filter() {
   const Variable A(0), B(1);
@@ -386,6 +447,11 @@ finite_max_difference_retains_a_rational_correlated_filter() {
   return ok;
 }
 
+/*!
+  \brief Check bounded positive coefficient on free coordinate.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001376
+*/
 bool
 bounded_positive_coefficient_on_free_coordinate() {
   const Variable A(0);
@@ -403,6 +469,11 @@ bounded_positive_coefficient_on_free_coordinate() {
   return ok;
 }
 
+/*!
+  \brief Check bounded negative coefficient on free coordinate.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001376
+*/
 bool
 bounded_negative_coefficient_on_free_coordinate() {
   const Variable A(0);
@@ -420,6 +491,11 @@ bounded_negative_coefficient_on_free_coordinate() {
   return ok;
 }
 
+/*!
+  \brief Check bounded zero lower coefficient on free coordinate.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001376
+*/
 bool
 bounded_zero_lower_coefficient_on_free_coordinate() {
   const Variable A(0);
@@ -439,6 +515,11 @@ bounded_zero_lower_coefficient_on_free_coordinate() {
   return ok;
 }
 
+/*!
+  \brief Check bounded interval coefficients on one sided coordinates.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001376
+*/
 bool
 bounded_interval_coefficients_on_one_sided_coordinates() {
   const Variable A(0);
@@ -464,6 +545,11 @@ bounded_interval_coefficients_on_one_sided_coordinates() {
   return ok;
 }
 
+/*!
+  \brief Check finite coordinate box overflows coefficient residual.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001376
+*/
 bool
 finite_coordinate_box_overflows_coefficient_residual() {
   const Variable A(0);
@@ -488,6 +574,11 @@ finite_coordinate_box_overflows_coefficient_residual() {
   return ok;
 }
 
+/*!
+  \brief Check finite correlated boxes overflow residual accumulation.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001376
+*/
 bool
 finite_correlated_boxes_overflow_residual_accumulation() {
   const Variable A(0), B(1), C(2), D(3), E(4);

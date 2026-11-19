@@ -22,6 +22,7 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001009 */
 template <typename Boundary, typename Format>
 bool
 swap_constants() {
@@ -50,6 +51,7 @@ swap_constants() {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
+/* @verifies PPL-SPEC-001009 */
 template <typename Boundary, typename Format>
 bool
 free_swap_disjoint_constant_casts_and_self() {
@@ -87,44 +89,84 @@ free_swap_disjoint_constant_casts_and_self() {
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
 
 #if PPL_SUPPORTED_FLOAT
+/*!
+  \brief Check float free cast swap.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001009
+*/
 bool
 float_free_cast_swap() {
   return free_swap_disjoint_constant_casts_and_self<float,
                                                     float_ieee754_single>();
 }
 
+/*!
+  \brief Check float single cast swap.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001009
+*/
 bool
 float_single_cast_swap() {
   return swap_constants<float, float_ieee754_single>();
 }
 
+/*!
+  \brief Check float double cast swap.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001009
+*/
 bool
 float_double_cast_swap() {
   return swap_constants<float, float_ieee754_double>();
 }
 
+/*!
+  \brief Check float quad cast swap.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001009
+*/
 bool
 float_quad_cast_swap() {
   return swap_constants<float, float_ieee754_quad>();
 }
 #endif // PPL_SUPPORTED_FLOAT
 #if PPL_SUPPORTED_DOUBLE
+/*!
+  \brief Check double free cast swap.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001009
+*/
 bool
 double_free_cast_swap() {
   return free_swap_disjoint_constant_casts_and_self<double,
                                                     float_ieee754_double>();
 }
 
+/*!
+  \brief Check double single cast swap.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001009
+*/
 bool
 double_single_cast_swap() {
   return swap_constants<double, float_ieee754_single>();
 }
 
+/*!
+  \brief Check double double cast swap.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001009
+*/
 bool
 double_double_cast_swap() {
   return swap_constants<double, float_ieee754_double>();
 }
 
+/*!
+  \brief Check double quad cast swap.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001009
+*/
 bool
 double_quad_cast_swap() {
   return swap_constants<double, float_ieee754_quad>();

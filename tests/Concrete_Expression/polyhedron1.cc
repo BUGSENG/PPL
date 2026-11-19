@@ -24,6 +24,11 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // Tests ph.affine_form_image(B, 3).
+/*!
+  \brief Check polyhedral assign constant linear form.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001377
+*/
 bool
 polyhedral_assign_constant_linear_form() {
   Variable A(0);
@@ -56,6 +61,11 @@ polyhedral_assign_constant_linear_form() {
 }
 
 // Tests ph.affine_form_image(A, A + B + 1).
+/*!
+  \brief Check polyhedral affine form shear preserves triangle.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001377
+*/
 bool
 polyhedral_affine_form_shear_preserves_triangle() {
   Variable A(0);
@@ -86,6 +96,11 @@ polyhedral_affine_form_shear_preserves_triangle() {
 }
 
 // Tests ph.affine_form_image(A, (A + 1) / 2).
+/*!
+  \brief Check polyhedral affine form half scale translated quadrant.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001377
+*/
 bool
 polyhedral_affine_form_half_scale_translated_quadrant() {
   Variable A(0);
@@ -116,6 +131,11 @@ polyhedral_affine_form_half_scale_translated_quadrant() {
 }
 
 // Tests ph.affine_form_image(A, (B + 2) / (-3)).
+/*!
+  \brief Check polyhedral negative divisor image contains exact singleton.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001377
+*/
 bool
 polyhedral_negative_divisor_image_contains_exact_singleton() {
   Variable A(0);
@@ -144,6 +164,11 @@ polyhedral_negative_divisor_image_contains_exact_singleton() {
 }
 
 // Tests ph.affine_form_image(B, (A - B + 2) / (-3)).
+/*!
+  \brief Check polyhedral negative divisor self image contains exact polygon.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001377
+*/
 bool
 polyhedral_negative_divisor_self_image_contains_exact_polygon() {
   Variable A(0);
@@ -179,6 +204,11 @@ polyhedral_negative_divisor_self_image_contains_exact_polygon() {
 }
 
 // Tests ph.affine_form_image(A, (-A - 1) / (-1)).
+/*!
+  \brief Check polyhedral double negation linear form translates square.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001377
+*/
 bool
 polyhedral_double_negation_linear_form_translates_square() {
   Variable A(0);
@@ -215,6 +245,11 @@ polyhedral_double_negation_linear_form_translates_square() {
 }
 
 // Tests affine_form_image on NNC_Polyhedron.
+/*!
+  \brief Check nnc affine form images preserve strict halfline boundaries.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001377
+*/
 bool
 nnc_affine_form_images_preserve_strict_halfline_boundaries() {
   Variable A(0);

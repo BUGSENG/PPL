@@ -14,24 +14,42 @@ Distributed under the GNU Affero General Public License, version 3 only. */
 
 namespace {
 
+/* @verifies PPL-SPEC-000991
+   @verifies PPL-SPEC-000996
+   @verifies PPL-SPEC-001007 */
 struct Tracked_Interval_Policy : Floating_Real_Open_Interval_Info_Policy {
   static constexpr bool check_inexact = true;
 };
 
+/* @verifies PPL-SPEC-000991
+   @verifies PPL-SPEC-000996
+   @verifies PPL-SPEC-001007 */
 typedef Interval_Info_Bitset<unsigned long, Tracked_Interval_Policy>
   Tracked_Interval_Info;
+/* @verifies PPL-SPEC-000991
+   @verifies PPL-SPEC-000996
+   @verifies PPL-SPEC-001007 */
 typedef Interval_Info_Bitset<unsigned,
                              Floating_Real_Closed_Interval_Info_Policy>
   Closed_Interval_Info;
 
+/* @verifies PPL-SPEC-000991
+   @verifies PPL-SPEC-000996
+   @verifies PPL-SPEC-001007 */
 struct Closed_Extended_Interval_Policy
   : Floating_Real_Closed_Interval_Info_Policy {
   static constexpr bool may_contain_infinity = true;
 };
 
+/* @verifies PPL-SPEC-000991
+   @verifies PPL-SPEC-000996
+   @verifies PPL-SPEC-001007 */
 typedef Interval_Info_Bitset<unsigned, Closed_Extended_Interval_Policy>
   Closed_Extended_Interval_Info;
 
+/* @verifies PPL-SPEC-000991
+   @verifies PPL-SPEC-000996
+   @verifies PPL-SPEC-001007 */
 template <typename Format>
 struct Three_Field_Format {
   static const unsigned BASE = Format::BASE;
@@ -184,32 +202,42 @@ cache_contracts() {
   return ok;
 }
 
+/* @verifies PPL-SPEC-000991
+   @verifies PPL-SPEC-000996
+   @verifies PPL-SPEC-001007 */
 template <typename ITV>
 class Oracle final : public FP_Oracle<C_Expr, ITV> {
 public:
   Box<ITV> store;
 
+  /* @verifies PPL-SPEC-000991
+     @verifies PPL-SPEC-000996
+     @verifies PPL-SPEC-001007 */
   Oracle() : store(2) {
   }
 
+  /* @verifies PPL-SPEC-000986 */
   bool
   get_interval(dimension_type dim, ITV& result) const override {
     result = store.get_interval(Variable(dim));
     return true;
   }
 
+  /* @verifies PPL-SPEC-000986 */
   bool
   get_fp_constant_value(const Floating_Point_Constant<C_Expr>&,
                         ITV&) const override {
     return false;
   }
 
+  /* @verifies PPL-SPEC-000986 */
   bool
   get_integer_expr_value(const Concrete_Expression<C_Expr>&,
                          ITV&) const override {
     return false;
   }
 
+  /* @verifies PPL-SPEC-000987 */
   bool
   get_associated_dimensions(const Approximable_Reference<C_Expr>& expr,
                             std::set<dimension_type>& result) const override {
@@ -367,6 +395,7 @@ legacy_descriptors() {
          decimal.upper() == tenth;
 }
 
+/* @verifies PPL-SPEC-001377 */
 template <typename Poly, typename ITV>
 bool
 midpoint_image(typename ITV::boundary_type lower,
@@ -418,6 +447,7 @@ midpoint_image(typename ITV::boundary_type lower,
   return true;
 }
 
+/* @verifies PPL-SPEC-001377 */
 template <typename Poly, typename ITV>
 bool
 midpoint_policy() {
@@ -445,6 +475,7 @@ midpoint_policy() {
   }
 }
 
+/* @verifies PPL-SPEC-001377 */
 template <typename Poly>
 bool
 midpoint_domain() {
@@ -455,11 +486,17 @@ midpoint_domain() {
                          Interval<Boundary, Closed_Extended_Interval_Info>>();
 }
 
+/*!
+  \brief Check midpoint contracts.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001377
+*/
 bool
 midpoint_contracts() {
   return midpoint_domain<C_Polyhedron>() && midpoint_domain<NNC_Polyhedron>();
 }
 
+/* @verifies PPL-SPEC-001377 */
 template <typename Poly>
 bool
 polyhedral_preconditions() {
@@ -492,6 +529,11 @@ polyhedral_preconditions() {
   return actual.OK() && actual.is_universe();
 }
 
+/*!
+  \brief Check midpoint preconditions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001377
+*/
 bool
 midpoint_preconditions() {
   return polyhedral_preconditions<C_Polyhedron>() &&
@@ -532,6 +574,7 @@ complete_store_join() {
 }
 
 // These oracles use literal rational geometry, including non-dyadic cuts.
+/* @verifies PPL-SPEC-001020 */
 bool
 propagation_geometry(const FP_Interval_Abstract_Store& result,
                      const FP_Interval_Abstract_Store& input,
@@ -559,6 +602,11 @@ propagation_geometry(const FP_Interval_Abstract_Store& result,
          (!exact_result || actual == exact_projection);
 }
 
+/*!
+  \brief Check floating equality propagation.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001020
+*/
 bool
 floating_equality_propagation() {
   const Variable A(0);
@@ -657,6 +705,11 @@ floating_equality_propagation() {
   return ok;
 }
 
+/*!
+  \brief Check floating contributor propagation.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001020
+*/
 bool
 floating_contributor_propagation() {
   const Variable A(0);
@@ -734,6 +787,11 @@ floating_contributor_propagation() {
 
 #if PPL_COEFFICIENT_BITS == 0
 // These overflow fixtures need integer coefficients beyond native FP range.
+/*!
+  \brief Check floating overflow propagation.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001020
+*/
 bool
 floating_overflow_propagation() {
   typedef FP_Interval::boundary_type Boundary;
@@ -788,6 +846,11 @@ floating_overflow_propagation() {
 }
 #endif
 
+/*!
+  \brief Check floating coupled equality propagation.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001020
+*/
 bool
 floating_coupled_equality_propagation() {
   const Variable A(0);
@@ -844,6 +907,11 @@ floating_coupled_equality_propagation() {
 }
 
 #if PPL_COEFFICIENT_BITS == 0
+/*!
+  \brief Check floating large rhs propagation.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001020
+*/
 bool
 floating_large_rhs_propagation() {
   typedef FP_Interval::boundary_type Boundary;
@@ -895,6 +963,7 @@ floating_large_rhs_propagation() {
   return ok;
 }
 
+/* @verifies PPL-SPEC-001020 */
 template <typename Boundary>
 Coefficient
 literal_binary_maximum() {
@@ -908,6 +977,11 @@ literal_binary_maximum() {
   return result;
 }
 
+/*!
+  \brief Check floating finite product propagation.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001020
+*/
 bool
 floating_finite_product_propagation() {
   typedef FP_Interval::boundary_type Boundary;
@@ -967,9 +1041,15 @@ floating_finite_product_propagation() {
 
 // Availability is legitimate external-analyzer information, not an exception
 // injected into a library object. Donors stay alive throughout each history.
+/* @verifies PPL-SPEC-000991
+   @verifies PPL-SPEC-000996
+   @verifies PPL-SPEC-001007 */
 template <typename ITV>
 class Availability_Oracle final : public FP_Oracle<C_Expr, ITV> {
 public:
+  /* @verifies PPL-SPEC-000991
+     @verifies PPL-SPEC-000996
+     @verifies PPL-SPEC-001007 */
   Availability_Oracle() {
     typedef typename ITV::boundary_type Boundary;
     delegate.store.set_interval(Variable(0),
@@ -978,24 +1058,28 @@ public:
                                 interval<ITV>(Boundary(2), Boundary(5)));
   }
 
+  /* @verifies PPL-SPEC-000986 */
   bool
   get_interval(dimension_type dim, ITV& result) const override {
     return dim < intervals_available.size() && intervals_available[dim] &&
            delegate.get_interval(dim, result);
   }
 
+  /* @verifies PPL-SPEC-000986 */
   bool
   get_fp_constant_value(const Floating_Point_Constant<C_Expr>& expr,
                         ITV& result) const override {
     return delegate.get_fp_constant_value(expr, result);
   }
 
+  /* @verifies PPL-SPEC-000986 */
   bool
   get_integer_expr_value(const Concrete_Expression<C_Expr>& expr,
                          ITV& result) const override {
     return delegate.get_integer_expr_value(expr, result);
   }
 
+  /* @verifies PPL-SPEC-000987 */
   bool
   get_associated_dimensions(const Approximable_Reference<C_Expr>& expr,
                             std::set<dimension_type>& result) const override {
@@ -1477,6 +1561,7 @@ division_unbounded_sign_separated_denominators() {
 // Closed_Extended_Interval_Info forbids empty values and is excluded here.
 // Selection must
 // return before evaluating an empty operand's reversed endpoint pair.
+/* @verifies PPL-SPEC-001007 */
 template <typename ITV>
 bool
 empty_multiplication_selection_for(unsigned scenario) {
@@ -1506,6 +1591,7 @@ empty_multiplication_selection_for(unsigned scenario) {
   return true;
 }
 
+/* @verifies PPL-SPEC-001007 */
 template <unsigned First, unsigned Last>
 bool
 empty_multiplication_selection_policies() {
@@ -1520,21 +1606,38 @@ empty_multiplication_selection_policies() {
   return true;
 }
 
+/*!
+  \brief Check multiplication selection accepts each empty operand order.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001007
+*/
 bool
 multiplication_selection_accepts_each_empty_operand_order() {
   return empty_multiplication_selection_policies<0, 2>();
 }
 
+/*!
+  \brief Check multiplication selection of two empty operands is stable.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001007
+*/
 bool
 multiplication_selection_of_two_empty_operands_is_stable() {
   return empty_multiplication_selection_policies<2, 3>();
 }
 
+/*!
+  \brief Check multiplication selection keeps empty and unbounded states
+  distinct.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001007
+*/
 bool
 multiplication_selection_keeps_empty_and_unbounded_states_distinct() {
   return empty_multiplication_selection_policies<3, 5>();
 }
 
+/* @verifies PPL-SPEC-001007 */
 template <typename ITV>
 bool
 exact_dyadic_multiplication_width_matrix_for() {
@@ -1565,6 +1668,11 @@ exact_dyadic_multiplication_width_matrix_for() {
   return true;
 }
 
+/*!
+  \brief Check multiplication selection matches exact dyadic widths and ties.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001007
+*/
 bool
 multiplication_selection_matches_exact_dyadic_widths_and_ties() {
   using Boundary = FP_Interval::boundary_type;

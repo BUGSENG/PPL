@@ -103,41 +103,81 @@ reflection(dimension_type target, bool close_first) {
          Rational_Reference::Polyhedron(result) == literal;
 }
 
+/*!
+  \brief Check first unclosed.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001236
+*/
 bool
 first_unclosed() {
   return reflection(0, false);
 }
 
+/*!
+  \brief Check first closed.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001236
+*/
 bool
 first_closed() {
   return reflection(0, true);
 }
 
+/*!
+  \brief Check lower middle unclosed.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001236
+*/
 bool
 lower_middle_unclosed() {
   return reflection(1, false);
 }
 
+/*!
+  \brief Check lower middle closed.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001236
+*/
 bool
 lower_middle_closed() {
   return reflection(1, true);
 }
 
+/*!
+  \brief Check upper middle unclosed.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001236
+*/
 bool
 upper_middle_unclosed() {
   return reflection(2, false);
 }
 
+/*!
+  \brief Check upper middle closed.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001236
+*/
 bool
 upper_middle_closed() {
   return reflection(2, true);
 }
 
+/*!
+  \brief Check last unclosed.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001236
+*/
 bool
 last_unclosed() {
   return reflection(3, false);
 }
 
+/*!
+  \brief Check last closed.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001236
+*/
 bool
 last_closed() {
   return reflection(3, true);

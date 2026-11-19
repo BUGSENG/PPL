@@ -471,6 +471,12 @@ reference_linearization_joins_possible_dimensions() {
 }
 
 // Every query is usable through a const oracle with const expressions.
+/*!
+  \brief Check const oracle queries.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000986
+  @verifies PPL-SPEC-000987
+*/
 bool
 const_oracle_queries() {
   FP_Interval_Abstract_Store intervals(1);
@@ -542,6 +548,14 @@ caller_store_unbounded_forms() {
 }
 
 // Both expression interfaces keep their public helpers' existing semantics.
+/*!
+  \brief Check floating expression helpers.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000936
+  @verifies PPL-SPEC-000940
+  @verifies PPL-SPEC-000941
+  @verifies PPL-SPEC-001010
+*/
 bool
 floating_expression_helpers() {
   typedef Floating_Point_Expression<FP_Interval, float_ieee754_single>

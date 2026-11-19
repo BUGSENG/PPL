@@ -33,8 +33,17 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-000985
+   @verifies PPL-SPEC-000998
+   @verifies PPL-SPEC-000999 */
 using Expression = Concrete_Expression<C_Expr>;
+/* @verifies PPL-SPEC-000985
+   @verifies PPL-SPEC-000998
+   @verifies PPL-SPEC-000999 */
 using Constant = Integer_Constant<C_Expr>;
+/* @verifies PPL-SPEC-000985
+   @verifies PPL-SPEC-000998
+   @verifies PPL-SPEC-000999 */
 using Reference = Approximable_Reference<C_Expr>;
 
 static_assert(
@@ -56,8 +65,14 @@ static_assert(
     const Reference*>::value,
   "A const reference view must not grant mutable payload access.");
 
+/* @verifies PPL-SPEC-000985
+   @verifies PPL-SPEC-000998
+   @verifies PPL-SPEC-000999 */
 class Oracle final : public FP_Oracle<C_Expr, FP_Interval> {
 public:
+  /* @verifies PPL-SPEC-000985
+     @verifies PPL-SPEC-000998
+     @verifies PPL-SPEC-000999 */
   Oracle() : store(2) {
     FP_Interval a(-2);
     a.join_assign(-1);
@@ -67,6 +82,7 @@ public:
     store.set_interval(Variable(1), b);
   }
 
+  /* @verifies PPL-SPEC-000986 */
   bool
   get_interval(dimension_type dim, FP_Interval& result) const override {
     if (dim >= store.space_dimension()) {
@@ -76,12 +92,14 @@ public:
     return true;
   }
 
+  /* @verifies PPL-SPEC-000986 */
   bool
   get_fp_constant_value(const Floating_Point_Constant<C_Expr>&,
                         FP_Interval&) const override {
     return false;
   }
 
+  /* @verifies PPL-SPEC-000986 */
   bool
   get_integer_expr_value(const Expression& expr,
                          FP_Interval& result) const override {
@@ -92,6 +110,7 @@ public:
     return true;
   }
 
+  /* @verifies PPL-SPEC-000987 */
   bool
   get_associated_dimensions(const Reference& expr,
                             std::set<dimension_type>& result) const override {
@@ -103,11 +122,20 @@ private:
   FP_Interval_Abstract_Store store;
 };
 
+/* @verifies PPL-SPEC-000982 */
 Concrete_Expression_Type
 floating_type() {
   return Concrete_Expression_Type::floating_point(ANALYZED_FP_FORMAT);
 }
 
+/*!
+  \brief Check mutable integer view updates a live cast and preserves a saved
+  owner.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000985
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-000999
+*/
 bool
 mutable_integer_view_updates_a_live_cast_and_preserves_a_saved_owner() {
   const Concrete_Expression_Type integer_type =
@@ -150,6 +178,14 @@ mutable_integer_view_updates_a_live_cast_and_preserves_a_saved_owner() {
   return read_only.as<Integer_Constant>() == writable && store.empty();
 }
 
+/*!
+  \brief Check mutable reference view retargets single and multiple
+  dimensions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000985
+  @verifies PPL-SPEC-000998
+  @verifies PPL-SPEC-000999
+*/
 bool
 mutable_reference_view_retargets_single_and_multiple_dimensions() {
   const Variable A(0), B(1);

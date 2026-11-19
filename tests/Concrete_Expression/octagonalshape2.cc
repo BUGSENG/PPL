@@ -513,6 +513,11 @@ check_sparse_interval_refinement(bool interval_coefficient) {
     && left == saved_left && right == saved_right;
 }
 
+/*!
+  \brief Check sparse interval refinement.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001237
+*/
 bool
 sparse_interval_refinement() {
   bool ok = check_sparse_interval_refinement(false);
@@ -656,6 +661,11 @@ check_sign_dispatch_refinement(const Rational_Reference::Polyhedron& box,
 }
 
 // Negative identity, same-variable doubling, and generic zero boundaries.
+/*!
+  \brief Check sign dispatch refinement.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001237
+*/
 bool
 sign_dispatch_refinement() {
   const Variable A(0);
@@ -772,6 +782,11 @@ check_literal_octagonal_filter(const Rational_Reference::Polyhedron& domain,
 }
 
 // Only exact singleton coefficients are cancelled across the two arguments.
+/*!
+  \brief Check cancelled unary filters.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001237
+*/
 bool
 cancelled_unary_filters() {
   const Variable A(0);
@@ -795,6 +810,11 @@ cancelled_unary_filters() {
   return ok;
 }
 
+/*!
+  \brief Check cancelled binary filters.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001237
+*/
 bool
 cancelled_binary_filters() {
   const Variable A(0);
@@ -818,6 +838,11 @@ cancelled_binary_filters() {
 
 // A unit endpoint is extremal because the sign of A is known. The other
 // endpoint is zero or a nonzero dyadic value; no uncertain values are shared.
+/*!
+  \brief Check coefficient endpoint unary filters.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001237
+*/
 bool
 coefficient_endpoint_unary_filters() {
   const Variable A(0);
@@ -843,6 +868,11 @@ coefficient_endpoint_unary_filters() {
   return ok;
 }
 
+/*!
+  \brief Check right endpoint unary filters.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001237
+*/
 bool
 right_endpoint_unary_filters() {
   const Variable A(0);
@@ -868,6 +898,11 @@ right_endpoint_unary_filters() {
   return ok;
 }
 
+/*!
+  \brief Check negative left sparse filter.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001237
+*/
 bool
 negative_left_sparse_filter() {
   const Variable A(0);
@@ -898,6 +933,11 @@ negative_left_sparse_filter() {
                                        "*** negative left coefficient on C<=0 ***");
 }
 
+/*!
+  \brief Check negative right sparse filter.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001237
+*/
 bool
 negative_right_sparse_filter() {
   const Variable A(0);
@@ -928,6 +968,11 @@ negative_right_sparse_filter() {
                                        "*** negative right coefficient on C>=0 ***");
 }
 
+/*!
+  \brief Check crossing zero left hull.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001237
+*/
 bool
 crossing_zero_left_hull() {
   const Variable A(0);
@@ -960,6 +1005,11 @@ crossing_zero_left_hull() {
                                        "*** crossing zero on the left: octagonal hull ***");
 }
 
+/*!
+  \brief Check crossing zero right hull.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001237
+*/
 bool
 crossing_zero_right_hull() {
   const Variable A(0);
@@ -994,6 +1044,11 @@ crossing_zero_right_hull() {
                                        "*** crossing zero on the right: octagonal hull ***");
 }
 
+/*!
+  \brief Check quadrant general filters.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001237
+*/
 bool
 quadrant_general_filters() {
   const Variable A(0);
@@ -1053,6 +1108,11 @@ staged_sparse_refinements() {
     && second_left.OK() && second_right.OK();
 }
 
+/*!
+  \brief Check generalized cancelled equality.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001238
+*/
 bool
 generalized_cancelled_equality() {
   const Variable A(0);
@@ -1076,6 +1136,11 @@ generalized_cancelled_equality() {
   return ok;
 }
 
+/*!
+  \brief Check generalized strict filters.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001238
+*/
 bool
 generalized_strict_filters() {
   const Variable A(0);
@@ -1221,6 +1286,11 @@ check_signed_unit_filter(const Rational_Reference::Polyhedron& domain,
   return ok;
 }
 
+/*!
+  \brief Check same coordinate opposite unit cutoffs.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001237
+*/
 bool
 same_coordinate_opposite_unit_cutoffs() {
   const Variable D(3);
@@ -1234,6 +1304,11 @@ same_coordinate_opposite_unit_cutoffs() {
   return ok;
 }
 
+/*!
+  \brief Check distinct positive negative unit filter.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001237
+*/
 bool
 distinct_positive_negative_unit_filter() {
   const Variable A(0), D(3);
@@ -1243,6 +1318,11 @@ distinct_positive_negative_unit_filter() {
                                   unit_filter_form(D, -1, 2), exact);
 }
 
+/*!
+  \brief Check distinct negative positive unit filter.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001237
+*/
 bool
 distinct_negative_positive_unit_filter() {
   const Variable A(0), D(3);
@@ -1252,6 +1332,11 @@ distinct_negative_positive_unit_filter() {
                                   unit_filter_form(A, 1, 2), exact);
 }
 
+/*!
+  \brief Check same sign sparse one sided filter.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001237
+*/
 bool
 same_sign_sparse_one_sided_filter() {
   const Variable A(0), D(3);
@@ -1266,6 +1351,11 @@ same_sign_sparse_one_sided_filter() {
   return ok;
 }
 
+/*!
+  \brief Check unit sum with one unbounded donor.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001237
+*/
 bool
 unit_sum_with_one_unbounded_donor() {
   const Variable A(0), D(3);
@@ -1284,6 +1374,11 @@ unit_sum_with_one_unbounded_donor() {
   return ok;
 }
 
+/*!
+  \brief Check negative interval coefficient coordinate quadrants.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001237
+*/
 bool
 negative_interval_coefficient_coordinate_quadrants() {
   const Variable A(0), D(3);
@@ -1656,6 +1751,11 @@ dispatch_check_filter(Dispatch_Interval left_coefficient,
   return ok;
 }
 
+/*!
+  \brief Check singleton linear filter dispatch matrix.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001237
+*/
 bool
 singleton_linear_filter_dispatch_matrix() {
   unsigned checked = 0, excluded_empty = 0;
@@ -1683,6 +1783,11 @@ singleton_linear_filter_dispatch_matrix() {
   return checked + excluded_empty == 300;
 }
 
+/*!
+  \brief Check interval linear filter dispatch matrix.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001237
+*/
 bool
 interval_linear_filter_dispatch_matrix() {
   const Dispatch_Interval coefficients[]

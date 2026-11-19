@@ -53,6 +53,8 @@ using Boundary = ITV::boundary_type;
   @verifies PPL-SPEC-001015
 */
 using Form = Linear_Form<ITV>;
+/* @verifies PPL-SPEC-001010
+   @verifies PPL-SPEC-001012 */
 using Format = std::conditional_t<
   ANALYZED_FP_FORMAT == IEEE754_SINGLE, float_ieee754_single,
   std::conditional_t<ANALYZED_FP_FORMAT == IEEE754_DOUBLE,
@@ -662,12 +664,18 @@ opposite_propagates_unbounded_symbolic_failure() {
   return !expression.linearize(store, symbolic, result);
 }
 
+/* @verifies PPL-SPEC-001000
+   @verifies PPL-SPEC-001009 */
 class Counted_Constant final : public Constant {
 public:
+  /* @verifies PPL-SPEC-001000
+     @verifies PPL-SPEC-001009 */
   Counted_Constant(Boundary lower, Boundary upper, unsigned& count)
     : Constant(lower, upper), destroyed_(count) {
   }
 
+  /* @verifies PPL-SPEC-001000
+     @verifies PPL-SPEC-001009 */
   ~Counted_Constant() override {
     ++destroyed_;
   }
@@ -676,12 +684,18 @@ private:
   unsigned& destroyed_;
 };
 
+/* @verifies PPL-SPEC-001000
+   @verifies PPL-SPEC-001009 */
 class Counted_Opposite final : public Opposite {
 public:
+  /* @verifies PPL-SPEC-001000
+     @verifies PPL-SPEC-001009 */
   Counted_Opposite(Legacy_Expression* operand, unsigned& count)
     : Opposite(operand), destroyed_(count) {
   }
 
+  /* @verifies PPL-SPEC-001000
+     @verifies PPL-SPEC-001009 */
   ~Counted_Opposite() override {
     ++destroyed_;
   }

@@ -28,6 +28,7 @@ namespace Parma_Polyhedra_Library {
 
 struct C_Expr;
 
+/* @verifies PPL-SPEC-000984 */
 enum C_Expr_Kind {
   BOP,
   UOP,
@@ -52,12 +53,18 @@ template <>
 class Concrete_Expression<C_Expr> : public Concrete_Expression_Common<C_Expr> {
 public:
   //! Builds a concrete expression of the given kind.
+  /* @verifies PPL-SPEC-000984
+     @verifies PPL-SPEC-000985 */
   Concrete_Expression(Concrete_Expression_Type type, C_Expr_Kind KIND);
 
   //! Returns the type of \* this.
+  /* @verifies PPL-SPEC-000984
+     @verifies PPL-SPEC-000985 */
   Concrete_Expression_Type type() const;
 
   //! Returns the kind of \* this.
+  /* @verifies PPL-SPEC-000984
+     @verifies PPL-SPEC-000985 */
   Concrete_Expression_Kind kind() const;
 
   //! The expression's type.
@@ -82,24 +89,30 @@ class Binary_Operator<C_Expr> : public Concrete_Expression<C_Expr>,
                                 public Binary_Operator_Common<C_Expr> {
 public:
   //! Constructor from operator, lhs and rhs.
+  /* @verifies PPL-SPEC-000984 */
   Binary_Operator(Concrete_Expression_Type type,
                   Concrete_Expression_BOP binary_operator,
                   const Concrete_Expression<C_Expr>* left_hand_side,
                   const Concrete_Expression<C_Expr>* right_hand_side);
 
   //! Do-nothing destructor.
+  /* @verifies PPL-SPEC-000984 */
   ~Binary_Operator();
 
   //! Returns the type of \p *this.
+  /* @verifies PPL-SPEC-000984 */
   Concrete_Expression_Type type() const;
 
   //! Returns the binary operator of \p *this.
+  /* @verifies PPL-SPEC-000984 */
   Concrete_Expression_BOP binary_operator() const;
 
   //! Returns the left-hand side of \p *this.
+  /* @verifies PPL-SPEC-000984 */
   const Concrete_Expression<C_Expr>* left_hand_side() const;
 
   //! Returns the right-hand side of \p *this.
+  /* @verifies PPL-SPEC-000984 */
   const Concrete_Expression<C_Expr>* right_hand_side() const;
 
   //! Constant identifying binary operator nodes.
@@ -166,20 +179,25 @@ class Unary_Operator<C_Expr> : public Concrete_Expression<C_Expr>,
                                public Unary_Operator_Common<C_Expr> {
 public:
   //! Constructor from operator and argument.
+  /* @verifies PPL-SPEC-000984 */
   Unary_Operator(Concrete_Expression_Type type,
                  Concrete_Expression_UOP unary_operator,
                  const Concrete_Expression<C_Expr>* argument);
 
   //! Do-nothing destructor.
+  /* @verifies PPL-SPEC-000984 */
   ~Unary_Operator();
 
   //! Returns the type of \p *this.
+  /* @verifies PPL-SPEC-000984 */
   Concrete_Expression_Type type() const;
 
   //! Returns the unary operator of \p *this.
+  /* @verifies PPL-SPEC-000984 */
   Concrete_Expression_UOP unary_operator() const;
 
   //! Returns the argument of \p *this.
+  /* @verifies PPL-SPEC-000984 */
   const Concrete_Expression<C_Expr>* argument() const;
 
   //! Constant identifying unary operator nodes.
@@ -237,16 +255,20 @@ class Cast_Operator<C_Expr>
     public Cast_Operator_Common<C_Expr> {
 public:
   //! Constructor from cast type and argument.
+  /* @verifies PPL-SPEC-000984 */
   Cast_Operator(Concrete_Expression_Type type,
                 const Concrete_Expression<C_Expr>* ar);
 
   //! Do-nothing destructor.
+  /* @verifies PPL-SPEC-000984 */
   ~Cast_Operator();
 
   //! Returns the type of \p *this.
+  /* @verifies PPL-SPEC-000984 */
   Concrete_Expression_Type type() const;
 
   //! Returns the casted expression.
+  /* @verifies PPL-SPEC-000984 */
   const Concrete_Expression<C_Expr>* argument() const;
 
   //! Constant identifying cast nodes.
@@ -275,13 +297,16 @@ class Integer_Constant<C_Expr>
     public Integer_Constant_Common<C_Expr> {
 public:
   //! Constructor from type and value.
+  /* @verifies PPL-SPEC-000984 */
   Integer_Constant(Concrete_Expression_Type type,
                    const Integer_Interval& val);
 
   //! Do-nothing destructor.
+  /* @verifies PPL-SPEC-000984 */
   ~Integer_Constant();
 
   //! Returns the type of \p *this.
+  /* @verifies PPL-SPEC-000984 */
   Concrete_Expression_Type type() const;
 
   //! Constant identifying integer constant nodes.
@@ -314,13 +339,16 @@ class Floating_Point_Constant<C_Expr>
     public Floating_Point_Constant_Common<C_Expr> {
 public:
   //! Constructor from value.
+  /* @verifies PPL-SPEC-000984 */
   Floating_Point_Constant(const char* value_string,
                           unsigned int string_size);
 
   //! Do-nothing destructor.
+  /* @verifies PPL-SPEC-000984 */
   ~Floating_Point_Constant();
 
   //! Returns the type of \p *this.
+  /* @verifies PPL-SPEC-000984 */
   Concrete_Expression_Type type() const;
 
   //! Constant identifying floating constant nodes.
@@ -356,14 +384,17 @@ class Approximable_Reference<C_Expr>
     public Approximable_Reference_Common<C_Expr> {
 public:
   //! Builds a reference to the entity having the given index.
+  /* @verifies PPL-SPEC-000984 */
   Approximable_Reference(Concrete_Expression_Type type,
                          const Integer_Interval& val,
                          dimension_type index);
 
   //! Do-nothing destructor.
+  /* @verifies PPL-SPEC-000984 */
   ~Approximable_Reference();
 
   //! Returns the type of \p *this.
+  /* @verifies PPL-SPEC-000984 */
   Concrete_Expression_Type type() const;
 
   //! Constant identifying approximable reference nodes.

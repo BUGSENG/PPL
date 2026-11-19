@@ -23,6 +23,8 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001119 */
 enum Image_Route {
   CONSTANT_IMAGE,
   CONSTANT_INTERVAL_IMAGE,
@@ -30,6 +32,8 @@ enum Image_Route {
   TWO_DONOR_INTERVAL_IMAGE
 };
 
+/* @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001119 */
 Constraint_System
 cartesian_frame(Variable target, bool omit_target) {
   const Variable A(0), B(1), C(2), D(3);
@@ -51,6 +55,8 @@ cartesian_frame(Variable target, bool omit_target) {
 // Keep old and new targets separate.  Build the relation using only exact
 // rational constraints, and project away the old target independently of
 // both kinds of BD image transformer.
+/* @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001119 */
 C_Polyhedron
 project_image(const Constraint_System& input, Variable target,
               Image_Route route) {
@@ -81,6 +87,8 @@ project_image(const Constraint_System& input, Variable target,
   return relation;
 }
 
+/* @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001119 */
 bool
 image_after_public_reduction(Variable target, Image_Route route) {
   const Variable B(1);
@@ -169,41 +177,81 @@ image_after_public_reduction(Variable target, Image_Route route) {
          invariants;
 }
 
+/*!
+  \brief Check reduced first target constant image.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001111
+*/
 bool
 reduced_first_target_constant_image() {
   return image_after_public_reduction(Variable(0), CONSTANT_IMAGE);
 }
 
+/*!
+  \brief Check reduced last target constant image.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001111
+*/
 bool
 reduced_last_target_constant_image() {
   return image_after_public_reduction(Variable(3), CONSTANT_IMAGE);
 }
 
+/*!
+  \brief Check reduced first target interval image.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001119
+*/
 bool
 reduced_first_target_interval_image() {
   return image_after_public_reduction(Variable(0), CONSTANT_INTERVAL_IMAGE);
 }
 
+/*!
+  \brief Check reduced last target interval image.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001119
+*/
 bool
 reduced_last_target_interval_image() {
   return image_after_public_reduction(Variable(3), CONSTANT_INTERVAL_IMAGE);
 }
 
+/*!
+  \brief Check reduced first target unit donor image.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001119
+*/
 bool
 reduced_first_target_unit_donor_image() {
   return image_after_public_reduction(Variable(0), UNIT_DONOR_INTERVAL_IMAGE);
 }
 
+/*!
+  \brief Check reduced last target unit donor image.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001119
+*/
 bool
 reduced_last_target_unit_donor_image() {
   return image_after_public_reduction(Variable(3), UNIT_DONOR_INTERVAL_IMAGE);
 }
 
+/*!
+  \brief Check reduced first target two donor image.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001119
+*/
 bool
 reduced_first_target_two_donor_image() {
   return image_after_public_reduction(Variable(0), TWO_DONOR_INTERVAL_IMAGE);
 }
 
+/*!
+  \brief Check reduced last target two donor image.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001119
+*/
 bool
 reduced_last_target_two_donor_image() {
   return image_after_public_reduction(Variable(3), TWO_DONOR_INTERVAL_IMAGE);

@@ -107,20 +107,35 @@ binary32(const mpq_class& x) {
   return negative ? -out : out;
 }
 
+/* @verifies PPL-SPEC-001000
+   @verifies PPL-SPEC-001003
+   @verifies PPL-SPEC-001004
+   @verifies PPL-SPEC-001005
+   @verifies PPL-SPEC-001006
+   @verifies PPL-SPEC-001007
+   @verifies PPL-SPEC-001008 */
 struct Native_Policy : public Rational_Interval_Info_Policy {
   static constexpr bool store_special = false;
 };
 
+/* @verifies PPL-SPEC-001010
+   @verifies PPL-SPEC-001012
+   @verifies PPL-SPEC-001013 */
 struct Three_Field_Single {
   static constexpr unsigned BASE = 2, MANTISSA_BITS = 23;
   static constexpr int EXPONENT_BIAS = 127;
 };
 
+/* @verifies PPL-SPEC-001010
+   @verifies PPL-SPEC-001012
+   @verifies PPL-SPEC-001013 */
 struct Three_Field_Decimal {
   static constexpr unsigned BASE = 10, MANTISSA_BITS = 1;
   static constexpr int EXPONENT_BIAS = 0;
 };
 
+/* @verifies PPL-SPEC-001010
+   @verifies PPL-SPEC-001012 */
 template <unsigned Base, unsigned Precision, int Bias>
 struct Custom_Radix_Format {
   static constexpr unsigned BASE = Base, MANTISSA_BITS = Precision;
@@ -439,6 +454,13 @@ struct Model {
     return ref.linearize(b, store, out) && out == snapshot.at(2);
   }
 
+  /* @verifies PPL-SPEC-001000
+     @verifies PPL-SPEC-001003
+     @verifies PPL-SPEC-001004
+     @verifies PPL-SPEC-001005
+     @verifies PPL-SPEC-001006
+     @verifies PPL-SPEC-001007
+     @verifies PPL-SPEC-001008 */
   class Ownership_Probe final : public B {
     Trace& trace;
     unsigned id;
@@ -492,6 +514,16 @@ struct Model {
     }
   };
 
+  /* @verifies PPL-SPEC-001000
+     @verifies PPL-SPEC-001003
+     @verifies PPL-SPEC-001004
+     @verifies PPL-SPEC-001005
+     @verifies PPL-SPEC-001006
+     @verifies PPL-SPEC-001007
+     @verifies PPL-SPEC-001008
+     @verifies PPL-SPEC-001009
+     @verifies PPL-SPEC-001010
+     @verifies PPL-SPEC-001015 */
   struct Child_Construction_Failure {};
 
   /*! \brief

@@ -24,21 +24,26 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-000991 */
 class Test_Oracle final : public FP_Oracle<C_Expr,FP_Interval> {
 public:
+  /* @verifies PPL-SPEC-000991 */
   Test_Oracle(FP_Interval_Abstract_Store init) : int_store(init) {}
 
+  /* @verifies PPL-SPEC-000986 */
   bool get_interval(dimension_type dim, FP_Interval& result) const override {
     result = int_store.get_interval(Variable(dim));
     return true;
   }
 
+  /* @verifies PPL-SPEC-000986 */
   bool get_fp_constant_value(const Floating_Point_Constant<C_Expr>& expr,
                              FP_Interval& result) const override {
     result = FP_Interval(static_cast<const char*>(expr.value));
     return true;
   }
 
+  /* @verifies PPL-SPEC-000986 */
   bool get_integer_expr_value(const Concrete_Expression<C_Expr>& expr,
                               FP_Interval& result) const override {
     if (expr.kind() == INT_CON) {
@@ -55,6 +60,7 @@ public:
     return true;
   }
 
+  /* @verifies PPL-SPEC-000987 */
   bool get_associated_dimensions(
        const Approximable_Reference<C_Expr>& expr,
        std::set<dimension_type>& result) const override {
@@ -66,9 +72,11 @@ public:
 };
 
 using namespace Parma_Polyhedra_Library::IO_Operators;
+/* @verifies PPL-SPEC-000982 */
 Concrete_Expression_Type FP_Type
 = Concrete_Expression_Type::floating_point(ANALYZED_FP_FORMAT);
 
+/* @verifies PPL-SPEC-000991 */
 typedef Integer_Interval Int_Interval;
 
 /*
@@ -91,6 +99,7 @@ for (n = 0; n < N; ++n) {
 }
 */
 
+/* @verifies PPL-SPEC-000991 */
 void
 set_M(Coefficient& M, int m) {
   if (std::numeric_limits<Coefficient>::is_bounded) {
@@ -109,6 +118,13 @@ set_M(Coefficient& M, int m) {
 }
 
 // Tests rate limiter using boxes and ignoring rounding errors.
+/*!
+  \brief Check box rate limiter without rounding is unbounded.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001018
+  @verifies PPL-SPEC-001029
+  @verifies PPL-SPEC-001036
+*/
 bool
 box_rate_limiter_without_rounding_is_unbounded() {
   // Input signal.
@@ -195,6 +211,13 @@ box_rate_limiter_without_rounding_is_unbounded() {
 
 // Tests rate limiter using bounded differences and ignoring rounding
 // errors.
+/*!
+  \brief Check bd rate limiter without rounding is unbounded.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001123
+  @verifies PPL-SPEC-001133
+*/
 bool
 bd_rate_limiter_without_rounding_is_unbounded() {
   // Input signal.
@@ -285,6 +308,13 @@ bd_rate_limiter_without_rounding_is_unbounded() {
 
 // Tests rate limiter using octagonal shapes and ignoring rounding
 // errors.
+/*!
+  \brief Check octagonal rate limiter without rounding has finite bound.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001217
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+*/
 bool
 octagonal_rate_limiter_without_rounding_has_finite_bound() {
   // Input signal.
@@ -376,6 +406,13 @@ octagonal_rate_limiter_without_rounding_has_finite_bound() {
 }
 
 // Tests rate limiter using polyhedra and ignoring rounding errors.
+/*!
+  \brief Check polyhedral rate limiter without rounding keeps signal bound.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001369
+  @verifies PPL-SPEC-001376
+  @verifies PPL-SPEC-001377
+*/
 bool
 polyhedral_rate_limiter_without_rounding_keeps_signal_bound() {
   // Input signal.
@@ -469,6 +506,15 @@ polyhedral_rate_limiter_without_rounding_keeps_signal_bound() {
 // floating point expressions.
 // In order to improve the analysis, the interval domain is used
 // in parallel with bounded differences domain.
+/*!
+  \brief Check bd and interval rate limiter includes rounding.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-001036
+  @verifies PPL-SPEC-001119
+  @verifies PPL-SPEC-001123
+  @verifies PPL-SPEC-001133
+*/
 bool
 bd_and_interval_rate_limiter_includes_rounding() {
   // Input signal.
@@ -678,6 +724,15 @@ bd_and_interval_rate_limiter_includes_rounding() {
 // floating point expressions.
 // In order to improve the analysis, the interval domain is used
 // in parallel with octagons domain.
+/*!
+  \brief Check octagonal and interval rate limiter includes rounding.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-001036
+  @verifies PPL-SPEC-001217
+  @verifies PPL-SPEC-001236
+  @verifies PPL-SPEC-001237
+*/
 bool
 octagonal_and_interval_rate_limiter_includes_rounding() {
   // Input signal.
@@ -887,6 +942,15 @@ octagonal_and_interval_rate_limiter_includes_rounding() {
 // floating point expressions.
 // In order to improve the analysis, the interval domain is used
 // in parallel with poyhedra domain.
+/*!
+  \brief Check polyhedral and interval rate limiter includes rounding.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-001036
+  @verifies PPL-SPEC-001369
+  @verifies PPL-SPEC-001376
+  @verifies PPL-SPEC-001377
+*/
 bool
 polyhedral_and_interval_rate_limiter_includes_rounding() {
   // Input signal.

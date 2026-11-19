@@ -101,31 +101,47 @@ hfp_round(const mpq_class& value, unsigned digits) {
   return negative ? -result : result;
 }
 
+/* @verifies PPL-SPEC-000991
+   @verifies PPL-SPEC-000994
+   @verifies PPL-SPEC-000997
+   @verifies PPL-SPEC-001005
+   @verifies PPL-SPEC-001008
+   @verifies PPL-SPEC-001594 */
 class Oracle final : public FP_Oracle<C_Expr, ITV> {
 public:
   Box<ITV> store;
 
+  /* @verifies PPL-SPEC-000991
+     @verifies PPL-SPEC-000994
+     @verifies PPL-SPEC-000997
+     @verifies PPL-SPEC-001005
+     @verifies PPL-SPEC-001008
+     @verifies PPL-SPEC-001594 */
   Oracle() : store(2) {
   }
 
+  /* @verifies PPL-SPEC-000986 */
   bool
   get_interval(dimension_type dim, ITV& result) const override {
     result = store.get_interval(Variable(dim));
     return true;
   }
 
+  /* @verifies PPL-SPEC-000986 */
   bool
   get_fp_constant_value(const Floating_Point_Constant<C_Expr>&,
                         ITV&) const override {
     return false;
   }
 
+  /* @verifies PPL-SPEC-000986 */
   bool
   get_integer_expr_value(const Concrete_Expression<C_Expr>&,
                          ITV&) const override {
     return false;
   }
 
+  /* @verifies PPL-SPEC-000987 */
   bool
   get_associated_dimensions(const Approximable_Reference<C_Expr>& expr,
                             std::set<dimension_type>& result) const override {
@@ -243,6 +259,16 @@ arithmetic(unsigned digits, bool concrete) {
   return fpu_get_rounding_direction() == rounding;
 }
 
+/*!
+  \brief Check specification oracle.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000991
+  @verifies PPL-SPEC-000994
+  @verifies PPL-SPEC-000997
+  @verifies PPL-SPEC-001005
+  @verifies PPL-SPEC-001008
+  @verifies PPL-SPEC-001594
+*/
 bool
 specification_oracle() {
   return hfp_round(mpq_class(1, 16) + power16(-6) / 64, 6) ==
