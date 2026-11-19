@@ -49,18 +49,21 @@ latent_empty_bounded_image() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001352 */
 template <typename Domain>
 bool
 upper_bound_uses_assigned_coordinate() {
   return latent_empty_bounded_image<Domain, 0>();
 }
 
+/* @verifies PPL-SPEC-001352 */
 template <typename Domain>
 bool
 lower_bound_uses_assigned_coordinate() {
   return latent_empty_bounded_image<Domain, 1>();
 }
 
+/* @verifies PPL-SPEC-001352 */
 template <typename Domain>
 bool
 both_bounds_use_assigned_coordinate() {

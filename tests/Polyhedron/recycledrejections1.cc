@@ -24,6 +24,10 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001319
+   @verifies PPL-SPEC-001320
+   @verifies PPL-SPEC-001338
+   @verifies PPL-SPEC-001340 */
 bool
 rejects_closed_constraints(Constraint_System& input) {
   try {
@@ -35,6 +39,10 @@ rejects_closed_constraints(Constraint_System& input) {
   return false;
 }
 
+/* @verifies PPL-SPEC-001319
+   @verifies PPL-SPEC-001320
+   @verifies PPL-SPEC-001338
+   @verifies PPL-SPEC-001340 */
 template <typename Domain>
 bool
 rejects_recycled_generators(Generator_System& input) {
@@ -47,11 +55,19 @@ rejects_recycled_generators(Generator_System& input) {
   return false;
 }
 
+/* @verifies PPL-SPEC-001319
+   @verifies PPL-SPEC-001320
+   @verifies PPL-SPEC-001338
+   @verifies PPL-SPEC-001340 */
 bool
 rejects_closed_generators(Generator_System& input) {
   return rejects_recycled_generators<C_Polyhedron>(input);
 }
 
+/* @verifies PPL-SPEC-001319
+   @verifies PPL-SPEC-001320
+   @verifies PPL-SPEC-001338
+   @verifies PPL-SPEC-001340 */
 template <typename Domain>
 bool
 literal_bound(const Domain& value, const Linear_Expression& expression,
@@ -65,6 +81,10 @@ literal_bound(const Domain& value, const Linear_Expression& expression,
          included == attained;
 }
 
+/* @verifies PPL-SPEC-001319
+   @verifies PPL-SPEC-001320
+   @verifies PPL-SPEC-001338
+   @verifies PPL-SPEC-001340 */
 bool
 recovers_closed_unit_segment(Generator_System& input) {
   const Variable A(0);
@@ -82,6 +102,14 @@ recovers_closed_unit_segment(Generator_System& input) {
 
 // A strict facet is not representable by a necessarily closed polyhedron.
 // The same rows define the nonempty NNC segment B=2*A+1, 0<A<=1.
+/*!
+  \brief Check strict half open constraints reject closed recycling.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001319
+  @verifies PPL-SPEC-001320
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+*/
 bool
 strict_half_open_constraints_reject_closed_recycling() {
   const Variable A(0), B(1);
@@ -125,6 +153,14 @@ strict_half_open_constraints_reject_closed_recycling() {
 }
 
 // With B=1, 0<2*A-B<2 means 1/2<A<3/2, even at sparse indices.
+/*!
+  \brief Check strict sparse rational band has nnc positive control.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001319
+  @verifies PPL-SPEC-001320
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+*/
 bool
 strict_sparse_rational_band_has_nnc_positive_control() {
   const Variable A(5), B(1);
@@ -164,6 +200,10 @@ strict_sparse_rational_band_has_nnc_positive_control() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001319
+   @verifies PPL-SPEC-001320
+   @verifies PPL-SPEC-001338
+   @verifies PPL-SPEC-001340 */
 template <typename Domain>
 bool
 point_free_cone_case(Representation representation) {
@@ -189,6 +229,14 @@ point_free_cone_case(Representation representation) {
 
 // Rays specify recession directions, but a nonempty generator system must
 // also contain a point. After anchoring, the cone is B>=0, A>=2*B.
+/*!
+  \brief Check point free rays require a supporting point.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001319
+  @verifies PPL-SPEC-001320
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+*/
 bool
 point_free_rays_require_a_supporting_point() {
   for (const Representation representation : {DENSE, SPARSE}) {
@@ -200,6 +248,10 @@ point_free_rays_require_a_supporting_point() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001319
+   @verifies PPL-SPEC-001320
+   @verifies PPL-SPEC-001338
+   @verifies PPL-SPEC-001340 */
 template <typename Domain>
 bool
 point_free_plane_case(Representation representation) {
@@ -225,6 +277,14 @@ point_free_plane_case(Representation representation) {
 
 // Lines have no implicit supporting point either. Adding the origin makes
 // the span of (1,-2,0),(0,0,1), namely the plane 2*A+B=0.
+/*!
+  \brief Check point free lines require a supporting point.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001319
+  @verifies PPL-SPEC-001320
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+*/
 bool
 point_free_lines_require_a_supporting_point() {
   for (const Representation representation : {DENSE, SPARSE}) {
@@ -236,6 +296,10 @@ point_free_lines_require_a_supporting_point() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001319
+   @verifies PPL-SPEC-001320
+   @verifies PPL-SPEC-001338
+   @verifies PPL-SPEC-001340 */
 template <typename Domain>
 bool
 point_free_closure_case(Representation representation) {
@@ -251,6 +315,14 @@ point_free_closure_case(Representation representation) {
 
 // Closure points cannot replace the required point, even in NNC topology.
 // An interior point makes the same two closure endpoints define 1<A<2.
+/*!
+  \brief Check closure endpoints still require an included point.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001319
+  @verifies PPL-SPEC-001320
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+*/
 bool
 closure_endpoints_still_require_an_included_point() {
   const Variable A(0);
@@ -277,6 +349,14 @@ closure_endpoints_still_require_an_included_point() {
 }
 
 // A point at 1 plus a closure point at 0 gives 0<A<=1, which is not closed.
+/*!
+  \brief Check half open generator segment rejects closed recycling.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001319
+  @verifies PPL-SPEC-001320
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+*/
 bool
 half_open_generator_segment_rejects_closed_recycling() {
   const Variable A(0);
@@ -306,6 +386,14 @@ half_open_generator_segment_rejects_closed_recycling() {
 
 // The ray and point at 1 include every positive real; the closure point at 0
 // makes the infimum 0 explicit without adding it to the represented set.
+/*!
+  \brief Check open generator ray rejects closed recycling.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001319
+  @verifies PPL-SPEC-001320
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+*/
 bool
 open_generator_ray_rejects_closed_recycling() {
   const Variable A(0);
@@ -344,6 +432,14 @@ open_generator_ray_rejects_closed_recycling() {
 
 // The endpoints (1/3,2/3) and (4/3,-1/3), with the first excluded,
 // and the free C line give A+B=1, 1/3<A<=4/3 in three dimensions.
+/*!
+  \brief Check rational open generator cylinder rejects closed recycling.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001319
+  @verifies PPL-SPEC-001320
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+*/
 bool
 rational_open_generator_cylinder_rejects_closed_recycling() {
   const Variable A(0), B(1), C(2);

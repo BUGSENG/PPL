@@ -26,6 +26,11 @@ namespace {
 
 // Constructs the polyhedron { x + y == 0, y - z == 0 }
 // from a grid with the same equalities but 1 extra congruence.
+/*!
+  \brief Check grid conversion keeps equalities and forgets periodicity.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001325
+*/
 bool
 grid_conversion_keeps_equalities_and_forgets_periodicity() {
   Variable x(0);
@@ -53,6 +58,11 @@ grid_conversion_keeps_equalities_and_forgets_periodicity() {
 }
 
 // The grid is the xy plane.
+/*!
+  \brief Check convert universal grid to polyhedron.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001325
+*/
 bool
 convert_universal_grid_to_polyhedron() {
   Grid gr(2);
@@ -70,6 +80,11 @@ convert_universal_grid_to_polyhedron() {
 }
 
 // This grid is unbounded.
+/*!
+  \brief Check proper grid congruences have universal convex hull.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001325
+*/
 bool
 proper_grid_congruences_have_universal_convex_hull() {
   Variable x(0);
@@ -93,6 +108,11 @@ proper_grid_congruences_have_universal_convex_hull() {
 }
 
 // A zero-dimensional grid.
+/*!
+  \brief Check convert zero dimensional universal grid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001325
+*/
 bool
 convert_zero_dimensional_universal_grid() {
   Grid gr(0);
@@ -110,6 +130,11 @@ convert_zero_dimensional_universal_grid() {
 }
 
 // An empty closed grid in 2D.
+/*!
+  \brief Check convert positive dimensional empty grid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001325
+*/
 bool
 convert_positive_dimensional_empty_grid() {
   Grid gr(2, EMPTY);
@@ -127,6 +152,11 @@ convert_positive_dimensional_empty_grid() {
 }
 
 // A single point.
+/*!
+  \brief Check convert grid affine point with free coordinate.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001325
+*/
 bool
 convert_grid_affine_point_with_free_coordinate() {
   Variable x(0);
@@ -152,6 +182,11 @@ convert_grid_affine_point_with_free_coordinate() {
 }
 
 // A zero-dimensional empty grid.
+/*!
+  \brief Check convert zero dimensional empty grid.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001325
+*/
 bool
 convert_zero_dimensional_empty_grid() {
   Grid gr(0, EMPTY);
@@ -169,6 +204,11 @@ convert_zero_dimensional_empty_grid() {
 }
 
 // The grid is the xy plane.
+/*!
+  \brief Check construct from universal grid constraint export.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001325
+*/
 bool
 construct_from_universal_grid_constraint_export() {
   Grid gr(2);

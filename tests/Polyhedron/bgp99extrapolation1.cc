@@ -164,8 +164,10 @@ bgp_extrapolation_fails_to_stabilize_increasing_disjunction() {
 }
 
 
+/* @verifies PPL-SPEC-001427 */
 typedef Pointset_Powerset<C_Polyhedron> Poly_Extrapolation_Set;
 
+/* @verifies PPL-SPEC-001427 */
 bool
 check_poly_extrapolation_step(Poly_Extrapolation_Set& current,
                               const Poly_Extrapolation_Set& previous,
@@ -191,6 +193,11 @@ check_poly_extrapolation_step(Poly_Extrapolation_Set& current,
 // The common oblique equality survives extrapolation. The derived NNC
 // target also preserves the strict initial endpoint after the moving
 // upper endpoint is discarded. This particular ray history stabilizes.
+/*!
+  \brief Check oblique closed or open ray history.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001427
+*/
 bool
 oblique_closed_or_open_ray_history() {
   const Variable A(0);
@@ -240,6 +247,11 @@ oblique_closed_or_open_ray_history() {
 // Collapse may lose disconnected components but must retain their
 // common equality B=2A+1. With one allowed component, the interior
 // donor loses both endpoints, yielding precisely that affine line.
+/*!
+  \brief Check budget collapse retains oblique line.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001427
+*/
 bool
 budget_collapse_retains_oblique_line() {
   const Variable A(0);
@@ -273,6 +285,11 @@ budget_collapse_retains_oblique_line() {
 // Each donor keeps a different set of facets of one containing triangle.
 // The two widened results form a nonconvex union: the positive quadrant
 // together with the halfplane A+B<=4, not the whole plane.
+/*!
+  \brief Check one triangle two donor facets.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001427
+*/
 bool
 one_triangle_two_donor_facets() {
   const Variable A(0);

@@ -22,6 +22,7 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001361 */
 void
 pending_segment(NNC_Polyhedron& value, Representation representation,
                 int lower, int upper) {
@@ -31,6 +32,11 @@ pending_segment(NNC_Polyhedron& value, Representation representation,
   value.add_generator(point(upper * A, 1, representation));
 }
 
+/*!
+  \brief Check zero rate preserves the closed pending segment.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001361
+*/
 bool
 zero_rate_preserves_the_closed_pending_segment() {
   const Variable A(0);
@@ -57,6 +63,11 @@ zero_rate_preserves_the_closed_pending_segment() {
   return true;
 }
 
+/*!
+  \brief Check positive rate produces an open lower ray.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001361
+*/
 bool
 positive_rate_produces_an_open_lower_ray() {
   const Variable A(0);
@@ -79,6 +90,11 @@ positive_rate_produces_an_open_lower_ray() {
   return true;
 }
 
+/*!
+  \brief Check negative rate produces an open upper ray.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001361
+*/
 bool
 negative_rate_produces_an_open_upper_ray() {
   const Variable A(0);
@@ -101,6 +117,11 @@ negative_rate_produces_an_open_upper_ray() {
   return true;
 }
 
+/*!
+  \brief Check pending rates of both signs produce the whole line.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001361
+*/
 bool
 pending_rates_of_both_signs_produce_the_whole_line() {
   const Variable A(0);

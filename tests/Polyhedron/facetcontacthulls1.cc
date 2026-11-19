@@ -23,12 +23,14 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001342 */
 template <typename Domain>
 bool
 subsumes(const Domain& ph, const Generator& g) {
   return ph.relation_with(g).implies(Poly_Gen_Relation::subsumes());
 }
 
+/* @verifies PPL-SPEC-001342 */
 template <typename Domain>
 bool
 omitted_witness(const Domain& left, const Domain& right, const Domain& hull,
@@ -64,6 +66,7 @@ check_pair(const Domain& left, const Domain& right, bool exact,
   return ok;
 }
 
+/* @verifies PPL-SPEC-001342 */
 NNC_Polyhedron
 upper_triangle() {
   const Variable A(0), B(1);
@@ -74,6 +77,11 @@ upper_triangle() {
   return ph;
 }
 
+/*!
+  \brief Check partial shared closed edge is inexact.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 partial_shared_closed_edge_is_inexact() {
   const Variable A(0), B(1);
@@ -94,6 +102,11 @@ partial_shared_closed_edge_is_inexact() {
          check_pair(left, right, false, hull);
 }
 
+/*!
+  \brief Check full shared closed edge is exact.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 full_shared_closed_edge_is_exact() {
   const Variable A(0), B(1);
@@ -111,6 +124,11 @@ full_shared_closed_edge_is_exact() {
   return check_pair(left, right, true, hull);
 }
 
+/*!
+  \brief Check vertex touching triangles are inexact.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 vertex_touching_triangles_are_inexact() {
   const Variable A(0), B(1);
@@ -132,6 +150,7 @@ vertex_touching_triangles_are_inexact() {
          check_pair(left, right, false, hull);
 }
 
+/* @verifies PPL-SPEC-001342 */
 NNC_Polyhedron
 cube(bool left, bool include_middle) {
   const Variable A(0), B(1), C(2);
@@ -148,6 +167,7 @@ cube(bool left, bool include_middle) {
   return ph;
 }
 
+/* @verifies PPL-SPEC-001342 */
 NNC_Polyhedron
 literal_double_cube() {
   const Variable A(0), B(1), C(2);
@@ -161,6 +181,11 @@ literal_double_cube() {
   return ph;
 }
 
+/*!
+  \brief Check cube split supplies the complete middle face.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 cube_split_supplies_the_complete_middle_face() {
   // A <= 1 or A > 1 partitions the literal rectangular prism.
@@ -168,6 +193,11 @@ cube_split_supplies_the_complete_middle_face() {
                     literal_double_cube());
 }
 
+/*!
+  \brief Check cube split omits the middle face.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 cube_split_omits_the_middle_face() {
   const Variable A(0), B(1), C(2);
@@ -180,6 +210,7 @@ cube_split_omits_the_middle_face() {
          check_pair(left, right, false, hull);
 }
 
+/* @verifies PPL-SPEC-001342 */
 NNC_Polyhedron
 open_facet_tetrahedron() {
   const Variable A(0), B(1), C(2);
@@ -191,6 +222,7 @@ open_facet_tetrahedron() {
   return ph;
 }
 
+/* @verifies PPL-SPEC-001342 */
 NNC_Polyhedron
 literal_closed_tetrahedron() {
   const Variable A(0), B(1), C(2);
@@ -202,6 +234,11 @@ literal_closed_tetrahedron() {
   return ph;
 }
 
+/*!
+  \brief Check complete facet closes the tetrahedron.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 complete_facet_closes_the_tetrahedron() {
   const Variable A(0);
@@ -211,6 +248,11 @@ complete_facet_closes_the_tetrahedron() {
                     literal_closed_tetrahedron());
 }
 
+/*!
+  \brief Check facet edge does not close the tetrahedron exactly.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 facet_edge_does_not_close_the_tetrahedron_exactly() {
   const Variable A(0), B(1), C(2);
@@ -229,6 +271,11 @@ facet_edge_does_not_close_the_tetrahedron_exactly() {
          check_pair(left, edge, false, hull);
 }
 
+/*!
+  \brief Check facet interior point does not complete the facet.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 facet_interior_point_does_not_complete_the_facet() {
   const Variable A(0), B(1), C(2);
@@ -246,6 +293,11 @@ facet_interior_point_does_not_complete_the_facet() {
          check_pair(left, one_point, false, hull);
 }
 
+/*!
+  \brief Check closed unbounded wedges partition the quadrant.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 closed_unbounded_wedges_partition_the_quadrant() {
   const Variable A(0), B(1);
@@ -260,6 +312,11 @@ closed_unbounded_wedges_partition_the_quadrant() {
   return check_pair(left, right, true, hull);
 }
 
+/*!
+  \brief Check open unbounded wedges omit the positive diagonal.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 open_unbounded_wedges_omit_the_positive_diagonal() {
   const Variable A(0), B(1);
@@ -277,6 +334,11 @@ open_unbounded_wedges_omit_the_positive_diagonal() {
          check_pair(left, right, false, hull);
 }
 
+/*!
+  \brief Check transverse affine planes have inexact universe hull.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 transverse_affine_planes_have_inexact_universe_hull() {
   const Variable A(0), B(1);
@@ -289,6 +351,11 @@ transverse_affine_planes_have_inexact_universe_hull() {
          check_pair(left, right, false, hull);
 }
 
+/*!
+  \brief Check parallel one sided rays have inexact halfstrip hull.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 parallel_one_sided_rays_have_inexact_halfstrip_hull() {
   const Variable A(0), B(1);
@@ -305,6 +372,11 @@ parallel_one_sided_rays_have_inexact_halfstrip_hull() {
          check_pair(left, right, false, hull);
 }
 
+/*!
+  \brief Check complete unbounded boundary ray makes the hull exact.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 complete_unbounded_boundary_ray_makes_the_hull_exact() {
   const Variable A(0), B(1);
@@ -321,6 +393,11 @@ complete_unbounded_boundary_ray_makes_the_hull_exact() {
   return check_pair(left, right, true, hull);
 }
 
+/*!
+  \brief Check partial unbounded boundary ray is not an exact nnc hull.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 partial_unbounded_boundary_ray_is_not_an_exact_nnc_hull() {
   const Variable A(0), B(1);
@@ -343,6 +420,11 @@ partial_unbounded_boundary_ray_is_not_an_exact_nnc_hull() {
          check_pair(left, right, false, hull);
 }
 
+/*!
+  \brief Check positive axis completes the punctured quadrant.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 positive_axis_completes_the_punctured_quadrant() {
   const Variable A(0), B(1);
@@ -358,6 +440,11 @@ positive_axis_completes_the_punctured_quadrant() {
   return check_pair(left, right, true, hull);
 }
 
+/*!
+  \brief Check complementary relative halfplanes complete an affine plane.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 complementary_relative_halfplanes_complete_an_affine_plane() {
   const Variable A(0), B(1), C(2);
@@ -371,6 +458,12 @@ complementary_relative_halfplanes_complete_an_affine_plane() {
   return check_pair(left, right, true, hull);
 }
 
+/*!
+  \brief Check quadrant and extending boundary ray have inexact halfplane
+  hull.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 quadrant_and_extending_boundary_ray_have_inexact_halfplane_hull() {
   const Variable A(0), B(1);
@@ -389,6 +482,11 @@ quadrant_and_extending_boundary_ray_have_inexact_halfplane_hull() {
          check_pair(quadrant, boundary, false, hull);
 }
 
+/*!
+  \brief Check quadrant and boundary line have inexact halfplane hull.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 quadrant_and_boundary_line_have_inexact_halfplane_hull() {
   const Variable A(0), B(1);
@@ -410,6 +508,11 @@ quadrant_and_boundary_line_have_inexact_halfplane_hull() {
          check_pair(quadrant, boundary, false, hull);
 }
 
+/*!
+  \brief Check shared lineality preserves the missing recession wedge.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 shared_lineality_preserves_the_missing_recession_wedge() {
   const Variable A(0), B(1), C(2);
@@ -433,6 +536,11 @@ shared_lineality_preserves_the_missing_recession_wedge() {
          check_pair(quadrant, boundary, false, hull);
 }
 
+/*!
+  \brief Check bounded boundary segment cannot complete an open quadrant.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 bounded_boundary_segment_cannot_complete_an_open_quadrant() {
   const Variable A(0), B(1);
@@ -455,6 +563,11 @@ bounded_boundary_segment_cannot_complete_an_open_quadrant() {
          check_pair(interior, segment, false, hull);
 }
 
+/*!
+  \brief Check boundary origin cannot complete an open quadrant.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 boundary_origin_cannot_complete_an_open_quadrant() {
   const Variable A(0), B(1);
@@ -471,6 +584,11 @@ boundary_origin_cannot_complete_an_open_quadrant() {
          check_pair(interior, origin, false, hull);
 }
 
+/*!
+  \brief Check complete closed boundary ray completes the open quadrant.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 complete_closed_boundary_ray_completes_the_open_quadrant() {
   const Variable A(0), B(1);
@@ -485,6 +603,11 @@ complete_closed_boundary_ray_completes_the_open_quadrant() {
   return check_pair(interior, boundary, true, hull);
 }
 
+/*!
+  \brief Check closed exact hull rejects an extending lower rank operand.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 closed_exact_hull_rejects_an_extending_lower_rank_operand() {
   const Variable A(0), B(1);

@@ -153,6 +153,11 @@ aux_hull_empty_and_self_alias_combinations(C_Polyhedron& ph1, const C_Polyhedron
   return ph1 == known_result;
 }
 
+/*!
+  \brief Check hull empty and self alias combinations.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 hull_empty_and_self_alias_combinations() {
   Variable x(0);

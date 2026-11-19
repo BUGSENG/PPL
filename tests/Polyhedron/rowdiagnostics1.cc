@@ -27,19 +27,27 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-000303
+   @verifies PPL-SPEC-000659 */
 class Diagnostic_Capture {
   std::streambuf* previous;
 
 public:
+  /* @verifies PPL-SPEC-000303
+     @verifies PPL-SPEC-000659 */
   explicit Diagnostic_Capture(std::ostream& destination)
     : previous(std::cerr.rdbuf(destination.rdbuf())) {
   }
 
+  /* @verifies PPL-SPEC-000303
+     @verifies PPL-SPEC-000659 */
   ~Diagnostic_Capture() {
     std::cerr.rdbuf(previous);
   }
 };
 
+/* @verifies PPL-SPEC-000303
+   @verifies PPL-SPEC-000659 */
 std::string
 size_diagnostic(const char* name, dimension_type actual,
                 dimension_type claimed) {
@@ -57,6 +65,8 @@ size_diagnostic(const char* name, dimension_type actual,
   return expected.str();
 }
 
+/* @verifies PPL-SPEC-000303
+   @verifies PPL-SPEC-000659 */
 bool
 dense_values(const Dense_Row& row, dimension_type capacity,
              const std::vector<int>& literal) {
@@ -74,6 +84,8 @@ dense_values(const Dense_Row& row, dimension_type capacity,
          capacity * sizeof(Coefficient) + coefficient_bytes;
 }
 
+/* @verifies PPL-SPEC-000303
+   @verifies PPL-SPEC-000659 */
 bool
 dense_query(Dense_Row& row, dimension_type capacity,
             const std::vector<int>& literal, dimension_type claimed) {
@@ -98,6 +110,8 @@ dense_query(Dense_Row& row, dimension_type capacity,
          (literal.empty() || &row[0] == first);
 }
 
+/* @verifies PPL-SPEC-000303
+   @verifies PPL-SPEC-000659 */
 bool
 dense_queries(Dense_Row& row, dimension_type capacity,
               const std::vector<int>& literal) {
@@ -106,6 +120,12 @@ dense_queries(Dense_Row& row, dimension_type capacity,
          dense_query(row, capacity, literal, literal.empty() ? 9 : 0);
 }
 
+/*!
+  \brief Check dense empty queries preserve unallocated and reserved storage.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000303
+  @verifies PPL-SPEC-000659
+*/
 bool
 dense_empty_queries_preserve_unallocated_and_reserved_storage() {
   Dense_Row unallocated;
@@ -113,6 +133,13 @@ dense_empty_queries_preserve_unallocated_and_reserved_storage() {
   return dense_queries(unallocated, 0, {}) && dense_queries(reserved, 6, {});
 }
 
+/*!
+  \brief Check dense copy shrink and regrowth queries preserve literal
+  values.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000303
+  @verifies PPL-SPEC-000659
+*/
 bool
 dense_copy_shrink_and_regrowth_queries_preserve_literal_values() {
   Dense_Row row(4, 6);
@@ -147,14 +174,22 @@ dense_copy_shrink_and_regrowth_queries_preserve_literal_values() {
          dense_queries(row, 6, {7, -4, 0, 0});
 }
 
+/* @verifies PPL-SPEC-000303
+   @verifies PPL-SPEC-000659 */
 typedef Checked_Number<int, Extended_Number_Policy> Number;
+/* @verifies PPL-SPEC-000303
+   @verifies PPL-SPEC-000659 */
 typedef DB_Row<Number> Checked_Row;
 
+/* @verifies PPL-SPEC-000303
+   @verifies PPL-SPEC-000659 */
 struct Entry {
   bool infinite;
   int value;
 };
 
+/* @verifies PPL-SPEC-000303
+   @verifies PPL-SPEC-000659 */
 bool
 checked_values(const Checked_Row& row, dimension_type capacity,
                const std::vector<Entry>& literal) {
@@ -170,6 +205,8 @@ checked_values(const Checked_Row& row, dimension_type capacity,
   return true;
 }
 
+/* @verifies PPL-SPEC-000303
+   @verifies PPL-SPEC-000659 */
 bool
 checked_query(const Checked_Row& row, dimension_type capacity,
               const std::vector<Entry>& literal, dimension_type claimed) {
@@ -195,6 +232,8 @@ checked_query(const Checked_Row& row, dimension_type capacity,
          (literal.empty() || &row[0] == first);
 }
 
+/* @verifies PPL-SPEC-000303
+   @verifies PPL-SPEC-000659 */
 bool
 checked_queries(const Checked_Row& row, dimension_type capacity,
                 const std::vector<Entry>& literal) {
@@ -203,6 +242,13 @@ checked_queries(const Checked_Row& row, dimension_type capacity,
          checked_query(row, capacity, literal, literal.empty() ? 9 : 0);
 }
 
+/*!
+  \brief Check checked empty queries distinguish claims with known actual
+  capacity.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000303
+  @verifies PPL-SPEC-000659
+*/
 bool
 checked_empty_queries_distinguish_claims_with_known_actual_capacity() {
   // A preconstructed DB_Row cannot be queried. These rows are fully
@@ -212,6 +258,13 @@ checked_empty_queries_distinguish_claims_with_known_actual_capacity() {
   return checked_queries(row, 6, {}) && checked_queries(copy, 8, {});
 }
 
+/*!
+  \brief Check checked copy shrink and regrowth queries preserve literal
+  values.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000303
+  @verifies PPL-SPEC-000659
+*/
 bool
 checked_copy_shrink_and_regrowth_queries_preserve_literal_values() {
   Checked_Row row(4, 6);

@@ -190,6 +190,11 @@ bool constraint_accepts(const Constraint& c,
     : c.is_strict_inequality() ? value > 0 : value >= 0;
 }
 
+/*!
+  \brief Check constant universe equivalence.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000109
+*/
 bool constant_universe_equivalence() {
   const Linear_Expression zero;
   Constraint truth[] = {zero == 0, zero >= 0, zero > -1};
@@ -207,6 +212,11 @@ bool constant_universe_equivalence() {
     && !constraint_accepts(proper, {mpq_class(-1)});
 }
 
+/*!
+  \brief Check constant empty equivalence independence.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000109
+*/
 bool constant_empty_equivalence_independence() {
   const Linear_Expression zero;
   Constraint empty_equality = zero == 1;
@@ -228,6 +238,11 @@ bool constant_empty_equivalence_independence() {
     && constraint_accepts(proper_strict, {mpq_class(1)});
 }
 
+/*!
+  \brief Check scaled strict halfspaces.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000109
+*/
 bool scaled_strict_halfspaces() {
   Variable A(0);
   const Constraint cases[] = {A > 0, 2*A > 0, 3*A > 0};
@@ -244,6 +259,11 @@ bool scaled_strict_halfspaces() {
   return !constraint_accepts(shifted, {mpq_class(1, 2)});
 }
 
+/*!
+  \brief Check equality sign and offset.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000109
+*/
 bool equality_sign_and_offset() {
   Variable A(0), B(1);
   const Constraint positive = A + 2*B == 3;
@@ -380,6 +400,11 @@ constraint_system_conversion_preserves_strict_endpoints() {
   return true;
 }
 
+/*!
+  \brief Check constraint iterator assignment rebinds owner and position.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000109
+*/
 bool
 constraint_iterator_assignment_rebinds_owner_and_position() {
   const Variable A(0), B(1), D(3);
@@ -447,6 +472,11 @@ public:
   }
 };
 
+/*!
+  \brief Check proper congruence constraint rejection retains inputs.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000109
+*/
 bool
 proper_congruence_constraint_rejection_retains_inputs() {
   const Variable A(0), B(1);
@@ -563,6 +593,11 @@ polyhedron_status_replacement_history() {
   return true;
 }
 
+/*!
+  \brief Check polyhedron public status histories roundtrip.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000109
+*/
 bool
 polyhedron_public_status_histories_roundtrip() {
   return polyhedron_status_replacement_history<C_Polyhedron>()

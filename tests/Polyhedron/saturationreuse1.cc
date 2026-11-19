@@ -25,10 +25,12 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001327 */
 struct Answer {
   Constraint_System constraints;
   Generator_System generators;
 
+  /* @verifies PPL-SPEC-001327 */
   Answer(dimension_type dimensions, Representation representation)
     : constraints(representation), generators(representation) {
     constraints.set_space_dimension(dimensions);
@@ -38,6 +40,7 @@ struct Answer {
 
 // Compare literal rows without converting either system to a polyhedron.
 // All facets/vertices in these closed answers are necessary and unique.
+/* @verifies PPL-SPEC-001327 */
 template <typename System>
 bool
 same_rows(const System& actual, const System& expected) {
@@ -66,6 +69,7 @@ same_rows(const System& actual, const System& expected) {
   return true;
 }
 
+/* @verifies PPL-SPEC-001327 */
 Answer
 cube(dimension_type dimensions, Representation representation,
      bool open, int first_upper = 1) {
@@ -102,6 +106,7 @@ cube(dimension_type dimensions, Representation representation,
   return result;
 }
 
+/* @verifies PPL-SPEC-001327 */
 Answer
 cross_polytope(Representation representation) {
   const dimension_type dimensions = 4;
@@ -120,6 +125,7 @@ cross_polytope(Representation representation) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001327 */
 bool
 closed_conversion(const Answer& answer, bool clip_cube) {
   Constraint_System h(answer.constraints);
@@ -155,6 +161,11 @@ closed_conversion(const Answer& answer, bool clip_cube) {
   return true;
 }
 
+/*!
+  \brief Check closed cube and cross polytope.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001327
+*/
 bool
 closed_cube_and_cross_polytope() {
   for (Representation representation : {DENSE, SPARSE}) {
@@ -166,6 +177,7 @@ closed_cube_and_cross_polytope() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001327 */
 bool
 open_generator_answer(const Generator_System& actual, const Answer& answer) {
   Generator_System closure_vertices;
@@ -201,6 +213,11 @@ open_generator_answer(const Generator_System& actual, const Answer& answer) {
   return points != 0 && same_rows(closure_vertices, expected_closure_vertices);
 }
 
+/*!
+  \brief Check strict nnc cube both directions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001327
+*/
 bool
 strict_nnc_cube_both_directions() {
   for (Representation representation : {DENSE, SPARSE}) {

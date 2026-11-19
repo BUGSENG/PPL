@@ -23,6 +23,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check convert octagonal constraints to polyhedron.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001324
+*/
 bool
 convert_octagonal_constraints_to_polyhedron() {
   Variable A(0);

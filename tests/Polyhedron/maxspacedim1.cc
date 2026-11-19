@@ -87,6 +87,13 @@ site: https://bugseng.com/ppl . */
   supported_domains_advertise_constructible_maximum_dimensions_DO_CONSTR_WRD_DOUBLE(CONSTR, WRD);                     \
   supported_domains_advertise_constructible_maximum_dimensions_DO_CONSTR_WRD_LONG_DOUBLE(CONSTR, WRD)
 
+/*!
+  \brief Check supported domains advertise constructible maximum dimensions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001317
+  @verifies PPL-SPEC-001057
+  @verifies PPL-SPEC-001147
+*/
 static bool
 supported_domains_advertise_constructible_maximum_dimensions() {
   const dimension_type common_limit = max_space_dimension();

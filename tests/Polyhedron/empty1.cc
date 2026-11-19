@@ -61,8 +61,11 @@ public:
     @verifies PPL-SPEC-001329
   */
   Scoped_Check_Diagnostics() : previous_(std::cerr.rdbuf(text_.rdbuf())) {}
+  /* @verifies PPL-SPEC-001375 */
   ~Scoped_Check_Diagnostics() { std::cerr.rdbuf(previous_); }
+  /* @verifies PPL-SPEC-001375 */
   Scoped_Check_Diagnostics(const Scoped_Check_Diagnostics&) = delete;
+  /* @verifies PPL-SPEC-001375 */
   Scoped_Check_Diagnostics& operator=(const Scoped_Check_Diagnostics&) = delete;
   /*!
     @verifies PPL-SPEC-001326

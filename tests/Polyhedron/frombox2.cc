@@ -24,6 +24,11 @@ site: https://bugseng.com/ppl . */
 namespace {
 
 // An unbounded box in 4D but bounded in 2D with strict inequalities.
+/*!
+  \brief Check convert partly bounded box preserves strict endpoints.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001323
+*/
 bool
 convert_partly_bounded_box_preserves_strict_endpoints() {
   Variable x(1);
@@ -56,6 +61,11 @@ convert_partly_bounded_box_preserves_strict_endpoints() {
 
 // A bounded NNC polyhedron with strict inequalities
 // causing upper and lower bounds of the box to be open.
+/*!
+  \brief Check convert bounded box preserves open endpoints.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001323
+*/
 bool
 convert_bounded_box_preserves_open_endpoints() {
   Variable x(1);
@@ -84,6 +94,11 @@ convert_bounded_box_preserves_open_endpoints() {
 }
 
 // An empty box in 2D.
+/*!
+  \brief Check convert empty box to nnc.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001323
+*/
 bool
 convert_empty_box_to_nnc() {
   Rational_Box box(2);

@@ -28,6 +28,13 @@ namespace {
 // The water monitor example.
 // Note that we have had to add a closure operator as an action
 // for each of the transitions. Without this, the results are empty.
+/*!
+  \brief Check water monitor reaches expected locations.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001360
+  @verifies PPL-SPEC-001346
+  @verifies PPL-SPEC-001342
+*/
 bool
 water_monitor_reaches_expected_locations() {
   Variable w(0);
@@ -164,6 +171,13 @@ water_monitor_reaches_expected_locations() {
 
 // The Fischer protocol example where we make the exclusion variable
 // one of the variables of the automaton.
+/*!
+  \brief Check fischer protocol reaches expected locations.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001360
+  @verifies PPL-SPEC-001346
+  @verifies PPL-SPEC-001342
+*/
 bool
 fischer_protocol_reaches_expected_locations() {
   Variable x1(0);
@@ -340,6 +354,13 @@ fischer_protocol_reaches_expected_locations() {
 }
 
 // The Scheduler example using the Polyhedron domain.
+/*!
+  \brief Check polyhedral scheduler reaches expected invariants.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001360
+  @verifies PPL-SPEC-001346
+  @verifies PPL-SPEC-001342
+*/
 bool
 polyhedral_scheduler_reaches_expected_invariants() {
   Variable c1(0);
@@ -520,6 +541,9 @@ polyhedral_scheduler_reaches_expected_invariants() {
 // Additional procedures needed for the Scheduler example using powersets.
 
 // Compute the time_elapse() for each element of the powerset.
+/* @verifies PPL-SPEC-001360
+   @verifies PPL-SPEC-001346
+   @verifies PPL-SPEC-001342 */
 void
 time_elapse(Pointset_Powerset<NNC_Polyhedron>& ps,
             const NNC_Polyhedron& ph) {
@@ -534,6 +558,9 @@ time_elapse(Pointset_Powerset<NNC_Polyhedron>& ps,
 }
 
 // Compute the affine_image() for each element of the powerset.
+/* @verifies PPL-SPEC-001360
+   @verifies PPL-SPEC-001346
+   @verifies PPL-SPEC-001342 */
 void
 affine_image(Pointset_Powerset<NNC_Polyhedron>& ps, Variable var,
              const Linear_Expression& expr,
@@ -550,6 +577,9 @@ affine_image(Pointset_Powerset<NNC_Polyhedron>& ps, Variable var,
 }
 
 // Compute the upper_bound of the powerset.
+/* @verifies PPL-SPEC-001360
+   @verifies PPL-SPEC-001346
+   @verifies PPL-SPEC-001342 */
 void
 powerset_upper_bound(Pointset_Powerset<NNC_Polyhedron>& ps,
                      NNC_Polyhedron& ph) {
@@ -568,6 +598,9 @@ powerset_upper_bound(Pointset_Powerset<NNC_Polyhedron>& ps,
 // Check if every disjunct of the 2nd powerset is contained in an
 // disjunct of the first powerset.
 // If this succeeds then geometrically covers() will also hold.
+/* @verifies PPL-SPEC-001360
+   @verifies PPL-SPEC-001346
+   @verifies PPL-SPEC-001342 */
 bool
 disjunct_covers(Pointset_Powerset<NNC_Polyhedron>& ps1,
                 Pointset_Powerset<NNC_Polyhedron>& ps2) {
@@ -590,6 +623,13 @@ disjunct_covers(Pointset_Powerset<NNC_Polyhedron>& ps1,
 }
 
 // The Scheduler example using powersets.
+/*!
+  \brief Check disjunctive scheduler reaches expected invariants.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001360
+  @verifies PPL-SPEC-001346
+  @verifies PPL-SPEC-001342
+*/
 bool
 disjunctive_scheduler_reaches_expected_invariants() {
   Variable x1(0);

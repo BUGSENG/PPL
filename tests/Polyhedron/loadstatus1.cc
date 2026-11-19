@@ -25,10 +25,18 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
+/* @verifies PPL-SPEC-001603
+   @verifies PPL-SPEC-001604 */
 struct Polyhedron_Status_Test_Access {
   // Check the predicate itself, rather than placing inconsistent flags in
   // a domain or passing a forged record to its loader. Each of the nine
   // assertions is constructed through its existing individual setter.
+  /*!
+    \brief Check exhaustive conjunctions.
+    \return True when the stated verification or condition succeeds.
+    @verifies PPL-SPEC-001603
+    @verifies PPL-SPEC-001604
+  */
   static bool
   exhaustive_conjunctions() {
     typedef Polyhedron::Status Status;
@@ -116,6 +124,13 @@ struct Polyhedron_Status_Test_Access {
     return accepted == 28;
   }
 
+  /*!
+    \brief Checks exhaustive polyhedral status conjunctions and reset
+    transitions against independent literal bit states.
+    \return True when the stated verification or condition succeeds.
+    @verifies PPL-SPEC-001603
+    @verifies PPL-SPEC-001604
+  */
   static bool
   conjunctions() {
     typedef Polyhedron::Status Status;
@@ -142,6 +157,12 @@ struct Polyhedron_Status_Test_Access {
            !status.test_all(Status::EMPTY);
   }
 
+  /*!
+    \brief Check reset zero dimensional universe.
+    \return True when the stated verification or condition succeeds.
+    @verifies PPL-SPEC-001603
+    @verifies PPL-SPEC-001604
+  */
   static bool
   reset_zero_dimensional_universe() {
     typedef Polyhedron::Status Status;
@@ -179,16 +200,36 @@ struct Polyhedron_Status_Test_Access {
 
 namespace {
 
+/*!
+  \brief Check private polyhedron status tests conjunctions of legal flags.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001603
+  @verifies PPL-SPEC-001604
+*/
 bool
 private_polyhedron_status_tests_conjunctions_of_legal_flags() {
   return Polyhedron_Status_Test_Access::conjunctions();
 }
 
+/*!
+  \brief Check private polyhedron status zero dimensional reset preserves
+  other states.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001603
+  @verifies PPL-SPEC-001604
+*/
 bool
 private_polyhedron_status_zero_dimensional_reset_preserves_other_states() {
   return Polyhedron_Status_Test_Access::reset_zero_dimensional_universe();
 }
 
+/*!
+  \brief Check private polyhedron status checker matches every documented
+  conjunction.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001603
+  @verifies PPL-SPEC-001604
+*/
 bool
 private_polyhedron_status_checker_matches_every_documented_conjunction() {
   return Polyhedron_Status_Test_Access::exhaustive_conjunctions();
@@ -230,11 +271,23 @@ replaces_empty_domain_and_zero_dimensional_history() {
   return destination.OK() && destination == expected;
 }
 
+/*!
+  \brief Check closed polyhedron load replaces previous empty status.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001603
+  @verifies PPL-SPEC-001604
+*/
 bool
 closed_polyhedron_load_replaces_previous_empty_status() {
   return replaces_empty_domain_and_zero_dimensional_history<C_Polyhedron>();
 }
 
+/*!
+  \brief Check nnc polyhedron load replaces previous empty status.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001603
+  @verifies PPL-SPEC-001604
+*/
 bool
 nnc_polyhedron_load_replaces_previous_empty_status() {
   return replaces_empty_domain_and_zero_dimensional_history<NNC_Polyhedron>();

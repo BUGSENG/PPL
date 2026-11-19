@@ -24,6 +24,7 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001318 */
 NNC_Polyhedron
 pending_generator_cache_source() {
   const Variable x(0), y(1);
@@ -41,6 +42,7 @@ pending_generator_cache_source() {
   return source;
 }
 
+/* @verifies PPL-SPEC-001318 */
 C_Polyhedron
 constraint_cache_source(bool pending_constraint) {
   const Variable x(0);
@@ -60,6 +62,11 @@ constraint_cache_source(bool pending_constraint) {
   return source;
 }
 
+/*!
+  \brief Check pending generator cache allocation preservation.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001318
+*/
 bool
 pending_generator_cache_allocation_preservation() {
   const auto operation = [](const NNC_Polyhedron& source,
@@ -74,6 +81,11 @@ pending_generator_cache_allocation_preservation() {
     });
 }
 
+/*!
+  \brief Check constraint cache allocation preservation.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001318
+*/
 bool
 constraint_cache_allocation_preservation() {
   for (bool pending_constraint : {false, true}) {
@@ -96,6 +108,7 @@ constraint_cache_allocation_preservation() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001318 */
 C_Polyhedron
 duplicate_pending_generator_cache_source() {
   const Variable x(0);
@@ -112,6 +125,11 @@ duplicate_pending_generator_cache_source() {
   return source;
 }
 
+/*!
+  \brief Check duplicate pending generator cache allocation preservation.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001318
+*/
 bool
 duplicate_pending_generator_cache_allocation_preservation() {
   const auto operation = [](const C_Polyhedron& source, const C_Polyhedron&,

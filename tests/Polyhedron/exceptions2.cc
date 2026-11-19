@@ -23,6 +23,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check reject closed construction from strict constraints.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001319
+*/
 bool
 reject_closed_construction_from_strict_constraints() {
   Variable x(0);
@@ -48,6 +53,11 @@ reject_closed_construction_from_strict_constraints() {
   return false;
 }
 
+/*!
+  \brief Check reject closed construction from closure points.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001320
+*/
 bool
 reject_closed_construction_from_closure_points() {
   Variable x(0);
@@ -75,6 +85,11 @@ reject_closed_construction_from_closure_points() {
   return false;
 }
 
+/*!
+  \brief Check reject strict constraint in closed polyhedron.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+*/
 bool
 reject_strict_constraint_in_closed_polyhedron() {
   Variable x(0);
@@ -97,6 +112,11 @@ reject_strict_constraint_in_closed_polyhedron() {
   return false;
 }
 
+/*!
+  \brief Check reject closure point in closed polyhedron.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001340
+*/
 bool
 reject_closure_point_in_closed_polyhedron() {
   C_Polyhedron ph(3, EMPTY);
@@ -116,6 +136,11 @@ reject_closure_point_in_closed_polyhedron() {
   return false;
 }
 
+/*!
+  \brief Check reject strict bound system in closed polyhedron.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+*/
 bool
 reject_strict_bound_system_in_closed_polyhedron() {
   Variable x(0);
@@ -144,6 +169,11 @@ reject_strict_bound_system_in_closed_polyhedron() {
   return false;
 }
 
+/*!
+  \brief Check reject strict relational system in closed polyhedron.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+*/
 bool
 reject_strict_relational_system_in_closed_polyhedron() {
   Variable x(0);
@@ -169,6 +199,11 @@ reject_strict_relational_system_in_closed_polyhedron() {
   return false;
 }
 
+/*!
+  \brief Check reject concatenation across topologies.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001355
+*/
 bool
 reject_concatenation_across_topologies() {
   Variable x(0);
@@ -196,6 +231,11 @@ reject_concatenation_across_topologies() {
   return false;
 }
 
+/*!
+  \brief Check reject boundary generator system in closed polyhedron.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001340
+*/
 bool
 reject_boundary_generator_system_in_closed_polyhedron() {
   Variable x(0);
@@ -224,6 +264,11 @@ reject_boundary_generator_system_in_closed_polyhedron() {
   return false;
 }
 
+/*!
+  \brief Check reject closure ray system in closed polyhedron.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001340
+*/
 bool
 reject_closure_ray_system_in_closed_polyhedron() {
   Variable x(0);
@@ -250,6 +295,11 @@ reject_closure_ray_system_in_closed_polyhedron() {
   return false;
 }
 
+/*!
+  \brief Check reject strict expression image for closed topology.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001350
+*/
 bool
 reject_strict_expression_image_for_closed_topology() {
   Variable A(0);
@@ -275,6 +325,11 @@ reject_strict_expression_image_for_closed_topology() {
   return false;
 }
 
+/*!
+  \brief Check reject closed intersection with nnc halfspace.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001341
+*/
 bool
 reject_closed_intersection_with_nnc_halfspace() {
   Variable A(0);
@@ -305,6 +360,11 @@ reject_closed_intersection_with_nnc_halfspace() {
   return false;
 }
 
+/*!
+  \brief Check reject closed intersection with nnc quadrant.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001341
+*/
 bool
 reject_closed_intersection_with_nnc_quadrant() {
   Variable A(0);
@@ -335,6 +395,11 @@ reject_closed_intersection_with_nnc_quadrant() {
   return false;
 }
 
+/*!
+  \brief Check reject hull across topologies.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 reject_hull_across_topologies() {
   Variable A(0);
@@ -369,6 +434,11 @@ reject_hull_across_topologies() {
    return false;
 }
 
+/*!
+  \brief Check reject difference across topologies.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001343
+*/
 bool
 reject_difference_across_topologies() {
   Variable A(0);
@@ -404,6 +474,11 @@ reject_difference_across_topologies() {
   return false;
 }
 
+/*!
+  \brief Check reject h79 widening across topologies.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001365
+*/
 bool
 reject_h79_widening_across_topologies() {
   Variable A(0);
@@ -437,6 +512,11 @@ reject_h79_widening_across_topologies() {
   return false;
 }
 
+/*!
+  \brief Check reject limited h79 across topologies.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001367
+*/
 bool
 reject_limited_h79_across_topologies() {
   Variable A(0);
@@ -475,6 +555,11 @@ reject_limited_h79_across_topologies() {
   return false;
 }
 
+/*!
+  \brief Check reject strict limits for closed h79 extrapolation.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001367
+*/
 bool
 reject_strict_limits_for_closed_h79_extrapolation() {
   Variable A(0);
@@ -513,6 +598,11 @@ reject_strict_limits_for_closed_h79_extrapolation() {
   return false;
 }
 
+/*!
+  \brief Check reject time elapse across topologies.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001360
+*/
 bool
 reject_time_elapse_across_topologies() {
   Variable A(0);
@@ -547,6 +637,11 @@ reject_time_elapse_across_topologies() {
  return false;
 }
 
+/*!
+  \brief Check reject closed contains nnc.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001331
+*/
 bool
 reject_closed_contains_nnc() {
   Variable A(0);
@@ -575,6 +670,11 @@ reject_closed_contains_nnc() {
   return false;
 }
 
+/*!
+  \brief Check reject closed construction from const strict constraints.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001319
+*/
 bool
 reject_closed_construction_from_const_strict_constraints() {
   Variable A(0);
@@ -604,6 +704,11 @@ reject_closed_construction_from_const_strict_constraints() {
   return false;
 }
 
+/*!
+  \brief Check reject closed construction from const closure generators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001320
+*/
 bool
 reject_closed_construction_from_const_closure_generators() {
   Variable A(0);
@@ -633,6 +738,11 @@ reject_closed_construction_from_const_closure_generators() {
   return false;
 }
 
+/*!
+  \brief Check reject closure point for zero dimensional empty.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001340
+*/
 bool
 reject_closure_point_for_zero_dimensional_empty() {
   NNC_Polyhedron ph(0, EMPTY);
@@ -652,6 +762,11 @@ reject_closure_point_for_zero_dimensional_empty() {
   return false;
 }
 
+/*!
+  \brief Check reject closure only system for zero dimensional empty.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001340
+*/
 bool
 reject_closure_only_system_for_zero_dimensional_empty() {
   NNC_Polyhedron ph(0, EMPTY);
@@ -677,6 +792,12 @@ reject_closure_only_system_for_zero_dimensional_empty() {
   return false;
 }
 
+/*!
+  \brief Check repeat closure only system rejection for zero dimensional
+  empty.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001340
+*/
 bool
 repeat_closure_only_system_rejection_for_zero_dimensional_empty() {
   NNC_Polyhedron ph(0, EMPTY);
@@ -702,6 +823,11 @@ repeat_closure_only_system_rejection_for_zero_dimensional_empty() {
   return false;
 }
 
+/*!
+  \brief Check reject nnc contains closed.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001331
+*/
 bool
 reject_nnc_contains_closed() {
   Variable A(0);
@@ -730,6 +856,11 @@ reject_nnc_contains_closed() {
   return false;
 }
 
+/*!
+  \brief Check reject nnc limited h79 with closed previous and strict limits.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001367
+*/
 bool
 reject_nnc_limited_h79_with_closed_previous_and_strict_limits() {
   Variable A(0);
@@ -769,6 +900,11 @@ reject_nnc_limited_h79_with_closed_previous_and_strict_limits() {
   return false;
 }
 
+/*!
+  \brief Check reject bhrz widening across topologies.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001366
+*/
 bool
 reject_bhrz_widening_across_topologies() {
   Variable A(0);
@@ -800,6 +936,11 @@ reject_bhrz_widening_across_topologies() {
   return false;
 }
 
+/*!
+  \brief Check reject closure point with zero denominator.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000183
+*/
 bool
 reject_closure_point_with_zero_denominator() {
   Variable A(0);
@@ -822,6 +963,11 @@ reject_closure_point_with_zero_denominator() {
   return false;
 }
 
+/*!
+  \brief Check reject swap across topologies.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001318
+*/
 bool
 reject_swap_across_topologies() {
   Variable A(0);
@@ -849,6 +995,11 @@ reject_swap_across_topologies() {
   return false;
 }
 
+/*!
+  \brief Check reject strict variable image for closed topology.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001348
+*/
 bool
 reject_strict_variable_image_for_closed_topology() {
   Variable A(0);

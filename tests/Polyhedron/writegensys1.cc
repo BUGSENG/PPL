@@ -25,6 +25,11 @@ using namespace IO_Operators;
 
 namespace {
 
+/*!
+  \brief Check print point ray and line generators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000193
+*/
 bool
 print_point_ray_and_line_generators() {
   Variable A(0);
@@ -46,6 +51,11 @@ print_point_ray_and_line_generators() {
   return s.str() == "p(0), p(A - B), p(A + C), r(B + C), l(C)";
 }
 
+/*!
+  \brief Check print empty generator system as false.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000193
+*/
 bool
 print_empty_generator_system_as_false() {
   C_Polyhedron ph(3, EMPTY);
@@ -60,6 +70,11 @@ print_empty_generator_system_as_false() {
   return s.str() == "false";
 }
 
+/*!
+  \brief Check print generator expression and rational divisor.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000193
+*/
 bool
 print_generator_expression_and_rational_divisor() {
   Variable A(0);

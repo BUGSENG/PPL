@@ -23,6 +23,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check reject variable at maximum dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000012
+*/
 bool
 reject_variable_at_maximum_dimension() {
   try {
@@ -46,6 +51,11 @@ reject_variable_at_maximum_dimension() {
   return false;
 }
 
+/*!
+  \brief Check reject expression from oversized variable.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000072
+*/
 bool
 reject_expression_from_oversized_variable() {
   try {
@@ -67,6 +77,11 @@ reject_expression_from_oversized_variable() {
   return false;
 }
 
+/*!
+  \brief Check reject adding oversized variable to expression.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000077
+*/
 bool
 reject_adding_oversized_variable_to_expression() {
   try {
@@ -89,6 +104,11 @@ reject_adding_oversized_variable_to_expression() {
   return false;
 }
 
+/*!
+  \brief Check reject subtracting oversized variable from expression.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000077
+*/
 bool
 reject_subtracting_oversized_variable_from_expression() {
   try {
@@ -111,6 +131,11 @@ reject_subtracting_oversized_variable_from_expression() {
   return false;
 }
 
+/*!
+  \brief Check reject polyhedron above maximum dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001317
+*/
 bool
 reject_polyhedron_above_maximum_dimension() {
   try {
@@ -131,6 +156,11 @@ reject_polyhedron_above_maximum_dimension() {
   return false;
 }
 
+/*!
+  \brief Check reject embedding above maximum dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001354
+*/
 bool
 reject_embedding_above_maximum_dimension() {
   try {
@@ -152,6 +182,11 @@ reject_embedding_above_maximum_dimension() {
   return false;
 }
 
+/*!
+  \brief Check reject projection above maximum dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001356
+*/
 bool
 reject_projection_above_maximum_dimension() {
   try {
@@ -173,6 +208,11 @@ reject_projection_above_maximum_dimension() {
   return false;
 }
 
+/*!
+  \brief Check reject concatenation above maximum dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001355
+*/
 bool
 reject_concatenation_above_maximum_dimension() {
   try {
@@ -195,6 +235,11 @@ reject_concatenation_above_maximum_dimension() {
   return false;
 }
 
+/*!
+  \brief Check reject expansion above maximum dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001358
+*/
 bool
 reject_expansion_above_maximum_dimension() {
   try {

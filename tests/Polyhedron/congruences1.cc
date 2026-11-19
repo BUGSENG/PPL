@@ -314,6 +314,12 @@ minimized_export_implied_affine_equalities() {
   return ok;
 }
 
+/*!
+  \brief Check ignore proper constant congruence beside equality.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001321
+  @verifies PPL-SPEC-001339
+*/
 bool ignore_proper_constant_congruence_beside_equality() {
   Variable x(0);
   Variable y(1);
@@ -336,6 +342,11 @@ bool ignore_proper_constant_congruence_beside_equality() {
   return ok;
 }
 
+/*!
+  \brief Check proper congruence constraint conversion is universal.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000120
+*/
 bool proper_congruence_constraint_conversion_is_universal() {
   Variable x(0);
   Variable y(1);
@@ -359,6 +370,11 @@ bool proper_congruence_constraint_conversion_is_universal() {
 }
 
 // A similar test to the previous test but with 0 dimensions.
+/*!
+  \brief Check empty congruence constraint conversion is universal.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000120
+*/
 bool empty_congruence_constraint_conversion_is_universal() {
   Variable x(0);
 
@@ -379,6 +395,8 @@ bool empty_congruence_constraint_conversion_is_universal() {
   return ok;
 }
 
+/* @verifies PPL-SPEC-001321
+   @verifies PPL-SPEC-001339 */
 template <typename Polyhedron_Type>
 bool
 recycled_congruence_equalities_and_donor_reuse() {
@@ -408,6 +426,8 @@ recycled_congruence_equalities_and_donor_reuse() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001321
+   @verifies PPL-SPEC-001339 */
 template <typename Polyhedron_Type>
 bool
 recycled_congruence_empty_and_universe() {
@@ -429,21 +449,45 @@ recycled_congruence_empty_and_universe() {
   return true;
 }
 
+/*!
+  \brief Check closed recycled congruence equalities.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001321
+  @verifies PPL-SPEC-001339
+*/
 bool
 closed_recycled_congruence_equalities() {
   return recycled_congruence_equalities_and_donor_reuse<C_Polyhedron>();
 }
 
+/*!
+  \brief Check nnc recycled congruence equalities.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001321
+  @verifies PPL-SPEC-001339
+*/
 bool
 nnc_recycled_congruence_equalities() {
   return recycled_congruence_equalities_and_donor_reuse<NNC_Polyhedron>();
 }
 
+/*!
+  \brief Check closed recycled congruence empty and universe.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001321
+  @verifies PPL-SPEC-001339
+*/
 bool
 closed_recycled_congruence_empty_and_universe() {
   return recycled_congruence_empty_and_universe<C_Polyhedron>();
 }
 
+/*!
+  \brief Check nnc recycled congruence empty and universe.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001321
+  @verifies PPL-SPEC-001339
+*/
 bool
 nnc_recycled_congruence_empty_and_universe() {
   return recycled_congruence_empty_and_universe<NNC_Polyhedron>();
@@ -451,6 +495,12 @@ nnc_recycled_congruence_empty_and_universe() {
 
 
 // The capability flags choose ownership correctly in generic domain code.
+/*!
+  \brief Check capability dispatched exact system intersection.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001339
+*/
 bool
 capability_dispatched_exact_system_intersection() {
   const Variable x(0), y(1), z(2);
@@ -489,6 +539,12 @@ capability_dispatched_exact_system_intersection() {
   return true;
 }
 
+/*!
+  \brief Check proper congruence rejection preserves receiver.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001321
+  @verifies PPL-SPEC-001339
+*/
 bool
 proper_congruence_rejection_preserves_receiver() {
   const Variable x(0), y(1);
@@ -520,6 +576,12 @@ proper_congruence_rejection_preserves_receiver() {
   return true;
 }
 
+/*!
+  \brief Check congruence dimension rejection preserves receiver.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001321
+  @verifies PPL-SPEC-001339
+*/
 bool
 congruence_dimension_rejection_preserves_receiver() {
   const Variable z(2);

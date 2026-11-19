@@ -952,11 +952,13 @@ certificate_equal_profiles_do_not_certify_growth() {
 // Every profile below is counted from a literal three-dimensional polytope
 // or cone. The components are affine dimension, lineality, constraints,
 // points, then ray counts with zero, one and two null coordinates.
+/* @verifies PPL-SPEC-001372 */
 struct Spatial_Certificate_Model {
   C_Polyhedron polyhedron;
   std::array<dimension_type, 7> profile;
 };
 
+/* @verifies PPL-SPEC-001372 */
 std::vector<Spatial_Certificate_Model>
 spatial_certificate_models() {
   const Variable A(0), B(1), C(2);
@@ -1015,6 +1017,7 @@ spatial_certificate_models() {
   return models;
 }
 
+/* @verifies PPL-SPEC-001372 */
 C_Polyhedron
 spatial_certificate_input(const C_Polyhedron& source,
                            Representation representation, bool generator_first) {
@@ -1027,6 +1030,12 @@ spatial_certificate_input(const C_Polyhedron& source,
   return C_Polyhedron(rows);
 }
 
+/*!
+  \brief Check spatial certificate orders match independently counted
+  profiles.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001372
+*/
 bool
 spatial_certificate_orders_match_independently_counted_profiles() {
   const auto models = spatial_certificate_models();
@@ -1060,6 +1069,7 @@ spatial_certificate_orders_match_independently_counted_profiles() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001372 */
 bool
 spatial_vertex_growth_case(const Linear_Expression& u,
                            const Linear_Expression& v,
@@ -1101,6 +1111,12 @@ spatial_vertex_growth_case(const Linear_Expression& u,
     && prism == literal_prism && pyramid.OK() && prism.OK();
 }
 
+/*!
+  \brief Check spatial vertex growth with equal facet counts is not
+  stabilizing.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001372
+*/
 bool
 spatial_vertex_growth_with_equal_facet_counts_is_not_stabilizing() {
   const Variable A(0), B(1), C(2);
@@ -1111,6 +1127,11 @@ spatial_vertex_growth_with_equal_facet_counts_is_not_stabilizing() {
   return true;
 }
 
+/*!
+  \brief Check spatial vertex growth survives invertible coordinate changes.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001372
+*/
 bool
 spatial_vertex_growth_survives_invertible_coordinate_changes() {
   for (unsigned rotation = 0; rotation != 3; ++rotation) {
@@ -1126,6 +1147,12 @@ spatial_vertex_growth_survives_invertible_coordinate_changes() {
   return true;
 }
 
+/*!
+  \brief Check spatial certificate snapshots survive assignment and donor
+  replacement.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001372
+*/
 bool
 spatial_certificate_snapshots_survive_assignment_and_donor_replacement() {
   const Variable A(0), B(1), C(2);
@@ -1149,6 +1176,12 @@ spatial_certificate_snapshots_survive_assignment_and_donor_replacement() {
   return true;
 }
 
+/*!
+  \brief Check spatial growth chain distinguishes points facets and
+  lineality.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001372
+*/
 bool
 spatial_growth_chain_distinguishes_points_facets_and_lineality() {
   const auto models = spatial_certificate_models();

@@ -219,6 +219,7 @@ zero_dimensional_integer_tightening_preserves_empty_tuple() {
 // These exact reference hulls are enumerated from scalar integer levels,
 // including endpoints of unselected continuous coordinates.  Tightening
 // promises preservation and containment, not optimality at any complexity.
+/* @verifies PPL-SPEC-001362 */
 template <typename Poly, std::size_t N>
 Poly
 literal_tightening_hull(const std::vector<std::array<int, N>>& rows,
@@ -273,6 +274,7 @@ check_selected_tightening(Poly& actual, const Poly& literal_input,
   return sound && monotone && literal_enclosure && frame && valid;
 }
 
+/* @verifies PPL-SPEC-001362 */
 Constraint
 tightening_open_lower(const Linear_Expression& expression,
                       const Coefficient& constant) {
@@ -283,6 +285,7 @@ tightening_open_lower(const Linear_Expression& expression,
 #endif // defined(DERIVED_TEST)
 }
 
+/* @verifies PPL-SPEC-001362 */
 Constraint
 tightening_open_upper(const Linear_Expression& expression,
                       const Coefficient& constant) {
@@ -293,6 +296,11 @@ tightening_open_upper(const Linear_Expression& expression,
 #endif // defined(DERIVED_TEST)
 }
 
+/*!
+  \brief Check generator only fractional unselected frame.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001362
+*/
 bool
 generator_only_fractional_unselected_frame() {
   const Variable A(0), B(1);
@@ -321,6 +329,11 @@ generator_only_fractional_unselected_frame() {
   return ok;
 }
 
+/*!
+  \brief Check generator only correlated half lattice.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001362
+*/
 bool
 generator_only_correlated_half_lattice() {
   const Variable A(0), B(1);
@@ -346,6 +359,11 @@ generator_only_correlated_half_lattice() {
   return ok;
 }
 
+/*!
+  \brief Check pending generators expand fractional square.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001362
+*/
 bool
 pending_generators_expand_fractional_square() {
   const Variable A(0), B(1);
@@ -378,6 +396,11 @@ pending_generators_expand_fractional_square() {
   return ok;
 }
 
+/*!
+  \brief Check selected coordinates skip nonintegral coupling.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001362
+*/
 bool
 selected_coordinates_skip_nonintegral_coupling() {
   const Variable A(0), B(1);
@@ -413,6 +436,11 @@ selected_coordinates_skip_nonintegral_coupling() {
   return ok;
 }
 
+/*!
+  \brief Check cached generators pending diagonal cuts.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001362
+*/
 bool
 cached_generators_pending_diagonal_cuts() {
   const Variable A(0), B(1);
@@ -443,6 +471,11 @@ cached_generators_pending_diagonal_cuts() {
   return ok;
 }
 
+/*!
+  \brief Check strict endpoint selected integer slices.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001362
+*/
 bool
 strict_endpoint_selected_integer_slices() {
   const Variable A(0), B(1);
@@ -473,6 +506,11 @@ strict_endpoint_selected_integer_slices() {
   return ok;
 }
 
+/*!
+  \brief Check sparse selected pair preserves continuous frame.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001362
+*/
 bool
 sparse_selected_pair_preserves_continuous_frame() {
   const Variable A(0), B(1), C(2), D(3), E(4);
@@ -518,6 +556,11 @@ sparse_selected_pair_preserves_continuous_frame() {
   return ok;
 }
 
+/*!
+  \brief Check selected tightening then pending cut history.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001362
+*/
 bool
 selected_tightening_then_pending_cut_history() {
   const Variable A(0), B(1);
@@ -562,6 +605,11 @@ selected_tightening_then_pending_cut_history() {
   return ok;
 }
 
+/*!
+  \brief Check negative nonunit cuts keep unselected rational product.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001362
+*/
 bool
 negative_nonunit_cuts_keep_unselected_rational_product() {
   const Variable A(0), B(1), C(2);
@@ -591,6 +639,11 @@ negative_nonunit_cuts_keep_unselected_rational_product() {
   return ok;
 }
 
+/*!
+  \brief Check nonunit facets all and explicit coordinate selection.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001362
+*/
 bool
 nonunit_facets_all_and_explicit_coordinate_selection() {
   const Variable A(0), B(1);

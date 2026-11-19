@@ -23,6 +23,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check closed to nnc conversion preserves halfspaces.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001322
+*/
 bool
 closed_to_nnc_conversion_preserves_halfspaces() {
   Variable A(0);
@@ -47,6 +52,11 @@ closed_to_nnc_conversion_preserves_halfspaces() {
   return ok;
 }
 
+/*!
+  \brief Check nnc to closed conversion relaxes strict bound.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001322
+*/
 bool
 nnc_to_closed_conversion_relaxes_strict_bound() {
   Variable x(0);
@@ -69,6 +79,11 @@ nnc_to_closed_conversion_relaxes_strict_bound() {
   return ph2 == known_result;
 }
 
+/*!
+  \brief Check close open triangle.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001322
+*/
 bool
 close_open_triangle() {
   Variable A(0);
@@ -93,6 +108,11 @@ close_open_triangle() {
   return ph2 == known_result;
 }
 
+/*!
+  \brief Check convert universe with polynomial complexity.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001322
+*/
 bool
 convert_universe_with_polynomial_complexity() {
 
@@ -109,6 +129,12 @@ convert_universe_with_polynomial_complexity() {
   return ok;
 }
 
+/*!
+  \brief Check nnc to closed conversion preserves equalities and relaxes
+  facets.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001322
+*/
 bool
 nnc_to_closed_conversion_preserves_equalities_and_relaxes_facets() {
   Variable A(0);
@@ -142,6 +168,11 @@ nnc_to_closed_conversion_preserves_equalities_and_relaxes_facets() {
 }
 
 
+/*!
+  \brief Check closed assignment includes triangle vertices.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001322
+*/
 bool
 closed_assignment_includes_triangle_vertices() {
   const Variable x(0), y(1);
@@ -168,6 +199,11 @@ closed_assignment_includes_triangle_vertices() {
     && target.is_topologically_closed() && donor.OK() && target.OK();
 }
 
+/*!
+  \brief Check closed assignment replaces dimension and degenerate state.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001322
+*/
 bool
 closed_assignment_replaces_dimension_and_degenerate_state() {
   const Variable x(0);
@@ -195,6 +231,11 @@ closed_assignment_replaces_dimension_and_degenerate_state() {
     && zero_universe.is_universe() && zero_empty.is_empty();
 }
 
+/*!
+  \brief Check closed assignment owns an independent result.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001322
+*/
 bool
 closed_assignment_owns_an_independent_result() {
   const Variable x(0), y(1);

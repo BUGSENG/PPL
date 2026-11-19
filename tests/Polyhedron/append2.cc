@@ -23,6 +23,10 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001341
+   @verifies PPL-SPEC-001342
+   @verifies PPL-SPEC-001355
+   @verifies PPL-SPEC-001356 */
 void
 shift_rename_add(const C_Polyhedron& p,
                  dimension_type offset,
@@ -32,6 +36,10 @@ shift_rename_add(const C_Polyhedron& p,
   q.intersection_assign(r);
 }
 
+/* @verifies PPL-SPEC-001341
+   @verifies PPL-SPEC-001342
+   @verifies PPL-SPEC-001355
+   @verifies PPL-SPEC-001356 */
 void
 append_init(C_Polyhedron& base, C_Polyhedron& induct, C_Polyhedron& expect,
             dimension_type& offset, unsigned int& arity,
@@ -73,6 +81,10 @@ append_init(C_Polyhedron& base, C_Polyhedron& induct, C_Polyhedron& expect,
   expect.add_constraint(C >= B);
 }
 
+/* @verifies PPL-SPEC-001341
+   @verifies PPL-SPEC-001342
+   @verifies PPL-SPEC-001355
+   @verifies PPL-SPEC-001356 */
 void
 fix_point(C_Polyhedron& start, C_Polyhedron& induct, C_Polyhedron& finish,
           dimension_type offset, unsigned int arity, unsigned int num_vars) {
@@ -108,6 +120,14 @@ fix_point(C_Polyhedron& start, C_Polyhedron& induct, C_Polyhedron& finish,
 
 } // namespace
 
+/*!
+  \brief Check append length fixpoint with alternate iteration.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001341
+  @verifies PPL-SPEC-001342
+  @verifies PPL-SPEC-001355
+  @verifies PPL-SPEC-001356
+*/
 static bool
 append_length_fixpoint_with_alternate_iteration() {
   C_Polyhedron start;

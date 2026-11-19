@@ -23,6 +23,10 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001341
+   @verifies PPL-SPEC-001342
+   @verifies PPL-SPEC-001355
+   @verifies PPL-SPEC-001356 */
 void
 shift_rename_add(const C_Polyhedron& p,
                  dimension_type offset,
@@ -34,6 +38,14 @@ shift_rename_add(const C_Polyhedron& p,
 
 } // namespace
 
+/*!
+  \brief Check append length analysis reaches sum invariant.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001341
+  @verifies PPL-SPEC-001342
+  @verifies PPL-SPEC-001355
+  @verifies PPL-SPEC-001356
+*/
 static bool
 append_length_analysis_reaches_sum_invariant() {
   Variable A(0);

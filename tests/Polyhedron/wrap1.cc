@@ -713,6 +713,7 @@ check_collective_wrap(dimension_type dim, unsigned threshold,
   return ok;
 }
 
+/* @verifies PPL-SPEC-001363 */
 template <typename PSET>
 bool
 collective_wrap_threshold_for() {
@@ -725,6 +726,11 @@ collective_wrap_threshold_for() {
   return ok;
 }
 
+/*!
+  \brief Check collective wrap threshold.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001363
+*/
 bool
 collective_wrap_threshold() {
   bool ok = collective_wrap_threshold_for<C_Polyhedron>();
@@ -735,6 +741,11 @@ collective_wrap_threshold() {
 // Every literal point below is an accepted integer residue of an original
 // point. Wrapping may lose correlations: equality with their hull is only
 // diagnostic; hull containment and the range/guard/frame are mandatory.
+/*!
+  \brief Check guarded wrap strict topology.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001363
+*/
 bool
 guarded_wrap_strict_topology() {
 #ifdef DERIVED_TEST
@@ -762,6 +773,7 @@ guarded_wrap_frame(bool sparse = false) {
   return frame;
 }
 
+/* @verifies PPL-SPEC-001363 */
 Variables_Set
 guarded_wrap_variables(bool sparse = false) {
   Variables_Set vars;
@@ -770,6 +782,7 @@ guarded_wrap_variables(bool sparse = false) {
   return vars;
 }
 
+/* @verifies PPL-SPEC-001363 */
 C_Polyhedron
 guarded_wrap_rectangle(int first_lower, int first_upper,
                         int second_lower, int second_upper,
@@ -784,6 +797,7 @@ guarded_wrap_rectangle(int first_lower, int first_upper,
   return source;
 }
 
+/* @verifies PPL-SPEC-001363 */
 C_Polyhedron
 guarded_wrap_literal_hull(std::initializer_list<std::array<int, 2>> pairs,
                            bool sparse = false) {
@@ -850,6 +864,11 @@ check_guarded_modular_wrap(const C_Polyhedron& source,
   return ok;
 }
 
+/*!
+  \brief Check unsigned staged unary modular guard.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001363
+*/
 bool
 unsigned_staged_unary_modular_guard() {
   const Variable A(0);
@@ -863,6 +882,11 @@ unsigned_staged_unary_modular_guard() {
                                     expected, false);
 }
 
+/*!
+  \brief Check unsigned coupled order modular guard.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001363
+*/
 bool
 unsigned_coupled_order_modular_guard() {
   const Variable A(0);
@@ -878,6 +902,11 @@ unsigned_coupled_order_modular_guard() {
                                     expected, false);
 }
 
+/*!
+  \brief Check signed staged lower modular guard.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001363
+*/
 bool
 signed_staged_lower_modular_guard() {
   const Variable A(0);
@@ -892,6 +921,11 @@ signed_staged_lower_modular_guard() {
                                     expected, true);
 }
 
+/*!
+  \brief Check signed negative quadrant modular guard.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001363
+*/
 bool
 signed_negative_quadrant_modular_guard() {
   const Variable A(0);
@@ -906,6 +940,11 @@ signed_negative_quadrant_modular_guard() {
                                     expected, true);
 }
 
+/*!
+  \brief Check sparse sum modular guard.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001363
+*/
 bool
 sparse_sum_modular_guard() {
   const Variable A(0);
@@ -922,6 +961,11 @@ sparse_sum_modular_guard() {
                                     guard, expected, false, true);
 }
 
+/*!
+  \brief Check translated diagonal modular guard.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001363
+*/
 bool
 translated_diagonal_modular_guard() {
   const Variable A(0);
@@ -936,6 +980,11 @@ translated_diagonal_modular_guard() {
                                     expected, false);
 }
 
+/*!
+  \brief Check crossing antidiagonal modular guard.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001363
+*/
 bool
 crossing_antidiagonal_modular_guard() {
   const Variable A(0);
@@ -951,6 +1000,11 @@ crossing_antidiagonal_modular_guard() {
                                     expected, false);
 }
 
+/*!
+  \brief Check guarded modular rewrap and empty history.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001363
+*/
 bool
 guarded_modular_rewrap_and_empty_history() {
   const Variable A(0);
@@ -991,6 +1045,7 @@ guarded_modular_rewrap_and_empty_history() {
 
 namespace {
 
+/* @verifies PPL-SPEC-001363 */
 template <typename Run>
 bool
 wrap_boundary_fixture_with_bounded_coefficients(const Run& run) {
@@ -1040,6 +1095,12 @@ wrap_no_variables_is_identity_without_a_guard_for() {
   return true;
 }
 
+/*!
+  \brief Check wrapping no variables without a guard preserves every
+  geometry.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001363
+*/
 bool
 wrapping_no_variables_without_a_guard_preserves_every_geometry() {
   return wrap_no_variables_is_identity_without_a_guard_for<C_Polyhedron>()
@@ -1073,6 +1134,12 @@ wrap_empty_receiver_is_identity_for() {
   return true;
 }
 
+/*!
+  \brief Check wrapping an empty receiver preserves bottom dimension and
+  inputs.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001363
+*/
 bool
 wrapping_an_empty_receiver_preserves_bottom_dimension_and_inputs() {
   return wrap_empty_receiver_is_identity_for<C_Polyhedron>()
@@ -1109,6 +1176,11 @@ impossible_overflow_clips_only_the_crossed_endpoint_for(bool lower) {
   return true;
 }
 
+/*!
+  \brief Check impossible overflow keeps the unaffected upper endpoint.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001363
+*/
 bool
 impossible_overflow_keeps_the_unaffected_upper_endpoint() {
   return wrap_boundary_fixture_with_bounded_coefficients([] {
@@ -1117,6 +1189,11 @@ impossible_overflow_keeps_the_unaffected_upper_endpoint() {
   });
 }
 
+/*!
+  \brief Check impossible overflow keeps the unaffected lower endpoint.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001363
+*/
 bool
 impossible_overflow_keeps_the_unaffected_lower_endpoint() {
   return wrap_boundary_fixture_with_bounded_coefficients([] {
@@ -1161,12 +1238,24 @@ unrepresentable_quadrant_count_uses_a_bounded_fallback_for(bool guarded) {
   return true;
 }
 
+/*!
+  \brief Check unrepresentable quadrant counts fall back without translation
+  enumeration.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001363
+*/
 bool
 unrepresentable_quadrant_counts_fall_back_without_translation_enumeration() {
   return unrepresentable_quadrant_count_uses_a_bounded_fallback_for<C_Polyhedron>(false)
     && unrepresentable_quadrant_count_uses_a_bounded_fallback_for<NNC_Polyhedron>(false);
 }
 
+/*!
+  \brief Check unrepresentable quadrant counts retain the guard and unwrapped
+  frame.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001363
+*/
 bool
 unrepresentable_quadrant_counts_retain_the_guard_and_unwrapped_frame() {
   return unrepresentable_quadrant_count_uses_a_bounded_fallback_for<C_Polyhedron>(true)
@@ -1212,12 +1301,24 @@ collective_translation_product_overflow_keeps_a_bounded_leaf_for(bool guarded) {
     && guard == saved_guard;
 }
 
+/*!
+  \brief Check collective translation product overflow preserves the
+  unwrapped frame.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001363
+*/
 bool
 collective_translation_product_overflow_preserves_the_unwrapped_frame() {
   return collective_translation_product_overflow_keeps_a_bounded_leaf_for<C_Polyhedron>(false)
     && collective_translation_product_overflow_keeps_a_bounded_leaf_for<NNC_Polyhedron>(false);
 }
 
+/*!
+  \brief Check collective translation product overflow applies the guard to
+  its leaf.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001363
+*/
 bool
 collective_translation_product_overflow_applies_the_guard_to_its_leaf() {
   return collective_translation_product_overflow_keeps_a_bounded_leaf_for<C_Polyhedron>(true)
@@ -1258,6 +1359,12 @@ short_nominal_guard_tracks_its_remaining_dependencies_for(bool inconsistent) {
     && guard == saved_guard;
 }
 
+/*!
+  \brief Check short nominal guards defer only rows with unwrapped
+  dependencies.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001363
+*/
 bool
 short_nominal_guards_defer_only_rows_with_unwrapped_dependencies() {
   return wrap_boundary_fixture_with_bounded_coefficients([] {
@@ -1266,6 +1373,11 @@ short_nominal_guards_defer_only_rows_with_unwrapped_dependencies() {
   });
 }
 
+/*!
+  \brief Check short nominal guards detect an empty residue hull.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001363
+*/
 bool
 short_nominal_guards_detect_an_empty_residue_hull() {
   return wrap_boundary_fixture_with_bounded_coefficients([] {

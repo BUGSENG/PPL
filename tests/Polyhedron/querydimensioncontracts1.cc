@@ -147,6 +147,8 @@ frequency_rejects_outside_expression() {
     });
 }
 
+/* @verifies PPL-SPEC-001331
+   @verifies PPL-SPEC-001342 */
 template <typename Shape>
 bool
 reject_typed_hull_dimension_mismatch() {
@@ -173,12 +175,20 @@ reject_typed_hull_dimension_mismatch() {
   return true;
 }
 
+/*!
+  \brief Check typed exact hull rejects ambient dimension mismatch.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001331
+  @verifies PPL-SPEC-001342
+*/
 bool
 typed_exact_hull_rejects_ambient_dimension_mismatch() {
   return reject_typed_hull_dimension_mismatch<C_Polyhedron>() &&
          reject_typed_hull_dimension_mismatch<NNC_Polyhedron>();
 }
 
+/* @verifies PPL-SPEC-001331
+   @verifies PPL-SPEC-001342 */
 template <typename Shape>
 bool
 ambient_dimension_distinguishes_polyhedra() {
@@ -193,6 +203,12 @@ ambient_dimension_distinguishes_polyhedra() {
   return true;
 }
 
+/*!
+  \brief Check equality distinguishes ambient dimensions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001331
+  @verifies PPL-SPEC-001342
+*/
 bool
 equality_distinguishes_ambient_dimensions() {
   return ambient_dimension_distinguishes_polyhedra<C_Polyhedron>() &&
@@ -203,6 +219,13 @@ equality_distinguishes_ambient_dimensions() {
 
 namespace {
 
+/*!
+  \brief Check polyhedron equality distinguishes topology even for the same
+  closed geometry.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001331
+  @verifies PPL-SPEC-001342
+*/
 bool
 polyhedron_equality_distinguishes_topology_even_for_the_same_closed_geometry() {
   for (dimension_type dim : {0U, 1U, 3U}) {

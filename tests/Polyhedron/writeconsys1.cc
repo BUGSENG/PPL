@@ -25,6 +25,11 @@ using namespace IO_Operators;
 
 namespace {
 
+/*!
+  \brief Check print mixed constraint system with contradiction.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000112
+*/
 bool
 print_mixed_constraint_system_with_contradiction() {
   Variable A(0);
@@ -42,6 +47,11 @@ print_mixed_constraint_system_with_contradiction() {
   return s.str() == "A - 2*B > 2, 0 >= 1, A = 2";
 }
 
+/*!
+  \brief Check print empty constraint system as true.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000112
+*/
 bool
 print_empty_constraint_system_as_true() {
   Variable A(0);
@@ -56,6 +66,11 @@ print_empty_constraint_system_as_true() {
   return s.str() == "true";
 }
 
+/*!
+  \brief Check omit tautological constraint from output.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000112
+*/
 bool
 omit_tautological_constraint_from_output() {
   Variable A(0);

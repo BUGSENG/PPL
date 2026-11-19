@@ -262,6 +262,7 @@ partition_nested_rectangles() {
 }
 
 // Compute the complement.
+/* @verifies PPL-SPEC-001429 */
 template <typename PH>
 Pointset_Powerset<NNC_Polyhedron>
 aux_polyhedral_complement_is_disjoint_and_exhaustive(const PH& ph) {
@@ -270,6 +271,11 @@ aux_polyhedral_complement_is_disjoint_and_exhaustive(const PH& ph) {
   return partition.second;
 }
 
+/*!
+  \brief Check polyhedral complement is disjoint and exhaustive.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001429
+*/
 bool
 polyhedral_complement_is_disjoint_and_exhaustive() {
   Variable x(0);

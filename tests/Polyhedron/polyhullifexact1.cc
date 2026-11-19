@@ -1340,6 +1340,11 @@ bhz09_generic_closed_lower_rank_inclusion_is_exact() {
   return bhz09_generic_closed_pair(halfstrip, ray, true, halfstrip);
 }
 
+/*!
+  \brief Check bhz09 generic closed self union is idempotent.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 bhz09_generic_closed_self_union_is_idempotent() {
   const Variable A(0), B(1);
@@ -1484,6 +1489,7 @@ bhz09_generator_built_rectangles_reject_a_partial_rational_seam() {
 
 // Invoke the free generic algorithm explicitly: no member exact-hull
 // dispatcher or another hull result supplies these expected unions.
+/* @verifies PPL-SPEC-001342 */
 template <typename PH>
 bool
 free_hull_exact_pair(const PH& left, const PH& right, const PH& literal_union) {
@@ -1498,6 +1504,7 @@ free_hull_exact_pair(const PH& left, const PH& right, const PH& literal_union) {
     && forward.OK() && backward.OK() && left.OK() && right.OK();
 }
 
+/* @verifies PPL-SPEC-001342 */
 template <typename PH>
 bool
 free_hull_inexact_pair(const PH& left, const PH& right,
@@ -1520,6 +1527,7 @@ free_hull_inexact_pair(const PH& left, const PH& right,
     && forward.OK() && backward.OK() && left.OK() && right.OK();
 }
 
+/* @verifies PPL-SPEC-001342 */
 C_Polyhedron
 free_hull_interval(int lower, int upper) {
   const Variable A(0);
@@ -1529,6 +1537,7 @@ free_hull_interval(int lower, int upper) {
   return p;
 }
 
+/* @verifies PPL-SPEC-001342 */
 C_Polyhedron
 free_hull_rectangle(int x_lower, int x_upper, int y_lower, int y_upper) {
   const Variable A(0), B(1);
@@ -1540,6 +1549,7 @@ free_hull_rectangle(int x_lower, int x_upper, int y_lower, int y_upper) {
   return p;
 }
 
+/* @verifies PPL-SPEC-001342 */
 C_Polyhedron
 free_hull_singleton(dimension_type dimension, int x, int y = 0,
                      int denominator = 1) {
@@ -1553,6 +1563,11 @@ free_hull_singleton(dimension_type dimension, int x, int y = 0,
   return p;
 }
 
+/*!
+  \brief Check free hull exact interval unions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 free_hull_exact_interval_unions() {
   struct Case { int a, b, c, d, lower, upper; };
@@ -1571,6 +1586,11 @@ free_hull_exact_interval_unions() {
   return true;
 }
 
+/*!
+  \brief Check free hull exact rectangular unions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 free_hull_exact_rectangular_unions() {
   // In the first two cases the y interval is common, so the union is the
@@ -1586,6 +1606,11 @@ free_hull_exact_rectangular_unions() {
                             free_hull_rectangle(-2, 4, -3, 3));
 }
 
+/*!
+  \brief Check free hull rejects interval gaps.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 free_hull_rejects_interval_gaps() {
   // -1 and 1 belong to the respective operands, but midpoint 0 is missing.
@@ -1596,6 +1621,11 @@ free_hull_rejects_interval_gaps() {
                                 free_hull_singleton(1, 0));
 }
 
+/*!
+  \brief Check free hull rejects l shaped rectangles.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 free_hull_rejects_l_shaped_rectangles() {
   // (2,1) and (1,2) are present; their midpoint (3/2,3/2) is outside
@@ -1607,6 +1637,11 @@ free_hull_rejects_l_shaped_rectangles() {
                                 free_hull_singleton(2, 3, 3, 2));
 }
 
+/*!
+  \brief Check free hull empty positive dimensional pairs.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 free_hull_empty_positive_dimensional_pairs() {
   const Variable A(0);
@@ -1627,6 +1662,11 @@ free_hull_empty_positive_dimensional_pairs() {
   return true;
 }
 
+/*!
+  \brief Check free hull zero dimensional pairs.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 free_hull_zero_dimensional_pairs() {
   // R^0 has exactly one point; these four unions are boolean disjunction.
@@ -1643,6 +1683,11 @@ free_hull_zero_dimensional_pairs() {
   return true;
 }
 
+/*!
+  \brief Check free hull opposed unbounded halflines.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 free_hull_opposed_unbounded_halflines() {
   const Variable A(0);
@@ -1664,6 +1709,11 @@ free_hull_opposed_unbounded_halflines() {
   return true;
 }
 
+/*!
+  \brief Check free hull affine line segment unions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 free_hull_affine_line_segment_unions() {
   const Variable A(0), B(1);

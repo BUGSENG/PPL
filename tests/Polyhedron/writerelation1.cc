@@ -24,6 +24,12 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check valid enum presentations.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000543
+  @verifies PPL-SPEC-000548
+*/
 bool valid_enum_presentations() {
   using namespace IO_Operators;
   const Variable A(0);
@@ -52,6 +58,12 @@ bool valid_enum_presentations() {
   return true;
 }
 
+/*!
+  \brief Check relation flags follow closed interval geometry.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000543
+  @verifies PPL-SPEC-000548
+*/
 bool relation_flags_follow_closed_interval_geometry() {
   const Variable A(0);
   C_Polyhedron interval(1);
@@ -85,6 +97,12 @@ bool relation_flags_follow_closed_interval_geometry() {
     && empty_relation.OK() && saturated.OK() && interval.OK();
 }
 
+/*!
+  \brief Check relation flags follow open endpoint geometry.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000543
+  @verifies PPL-SPEC-000548
+*/
 bool relation_flags_follow_open_endpoint_geometry() {
   const Variable A(0);
   NNC_Polyhedron open_interval(1);
@@ -107,6 +125,12 @@ bool relation_flags_follow_open_endpoint_geometry() {
     && open_interval.OK();
 }
 
+/*!
+  \brief Check generator relations follow recession geometry.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000543
+  @verifies PPL-SPEC-000548
+*/
 bool generator_relations_follow_recession_geometry() {
   const Variable A(0);
   C_Polyhedron halfline(1);
@@ -127,6 +151,12 @@ bool generator_relations_follow_recession_geometry() {
     && halfline.relation_with(ray(-A)).OK() && halfline.OK();
 }
 
+/*!
+  \brief Check equal polyhedra have semantic hashes.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000543
+  @verifies PPL-SPEC-000548
+*/
 bool equal_polyhedra_have_semantic_hashes() {
   const Variable A(0), B(1);
   for (Representation constraint_rep : {DENSE, SPARSE}) {
@@ -161,6 +191,12 @@ bool equal_polyhedra_have_semantic_hashes() {
     && zero_universe.hash_code() == same_zero_universe.hash_code();
 }
 
+/*!
+  \brief Check equal grids have semantic hashes.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000543
+  @verifies PPL-SPEC-000548
+*/
 bool equal_grids_have_semantic_hashes() {
   const Variable A(0), B(1);
   for (Representation congruence_rep : {DENSE, SPARSE}) {

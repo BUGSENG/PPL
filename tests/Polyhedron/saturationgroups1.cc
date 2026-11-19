@@ -31,6 +31,7 @@ namespace Parma_Polyhedra_Library {
 // saturation sets, independently of DD conversion. These relation fixtures
 // complement the valid public H/V geometry fixtures below.
 struct Polyhedron_Status_Test_Access {
+  /* @verifies PPL-SPEC-001327 */
   static bool
   relation_rows(const std::vector<unsigned>& masks,
                 const std::vector<unsigned>& expected,
@@ -77,6 +78,7 @@ struct Polyhedron_Status_Test_Access {
 
 namespace {
 
+/* @verifies PPL-SPEC-001327 */
 template <typename System>
 bool same_rows(const System& actual, const System& expected) {
   if (!actual.OK() || actual.space_dimension() != expected.space_dimension())
@@ -94,6 +96,7 @@ bool same_rows(const System& actual, const System& expected) {
   return true;
 }
 
+/* @verifies PPL-SPEC-001327 */
 void box_answer(Constraint_System& h, Generator_System& v,
                 dimension_type dim, bool open) {
   Variable x(0), y(1), z(2);
@@ -111,6 +114,7 @@ void box_answer(Constraint_System& h, Generator_System& v,
   if (open) v.insert(point(x+y));
 }
 
+/* @verifies PPL-SPEC-001327 */
 bool closed_rectangle(Representation rep, bool equality_prefix) {
   const dimension_type dim = equality_prefix ? 3 : 2;
   Variable x(0), y(1), z(2);
@@ -138,6 +142,7 @@ bool closed_rectangle(Representation rep, bool equality_prefix) {
   return same_rows(from_v.minimized_constraints(), expected_h) && from_v.OK();
 }
 
+/* @verifies PPL-SPEC-001327 */
 bool open_generator_answer(const Generator_System& actual,
                            const Constraint_System& facets,
                            const Generator_System& expected) {
@@ -160,6 +165,7 @@ bool open_generator_answer(const Generator_System& actual,
   return points != 0 && same_rows(closures, wanted);
 }
 
+/* @verifies PPL-SPEC-001327 */
 bool open_rectangle(Representation rep) {
   Variable x(0), y(1);
   Constraint_System expected_h(rep); Generator_System expected_v(rep);
@@ -175,6 +181,7 @@ bool open_rectangle(Representation rep) {
   return same_rows(from_v.minimized_constraints(), expected_h) && from_v.OK();
 }
 
+/* @verifies PPL-SPEC-001327 */
 bool closed_cross_polytope(Representation rep) {
   const dimension_type dim = 4;
   Constraint_System h(rep); Generator_System v(rep);
@@ -196,6 +203,11 @@ bool closed_cross_polytope(Representation rep) {
 }
 
 
+/*!
+  \brief Check closed rectangles dense and sparse.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001327
+*/
 bool
 closed_rectangles_dense_and_sparse() {
   for (Representation rep : {DENSE, SPARSE})
@@ -203,6 +215,11 @@ closed_rectangles_dense_and_sparse() {
   return true;
 }
 
+/*!
+  \brief Check equality prefixes dense and sparse.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001327
+*/
 bool
 equality_prefixes_dense_and_sparse() {
   for (Representation rep : {DENSE, SPARSE})
@@ -210,6 +227,11 @@ equality_prefixes_dense_and_sparse() {
   return true;
 }
 
+/*!
+  \brief Check nnc rectangles dense and sparse.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001327
+*/
 bool
 nnc_rectangles_dense_and_sparse() {
   for (Representation rep : {DENSE, SPARSE})
@@ -217,6 +239,11 @@ nnc_rectangles_dense_and_sparse() {
   return true;
 }
 
+/*!
+  \brief Check equal cardinality cross polytopes.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001327
+*/
 bool
 equal_cardinality_cross_polytopes() {
   for (Representation rep : {DENSE, SPARSE})
@@ -248,6 +275,11 @@ strict_chains_duplicates_and_descending_deletion_stay_aligned() {
   return true;
 }
 
+/*!
+  \brief Check three dimensional strict face chains.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001327
+*/
 bool
 three_dimensional_strict_face_chains() {
   const Variable x(0), y(1), z(2);
@@ -284,6 +316,11 @@ three_dimensional_strict_face_chains() {
 // These strict-redundancy fixtures survive the preceding saturation rule.
 // In four dimensions that rule requires four saturators. Redundant rows have
 // four, while their irredundant strict witnesses have five.
+/*!
+  \brief Check strict groups survive the saturation rule in both directions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001327
+*/
 bool
 strict_groups_survive_the_saturation_rule_in_both_directions() {
   const Variable x(0), y(1), z(2), t(3);
@@ -326,6 +363,11 @@ strict_groups_survive_the_saturation_rule_in_both_directions() {
   return true;
 }
 
+/*!
+  \brief Check transitive strict groups keep a retained witness.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001327
+*/
 bool
 transitive_strict_groups_keep_a_retained_witness() {
   const Variable x(0), y(1), z(2), u(3), v(4);

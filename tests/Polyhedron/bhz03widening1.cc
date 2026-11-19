@@ -754,6 +754,11 @@ element_widening_decreases_multiset_order() {
 
 // Concrete polyhedra must use the same certificate calculation as their
 // Polyhedron base, without converting strict constraints to closed ones.
+/*!
+  \brief Check concrete and base certificates agree.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001428
+*/
 bool
 concrete_and_base_certificates_agree() {
   Variable X(0);
@@ -805,8 +810,10 @@ moving_strict_bound_widens_to_stable_universe() {
   return result == universe;
 }
 
+/* @verifies PPL-SPEC-001428 */
 typedef Pointset_Powerset<NNC_Polyhedron> NNC_Powerset;
 
+/* @verifies PPL-SPEC-001428 */
 NNC_Polyhedron
 nnc_open_interval(int lower, int upper) {
   const Variable X(0);
@@ -816,6 +823,7 @@ nnc_open_interval(int lower, int upper) {
   return interval;
 }
 
+/* @verifies PPL-SPEC-001428 */
 NNC_Powerset
 nnc_pair(const NNC_Polyhedron& first, const NNC_Polyhedron& second) {
   NNC_Powerset result(first.space_dimension(), EMPTY);
@@ -824,6 +832,7 @@ nnc_pair(const NNC_Polyhedron& first, const NNC_Polyhedron& second) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001428 */
 bool
 check_nnc_h79_widening(NNC_Powerset& current,
                       const NNC_Powerset& previous,
@@ -852,6 +861,11 @@ check_nnc_h79_widening(NNC_Powerset& current,
 
 // Certificate progress can retain strict bounds even when merging
 // disjoint intervals fills the gap between the previous disjuncts.
+/*!
+  \brief Check nnc h79 multiset stabilization.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001428
+*/
 bool
 nnc_h79_multiset_stabilization() {
   const Variable X(0);
@@ -880,6 +894,11 @@ nnc_h79_multiset_stabilization() {
 
 // Equal or increasing multiplicity does not certify progress. Moving
 // endpoints invokes H79; an extra separated interval forces the hull.
+/*!
+  \brief Check nnc h79 multiset nonstabilization.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001428
+*/
 bool
 nnc_h79_multiset_nonstabilization() {
   const Variable X(0);
@@ -909,6 +928,11 @@ nnc_h79_multiset_nonstabilization() {
 
 // Exercise both directions of a change in disjunct affine dimension,
 // while the hull certificates still agree.
+/*!
+  \brief Check nnc h79 mixed affine certificates.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001428
+*/
 bool
 nnc_h79_mixed_affine_certificates() {
   const Variable X(0);
@@ -949,6 +973,11 @@ nnc_h79_mixed_affine_certificates() {
 
 // Hull progress can retain the current strict bounds or require
 // component widening when the number of hull facets increases.
+/*!
+  \brief Check nnc h79 hull progress.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001428
+*/
 bool
 nnc_h79_hull_progress() {
   const Variable X(0);
@@ -993,8 +1022,10 @@ nnc_h79_hull_progress() {
 }
 
 
+/* @verifies PPL-SPEC-001428 */
 typedef Pointset_Powerset<C_Polyhedron> Closed_Certificate_Set;
 
+/* @verifies PPL-SPEC-001428 */
 bool
 check_bhrz_history_step(Closed_Certificate_Set& current,
                        const Closed_Certificate_Set& previous,
@@ -1019,6 +1050,11 @@ check_bhrz_history_step(Closed_Certificate_Set& current,
 // Releasing A increases lineality without changing affine dimension.
 // Subsequent B growth removes one bound, then moving the remaining
 // bound reaches the universe. All three steps retain the prior set.
+/*!
+  \brief Check lineality strip halfplane universe history.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001428
+*/
 bool
 lineality_strip_halfplane_universe_history() {
   const Variable A(0);
@@ -1063,6 +1099,11 @@ lineality_strip_halfplane_universe_history() {
 // The old oblique cone has a non-axis ray. Enlarging it to the positive
 // quadrant changes its recession geometry without introducing lineality
 // or changing its affine dimension, and certificate progress retains it.
+/*!
+  \brief Check oblique cone axis ray progress.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001428
+*/
 bool
 oblique_cone_axis_ray_progress() {
   const Variable A(0);

@@ -26,6 +26,11 @@ namespace {
 
 // Constructs the polyhedron { x >= 0, x <= 1/2, y >= 0 }
 // from the corresponding box.
+/*!
+  \brief Check convert fractional box strip.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001323
+*/
 bool
 convert_fractional_box_strip() {
   Variable x(0);
@@ -53,6 +58,11 @@ convert_fractional_box_strip() {
 }
 
 // The box is the xy plane.
+/*!
+  \brief Check convert universal box.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001323
+*/
 bool
 convert_universal_box() {
   Rational_Box box(2);
@@ -70,6 +80,11 @@ convert_universal_box() {
 }
 
 // This box is the closed +ve quadrant.
+/*!
+  \brief Check convert positive quadrant box.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001323
+*/
 bool
 convert_positive_quadrant_box() {
   Variable x(0);
@@ -94,6 +109,11 @@ convert_positive_quadrant_box() {
 }
 
 // A bounded box in 2D.
+/*!
+  \brief Check convert bounded rational box.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001323
+*/
 bool
 convert_bounded_rational_box() {
   Variable x(0);
@@ -123,6 +143,11 @@ convert_bounded_rational_box() {
 }
 
 // An unbounded closed box in 4D but bounded in 2D.
+/*!
+  \brief Check convert partly bounded four dimensional box.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001323
+*/
 bool
 convert_partly_bounded_four_dimensional_box() {
   Variable x(1);
@@ -154,6 +179,11 @@ convert_partly_bounded_four_dimensional_box() {
 }
 
 // A zero-dimensional box.
+/*!
+  \brief Check convert zero dimensional box.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001323
+*/
 bool
 convert_zero_dimensional_box() {
   Rational_Box box(0);
@@ -171,6 +201,11 @@ convert_zero_dimensional_box() {
 }
 
 // An empty closed box in 2D.
+/*!
+  \brief Check convert empty box.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001323
+*/
 bool
 convert_empty_box() {
   Rational_Box box(2);
@@ -189,6 +224,11 @@ convert_empty_box() {
 }
 
 // A single point.
+/*!
+  \brief Check convert singleton box.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001323
+*/
 bool
 convert_singleton_box() {
   Variable x(0);
@@ -213,6 +253,11 @@ convert_singleton_box() {
 }
 
 // A closed unit square.
+/*!
+  \brief Check convert closed unit box.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001323
+*/
 bool
 convert_closed_unit_box() {
   Variable x(0);
@@ -246,6 +291,7 @@ convert_closed_unit_box() {
 // A nonempty product of intervals has a closed hull obtained by relaxing
 // each strict endpoint.  The NNC conversion retains the strict endpoints.
 // Both expected systems below are written from the literal rational cuts.
+/* @verifies PPL-SPEC-001323 */
 bool
 check_rational_box_conversion(const Rational_Box& box,
                               const Constraint_System& expected) {
@@ -266,6 +312,7 @@ check_rational_box_conversion(const Rational_Box& box,
   return true;
 }
 
+/* @verifies PPL-SPEC-001323 */
 Constraint
 conversion_lower_cut(const Linear_Expression& expression,
                      const Coefficient& numerator, bool open) {
@@ -279,6 +326,7 @@ conversion_lower_cut(const Linear_Expression& expression,
   return expression >= numerator;
 }
 
+/* @verifies PPL-SPEC-001323 */
 Constraint
 conversion_upper_cut(const Linear_Expression& expression,
                      const Coefficient& numerator, bool open) {
@@ -292,6 +340,11 @@ conversion_upper_cut(const Linear_Expression& expression,
   return expression <= numerator;
 }
 
+/*!
+  \brief Check same positive numerator distinct denominators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001323
+*/
 bool
 same_positive_numerator_distinct_denominators() {
   const Variable A(0);
@@ -304,6 +357,11 @@ same_positive_numerator_distinct_denominators() {
   return check_rational_box_conversion(box, expected);
 }
 
+/*!
+  \brief Check same negative numerator distinct denominators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001323
+*/
 bool
 same_negative_numerator_distinct_denominators() {
   const Variable A(0);
@@ -316,6 +374,11 @@ same_negative_numerator_distinct_denominators() {
   return check_rational_box_conversion(box, expected);
 }
 
+/*!
+  \brief Check open lower rational cut with closed upper.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001323
+*/
 bool
 open_lower_rational_cut_with_closed_upper() {
   const Variable A(0);
@@ -328,6 +391,11 @@ open_lower_rational_cut_with_closed_upper() {
   return check_rational_box_conversion(box, expected);
 }
 
+/*!
+  \brief Check closed lower rational cut with open upper.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001323
+*/
 bool
 closed_lower_rational_cut_with_open_upper() {
   const Variable A(0);
@@ -340,6 +408,11 @@ closed_lower_rational_cut_with_open_upper() {
   return check_rational_box_conversion(box, expected);
 }
 
+/*!
+  \brief Check both open negative rational cuts.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001323
+*/
 bool
 both_open_negative_rational_cuts() {
   const Variable A(0);
@@ -352,6 +425,11 @@ both_open_negative_rational_cuts() {
   return check_rational_box_conversion(box, expected);
 }
 
+/*!
+  \brief Check open rational half lines preserve free coordinate.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001323
+*/
 bool
 open_rational_half_lines_preserve_free_coordinate() {
   const Variable A(0), C(2);
@@ -364,6 +442,11 @@ open_rational_half_lines_preserve_free_coordinate() {
   return check_rational_box_conversion(box, expected);
 }
 
+/*!
+  \brief Check sparse singleton and half open rational interval.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001323
+*/
 bool
 sparse_singleton_and_half_open_rational_interval() {
   const Variable B(1), D(3);
@@ -378,6 +461,11 @@ sparse_singleton_and_half_open_rational_interval() {
   return check_rational_box_conversion(box, expected);
 }
 
+/*!
+  \brief Check mixed open closed rational rectangle.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001323
+*/
 bool
 mixed_open_closed_rational_rectangle() {
   const Variable A(0), B(1), C(2);

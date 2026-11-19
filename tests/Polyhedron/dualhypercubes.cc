@@ -35,6 +35,8 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001320
+   @verifies PPL-SPEC-001341 */
 void
 closure_points_dual_hypercube(const dimension_type dims,
                               const Linear_Expression& weight_center,
@@ -48,6 +50,8 @@ closure_points_dual_hypercube(const dimension_type dims,
   }
 }
 
+/* @verifies PPL-SPEC-001320
+   @verifies PPL-SPEC-001341 */
 void
 add_facets(dimension_type& to_be_added,
            Generator_System& gs,
@@ -88,6 +92,8 @@ add_facets(dimension_type& to_be_added,
              axis-1, dims, weight_center, half_diagonal);
 }
 
+/* @verifies PPL-SPEC-001320
+   @verifies PPL-SPEC-001341 */
 NNC_Polyhedron
 NNC_dual_hypercube(const dimension_type dims,
                    const Linear_Expression& weight_center,
@@ -110,6 +116,8 @@ NNC_dual_hypercube(const dimension_type dims,
   return NNC_Polyhedron(gs);
 }
 
+/* @verifies PPL-SPEC-001320
+   @verifies PPL-SPEC-001341 */
 void
 build_polyhedra(const dimension_type dims,
                 const int percentage,
@@ -148,6 +156,8 @@ build_polyhedra(const dimension_type dims,
   ph.push_back(NNC_dual_hypercube(dims, weight_center, 4, percentage));
 }
 
+/* @verifies PPL-SPEC-001320
+   @verifies PPL-SPEC-001341 */
 long
 computation(std::vector<NNC_Polyhedron>& ph, bool enhanced) {
   nout << endl;
@@ -302,6 +312,13 @@ computation(std::vector<NNC_Polyhedron>& ph, bool enhanced) {
   return enhanced ? min_cs_cardinality : cs_cardinality;
 }
 
+/*!
+  \brief Check dual hypercube intersection matches standard and enhanced
+  cardinalities.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001320
+  @verifies PPL-SPEC-001341
+*/
 bool
 dual_hypercube_intersection_matches_standard_and_enhanced_cardinalities() {
   std::vector<NNC_Polyhedron> ph;

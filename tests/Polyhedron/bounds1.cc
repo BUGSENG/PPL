@@ -181,6 +181,11 @@ check_first_directional_bounds(const C_Polyhedron& source,
     && emptiness && geometry && valid;
 }
 
+/*!
+  \brief Check constraint only first directional bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001335
+*/
 bool
 constraint_only_first_directional_bounds() {
   const Variable A(0);
@@ -208,6 +213,11 @@ constraint_only_first_directional_bounds() {
   return ok;
 }
 
+/*!
+  \brief Check cached pending cut directional bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001335
+*/
 bool
 cached_pending_cut_directional_bounds() {
   const Variable A(0);
@@ -238,6 +248,11 @@ cached_pending_cut_directional_bounds() {
   return ok;
 }
 
+/*!
+  \brief Check pending affine line directional bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001335
+*/
 bool
 pending_affine_line_directional_bounds() {
   const Variable A(0);
@@ -276,6 +291,11 @@ pending_affine_line_directional_bounds() {
     && ok;
 }
 
+/*!
+  \brief Check strict face first directional bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001335
+*/
 bool
 strict_face_first_directional_bounds() {
   const Variable A(0);

@@ -23,6 +23,7 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001347 */
 template <typename Domain>
 bool
 has_public_pending_generators(const Domain& value) {
@@ -32,6 +33,7 @@ has_public_pending_generators(const Domain& value) {
   return dump.str().find("+GP") != std::string::npos && value.OK();
 }
 
+/* @verifies PPL-SPEC-001347 */
 template <typename Domain>
 bool
 literal_bound(const Domain& value, const Linear_Expression& expression,
@@ -45,6 +47,7 @@ literal_bound(const Domain& value, const Linear_Expression& expression,
          included == attained;
 }
 
+/* @verifies PPL-SPEC-001347 */
 template <typename Domain>
 bool
 free_coordinate(const Domain& value, Variable variable) {
@@ -56,6 +59,7 @@ free_coordinate(const Domain& value, Variable variable) {
 }
 
 // The base is A=0, B free. The pending point makes the closed strip 0<=A<=1.
+/* @verifies PPL-SPEC-001347 */
 template <typename Domain>
 Domain
 closed_pending_strip(Representation representation) {
@@ -70,6 +74,7 @@ closed_pending_strip(Representation representation) {
 }
 
 // The point at A=1 and closure point at A=0 make 0<A<=1, B free.
+/* @verifies PPL-SPEC-001347 */
 NNC_Polyhedron
 half_open_pending_strip(Representation representation) {
   const Variable A(0), B(1);
@@ -82,6 +87,7 @@ half_open_pending_strip(Representation representation) {
   return value;
 }
 
+/* @verifies PPL-SPEC-001347 */
 template <typename Domain>
 bool
 closed_rational_strip_case(Representation representation) {
@@ -100,6 +106,11 @@ closed_rational_strip_case(Representation representation) {
          free_coordinate(value, A);
 }
 
+/*!
+  \brief Check pending closed strip has literal rational preimage.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001347
+*/
 bool
 pending_closed_strip_has_literal_rational_preimage() {
   for (Representation representation : {DENSE, SPARSE}) {
@@ -111,6 +122,11 @@ pending_closed_strip_has_literal_rational_preimage() {
   return true;
 }
 
+/*!
+  \brief Check pending half open strip reverses negative denominator facets.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001347
+*/
 bool
 pending_half_open_strip_reverses_negative_denominator_facets() {
   const Variable A(0), B(1);
@@ -133,6 +149,7 @@ pending_half_open_strip_reverses_negative_denominator_facets() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001347 */
 template <typename Domain>
 bool
 correlated_cylinder_case(Representation representation) {
@@ -159,6 +176,12 @@ correlated_cylinder_case(Representation representation) {
          free_coordinate(value, A);
 }
 
+/*!
+  \brief Check pending correlated cylinder keeps its substituted affine
+  equation.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001347
+*/
 bool
 pending_correlated_cylinder_keeps_its_substituted_affine_equation() {
   for (Representation representation : {DENSE, SPARSE}) {
@@ -170,6 +193,7 @@ pending_correlated_cylinder_keeps_its_substituted_affine_equation() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001347 */
 template <typename Domain>
 bool
 closed_constant_case(Representation representation) {
@@ -186,6 +210,12 @@ closed_constant_case(Representation representation) {
          outside.is_empty();
 }
 
+/*!
+  \brief Check pending constant substitutions distinguish open and closed
+  boundaries.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001347
+*/
 bool
 pending_constant_substitutions_distinguish_open_and_closed_boundaries() {
   const Variable A(0);
@@ -210,6 +240,7 @@ pending_constant_substitutions_distinguish_open_and_closed_boundaries() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001347 */
 template <typename Domain>
 bool
 sparse_coordinate_case(Representation representation) {
@@ -237,6 +268,11 @@ sparse_coordinate_case(Representation representation) {
          free_coordinate(value, F) && free_coordinate(value, C);
 }
 
+/*!
+  \brief Check pending high coordinate strip retains all free dimensions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001347
+*/
 bool
 pending_high_coordinate_strip_retains_all_free_dimensions() {
   for (Representation representation : {DENSE, SPARSE}) {
@@ -248,6 +284,7 @@ pending_high_coordinate_strip_retains_all_free_dimensions() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001347 */
 template <typename Domain>
 bool
 successive_history_case(Representation representation) {
@@ -278,6 +315,12 @@ successive_history_case(Representation representation) {
          free_coordinate(value, B);
 }
 
+/*!
+  \brief Check successive pending updates recompute each preimage from the
+  new strip.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001347
+*/
 bool
 successive_pending_updates_recompute_each_preimage_from_the_new_strip() {
   for (Representation representation : {DENSE, SPARSE}) {
@@ -289,6 +332,7 @@ successive_pending_updates_recompute_each_preimage_from_the_new_strip() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001347 */
 template <typename Domain>
 bool
 opposite_ray_case(Representation representation) {
@@ -309,6 +353,12 @@ opposite_ray_case(Representation representation) {
   return value.OK() && value.is_universe() && value.space_dimension() == 2;
 }
 
+/*!
+  \brief Check pending opposite recession ray removes the old one sided
+  bound.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001347
+*/
 bool
 pending_opposite_recession_ray_removes_the_old_one_sided_bound() {
   for (Representation representation : {DENSE, SPARSE}) {
@@ -320,6 +370,7 @@ pending_opposite_recession_ray_removes_the_old_one_sided_bound() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001347 */
 template <typename Domain>
 bool
 independent_line_case(Representation representation) {
@@ -338,6 +389,11 @@ independent_line_case(Representation representation) {
   return value.OK() && value.is_universe() && value.space_dimension() == 2;
 }
 
+/*!
+  \brief Check pending independent line removes the old affine equation.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001347
+*/
 bool
 pending_independent_line_removes_the_old_affine_equation() {
   for (Representation representation : {DENSE, SPARSE}) {

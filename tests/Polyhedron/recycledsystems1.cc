@@ -203,6 +203,8 @@ recycle_dimensioned_empty_generators() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001338
+   @verifies PPL-SPEC-001340 */
 struct Dump_Row_State {
   std::string topology;
   std::string sortedness;
@@ -356,83 +358,181 @@ recycle_dumped_pending_generators() {
   return true;
 }
 
+/*!
+  \brief Check recycled dumped pending constraints keep the literal
+  intersection.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+*/
 bool
 recycled_dumped_pending_constraints_keep_the_literal_intersection() {
   return recycle_dumped_pending_constraints<C_Polyhedron>() &&
          recycle_dumped_pending_constraints<NNC_Polyhedron>();
 }
 
+/*!
+  \brief Check recycled dumped pending generators keep open and closed
+  endpoints.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+*/
 bool
 recycled_dumped_pending_generators_keep_open_and_closed_endpoints() {
   return recycle_dumped_pending_generators<C_Polyhedron>() &&
          recycle_dumped_pending_generators<NNC_Polyhedron>();
 }
 
+/*!
+  \brief Check recycled closed rational segment.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+*/
 bool
 recycled_closed_rational_segment() {
   return recycle_generators<C_Polyhedron>(RATIONAL_SEGMENT);
 }
 
+/*!
+  \brief Check recycled closed triangle.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+*/
 bool
 recycled_closed_triangle() {
   return recycle_generators<C_Polyhedron>(CLOSED_TRIANGLE);
 }
 
+/*!
+  \brief Check recycled closed ray.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+*/
 bool
 recycled_closed_ray() {
   return recycle_generators<C_Polyhedron>(CLOSED_RAY);
 }
 
+/*!
+  \brief Check recycled closed affine line.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+*/
 bool
 recycled_closed_affine_line() {
   return recycle_generators<C_Polyhedron>(AFFINE_LINE);
 }
 
+/*!
+  \brief Check recycled nnc closed rational segment.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+*/
 bool
 recycled_nnc_closed_rational_segment() {
   return recycle_generators<NNC_Polyhedron>(RATIONAL_SEGMENT);
 }
 
+/*!
+  \brief Check recycled nnc open segment.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+*/
 bool
 recycled_nnc_open_segment() {
   return recycle_generators<NNC_Polyhedron>(OPEN_SEGMENT);
 }
 
+/*!
+  \brief Check recycled nnc half open segment.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+*/
 bool
 recycled_nnc_half_open_segment() {
   return recycle_generators<NNC_Polyhedron>(HALF_OPEN_SEGMENT);
 }
 
+/*!
+  \brief Check recycled nnc open ray.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+*/
 bool
 recycled_nnc_open_ray() {
   return recycle_generators<NNC_Polyhedron>(OPEN_RAY);
 }
 
+/*!
+  \brief Check recycled closed zero dimensional constraints.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+*/
 bool
 recycled_closed_zero_dimensional_constraints() {
   return recycle_zero_dimensional_constraints<C_Polyhedron>();
 }
 
+/*!
+  \brief Check recycled nnc zero dimensional constraints.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+*/
 bool
 recycled_nnc_zero_dimensional_constraints() {
   return recycle_zero_dimensional_constraints<NNC_Polyhedron>();
 }
 
+/*!
+  \brief Check recycled closed zero dimensional generators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+*/
 bool
 recycled_closed_zero_dimensional_generators() {
   return recycle_zero_dimensional_generators<C_Polyhedron>();
 }
 
+/*!
+  \brief Check recycled nnc zero dimensional generators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+*/
 bool
 recycled_nnc_zero_dimensional_generators() {
   return recycle_zero_dimensional_generators<NNC_Polyhedron>();
 }
 
+/*!
+  \brief Check recycled closed dimensioned empty generators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+*/
 bool
 recycled_closed_dimensioned_empty_generators() {
   return recycle_dimensioned_empty_generators<C_Polyhedron>();
 }
 
+/*!
+  \brief Check recycled nnc dimensioned empty generators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001340
+*/
 bool
 recycled_nnc_dimensioned_empty_generators() {
   return recycle_dimensioned_empty_generators<NNC_Polyhedron>();

@@ -40,19 +40,38 @@ CATCH
 
 namespace {
 
+/* @verifies PPL-SPEC-001316
+   @verifies PPL-SPEC-001374 */
 bool before_main;
 
+/*!
+  \brief Check disable allocator logging.
+  @verifies PPL-SPEC-001316
+  @verifies PPL-SPEC-001374
+*/
 void
 disable_allocator_logging() {
   before_main = true;
 }
 
+/* @verifies PPL-SPEC-001316
+   @verifies PPL-SPEC-001374 */
 unsigned long mallocated = 0;
+/* @verifies PPL-SPEC-001316
+   @verifies PPL-SPEC-001374 */
 unsigned long reallocated = 0;
+/* @verifies PPL-SPEC-001316
+   @verifies PPL-SPEC-001374 */
 unsigned long freed = 0;
+/* @verifies PPL-SPEC-001316
+   @verifies PPL-SPEC-001374 */
 unsigned long malloc_threshold = 0;
+/* @verifies PPL-SPEC-001316
+   @verifies PPL-SPEC-001374 */
 unsigned long realloc_threshold = 0;
 
+/* @verifies PPL-SPEC-001316
+   @verifies PPL-SPEC-001374 */
 void
 reset_allocators(unsigned long new_malloc_threshold,
                  unsigned long new_realloc_threshold) {
@@ -61,6 +80,11 @@ reset_allocators(unsigned long new_malloc_threshold,
   realloc_threshold = new_realloc_threshold;
 }
 
+/*!
+  \brief Check fail if leaked.
+  @verifies PPL-SPEC-001316
+  @verifies PPL-SPEC-001374
+*/
 void
 fail_if_leaked() {
   if (mallocated != freed) {
@@ -161,6 +185,10 @@ cxx_realloc(void* q, size_t old_size, size_t new_size) {
   throw std::bad_alloc();
 }
 
+/*!
+  \brief Check matrix construction allocation failure releases storage.
+  @verifies PPL-SPEC-000362
+*/
 void
 matrix_construction_allocation_failure_releases_storage() {
   nout << "matrix_construction_allocation_failure_releases_storage()" << endl;
@@ -183,9 +211,15 @@ matrix_construction_allocation_failure_releases_storage() {
   }
 }
 
+/* @verifies PPL-SPEC-001316
+   @verifies PPL-SPEC-001374 */
 enum Threshold { Malloc, Realloc };
+/* @verifies PPL-SPEC-001316
+   @verifies PPL-SPEC-001374 */
 enum Allocation_Fixture { Dense_Chain, Open_Hypercube };
 
+/* @verifies PPL-SPEC-001316
+   @verifies PPL-SPEC-001374 */
 void
 test_every_allocation(const dimension_type d, const Threshold threshold,
                       const Allocation_Fixture fixture = Dense_Chain) {
@@ -286,12 +320,22 @@ test_every_allocation(const dimension_type d, const Threshold threshold,
   }
 }
 
+/*!
+  \brief Check exhaust malloc failures in dense matrix growth.
+  @verifies PPL-SPEC-001316
+  @verifies PPL-SPEC-001374
+*/
 void
 exhaust_malloc_failures_in_dense_matrix_growth() {
   nout << "exhaust_malloc_failures_in_dense_matrix_growth()" << endl;
   test_every_allocation(5, Malloc);
 }
 
+/*!
+  \brief Check exhaust realloc failures in dense matrix growth.
+  @verifies PPL-SPEC-001316
+  @verifies PPL-SPEC-001374
+*/
 void
 exhaust_realloc_failures_in_dense_matrix_growth() {
   nout << "exhaust_realloc_failures_in_dense_matrix_growth()" << endl;
@@ -299,6 +343,11 @@ exhaust_realloc_failures_in_dense_matrix_growth() {
 }
 
 
+/*!
+  \brief Check dense row shift failure preserves live coefficients.
+  @verifies PPL-SPEC-001316
+  @verifies PPL-SPEC-001374
+*/
 void
 dense_row_shift_failure_preserves_live_coefficients() {
 #if PPL_COEFFICIENT_BITS == 0

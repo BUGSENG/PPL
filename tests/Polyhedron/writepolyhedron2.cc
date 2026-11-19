@@ -25,6 +25,11 @@ using namespace IO_Operators;
 
 namespace {
 
+/*!
+  \brief Check print minimized strict four dimensional facets.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001373
+*/
 bool
 print_minimized_strict_four_dimensional_facets() {
   Variable x1(0);

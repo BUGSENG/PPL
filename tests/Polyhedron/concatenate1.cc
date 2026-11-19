@@ -579,6 +579,7 @@ product_empty_then_extend() {
 // Explicit-instantiation arguments may name private members. Keep this access
 // inside the fixture: it selects coherent cache orientations and checks them
 // before any public query can rebuild a different orientation.
+/* @verifies PPL-SPEC-001355 */
 template <typename Tag, typename Tag::type Member>
 struct Saturation_Access {
   /*!

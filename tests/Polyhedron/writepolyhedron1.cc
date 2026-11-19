@@ -25,6 +25,11 @@ using namespace IO_Operators;
 
 namespace {
 
+/*!
+  \brief Check print inconsistent polyhedron as false.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001373
+*/
 bool
 print_inconsistent_polyhedron_as_false() {
   Variable A(0);
@@ -46,6 +51,11 @@ print_inconsistent_polyhedron_as_false() {
   return s.str() == "false";
 }
 
+/*!
+  \brief Check print zero dimensional universe as true.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001373
+*/
 bool
 print_zero_dimensional_universe_as_true() {
   NNC_Polyhedron ph1;

@@ -23,6 +23,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check enumerate high dimensional unit hypercube vertices.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001327
+*/
 bool
 enumerate_high_dimensional_unit_hypercube_vertices() {
   const dimension_type first_dim = 10;

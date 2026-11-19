@@ -37,11 +37,17 @@ namespace send_more_money_has_unique_digit_solution_namespace {
 //    ---------
 //    M O N E Y
 
+/* @verifies PPL-SPEC-001338
+   @verifies PPL-SPEC-001329
+   @verifies PPL-SPEC-001331 */
 void
 less_than(C_Polyhedron& ph, Variable X, Variable Y) {
   ph.add_constraint(X+1 <= Y);
 }
 
+/* @verifies PPL-SPEC-001338
+   @verifies PPL-SPEC-001329
+   @verifies PPL-SPEC-001331 */
 void
 constraints(C_Polyhedron& ph,
             Variable S,
@@ -91,6 +97,13 @@ constraints(C_Polyhedron& ph,
 
 } // namespace send_more_money_has_unique_digit_solution_namespace
 
+/*!
+  \brief Check send more money has unique digit solution.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+  @verifies PPL-SPEC-001329
+  @verifies PPL-SPEC-001331
+*/
 bool
 send_more_money_has_unique_digit_solution() {
   Variable S(0);

@@ -23,6 +23,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check rational singleton generator matches coordinate equalities.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001320
+*/
 bool
 rational_singleton_generator_matches_coordinate_equalities() {
   Variable x(0);

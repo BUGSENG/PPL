@@ -23,6 +23,7 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001357 */
 template <typename Domain>
 bool
 zero_dimension_identity() {
@@ -42,12 +43,18 @@ zero_dimension_identity() {
   return true;
 }
 
+/*!
+  \brief Check empty mapping is an identity on both zero dimensional sets.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001357
+*/
 bool
 empty_mapping_is_an_identity_on_both_zero_dimensional_sets() {
   return zero_dimension_identity<C_Polyhedron>() &&
          zero_dimension_identity<NNC_Polyhedron>();
 }
 
+/* @verifies PPL-SPEC-001357 */
 template <typename Domain>
 bool
 pending_closed_projection(dimension_type dimension, bool empty) {
@@ -68,6 +75,7 @@ pending_closed_projection(dimension_type dimension, bool empty) {
   return value.space_dimension() == 0 && value.OK() && value == expected;
 }
 
+/* @verifies PPL-SPEC-001357 */
 bool
 pending_strict_projection(bool empty) {
   const Variable A(0);
@@ -90,6 +98,11 @@ pending_strict_projection(bool empty) {
   return value.space_dimension() == 0 && value.OK() && value == expected;
 }
 
+/*!
+  \brief Check erasing every coordinate preserves pending emptiness.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001357
+*/
 bool
 erasing_every_coordinate_preserves_pending_emptiness() {
   for (const dimension_type dimension : {2U, 6U}) {

@@ -23,6 +23,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check mccarthy ninety one analysis reaches expected fixpoint.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001428
+*/
 bool
 mccarthy_ninety_one_analysis_reaches_expected_fixpoint() {
   typedef Pointset_Powerset<C_Polyhedron> PCS;

@@ -27,7 +27,9 @@ site: https://bugseng.com/ppl . */
 
 namespace Parma_Polyhedra_Library {
 
+/* @verifies PPL-SPEC-000427 */
 struct Generator_System_Test_Access {
+  /* @verifies PPL-SPEC-000427 */
   static bool simplify(Generator_System& generators) {
     if (!generators.OK() || generators.num_pending_rows() != 0) {
       return false;
@@ -136,6 +138,11 @@ empty_and_zero_dimensional_generator_exports() {
   return ok;
 }
 
+/*!
+  \brief Check construct from const empty generator system.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000196
+*/
 bool
 construct_from_const_empty_generator_system() {
   const Generator_System gs;
@@ -258,6 +265,12 @@ exported_generators_accept_independent_redundant_points() {
   return C_Polyhedron(gs) == known_result;
 }
 
+/*!
+  \brief Check representation selected origins.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000186
+  @verifies PPL-SPEC-000196
+*/
 bool
 representation_selected_origins() {
   for (Representation rep : {DENSE, SPARSE}) {
@@ -278,6 +291,12 @@ representation_selected_origins() {
   return true;
 }
 
+/*!
+  \brief Check representation selected integer points.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000186
+  @verifies PPL-SPEC-000196
+*/
 bool
 representation_selected_integer_points() {
   const Variable A(0), B(1), C(2);
@@ -310,6 +329,12 @@ representation_selected_integer_points() {
   return true;
 }
 
+/*!
+  \brief Check representation selected half open generator segment.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000186
+  @verifies PPL-SPEC-000196
+*/
 bool
 representation_selected_half_open_generator_segment() {
   const Variable A(0), B(1), C(2);
@@ -330,6 +355,12 @@ representation_selected_half_open_generator_segment() {
   return true;
 }
 
+/*!
+  \brief Check generator system representation preserves rational halfplane.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000186
+  @verifies PPL-SPEC-000196
+*/
 bool
 generator_system_representation_preserves_rational_halfplane() {
   const Variable A(0), B(1), C(2);
@@ -369,6 +400,12 @@ generator_system_representation_preserves_rational_halfplane() {
   return true;
 }
 
+/*!
+  \brief Check generator system conversion preserves open segment.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000186
+  @verifies PPL-SPEC-000196
+*/
 bool
 generator_system_conversion_preserves_open_segment() {
   const Variable A(0), B(1);
@@ -403,6 +440,11 @@ generator_system_conversion_preserves_open_segment() {
   return true;
 }
 
+/*!
+  \brief Check generator iterator assignment rebinds topology and position.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000199
+*/
 bool
 generator_iterator_assignment_rebinds_topology_and_position() {
   const Variable A(0), B(1), D(3);
@@ -448,6 +490,7 @@ generator_iterator_assignment_rebinds_topology_and_position() {
 }
 
 
+/* @verifies PPL-SPEC-000188 */
 Generator
 literal_shift_generator(Generator::Type kind, const Linear_Expression& e,
                         Representation representation) {
@@ -460,6 +503,11 @@ literal_shift_generator(Generator::Type kind, const Linear_Expression& e,
   throw std::logic_error("unexpected generator kind");
 }
 
+/*!
+  \brief Check generator interior shift preserves coordinates and kind.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000188
+*/
 bool
 generator_interior_shift_preserves_coordinates_and_kind() {
   const Variable x(0), y(1), z(2), w(3), v(4);
@@ -484,6 +532,11 @@ generator_interior_shift_preserves_coordinates_and_kind() {
   return true;
 }
 
+/*!
+  \brief Check generator tail and zero shifts preserve endpoint kind.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000188
+*/
 bool
 generator_tail_and_zero_shifts_preserve_endpoint_kind() {
   const Variable x(0), y(1), z(2), w(3);
@@ -510,6 +563,11 @@ generator_tail_and_zero_shifts_preserve_endpoint_kind() {
   return true;
 }
 
+/*!
+  \brief Check generator cropping distinguishes collapsed directions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000189
+*/
 bool
 generator_cropping_distinguishes_collapsed_directions() {
   const Variable x(0), y(1), z(2);
@@ -536,6 +594,11 @@ generator_cropping_distinguishes_collapsed_directions() {
   return true;
 }
 
+/*!
+  \brief Check real generator dumps replace nnc and closed state.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000192
+*/
 bool
 real_generator_dumps_replace_nnc_and_closed_state() {
   const Variable x(0), y(1);
@@ -566,6 +629,12 @@ real_generator_dumps_replace_nnc_and_closed_state() {
 }
 
 
+/*!
+  \brief Check closure point negative divisors normalize literal rational
+  coordinates.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000183
+*/
 bool closure_point_negative_divisors_normalize_literal_rational_coordinates() {
   const Variable A(0), B(1), C(2);
   for (Representation representation : {DENSE, SPARSE}) {
@@ -580,6 +649,12 @@ bool closure_point_negative_divisors_normalize_literal_rational_coordinates() {
   }
   return true;
 }
+/*!
+  \brief Check generator equivalence respects ambient dimensions kind and
+  oriented scaling.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000191
+*/
 bool generator_equivalence_respects_ambient_dimensions_kind_and_oriented_scaling() {
   const Variable A(0), B(1);
   for (Representation representation : {DENSE, SPARSE}) {
@@ -603,6 +678,12 @@ bool generator_equivalence_respects_ambient_dimensions_kind_and_oriented_scaling
   }
   return true;
 }
+/*!
+  \brief Check negative divisor closure points form literal half open
+  segments.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001320
+*/
 bool negative_divisor_closure_points_form_literal_half_open_segments() {
   const Variable A(0), B(1);
   for (Representation representation : {DENSE, SPARSE}) {
@@ -623,6 +704,7 @@ bool negative_divisor_closure_points_form_literal_half_open_segments() {
   return true;
 }
 
+/* @verifies PPL-SPEC-000192 */
 template <typename Row, typename Fresh>
 bool every_incomplete_literal_row_dump(const Row& source, Fresh fresh) {
   std::ostringstream dump; source.ascii_dump(dump);
@@ -650,6 +732,12 @@ bool every_incomplete_literal_row_dump(const Row& source, Fresh fresh) {
   return source.OK();
 }
 
+/*!
+  \brief Check generator authentic token prefixes reject interrupted signed
+  rows.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000192
+*/
 bool generator_authentic_token_prefixes_reject_interrupted_signed_rows() {
   const Variable A(0), B(1), C(2);
   for (Representation representation : {DENSE, SPARSE}) {
@@ -663,6 +751,10 @@ bool generator_authentic_token_prefixes_reject_interrupted_signed_rows() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001579
+   @verifies PPL-SPEC-001580
+   @verifies PPL-SPEC-001581
+   @verifies PPL-SPEC-001582 */
 bool
 generator_metric(unsigned metric,
                  Checked_Number<mpq_class, Extended_Number_Policy>& result,
@@ -675,6 +767,15 @@ generator_metric(unsigned metric,
   return l_infinity_distance_assign(result, left, right, direction);
 }
 
+/*!
+  \brief Check generator metrics reject directions and different ambient
+  dimensions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001579
+  @verifies PPL-SPEC-001580
+  @verifies PPL-SPEC-001581
+  @verifies PPL-SPEC-001582
+*/
 bool
 generator_metrics_reject_directions_and_different_ambient_dimensions() {
   const Variable A(0), B(1);
@@ -702,6 +803,14 @@ generator_metrics_reject_directions_and_different_ambient_dimensions() {
   return true;
 }
 
+/*!
+  \brief Check generator metrics zero dimensional points have zero distance.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001579
+  @verifies PPL-SPEC-001580
+  @verifies PPL-SPEC-001581
+  @verifies PPL-SPEC-001582
+*/
 bool
 generator_metrics_zero_dimensional_points_have_zero_distance() {
   for (Representation representation : {DENSE, SPARSE}) {
@@ -723,6 +832,7 @@ generator_metrics_zero_dimensional_points_have_zero_distance() {
   return true;
 }
 
+/* @verifies PPL-SPEC-000427 */
 bool
 simplified_generator_kinds_are_valid(const Generator_System& generators,
                                     dimension_type expected_lines,
@@ -739,6 +849,12 @@ simplified_generator_kinds_are_valid(const Generator_System& generators,
   return lines == expected_lines && rays == expected_rays;
 }
 
+/*!
+  \brief Check private generator simplification removes dependent lines and
+  zero rays.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000427
+*/
 bool
 private_generator_simplification_removes_dependent_lines_and_zero_rays() {
   const Variable A(0), B(1);
@@ -770,6 +886,11 @@ private_generator_simplification_removes_dependent_lines_and_zero_rays() {
   return true;
 }
 
+/*!
+  \brief Check private generator simplification preserves a strict halfplane.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000427
+*/
 bool
 private_generator_simplification_preserves_a_strict_halfplane() {
   const Variable A(0), B(1);
@@ -803,6 +924,12 @@ private_generator_simplification_preserves_a_strict_halfplane() {
   return true;
 }
 
+/*!
+  \brief Check private generator simplification preserves empty and zero
+  dimensional systems.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000427
+*/
 bool
 private_generator_simplification_preserves_empty_and_zero_dimensional_systems() {
   for (Representation representation : {DENSE, SPARSE}) {
@@ -832,6 +959,7 @@ private_generator_simplification_preserves_empty_and_zero_dimensional_systems() 
 
 namespace {
 
+/* @verifies PPL-SPEC-001320 */
 Generator
 point_exported_from_nnc_singleton(dimension_type dim, int first) {
   NNC_Polyhedron singleton(dim);
@@ -844,6 +972,11 @@ point_exported_from_nnc_singleton(dimension_type dim, int first) {
   throw std::logic_error("no point generator for a literal singleton");
 }
 
+/*!
+  \brief Check closed and nnc singleton points are equivalent in both orders.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000191
+*/
 bool
 closed_and_nnc_singleton_points_are_equivalent_in_both_orders() {
   const Variable A(0);
@@ -867,6 +1000,12 @@ closed_and_nnc_singleton_points_are_equivalent_in_both_orders() {
   return true;
 }
 
+/*!
+  \brief Check generator identity keeps nnc topology distinct from an extra
+  coordinate.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000191
+*/
 bool
 generator_identity_keeps_nnc_topology_distinct_from_an_extra_coordinate() {
   const Variable A(0), B(1);
@@ -887,6 +1026,12 @@ generator_identity_keeps_nnc_topology_distinct_from_an_extra_coordinate() {
   return true;
 }
 
+/*!
+  \brief Check ray divisors reject both orientations without changing the
+  generator.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000190
+*/
 bool
 ray_divisors_reject_both_orientations_without_changing_the_generator() {
   const Variable A(0), B(1);

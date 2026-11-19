@@ -23,6 +23,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check reject point with zero denominator.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000183
+*/
 bool
 reject_point_with_zero_denominator() {
   Variable x(0);
@@ -45,6 +50,11 @@ reject_point_with_zero_denominator() {
   return false;
 }
 
+/*!
+  \brief Check reject affine image zero denominator.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001346
+*/
 bool
 reject_affine_image_zero_denominator() {
   Variable x(0);
@@ -74,6 +84,11 @@ reject_affine_image_zero_denominator() {
 }
 
 
+/*!
+  \brief Check reject hull between zero and positive dimensions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 reject_hull_between_zero_and_positive_dimensions() {
   Variable x(0);
@@ -98,6 +113,11 @@ reject_hull_between_zero_and_positive_dimensions() {
   return false;
 }
 
+/*!
+  \brief Check reject generator system without point.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001320
+*/
 bool
 reject_generator_system_without_point() {
   Variable x(0);
@@ -123,6 +143,11 @@ reject_generator_system_without_point() {
   return false;
 }
 
+/*!
+  \brief Check reject removing previously removed coordinate.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001356
+*/
 bool
 reject_removing_previously_removed_coordinate() {
   Variable x(0);
@@ -156,6 +181,11 @@ reject_removing_previously_removed_coordinate() {
   return false;
 }
 
+/*!
+  \brief Check reject affine image target out of range.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001346
+*/
 bool
 reject_affine_image_target_out_of_range() {
   Variable x(0);
@@ -180,6 +210,11 @@ reject_affine_image_target_out_of_range() {
   return false;
 }
 
+/*!
+  \brief Check reject affine image expression out of range.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001346
+*/
 bool
 reject_affine_image_expression_out_of_range() {
   Variable x(0);
@@ -206,6 +241,11 @@ reject_affine_image_expression_out_of_range() {
   return false;
 }
 
+/*!
+  \brief Check reject affine preimage zero denominator.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001347
+*/
 bool
 reject_affine_preimage_zero_denominator() {
   Variable x(0);
@@ -231,6 +271,11 @@ reject_affine_preimage_zero_denominator() {
   return false;
 }
 
+/*!
+  \brief Check reject affine preimage target out of range.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001347
+*/
 bool
 reject_affine_preimage_target_out_of_range() {
   Variable x(0);
@@ -259,6 +304,11 @@ reject_affine_preimage_target_out_of_range() {
   return false;
 }
 
+/*!
+  \brief Check reject affine preimage expression out of range.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001347
+*/
 bool
 reject_affine_preimage_expression_out_of_range() {
   Variable x(0);
@@ -287,6 +337,11 @@ reject_affine_preimage_expression_out_of_range() {
   return false;
 }
 
+/*!
+  \brief Check reject intersection between two and three dimensions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001341
+*/
 bool
 reject_intersection_between_two_and_three_dimensions() {
   Variable x(0);
@@ -312,6 +367,11 @@ reject_intersection_between_two_and_three_dimensions() {
   return false;
 }
 
+/*!
+  \brief Check reject intersection between seven and fifteen dimensions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001341
+*/
 bool
 reject_intersection_between_seven_and_fifteen_dimensions() {
   C_Polyhedron ph1(7);
@@ -333,6 +393,11 @@ reject_intersection_between_seven_and_fifteen_dimensions() {
   return false;
 }
 
+/*!
+  \brief Check reject generator system beyond ambient dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001340
+*/
 bool
 reject_generator_system_beyond_ambient_dimension() {
   Variable w(4);
@@ -357,6 +422,11 @@ reject_generator_system_beyond_ambient_dimension() {
   return false;
 }
 
+/*!
+  \brief Check reject higher dimension removal that increases dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001356
+*/
 bool
 reject_higher_dimension_removal_that_increases_dimension() {
   C_Polyhedron ph(5);
@@ -376,6 +446,11 @@ reject_higher_dimension_removal_that_increases_dimension() {
   return false;
 }
 
+/*!
+  \brief Check reject inequality system beyond ambient dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+*/
 bool
 reject_inequality_system_beyond_ambient_dimension() {
   Variable x(0);
@@ -401,6 +476,11 @@ reject_inequality_system_beyond_ambient_dimension() {
   return false;
 }
 
+/*!
+  \brief Check reject single constraint beyond ambient dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+*/
 bool
 reject_single_constraint_beyond_ambient_dimension() {
   Variable y(1);
@@ -423,6 +503,11 @@ reject_single_constraint_beyond_ambient_dimension() {
   return false;
 }
 
+/*!
+  \brief Check reject equality system beyond ambient dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+*/
 bool
 reject_equality_system_beyond_ambient_dimension() {
   Variable x(0);
@@ -448,6 +533,11 @@ reject_equality_system_beyond_ambient_dimension() {
   return false;
 }
 
+/*!
+  \brief Check reject hull of generator polyhedra with different dimensions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001342
+*/
 bool
 reject_hull_of_generator_polyhedra_with_different_dimensions() {
   Variable x(0);
@@ -480,6 +570,11 @@ reject_hull_of_generator_polyhedra_with_different_dimensions() {
   return false;
 }
 
+/*!
+  \brief Check reject point beyond ambient dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001340
+*/
 bool
 reject_point_beyond_ambient_dimension() {
   Variable x(0);
@@ -502,6 +597,11 @@ reject_point_beyond_ambient_dimension() {
   return false;
 }
 
+/*!
+  \brief Check reject line system beyond ambient dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001340
+*/
 bool
 reject_line_system_beyond_ambient_dimension() {
   Variable x(0);
@@ -528,6 +628,11 @@ reject_line_system_beyond_ambient_dimension() {
   return false;
 }
 
+/*!
+  \brief Check reject constraint relation beyond ambient dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001332
+*/
 bool
 reject_constraint_relation_beyond_ambient_dimension() {
   Variable x(0);
@@ -555,6 +660,11 @@ reject_constraint_relation_beyond_ambient_dimension() {
   return false;
 }
 
+/*!
+  \brief Check reject generator relation beyond ambient dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001333
+*/
 bool
 reject_generator_relation_beyond_ambient_dimension() {
   Variable z(2);
@@ -578,6 +688,11 @@ reject_generator_relation_beyond_ambient_dimension() {
   return false;
 }
 
+/*!
+  \brief Check reject h79 widening dimension mismatch.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001365
+*/
 bool
 reject_h79_widening_dimension_mismatch() {
   C_Polyhedron ph1(5);
@@ -599,6 +714,11 @@ reject_h79_widening_dimension_mismatch() {
   return false;
 }
 
+/*!
+  \brief Check reject limited h79 input dimension mismatch.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001367
+*/
 bool
 reject_limited_h79_input_dimension_mismatch() {
   Variable y(1);
@@ -625,6 +745,11 @@ reject_limited_h79_input_dimension_mismatch() {
   return false;
 }
 
+/*!
+  \brief Check reject limited h79 limit dimension mismatch.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001367
+*/
 bool
 reject_limited_h79_limit_dimension_mismatch() {
   Variable x(0);
@@ -660,6 +785,11 @@ reject_limited_h79_limit_dimension_mismatch() {
   return false;
 }
 
+/*!
+  \brief Check reject contains dimension mismatch.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001331
+*/
 bool
 reject_contains_dimension_mismatch() {
   Variable x(0);
@@ -686,6 +816,11 @@ reject_contains_dimension_mismatch() {
   return false;
 }
 
+/*!
+  \brief Check reject single generator beyond ambient dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001340
+*/
 bool
 reject_single_generator_beyond_ambient_dimension() {
   Variable x(0);
@@ -709,6 +844,11 @@ reject_single_generator_beyond_ambient_dimension() {
   return false;
 }
 
+/*!
+  \brief Check reject ray only system for empty polyhedron.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001340
+*/
 bool
 reject_ray_only_system_for_empty_polyhedron() {
   Variable x(0);
@@ -734,6 +874,11 @@ reject_ray_only_system_for_empty_polyhedron() {
   return false;
 }
 
+/*!
+  \brief Check reject line only system for empty polyhedron.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001340
+*/
 bool
 reject_line_only_system_for_empty_polyhedron() {
   Variable x(0);
@@ -760,6 +905,11 @@ reject_line_only_system_for_empty_polyhedron() {
   return false;
 }
 
+/*!
+  \brief Check reject difference dimension mismatch.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001343
+*/
 bool
 reject_difference_dimension_mismatch() {
 
@@ -781,6 +931,11 @@ reject_difference_dimension_mismatch() {
   return false;
 }
 
+/*!
+  \brief Check reject time elapse dimension mismatch.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001360
+*/
 bool
 reject_time_elapse_dimension_mismatch() {
   C_Polyhedron ph1(3);
@@ -801,6 +956,11 @@ reject_time_elapse_dimension_mismatch() {
   return false;
 }
 
+/*!
+  \brief Check reject const generator system without point.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001320
+*/
 bool
 reject_const_generator_system_without_point() {
   Variable A(0);
@@ -830,6 +990,11 @@ reject_const_generator_system_without_point() {
   return false;
 }
 
+/*!
+  \brief Check reject single ray for empty polyhedron.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001340
+*/
 bool
 reject_single_ray_for_empty_polyhedron() {
   Variable A(0);
@@ -853,6 +1018,11 @@ reject_single_ray_for_empty_polyhedron() {
   return false;
 }
 
+/*!
+  \brief Check reject bound query expression beyond ambient dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001335
+*/
 bool
 reject_bound_query_expression_beyond_ambient_dimension() {
   Variable A(0);
@@ -878,6 +1048,11 @@ reject_bound_query_expression_beyond_ambient_dimension() {
   return false;
 }
 
+/*!
+  \brief Check reject mixed direction system for empty polyhedron.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001340
+*/
 bool
 reject_mixed_direction_system_for_empty_polyhedron() {
   Variable A(0);
@@ -907,6 +1082,11 @@ reject_mixed_direction_system_for_empty_polyhedron() {
   return false;
 }
 
+/*!
+  \brief Check reject positive ray system for empty polyhedron.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001340
+*/
 bool
 reject_positive_ray_system_for_empty_polyhedron() {
   Variable A(0);
@@ -936,6 +1116,11 @@ reject_positive_ray_system_for_empty_polyhedron() {
   return false;
 }
 
+/*!
+  \brief Check reject bhrz widening dimension mismatch.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001366
+*/
 bool
 reject_bhrz_widening_dimension_mismatch() {
   C_Polyhedron ph1(5);
@@ -957,6 +1142,11 @@ reject_bhrz_widening_dimension_mismatch() {
   return false;
 }
 
+/*!
+  \brief Check reject generalized affine image zero denominator.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001348
+*/
 bool
 reject_generalized_affine_image_zero_denominator() {
   Variable A(0);
@@ -982,6 +1172,11 @@ reject_generalized_affine_image_zero_denominator() {
   return false;
 }
 
+/*!
+  \brief Check reject generalized affine image expression out of range.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001348
+*/
 bool
 reject_generalized_affine_image_expression_out_of_range() {
   Variable A(0);
@@ -1005,6 +1200,11 @@ reject_generalized_affine_image_expression_out_of_range() {
   return false;
 }
 
+/*!
+  \brief Check reject generalized affine image target out of range.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001348
+*/
 bool
 reject_generalized_affine_image_target_out_of_range() {
   Variable A(0);
@@ -1029,6 +1229,11 @@ reject_generalized_affine_image_target_out_of_range() {
   return false;
 }
 
+/*!
+  \brief Check reject expression image right side out of range.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001350
+*/
 bool
 reject_expression_image_right_side_out_of_range() {
   Variable A(0);
@@ -1054,6 +1259,11 @@ reject_expression_image_right_side_out_of_range() {
   return false;
 }
 
+/*!
+  \brief Check reject expression image left side out of range.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001350
+*/
 bool
 reject_expression_image_left_side_out_of_range() {
   Variable A(0);
@@ -1079,6 +1289,11 @@ reject_expression_image_left_side_out_of_range() {
   return false;
 }
 
+/*!
+  \brief Check reject zero direction ray.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000182
+*/
 bool
 reject_zero_direction_ray() {
   Generator_System gs;
@@ -1098,6 +1313,11 @@ reject_zero_direction_ray() {
   return false;
 }
 
+/*!
+  \brief Check reject zero direction line.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000182
+*/
 bool
 reject_zero_direction_line() {
   Generator_System gs;
@@ -1117,6 +1337,11 @@ reject_zero_direction_line() {
   return false;
 }
 
+/*!
+  \brief Check reject generator coefficient out of range.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000190
+*/
 bool
 reject_generator_coefficient_out_of_range() {
   Variable A(0);
@@ -1141,6 +1366,11 @@ reject_generator_coefficient_out_of_range() {
   return false;
 }
 
+/*!
+  \brief Check reject line divisor query.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000190
+*/
 bool
 reject_line_divisor_query() {
   Variable A(0);
@@ -1161,6 +1391,11 @@ reject_line_divisor_query() {
   return false;
 }
 
+/*!
+  \brief Check reject constraint coefficient out of range.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000107
+*/
 bool
 reject_constraint_coefficient_out_of_range() {
   Variable A(0);
@@ -1185,6 +1420,11 @@ reject_constraint_coefficient_out_of_range() {
   return false;
 }
 
+/*!
+  \brief Check reject bounded affine image zero denominator.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001352
+*/
 bool
 reject_bounded_affine_image_zero_denominator() {
   Variable A(0);
@@ -1209,6 +1449,11 @@ reject_bounded_affine_image_zero_denominator() {
   return false;
 }
 
+/*!
+  \brief Check reject bounded image lower expression out of range.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001352
+*/
 bool
 reject_bounded_image_lower_expression_out_of_range() {
   Variable A(0);
@@ -1233,6 +1478,11 @@ reject_bounded_image_lower_expression_out_of_range() {
   return false;
 }
 
+/*!
+  \brief Check reject bounded image upper expression out of range.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001352
+*/
 bool
 reject_bounded_image_upper_expression_out_of_range() {
   Variable A(0);
@@ -1257,6 +1507,11 @@ reject_bounded_image_upper_expression_out_of_range() {
   return false;
 }
 
+/*!
+  \brief Check reject bounded image target out of range.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001352
+*/
 bool
 reject_bounded_image_target_out_of_range() {
   Variable A(0);
@@ -1281,6 +1536,11 @@ reject_bounded_image_target_out_of_range() {
   return false;
 }
 
+/*!
+  \brief Check reject powerset disjunct dimension mismatch.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001398
+*/
 bool
 reject_powerset_disjunct_dimension_mismatch() {
   Variable A(0);
@@ -1305,6 +1565,11 @@ reject_powerset_disjunct_dimension_mismatch() {
   return false;
 }
 
+/*!
+  \brief Check reject refinement constraint out of range.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+*/
 bool
 reject_refinement_constraint_out_of_range() {
   Variable y(1);
@@ -1327,6 +1592,11 @@ reject_refinement_constraint_out_of_range() {
   return false;
 }
 
+/*!
+  \brief Check reject refinement constraint system out of range.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001338
+*/
 bool
 reject_refinement_constraint_system_out_of_range() {
   Variable x(0);
@@ -1352,6 +1622,11 @@ reject_refinement_constraint_system_out_of_range() {
   return false;
 }
 
+/*!
+  \brief Check reject refinement congruence out of range.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001339
+*/
 bool
 reject_refinement_congruence_out_of_range() {
   Variable y(1);
@@ -1374,6 +1649,11 @@ reject_refinement_congruence_out_of_range() {
   return false;
 }
 
+/*!
+  \brief Check reject refinement congruence system out of range.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001339
+*/
 bool
 reject_refinement_congruence_system_out_of_range() {
   Variable x(0);

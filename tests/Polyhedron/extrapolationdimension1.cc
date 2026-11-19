@@ -22,10 +22,14 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001367
+   @verifies PPL-SPEC-001369 */
 typedef void (Polyhedron::*Extrapolation)(const Polyhedron&,
                                           const Constraint_System&,
                                           unsigned*);
 
+/* @verifies PPL-SPEC-001367
+   @verifies PPL-SPEC-001369 */
 template <typename Domain>
 bool
 check_empty_limit_dimension(Extrapolation operation, const char* name) {
@@ -60,6 +64,8 @@ check_empty_limit_dimension(Extrapolation operation, const char* name) {
   return missing == 0;
 }
 
+/* @verifies PPL-SPEC-001367
+   @verifies PPL-SPEC-001369 */
 template <typename Domain>
 bool
 limited_h79_empty_limit_dimension_contract() {
@@ -67,6 +73,8 @@ limited_h79_empty_limit_dimension_contract() {
     &Polyhedron::limited_H79_extrapolation_assign, "limited_H79");
 }
 
+/* @verifies PPL-SPEC-001367
+   @verifies PPL-SPEC-001369 */
 template <typename Domain>
 bool
 limited_bhrz03_empty_limit_dimension_contract() {
@@ -74,6 +82,8 @@ limited_bhrz03_empty_limit_dimension_contract() {
     &Polyhedron::limited_BHRZ03_extrapolation_assign, "limited_BHRZ03");
 }
 
+/* @verifies PPL-SPEC-001367
+   @verifies PPL-SPEC-001369 */
 template <typename Domain>
 bool
 bounded_h79_empty_limit_dimension_contract() {
@@ -81,6 +91,8 @@ bounded_h79_empty_limit_dimension_contract() {
     &Polyhedron::bounded_H79_extrapolation_assign, "bounded_H79");
 }
 
+/* @verifies PPL-SPEC-001367
+   @verifies PPL-SPEC-001369 */
 template <typename Domain>
 bool
 bounded_bhrz03_empty_limit_dimension_contract() {

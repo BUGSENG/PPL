@@ -24,6 +24,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check large five dimensional generator set minimizes consistently.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001327
+*/
 bool
 large_five_dimensional_generator_set_minimizes_consistently() {
   Variable A(0);

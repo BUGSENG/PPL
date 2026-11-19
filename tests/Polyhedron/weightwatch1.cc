@@ -35,14 +35,29 @@ namespace {
 typedef
 Parma_Polyhedra_Library::Threshold_Watcher<Weightwatch_Traits> Weightwatch;
 
+/* @verifies PPL-SPEC-000853
+   @verifies PPL-SPEC-000858
+   @verifies PPL-SPEC-000862
+   @verifies PPL-SPEC-000870 */
 class Deterministic_Timeout
   : virtual public std::exception,
     public Parma_Polyhedra_Library::Throwable {
 public:
+  /* @verifies PPL-SPEC-000853
+     @verifies PPL-SPEC-000858
+     @verifies PPL-SPEC-000862
+     @verifies PPL-SPEC-000870 */
   const char* what() const noexcept override {
     return "deterministic timeout in weightwatch1.cc";
   }
 
+  /*!
+    \brief Check throw me.
+    @verifies PPL-SPEC-000853
+    @verifies PPL-SPEC-000858
+    @verifies PPL-SPEC-000862
+    @verifies PPL-SPEC-000870
+  */
   void throw_me() const override {
     throw *this;
   }

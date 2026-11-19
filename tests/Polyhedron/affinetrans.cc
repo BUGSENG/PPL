@@ -23,6 +23,12 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check compare square affine image and preimage.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001346
+  @verifies PPL-SPEC-001347
+*/
 bool
 compare_square_affine_image_and_preimage() {
   Variable x(0);

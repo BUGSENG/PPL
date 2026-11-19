@@ -32,6 +32,8 @@ namespace {
 
 namespace random_point_hulls_remain_nonempty_namespace {
 
+/* @verifies PPL-SPEC-001320
+   @verifies PPL-SPEC-001327 */
 int
 count_points(const C_Polyhedron& ph) {
   int count = 0;
@@ -44,6 +46,12 @@ count_points(const C_Polyhedron& ph) {
 
 } // namespace random_point_hulls_remain_nonempty_namespace
 
+/*!
+  \brief Check random point hulls remain nonempty.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001320
+  @verifies PPL-SPEC-001327
+*/
 bool
 random_point_hulls_remain_nonempty() {
   // Set up a random numbers' generator.
@@ -91,6 +99,8 @@ namespace random_polytope_minimization_preserves_expected_counts_namespace {
 // Remark on algorithm 381 [G5],
 // Communications of the ACM, Volume 15 Issue 6, p. 468, June 1972.
 
+/* @verifies PPL-SPEC-001320
+   @verifies PPL-SPEC-001327 */
 void
 point_on_the_unit_n_sphere(unsigned n,
                            const std::vector<float>& theta,
@@ -110,6 +120,8 @@ point_on_the_unit_n_sphere(unsigned n,
   }
 }
 
+/* @verifies PPL-SPEC-001320
+   @verifies PPL-SPEC-001327 */
 void
 random_polytope(C_Polyhedron& ph,
                 unsigned dimension,
@@ -151,6 +163,12 @@ random_polytope(C_Polyhedron& ph,
 
 } // namespace random_polytope_minimization_preserves_expected_counts_namespace
 
+/*!
+  \brief Check random polytope minimization preserves expected counts.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001320
+  @verifies PPL-SPEC-001327
+*/
 bool
 random_polytope_minimization_preserves_expected_counts() {
   for (unsigned dimension = 2;

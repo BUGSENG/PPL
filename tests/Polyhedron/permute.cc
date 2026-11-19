@@ -23,6 +23,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001341
+   @verifies PPL-SPEC-001342
+   @verifies PPL-SPEC-001355
+   @verifies PPL-SPEC-001356
+   @verifies PPL-SPEC-001365 */
 void
 shift_rename_add(const C_Polyhedron& p,
                  dimension_type offset,
@@ -32,6 +37,11 @@ shift_rename_add(const C_Polyhedron& p,
   q.intersection_assign(r);
 }
 
+/* @verifies PPL-SPEC-001341
+   @verifies PPL-SPEC-001342
+   @verifies PPL-SPEC-001355
+   @verifies PPL-SPEC-001356
+   @verifies PPL-SPEC-001365 */
 void
 append_init(C_Polyhedron& base, C_Polyhedron& induct, C_Polyhedron& expect,
             dimension_type& offset, unsigned int& arity) {
@@ -71,6 +81,11 @@ append_init(C_Polyhedron& base, C_Polyhedron& induct, C_Polyhedron& expect,
   expect.add_constraint(C >= B);
 }
 
+/* @verifies PPL-SPEC-001341
+   @verifies PPL-SPEC-001342
+   @verifies PPL-SPEC-001355
+   @verifies PPL-SPEC-001356
+   @verifies PPL-SPEC-001365 */
 void
 fix_point(C_Polyhedron& start, C_Polyhedron& induct, C_Polyhedron& finish,
           dimension_type offset, unsigned int arity) {
@@ -110,6 +125,11 @@ fix_point(C_Polyhedron& start, C_Polyhedron& induct, C_Polyhedron& finish,
   finish = current;
 }
 
+/* @verifies PPL-SPEC-001341
+   @verifies PPL-SPEC-001342
+   @verifies PPL-SPEC-001355
+   @verifies PPL-SPEC-001356
+   @verifies PPL-SPEC-001365 */
 void
 append_size_rel(C_Polyhedron& ph) {
   C_Polyhedron start;
@@ -121,6 +141,11 @@ append_size_rel(C_Polyhedron& ph) {
   fix_point(start, induct, ph, recursive_offset, arity);
 }
 
+/* @verifies PPL-SPEC-001341
+   @verifies PPL-SPEC-001342
+   @verifies PPL-SPEC-001355
+   @verifies PPL-SPEC-001356
+   @verifies PPL-SPEC-001365 */
 void
 permute_init(C_Polyhedron& base, C_Polyhedron& induct, C_Polyhedron& expect,
              C_Polyhedron& ph_append,

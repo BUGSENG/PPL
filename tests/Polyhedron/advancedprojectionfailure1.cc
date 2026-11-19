@@ -103,8 +103,14 @@ bool interval_allocation_failures_and_rejection() {
   return true;
 }
 #if PPL_COEFFICIENT_BITS == 0
+/* @verifies PPL-SPEC-001316
+   @verifies PPL-SPEC-001679
+   @verifies PPL-SPEC-001684 */
 class Projection_Interrupted : public std::exception {
 public:
+  /* @verifies PPL-SPEC-001316
+     @verifies PPL-SPEC-001679
+     @verifies PPL-SPEC-001684 */
   const char* what() const noexcept override {
     return "projection solve interrupted";
   }
@@ -115,20 +121,38 @@ public:
   @verifies PPL-SPEC-001687
 */
 long checkpoint_visits = 0;
+/* @verifies PPL-SPEC-001316
+   @verifies PPL-SPEC-001679
+   @verifies PPL-SPEC-001684 */
 long until_interrupt = -1;
+/*!
+  \brief Check visit checkpoint.
+  @verifies PPL-SPEC-001316
+  @verifies PPL-SPEC-001679
+  @verifies PPL-SPEC-001684
+*/
 void visit_checkpoint() {
   ++checkpoint_visits;
   if (until_interrupt >= 0 && until_interrupt-- == 0)
     throw Projection_Interrupted();
 }
+/* @verifies PPL-SPEC-001316
+   @verifies PPL-SPEC-001679
+   @verifies PPL-SPEC-001684 */
 struct Checkpoint_Visits {
   void (*saved)();
+  /* @verifies PPL-SPEC-001316
+     @verifies PPL-SPEC-001679
+     @verifies PPL-SPEC-001684 */
   explicit Checkpoint_Visits(long position)
     : saved(Weightwatch_Traits::check_function) {
     checkpoint_visits = 0;
     until_interrupt = position;
     Weightwatch_Traits::check_function = visit_checkpoint;
   }
+  /* @verifies PPL-SPEC-001316
+     @verifies PPL-SPEC-001679
+     @verifies PPL-SPEC-001684 */
   ~Checkpoint_Visits() noexcept {
     Weightwatch_Traits::check_function = saved;
     until_interrupt = -1;

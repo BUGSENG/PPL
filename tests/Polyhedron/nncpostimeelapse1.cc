@@ -773,6 +773,7 @@ check_literal_elapse(const Elapse_Interval& initial,
   return true;
 }
 
+/* @verifies PPL-SPEC-001361 */
 bool
 check_elapse_sign_family(unsigned family, bool positive_time,
                          unsigned geometry = 0) {
@@ -801,38 +802,85 @@ check_elapse_sign_family(unsigned family, bool positive_time,
   return true;
 }
 
+/*!
+  \brief Check positive nonnegative rates preserve literal endpoint
+  inclusion.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001361
+*/
 bool positive_nonnegative_rates_preserve_literal_endpoint_inclusion() {
   return check_elapse_sign_family(0, true);
 }
 
+/*!
+  \brief Check positive nonpositive rates preserve literal endpoint
+  inclusion.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001361
+*/
 bool positive_nonpositive_rates_preserve_literal_endpoint_inclusion() {
   return check_elapse_sign_family(1, true);
 }
 
+/*!
+  \brief Check positive mixed rates cover the complete scalar line.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001361
+*/
 bool positive_mixed_rates_cover_the_complete_scalar_line() {
   return check_elapse_sign_family(2, true);
 }
 
+/*!
+  \brief Check positive zero rates retain each open or closed endpoint.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001361
+*/
 bool positive_zero_rates_retain_each_open_or_closed_endpoint() {
   return check_elapse_sign_family(3, true);
 }
 
+/*!
+  \brief Check ordinary nonnegative rates retain the zero time endpoint.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001361
+*/
 bool ordinary_nonnegative_rates_retain_the_zero_time_endpoint() {
   return check_elapse_sign_family(0, false);
 }
 
+/*!
+  \brief Check ordinary nonpositive rates retain the zero time endpoint.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001361
+*/
 bool ordinary_nonpositive_rates_retain_the_zero_time_endpoint() {
   return check_elapse_sign_family(1, false);
 }
 
+/*!
+  \brief Check ordinary mixed rates cover the complete scalar line.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001361
+*/
 bool ordinary_mixed_rates_cover_the_complete_scalar_line() {
   return check_elapse_sign_family(2, false);
 }
 
+/*!
+  \brief Check ordinary zero rates retain each open or closed endpoint.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001361
+*/
 bool ordinary_zero_rates_retain_each_open_or_closed_endpoint() {
   return check_elapse_sign_family(3, false);
 }
 
+/*!
+  \brief Check elapse preserves unrestricted transverse coordinates.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001361
+*/
 bool elapse_preserves_unrestricted_transverse_coordinates() {
   for (unsigned family = 0; family != 4; ++family) {
     if (!check_elapse_sign_family(family, false, 1)
@@ -843,6 +891,11 @@ bool elapse_preserves_unrestricted_transverse_coordinates() {
   return true;
 }
 
+/*!
+  \brief Check elapse preserves the literal affine trajectory invariant.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001361
+*/
 bool elapse_preserves_the_literal_affine_trajectory_invariant() {
   for (unsigned family = 0; family != 4; ++family) {
     if (!check_elapse_sign_family(family, false, 2)

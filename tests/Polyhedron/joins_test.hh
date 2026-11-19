@@ -30,12 +30,18 @@ site: https://bugseng.com/ppl . */
 #include <string>
 
 namespace joins_test {
+/* @verifies PPL-SPEC-001672
+   @verifies PPL-SPEC-001677 */
 inline void require(bool value, const char* message) {
   if (!value) throw std::runtime_error(message);
 }
+/* @verifies PPL-SPEC-001672
+   @verifies PPL-SPEC-001677 */
 template<class P> std::string dump(const P& p) {
   std::ostringstream s; p.ascii_dump(s); return s.str();
 }
+/* @verifies PPL-SPEC-001672
+   @verifies PPL-SPEC-001677 */
 inline std::vector<Constraint> rows(const Constraint_System& cs) {
   std::vector<Constraint> result;
   for (const Constraint& c : cs) {
@@ -47,6 +53,8 @@ inline std::vector<Constraint> rows(const Constraint_System& cs) {
   }
   return result;
 }
+/* @verifies PPL-SPEC-001672
+   @verifies PPL-SPEC-001677 */
 template<class P> P reference_envelope(P x, P y) {
   const auto xs = rows(x.constraints()), ys = rows(y.constraints());
   if (x.is_empty()) return y;
@@ -58,6 +66,8 @@ template<class P> P reference_envelope(P x, P y) {
     if (x.relation_with(c).implies(Poly_Con_Relation::is_included())) kept.insert(c);
   return P(std::move(kept));
 }
+/* @verifies PPL-SPEC-001672
+   @verifies PPL-SPEC-001677 */
 template<class P> P interval(dimension_type n, int lower, int upper,
                              bool lower_open = false, bool upper_open = false) {
   const Variable x(0); P result(n);
@@ -67,6 +77,8 @@ template<class P> P interval(dimension_type n, int lower, int upper,
   else result.add_constraint(x <= upper);
   return result;
 }
+/* @verifies PPL-SPEC-001672
+   @verifies PPL-SPEC-001677 */
 template<class P> P box(dimension_type n, int lower, int upper) {
   P result(n);
   for (dimension_type i = 0; i < n; ++i) {
@@ -75,9 +87,15 @@ template<class P> P box(dimension_type n, int lower, int upper) {
   }
   return result;
 }
+/* @verifies PPL-SPEC-001672
+   @verifies PPL-SPEC-001677 */
 struct Envelope {
+  /* @verifies PPL-SPEC-001672
+     @verifies PPL-SPEC-001677 */
   template<class P> void operator()(P& x, const P& y) const { x.envelope_assign(y); }
 };
+/* @verifies PPL-SPEC-001672
+   @verifies PPL-SPEC-001677 */
 template<class P, class Action, class Oracle>
 void check_operation(const P& entry_x, const P& entry_y, const P& literal,
                      Action action, Oracle oracle) {
@@ -97,21 +115,35 @@ void check_operation(const P& entry_x, const P& entry_y, const P& literal,
   std::istringstream in(dump(x)); P loaded(x.space_dimension(), EMPTY);
   require(loaded.ascii_load(in) && loaded == x, "reloadable result");
 }
+/* @verifies PPL-SPEC-001672
+   @verifies PPL-SPEC-001677 */
 template<class P> void check_envelope(const P& x, const P& y, const P& literal) {
   check_operation(x, y, literal, Envelope{},
     [](P a, P b) { return reference_envelope(a, b); });
 }
 } // namespace joins_test
 namespace joins_test {
+/* @verifies PPL-SPEC-001672
+   @verifies PPL-SPEC-001677 */
 struct Weak_Join {
+  /* @verifies PPL-SPEC-001672
+     @verifies PPL-SPEC-001677 */
   template<class P> void operator()(P& x,const P& y) const { x.weak_join_assign(y); }
 };
+/* @verifies PPL-SPEC-001672
+   @verifies PPL-SPEC-001677 */
 inline mpz_class integer(const Coefficient& c) {
   mpz_class result;assign_r(result,c,ROUND_NOT_NEEDED);return result;
 }
+/* @verifies PPL-SPEC-001672
+   @verifies PPL-SPEC-001677 */
 struct Constraint_Less {
+  /* @verifies PPL-SPEC-001672
+     @verifies PPL-SPEC-001677 */
   bool operator()(const Constraint& a,const Constraint& b)const{return compare(a,b)<0;}
 };
+/* @verifies PPL-SPEC-001672
+   @verifies PPL-SPEC-001677 */
 template<class P>P reference_weak_join(P x,P y) {
   const auto xs=rows(x.constraints()),ys=rows(y.constraints());
   if(x.is_empty())return y;if(y.is_empty())return x;
@@ -131,6 +163,8 @@ template<class P>P reference_weak_join(P x,P y) {
   }
   return P(std::move(kept));
 }
+/* @verifies PPL-SPEC-001672
+   @verifies PPL-SPEC-001677 */
 template<class P>void check_weak(const P& x,const P& y,const P& expected) {
   check_operation(x,y,expected,Weak_Join{},[](P a,P b){return reference_weak_join(a,b);});
   P weak(x),env(x),source(y);weak.weak_join_assign(source);

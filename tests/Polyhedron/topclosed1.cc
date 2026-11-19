@@ -111,6 +111,11 @@ check_closed_history(NNC_Polyhedron& actual,
   return closed == expected_closed && geometry && valid;
 }
 
+/*!
+  \brief Check pending endpoints progressively close interval.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001329
+*/
 bool
 pending_endpoints_progressively_close_interval() {
   const Variable A(0);
@@ -143,6 +148,11 @@ pending_endpoints_progressively_close_interval() {
                               "pending upper endpoint closes interval") && ok;
 }
 
+/*!
+  \brief Check latent empty strict contradiction is closed.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001329
+*/
 bool
 latent_empty_strict_contradiction_is_closed() {
   const Variable A(0);

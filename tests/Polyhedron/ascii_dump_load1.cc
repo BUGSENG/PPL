@@ -616,6 +616,11 @@ reject_truncated_after_generator_minimality_flag() {
   return ok;
 }
 
+/*!
+  \brief Check token search handles missing and truncated input.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001373
+*/
 bool
 token_search_handles_missing_and_truncated_input() {
   std::istringstream present("before target after");

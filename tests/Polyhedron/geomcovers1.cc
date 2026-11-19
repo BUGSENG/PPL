@@ -23,6 +23,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check adjacent intervals jointly cover crossing interval.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001403
+*/
 bool
 adjacent_intervals_jointly_cover_crossing_interval() {
   Variable x(0);

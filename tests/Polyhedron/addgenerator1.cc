@@ -58,6 +58,12 @@ horizontal_ray_removes_redundant_vertices() {
   return ok;
 }
 
+/*!
+  \brief Check empty generator system retains space dimension.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001340
+  @verifies PPL-SPEC-001327
+*/
 bool
 empty_generator_system_retains_space_dimension() {
   Variable A(0);
@@ -456,6 +462,13 @@ lazy_empty_generator_and_constraint_queries_keep_their_exact_contracts() {
   return true;
 }
 
+/*!
+  \brief Check compatible pending queries retain literal interval generators
+  and relations.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001340
+  @verifies PPL-SPEC-001327
+*/
 bool
 compatible_pending_queries_retain_literal_interval_generators_and_relations() {
   const Variable A(0), B(1);

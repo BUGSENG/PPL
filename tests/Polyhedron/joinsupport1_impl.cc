@@ -26,8 +26,11 @@ site: https://bugseng.com/ppl . */
 #include "NNC_Polyhedron_defs.hh"
 #include "NNC_Polyhedron_inlines.hh"
 namespace {
+/* @verifies PPL-SPEC-001674
+   @verifies PPL-SPEC-001675 */
 template<class Tag,typename Tag::type Member>
-struct Join_Access { friend typename Tag::type member(Tag) { return Member; } };
+struct Join_Access { /* @verifies PPL-SPEC-001674
+   @verifies PPL-SPEC-001675 */ friend typename Tag::type member(Tag) { return Member; } };
 /*!
   @verifies PPL-SPEC-001675
 */

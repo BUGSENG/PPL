@@ -29,12 +29,16 @@ site: https://bugseng.com/ppl . */
 namespace Parma_Polyhedra_Library {
 
 struct Polyhedron_Status_Test_Access {
+  /* @verifies PPL-SPEC-000427
+     @verifies PPL-SPEC-000401 */
   template <bool preserve>
   static dimension_type
   simplify(Constraint_System& rows, Bit_Matrix& saturation) {
     return Polyhedron::simplify<Constraint_System, preserve>(rows, saturation);
   }
 
+  /* @verifies PPL-SPEC-000427
+     @verifies PPL-SPEC-000401 */
   static bool
   same_layout(const Constraint_System& x, const Constraint_System& y) {
     std::ostringstream x_dump, y_dump;
@@ -43,6 +47,8 @@ struct Polyhedron_Status_Test_Access {
     return x_dump.str() == y_dump.str();
   }
 
+  /* @verifies PPL-SPEC-000427
+     @verifies PPL-SPEC-000401 */
   static void
   fill_saturation(const Constraint_System& rows, const Generator_System& points,
                   Bit_Matrix& saturation) {
@@ -67,16 +73,29 @@ struct Polyhedron_Status_Test_Access {
 
 namespace {
 
+/* @verifies PPL-SPEC-000427
+   @verifies PPL-SPEC-000401 */
 class Groups_Interrupted : public std::exception {
 public:
+  /* @verifies PPL-SPEC-000427
+     @verifies PPL-SPEC-000401 */
   const char* what() const noexcept override {
     return "saturation groups checkpoint interrupted";
   }
 };
 
+/* @verifies PPL-SPEC-000427
+   @verifies PPL-SPEC-000401 */
 long visits = 0;
+/* @verifies PPL-SPEC-000427
+   @verifies PPL-SPEC-000401 */
 long until_interrupt = -1;
 
+/*!
+  \brief Check visit checkpoint.
+  @verifies PPL-SPEC-000427
+  @verifies PPL-SPEC-000401
+*/
 void
 visit_checkpoint() {
   ++visits;
@@ -86,20 +105,28 @@ visit_checkpoint() {
 
 // No threshold watcher is live in this executable. The saved function pointer
 // value works in both ordinary and thread-safe Checkpoint_Hook builds.
+/* @verifies PPL-SPEC-000427
+   @verifies PPL-SPEC-000401 */
 struct Checkpoint_Visits {
   void (*saved)();
+  /* @verifies PPL-SPEC-000427
+     @verifies PPL-SPEC-000401 */
   explicit Checkpoint_Visits(long position)
     : saved(Weightwatch_Traits::check_function) {
     visits = 0;
     until_interrupt = position;
     Weightwatch_Traits::check_function = visit_checkpoint;
   }
+  /* @verifies PPL-SPEC-000427
+     @verifies PPL-SPEC-000401 */
   ~Checkpoint_Visits() noexcept {
     Weightwatch_Traits::check_function = saved;
     until_interrupt = -1;
   }
 };
 
+/* @verifies PPL-SPEC-000427
+   @verifies PPL-SPEC-000401 */
 void
 relation_fixture(Constraint_System& rows, Bit_Matrix& saturation,
                  dimension_type size) {
@@ -113,6 +140,13 @@ relation_fixture(Constraint_System& rows, Bit_Matrix& saturation,
       if ((masks[i % 3] & (1U << bit)) != 0) saturation[i].set(bit);
 }
 
+/*!
+  \brief Check workspace allocation failures leave rows and saturations
+  untouched.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000427
+  @verifies PPL-SPEC-000401
+*/
 bool
 workspace_allocation_failures_leave_rows_and_saturations_untouched() {
   for (Representation rep : {DENSE, SPARSE}) {
@@ -149,6 +183,12 @@ workspace_allocation_failures_leave_rows_and_saturations_untouched() {
   return true;
 }
 
+/*!
+  \brief Check zero or one inequality uses only legacy backsub storage.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000427
+  @verifies PPL-SPEC-000401
+*/
 bool
 zero_or_one_inequality_uses_only_legacy_backsub_storage() {
   for (Representation rep : {DENSE, SPARSE}) {
@@ -184,6 +224,12 @@ zero_or_one_inequality_uses_only_legacy_backsub_storage() {
   return true;
 }
 
+/*!
+  \brief Check sort and plan cancellation changes no owning row.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000427
+  @verifies PPL-SPEC-000401
+*/
 bool
 sort_and_plan_cancellation_changes_no_owning_row() {
   for (Representation rep : {DENSE, SPARSE}) {
@@ -215,6 +261,8 @@ sort_and_plan_cancellation_changes_no_owning_row() {
   return true;
 }
 
+/* @verifies PPL-SPEC-000427
+   @verifies PPL-SPEC-000401 */
 void
 plane_rows(Constraint_System& h, Generator_System& v, bool open) {
   const Variable x(0), y(1), z(2);
@@ -232,6 +280,12 @@ plane_rows(Constraint_System& h, Generator_System& v, bool open) {
   if (open) v.insert(point(x + y + 2*z));
 }
 
+/*!
+  \brief Check protected equalities restore after planning cancellation.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000427
+  @verifies PPL-SPEC-000401
+*/
 bool
 protected_equalities_restore_after_planning_cancellation() {
   for (Representation rep : {DENSE, SPARSE}) {
@@ -257,6 +311,8 @@ protected_equalities_restore_after_planning_cancellation() {
   return true;
 }
 
+/* @verifies PPL-SPEC-000427
+   @verifies PPL-SPEC-000401 */
 template <typename Poly>
 bool
 public_allocation_frontier(bool open) {
@@ -301,13 +357,27 @@ public_allocation_frontier(bool open) {
   return true;
 }
 
+/*!
+  \brief Check closed allocation failures recover the conjunction.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000427
+  @verifies PPL-SPEC-000401
+*/
 bool closed_allocation_failures_recover_the_conjunction() {
   return public_allocation_frontier<C_Polyhedron>(false);
 }
+/*!
+  \brief Check nnc allocation failures recover the conjunction.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000427
+  @verifies PPL-SPEC-000401
+*/
 bool nnc_allocation_failures_recover_the_conjunction() {
   return public_allocation_frontier<NNC_Polyhedron>(true);
 }
 
+/* @verifies PPL-SPEC-000427
+   @verifies PPL-SPEC-000401 */
 template <typename Poly>
 bool
 public_constraint_checkpoints(bool open, bool pending) {
@@ -347,6 +417,12 @@ public_constraint_checkpoints(bool open, bool pending) {
   return true;
 }
 
+/*!
+  \brief Check fresh and pending constraint cancellation recovers.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000427
+  @verifies PPL-SPEC-000401
+*/
 bool
 fresh_and_pending_constraint_cancellation_recovers() {
   for (bool pending : {false, true})
@@ -356,6 +432,8 @@ fresh_and_pending_constraint_cancellation_recovers() {
   return true;
 }
 
+/* @verifies PPL-SPEC-000427
+   @verifies PPL-SPEC-000401 */
 template <typename Poly>
 bool
 public_generator_checkpoints(bool open) {
@@ -390,6 +468,12 @@ public_generator_checkpoints(bool open) {
   return true;
 }
 
+/*!
+  \brief Check generator cancellation retains the dual value.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000427
+  @verifies PPL-SPEC-000401
+*/
 bool
 generator_cancellation_retains_the_dual_value() {
   return public_generator_checkpoints<C_Polyhedron>(false)

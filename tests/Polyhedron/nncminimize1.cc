@@ -26,6 +26,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check vertexless square has four boundary and four edge generators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001327
+*/
 bool
 vertexless_square_has_four_boundary_and_four_edge_generators() {
   Variable x(0);
@@ -83,6 +88,11 @@ vertexless_square_has_four_boundary_and_four_edge_generators() {
   return ok && ok1;
 }
 
+/*!
+  \brief Check scaled vertexless square has minimal edge generators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001327
+*/
 bool
 scaled_vertexless_square_has_minimal_edge_generators() {
   Variable x(0);
@@ -144,6 +154,11 @@ scaled_vertexless_square_has_minimal_edge_generators() {
   return ok && ok1;
 }
 
+/*!
+  \brief Check vertexless square redundant edge points are removed.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001327
+*/
 bool
 vertexless_square_redundant_edge_points_are_removed() {
   Variable x(0);
@@ -210,6 +225,11 @@ vertexless_square_redundant_edge_points_are_removed() {
   return ok && ok1;
 }
 
+/*!
+  \brief Check open square needs one interior point.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001327
+*/
 bool
 open_square_needs_one_interior_point() {
   Variable x(0);
@@ -271,6 +291,11 @@ open_square_needs_one_interior_point() {
   return ok && ok1;
 }
 
+/*!
+  \brief Check minimize hulled open intervals removes redundant generators.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001327
+*/
 bool
 minimize_hulled_open_intervals_removes_redundant_generators() {
   Variable x(0);
@@ -332,6 +357,11 @@ minimize_hulled_open_intervals_removes_redundant_generators() {
   return ok;
 }
 
+/*!
+  \brief Check redundant strict bound is removed from closed subinterval.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001327
+*/
 bool
 redundant_strict_bound_is_removed_from_closed_subinterval() {
   Variable x(0);
@@ -366,6 +396,11 @@ redundant_strict_bound_is_removed_from_closed_subinterval() {
   return ok;
 }
 
+/*!
+  \brief Check coincident points and closure points minimize to endpoints.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001327
+*/
 bool
 coincident_points_and_closure_points_minimize_to_endpoints() {
   Variable A(0);
@@ -395,6 +430,7 @@ coincident_points_and_closure_points_minimize_to_endpoints() {
 
 // For nonnegative A and B, either positive linear form below vanishes
 // only at the origin.  Thus both strict rows remove precisely that vertex.
+/* @verifies PPL-SPEC-001327 */
 NNC_Polyhedron
 triangle_without_origin() {
   const Variable A(0);
@@ -408,6 +444,11 @@ triangle_without_origin() {
   return ph;
 }
 
+/*!
+  \brief Check triangle minimization control.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001327
+*/
 bool
 triangle_minimization_control() {
   const Variable A(0);
@@ -426,6 +467,11 @@ triangle_minimization_control() {
     && ph.relation_with(point(B, 2)).implies(Poly_Gen_Relation::subsumes());
 }
 
+/*!
+  \brief Check allocation failures restore nnc minimization topology.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001327
+*/
 bool
 allocation_failures_restore_nnc_minimization_topology() {
   // Warm retained temporaries before observing replacement allocation calls.
@@ -503,6 +549,7 @@ allocation_failures_restore_nnc_minimization_topology() {
   return failures > 0 && completed;
 }
 
+/* @verifies PPL-SPEC-001327 */
 NNC_Polyhedron
 open_cube() {
   NNC_Polyhedron ph(3);
@@ -513,6 +560,11 @@ open_cube() {
   return ph;
 }
 
+/*!
+  \brief Check open cube conversion control.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001327
+*/
 bool
 open_cube_conversion_control() {
   NNC_Polyhedron ph = open_cube();
@@ -520,6 +572,11 @@ open_cube_conversion_control() {
   return ph.OK() && converted.OK() && converted == ph;
 }
 
+/*!
+  \brief Check allocation failures during strict generator conversion.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001327
+*/
 bool
 allocation_failures_during_strict_generator_conversion() {
   // Warm retained temporaries before sweeping C++ allocation failures.  GMP
