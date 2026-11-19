@@ -937,6 +937,7 @@ Interval<To_Boundary, To_Info>::sub_assign(const From1& x, const From2& y) {
 
   @satisfies PPL-SPEC-000731
   @satisfies PPL-SPEC-001717
+  @satisfies PPL-SPEC-001718
 
   \param x The first interval operand, interpreted on entry.
   \param y The second interval operand, interpreted on entry.
@@ -1136,6 +1137,7 @@ Interval<To_Boundary, To_Info>::mul_assign(const From1& x, const From2& y) {
 
   @satisfies PPL-SPEC-000732
   @satisfies PPL-SPEC-001717
+  @satisfies PPL-SPEC-001718
 
   \param x The first interval operand, interpreted on entry.
   \param y The second interval operand, interpreted on entry.

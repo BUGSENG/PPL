@@ -1596,6 +1596,7 @@ public:
 
     @satisfies PPL-SPEC-000731
   @satisfies PPL-SPEC-001717
+  @satisfies PPL-SPEC-001718
   */
   template <Interval_Source From1, Interval_Source From2>
   I_Result
@@ -1616,6 +1617,7 @@ public:
 
     @satisfies PPL-SPEC-000732
   @satisfies PPL-SPEC-001717
+  @satisfies PPL-SPEC-001718
 
     \param x
     The first input value.

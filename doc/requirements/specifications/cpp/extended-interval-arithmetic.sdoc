@@ -164,3 +164,95 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000442
   ROLE: Specifies
+
+
+[SW_SPEC]
+UID: PPL-SPEC-001718
+TITLE: Degenerate and singular extended interval products and quotients
+STATUS: APPROVED
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For initialized, valid intervals over a common extended-real carrier,
+``mul_assign(x,y)`` and ``div_assign(x,y)`` shall enclose every defined
+extended-real product or quotient of their entry sets. NaN shall not be an
+interval element. Zero times infinity, infinity divided by infinity and
+division by zero shall be undefined and shall contribute no value.
+An empty operand shall yield an empty result.
+
+With exact admitted endpoint operations and supported membership, an
+infinity singleton multiplied by a finite interval shall yield empty if
+that interval contains only zero, the appropriately signed infinity if
+its nonzero elements have one sign, and the interval hull of both infinity
+points if both signs occur. An included zero shall contribute no extra
+product. Products of infinity singletons shall retain the product sign.
+An infinity singleton divided by a finite interval shall have the analogous
+sign-dependent image of its nonzero denominator elements. Dividing an
+infinity singleton by another infinity singleton or by a zero singleton
+shall yield empty. Dividing a nonempty finite interval by an included
+infinity singleton shall yield the zero singleton.
+
+For a finite strictly positive or strictly negative numerator interval
+and a one-sided finite denominator interval approaching zero, division shall
+enclose the correspondingly signed unbounded ray. An infinite bound that
+arises only as a limit shall be excluded when the receiving policy can
+express that distinction. For a denominator with both negative and positive
+finite elements, a conservative universe result shall be permitted, including
+when the exact quotient has disconnected pieces. When a nonempty finite numerator is divided by a denominator containing
+zero and values of both signs, the returned ``I_Result`` shall include
+``I_SINGULARITIES`` under [LINK: PPL-SPEC-000681]. A singularity indication
+shall not assert that an undefined pair has a value.
+
+The source and receiving policies shall admit the required actual infinity
+points, empty results and finite scalar operations. An excluded infinite
+endpoint shall denote an unbounded finite extent. Numerical intermediates,
+resources, canonical-rational values, synchronization, shared temporaries
+and caller-owned FPU state shall meet the scalar kernels' prerequisites.
+Inexact arithmetic or an unsupported membership distinction may enlarge the
+result but shall not exclude defined values. Receiver aliases shall use both
+entry sets; distinct operands shall remain unchanged. Scalar failures shall
+retain their own guarantees without a universal rollback promise.
+Sign-stable cases shall retain [LINK: PPL-SPEC-001717], and ordinary-real
+interval division shall retain [LINK: PPL-SPEC-000732].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; ``Interval::mul_assign`` and
+``Interval::div_assign`` for policies admitting actual infinity points.
+<<<
+RATIONALE: >>>
+Infinity singletons, zero operands and zero-crossing divisors are outside
+the strictly one-sign operand domain and need explicit defined-pair and
+conservative-enclosure rules.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare literal infinity, empty, zero, ray and universe results for both
+infinity signs and positive, negative, zero, mixed-sign and empty partners.
+Check finite division by an infinity singleton, infinity divided by infinity,
+one-sided zero limits and zero-crossing divisors. Repeat with open and
+closed endpoint policies and available native floating types. Check direct
+and supported aliased outputs, unchanged separate sources and singularity
+flags where specified.
+<<<
+SOURCE: >>>
+``src/Interval_inlines.hh``; ``src/Interval_templates.hh``;
+``tests/Box/intervalcontracts1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000023
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

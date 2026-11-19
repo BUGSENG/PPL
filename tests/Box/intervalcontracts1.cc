@@ -83,16 +83,41 @@ struct Extended_Integer_Info_Policy : Native_Closed_Policy {
   static constexpr bool may_contain_infinity = true;
 };
 #if PPL_SUPPORTED_DOUBLE
+/*!
+  \brief Instrument coordinate metadata identity and replacement histories.
+  @verifies PPL-SPEC-000951
+  @verifies PPL-SPEC-000952
+*/
 unsigned next_info_identity;
+/*!
+  \brief Instrument coordinate metadata identity and replacement histories.
+  @verifies PPL-SPEC-000951
+  @verifies PPL-SPEC-000952
+*/
 unsigned next_info_assignment;
 
+/*!
+  \brief Instrument coordinate metadata identity and replacement histories.
+  @verifies PPL-SPEC-000951
+  @verifies PPL-SPEC-000952
+*/
 struct Per_Element_Info : Interval_Info_Bitset<unsigned, Native_Open_Policy> {
   unsigned identity;
   unsigned assignment_serial = 0;
 
+  /*!
+    \brief Instrument coordinate metadata identity and replacement histories.
+    @verifies PPL-SPEC-000951
+    @verifies PPL-SPEC-000952
+  */
   Per_Element_Info() : identity(++next_info_identity) {
   }
 
+  /*!
+    \brief Instrument coordinate metadata identity and replacement histories.
+    @verifies PPL-SPEC-000951
+    @verifies PPL-SPEC-000952
+  */
   void
   clear() {
     Interval_Info_Bitset<unsigned, Native_Open_Policy>::clear();
@@ -112,16 +137,44 @@ using Closed_Rational =
 using Native_Integer =
   Interval<int, Interval_Info_Bitset<unsigned, Native_Closed_Policy>>;
 
-// A custom interval may deliberately defer its emptiness result. Its default
-// construction also differs from UNIVERSE, so constructors must initialize
-// it.
+/*!
+  \brief A custom interval may deliberately defer its emptiness result. Its
+    default construction also differs from UNIVERSE, so constructors must
+    initialize it.
+  @verifies PPL-SPEC-000952
+  @verifies PPL-SPEC-000681
+*/
 struct Lazy_Interval : Rational_Interval {
+  /*!
+    \brief Interval fixture with deferred emptiness status and explicit
+      construction.
+    @verifies PPL-SPEC-000952
+    @verifies PPL-SPEC-000681
+  */
   Lazy_Interval() : Rational_Interval(EMPTY) {
   }
 
+  /*!
+    \brief Interval fixture with deferred emptiness status and explicit
+      construction.
+    \param k Selected exact reference-case index.
+    @verifies PPL-SPEC-000952
+    @verifies PPL-SPEC-000681
+  */
   explicit Lazy_Interval(Degenerate_Element k) : Rational_Interval(k) {
   }
 
+  /*!
+    \brief Interval fixture with deferred emptiness status and explicit
+      construction.
+    \tparam C Constraint or coefficient type selected for this control.
+    \param c Literal coefficient, coordinate or descriptor used by this
+      control.
+    \return Arithmetic or interval result flags produced by the selected
+      operation.
+    @verifies PPL-SPEC-000952
+    @verifies PPL-SPEC-000681
+  */
   template <typename C>
   I_Result
   add_constraint(const C& c) {
@@ -129,6 +182,15 @@ struct Lazy_Interval : Rational_Interval {
     return I_ANY;
   }
 
+  /*!
+    \brief Interval fixture with deferred emptiness status and explicit
+      construction.
+    \param y Second source entry value in the independent comparison.
+    \return Arithmetic or interval result flags produced by the selected
+      operation.
+    @verifies PPL-SPEC-000952
+    @verifies PPL-SPEC-000681
+  */
   I_Result
   intersect_assign(const Lazy_Interval& y) {
     Rational_Interval::intersect_assign(
@@ -333,6 +395,14 @@ floating_complement_uses_adjacent_representable_endpoint() {
   return ok;
 }
 
+/*!
+  \brief Check interval intersection status agrees with the rounded result.
+  \tparam ITV Interval or geometric-domain type selected for the reference
+    comparison.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000681
+*/
 template <typename ITV>
 bool
 intersection_results() {
@@ -370,6 +440,12 @@ intersection_results() {
   return result.intersect_assign(ITV(EMPTY)) == I_EMPTY && result.is_empty();
 }
 
+/*!
+  \brief Check interval intersection status agrees with the rounded result.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000714
+  @verifies PPL-SPEC-000681
+*/
 bool
 intersection_status_matches_actual_rounded_result() {
   if (!intersection_results<Rational_Interval>() ||
@@ -511,6 +587,13 @@ box_construction_respects_custom_per_element_info() {
   return overflow;
 }
 
+/*!
+  \brief Compare box relation answers with independent exact geometric
+    oracles.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000974
+*/
 bool
 multivariate_constraint_relations_match_polyhedral_oracle() {
   const Variable A(0), B(1);
@@ -544,6 +627,13 @@ multivariate_constraint_relations_match_polyhedral_oracle() {
   return true;
 }
 
+/*!
+  \brief Compare box relation answers with independent exact geometric
+    oracles.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000973
+  @verifies PPL-SPEC-000974
+*/
 bool
 fractional_congruence_relations_respect_open_lattice_endpoint() {
   const Variable A(0), B(1);
@@ -636,6 +726,11 @@ interval_matches(const Rational_Interval& actual,
   return ok;
 }
 
+/*!
+  \brief Check selected-side outward interval extension.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000720
+*/
 bool
 interval_lower_extensions() {
   auto value = bounded<Rational_Interval>(0, 4);
@@ -663,6 +758,11 @@ interval_lower_extensions() {
   return interval_matches(value, half_line);
 }
 
+/*!
+  \brief Check selected-side outward interval extension.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000720
+*/
 bool
 interval_upper_extensions() {
   auto value = bounded<Rational_Interval>(-4, 0);
@@ -710,6 +810,11 @@ interval_threshold_bracketing() {
   return interval_matches(current, bounded<Rational_Interval>(-2, 3));
 }
 
+/*!
+  \brief Check interval set relations at strict and touching endpoints.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000704
+*/
 bool
 interval_strict_containment() {
   const auto equal = bounded<Rational_Interval>(0, 2);
@@ -743,6 +848,11 @@ interval_strict_containment() {
          !empty.contains(equal) && empty.contains(empty);
 }
 
+/*!
+  \brief Check interval set relations at strict and touching endpoints.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000704
+*/
 bool
 interval_touching_disjointness() {
   for (bool open_left : {false, true}) {
@@ -764,6 +874,12 @@ interval_touching_disjointness() {
          empty.is_disjoint_from(empty);
 }
 
+/*!
+  \brief Check quantified interval refinement against literal witness sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 bool
 interval_existential_cutoffs() {
   const auto source = bounded<Rational_Interval>(-3, 3);
@@ -790,6 +906,12 @@ interval_existential_cutoffs() {
   return true;
 }
 
+/*!
+  \brief Check quantified interval refinement against literal witness sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 bool
 interval_universal_cutoffs() {
   const auto source = bounded<Rational_Interval>(-3, 3);
@@ -817,6 +939,12 @@ interval_universal_cutoffs() {
   return true;
 }
 
+/*!
+  \brief Check quantified interval refinement against literal witness sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 bool
 interval_quantified_equalities() {
   const auto source = bounded<Rational_Interval>(-3, 3);
@@ -846,6 +974,12 @@ interval_quantified_equalities() {
          interval_matches(high, bounded<Rational_Interval>(3, 5));
 }
 
+/*!
+  \brief Check quantified interval refinement against literal witness sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 bool
 interval_quantifier_empty_sets() {
   const auto source = bounded<Rational_Interval>(-3, 3);
@@ -864,6 +998,12 @@ interval_quantifier_empty_sets() {
   return empty.is_empty() && empty.OK();
 }
 
+/*!
+  \brief Check quantified interval refinement against literal witness sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 bool
 interval_unbounded_quantifiers() {
   const auto source = bounded<Rational_Interval>(-3, 3);
@@ -902,6 +1042,13 @@ struct Private_Extended_Closed_Policy : Native_Closed_Policy {
   [[maybe_unused]] static constexpr bool may_contain_infinity = true;
 };
 
+/*!
+  \brief Check quantified interval refinement against literal witness sets.
+  \tparam Info_Policy Endpoint membership and information policy.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000716
+  @verifies PPL-SPEC-000717
+*/
 template <typename Info_Policy>
 bool
 private_infinity_policy() {
@@ -962,6 +1109,13 @@ private_infinity_policy() {
   return empty.OK() && empty.is_empty();
 }
 
+/*!
+  \brief Check policy-specific infinity and endpoint membership
+    interpretation.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001077
+  @verifies PPL-SPEC-001078
+*/
 bool
 private_open_infinity_policy() {
 #if PPL_SUPPORTED_DOUBLE
@@ -995,6 +1149,13 @@ private_open_infinity_policy() {
 #endif
 }
 
+/*!
+  \brief Check policy-specific infinity and endpoint membership
+    interpretation.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001077
+  @verifies PPL-SPEC-001078
+*/
 bool
 private_closed_infinity_policy() {
 #if PPL_SUPPORTED_DOUBLE
@@ -1004,9 +1165,22 @@ private_closed_infinity_policy() {
 #endif
 }
 
-// Arithmetic with actual infinity points requires native special values and
-// an interval policy explicitly admitting them. Undefined pairs contribute no
-// value; mixed signs are enclosed by the convex interval hull.
+/*!
+  \brief Arithmetic with actual infinity points requires native special
+    values and an interval policy explicitly admitting them. Undefined pairs
+    contribute no value; mixed signs are enclosed by the convex interval
+    hull.
+  \tparam ITV Interval or geometric-domain type selected for the reference
+    comparison.
+  \param x First source entry value in the independent comparison.
+  \param y Second source entry value in the independent comparison.
+  \param expected Independent expected value or diagnostic result.
+  \param divide Select quotient rather than product.
+  \param exact Exact rational or integer reference value.
+  \param singular Whether this case must report a singular divisor.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001718
+*/
 template <typename ITV>
 bool
 extended_interval_operation(const ITV& x, const ITV& y, const ITV& expected,
@@ -1037,6 +1211,16 @@ extended_interval_operation(const ITV& x, const ITV& y, const ITV& expected,
   return ok;
 }
 
+/*!
+  \brief Compare extended interval products and quotients with literal result
+    sets.
+  \tparam T Scalar or control type selected for this verification family.
+  \tparam Policy Scalar or control type selected for this verification
+    family.
+  \param group Selected subgroup of independently modeled cases.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001718
+*/
 template <typename T, typename Policy>
 bool
 extended_interval_arithmetic_case(unsigned group) {
@@ -1221,6 +1405,13 @@ extended_interval_arithmetic_case(unsigned group) {
   return true;
 }
 
+/*!
+  \brief Compare extended interval products and quotients with literal result
+    sets.
+  \param group Selected subgroup of independently modeled cases.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001718
+*/
 bool
 extended_interval_arithmetic([[maybe_unused]] unsigned group) {
   bool ok = true;
@@ -1249,71 +1440,155 @@ extended_interval_arithmetic([[maybe_unused]] unsigned group) {
   return ok;
 }
 
+/*!
+  \brief Compare extended interval products and quotients with literal result
+    sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001718
+*/
 bool
 infinite_product_positive_factors() {
   return extended_interval_arithmetic(0);
 }
 
+/*!
+  \brief Compare extended interval products and quotients with literal result
+    sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001718
+*/
 bool
 infinite_product_negative_factors() {
   return extended_interval_arithmetic(1);
 }
 
+/*!
+  \brief Compare extended interval products and quotients with literal result
+    sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001718
+*/
 bool
 infinite_product_mixed_factors() {
   return extended_interval_arithmetic(2);
 }
 
+/*!
+  \brief Compare extended interval products and quotients with literal result
+    sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001718
+*/
 bool
 infinite_product_zero_only() {
   return extended_interval_arithmetic(3);
 }
 
+/*!
+  \brief Compare extended interval products and quotients with literal result
+    sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001718
+*/
 bool
 infinite_product_zero_endpoint() {
   return extended_interval_arithmetic(4);
 }
 
+/*!
+  \brief Compare extended interval products and quotients with literal result
+    sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001718
+*/
 bool
 infinite_product_sign_pairs() {
   return extended_interval_arithmetic(5);
 }
 
+/*!
+  \brief Compare extended interval products and quotients with literal result
+    sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001718
+*/
 bool
 infinite_quotient_positive_divisors() {
   return extended_interval_arithmetic(6);
 }
 
+/*!
+  \brief Compare extended interval products and quotients with literal result
+    sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001718
+*/
 bool
 infinite_quotient_negative_divisors() {
   return extended_interval_arithmetic(7);
 }
 
+/*!
+  \brief Compare extended interval products and quotients with literal result
+    sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001718
+*/
 bool
 infinite_quotient_mixed_divisors() {
   return extended_interval_arithmetic(8);
 }
 
+/*!
+  \brief Compare extended interval products and quotients with literal result
+    sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001718
+*/
 bool
 infinite_quotient_sign_pairs() {
   return extended_interval_arithmetic(9);
 }
 
+/*!
+  \brief Compare extended interval products and quotients with literal result
+    sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001718
+*/
 bool
 interval_arithmetic_empty_and_zero() {
   return extended_interval_arithmetic(10);
 }
 
+/*!
+  \brief Compare extended interval products and quotients with literal result
+    sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001718
+*/
 bool
 finite_quotient_infinite_divisor() {
   return extended_interval_arithmetic(11);
 }
 
+/*!
+  \brief Compare extended interval products and quotients with literal result
+    sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001718
+*/
 bool
 finite_quotient_open_zero_endpoint() {
   return extended_interval_arithmetic(12);
 }
 
+/*!
+  \brief Compare extended interval products and quotients with literal result
+    sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001718
+*/
 bool
 finite_quotient_across_zero() {
   return extended_interval_arithmetic(13);
@@ -1344,6 +1619,13 @@ struct Metric_Precision_Guard {
     set_irrational_precision(16);
   }
 
+  /*!
+    \brief Restore the precision setting used by box distance controls.
+    @verifies PPL-SPEC-001052
+    @verifies PPL-SPEC-001053
+    @verifies PPL-SPEC-001054
+    @verifies PPL-SPEC-001055
+  */
   ~Metric_Precision_Guard() {
     set_irrational_precision(saved);
   }
@@ -1667,6 +1949,11 @@ box_metric_irrational_euclidean_bracketing() {
          second.OK();
 }
 
+/*!
+  \brief Check universal interval cutoffs after exact translation.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000717
+*/
 bool
 translated_universal_already_below_cutoff() {
   for (int shift : {-8, 3, 11}) {
@@ -1689,6 +1976,11 @@ translated_universal_already_below_cutoff() {
   return true;
 }
 
+/*!
+  \brief Check universal interval cutoffs after exact translation.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000717
+*/
 bool
 translated_universal_already_above_cutoff() {
   for (int shift : {-11, -3, 8}) {
@@ -1711,6 +2003,11 @@ translated_universal_already_above_cutoff() {
   return true;
 }
 
+/*!
+  \brief Check universal interval cutoffs after exact translation.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000717
+*/
 bool
 translated_universal_nonstrict_touching_cutoff() {
   for (int shift : {-7, 0, 9}) {
@@ -1732,6 +2029,11 @@ translated_universal_nonstrict_touching_cutoff() {
   return true;
 }
 
+/*!
+  \brief Check universal interval cutoffs after exact translation.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000717
+*/
 bool
 translated_universal_strict_touching_cutoff() {
   for (int shift : {-9, 2, 7}) {
@@ -1958,6 +2260,11 @@ complement_closed_rational_right_cutoffs() {
   return check_literal_complement(context, expected);
 }
 
+/*!
+  \brief Independent integral cut used by interval complement controls.
+  @verifies PPL-SPEC-000723
+  @verifies PPL-SPEC-001084
+*/
 struct Complement_Integer_Cut {
   long numerator;
   unsigned long denominator;
@@ -2388,6 +2695,12 @@ complement_native_actual_infinity_points() {
   return complement_supported_floating_lane(6);
 }
 
+/*!
+  \brief Check interval complements of admitted integer infinity singletons.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000723
+  @verifies PPL-SPEC-001078
+*/
 bool
 checked_integer_minus_infinity_singleton() {
   using Boundary =
@@ -2407,6 +2720,12 @@ checked_integer_minus_infinity_singleton() {
          is_minus_infinity(interval.upper());
 }
 
+/*!
+  \brief Check interval complements of admitted integer infinity singletons.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000723
+  @verifies PPL-SPEC-001078
+*/
 bool
 checked_integer_plus_infinity_singleton() {
   using Boundary =
@@ -2472,8 +2791,20 @@ complement_checked_integer_finite_extremes() {
            upper_cut, complement_half_line<ITV>(GREATER_OR_EQUAL, greatest));
 }
 
-// These matrices use exact finite endpoints. A zero product is attained if
-// either factor contains zero; an extreme nonzero product needs both extrema.
+/*!
+  \brief These matrices use exact finite endpoints. A zero product is
+    attained if either factor contains zero; an extreme nonzero product needs
+    both extrema.
+  \tparam ITV Interval or geometric-domain type selected for the reference
+    comparison.
+  \param far Unbounded-side reference endpoint value.
+  \param sign Selected mathematical sign of the input or expected result.
+  \param zero_open Whether the zero reference endpoint is excluded.
+  \param far_open Whether the unbounded reference endpoint is excluded.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001084
+*/
 template <typename ITV>
 ITV
 boundary_oriented_interval(int far, int sign, bool zero_open, bool far_open) {
@@ -2481,6 +2812,18 @@ boundary_oriented_interval(int far, int sign, bool zero_open, bool far_open) {
                   : bounded<ITV>(-far, 0, far_open, zero_open);
 }
 
+/*!
+  \brief Build and compare independently oriented arithmetic boundary cuts.
+  \tparam ITV Interval or geometric-domain type selected for the reference
+    comparison.
+  \param upper Upper endpoint of the reference interval.
+  \param cut Independent bound descriptor.
+  \param finite_open Whether the finite ray endpoint is excluded.
+  \param infinity_open Whether the infinite reference endpoint is excluded.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001084
+*/
 template <typename ITV>
 ITV
 boundary_literal_ray(bool upper, int cut, bool finite_open,
@@ -2500,6 +2843,18 @@ boundary_literal_ray(bool upper, int cut, bool finite_open,
   return result;
 }
 
+/*!
+  \brief Build and compare independently oriented arithmetic boundary cuts.
+  \tparam ITV Interval or geometric-domain type selected for the reference
+    comparison.
+  \param x First source entry value in the independent comparison.
+  \param y Second source entry value in the independent comparison.
+  \param expected Independent expected value or diagnostic result.
+  \param subtract Select subtraction rather than addition.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001084
+*/
 template <typename ITV>
 bool
 boundary_sum_difference(const ITV& x, const ITV& y, const ITV& expected,
@@ -2527,6 +2882,14 @@ boundary_sum_difference(const ITV& x, const ITV& y, const ITV& expected,
   return ok;
 }
 
+/*!
+  \brief Check zero-product boundary openness with independent endpoint
+    flags.
+  \tparam ITV Interval or geometric-domain type selected for the reference
+    comparison.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001087
+*/
 template <typename ITV>
 bool
 boundary_zero_product_matrix() {
@@ -2556,6 +2919,13 @@ boundary_zero_product_matrix() {
   return true;
 }
 
+/*!
+  \brief Check zero-quotient boundary openness and infinity membership.
+  \tparam ITV Interval or geometric-domain type selected for the reference
+    comparison.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001088
+*/
 template <typename ITV>
 bool
 boundary_zero_quotient_matrix() {
@@ -2589,6 +2959,15 @@ boundary_zero_quotient_matrix() {
   return true;
 }
 
+/*!
+  \brief Check outward ray sums and differences with exact membership flags.
+  \tparam ITV Interval or geometric-domain type selected for the reference
+    comparison.
+  \param admits_infinity Whether the selected interval carrier contains
+    actual infinity points.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001086
+*/
 template <typename ITV>
 bool
 boundary_ray_difference_matrix(bool admits_infinity) {
@@ -2624,6 +3003,15 @@ boundary_ray_difference_matrix(bool admits_infinity) {
   return true;
 }
 
+/*!
+  \brief Check outward ray sums and differences with exact membership flags.
+  \tparam ITV Interval or geometric-domain type selected for the reference
+    comparison.
+  \param admits_infinity Whether the selected interval carrier contains
+    actual infinity points.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001086
+*/
 template <typename ITV>
 bool
 boundary_ray_sum_matrix(bool admits_infinity) {
@@ -2658,6 +3046,12 @@ boundary_ray_sum_matrix(bool admits_infinity) {
   return true;
 }
 
+/*!
+  \brief Check outward ray sums and differences with exact membership flags.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001086
+*/
 template <typename T>
 bool
 boundary_cross_policy_difference_matrix() {
@@ -2702,6 +3096,15 @@ boundary_cross_policy_difference_matrix() {
   return true;
 }
 
+/*!
+  \brief Run exact boundary arithmetic controls for available native formats.
+  \tparam T Scalar or control type selected for this verification family.
+  \param group Selected subgroup of independently modeled cases.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+*/
 template <typename T>
 bool
 boundary_native_lane(unsigned group) {
@@ -2722,6 +3125,14 @@ boundary_native_lane(unsigned group) {
   return false;
 }
 
+/*!
+  \brief Run exact boundary arithmetic controls for available native formats.
+  \param group Selected subgroup of independently modeled cases.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+*/
 bool
 boundary_supported_native_lane([[maybe_unused]] unsigned group) {
   bool ok = true;
@@ -2737,17 +3148,32 @@ boundary_supported_native_lane([[maybe_unused]] unsigned group) {
   return ok;
 }
 
+/*!
+  \brief Check zero-product endpoint attainment.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001087
+*/
 bool
 zero_endpoint_product_openness() {
   return boundary_zero_product_matrix<Rational_Interval>() &&
          boundary_supported_native_lane(0);
 }
 
+/*!
+  \brief Check zero-quotient endpoint attainment.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001088
+*/
 bool
 zero_numerator_infinite_divisor_openness() {
   return boundary_supported_native_lane(1);
 }
 
+/*!
+  \brief Check ray negation exchanges and reverses endpoint cuts.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001084
+*/
 bool
 rational_ray_negation_histories() {
   for (int shift : {-3, 0, 2}) {
@@ -2777,23 +3203,46 @@ rational_ray_negation_histories() {
   return actual.OK() && actual.is_empty() && empty.OK() && empty.is_empty();
 }
 
+/*!
+  \brief Check ray arithmetic retains finite and infinite endpoint
+    attainment.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001086
+*/
 bool
 signed_ray_subtraction() {
   return boundary_ray_difference_matrix<Rational_Interval>(false) &&
          boundary_supported_native_lane(2);
 }
 
+/*!
+  \brief Check ray arithmetic retains finite and infinite endpoint
+    attainment.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001086
+*/
 bool
 attained_and_unattained_ray_addition() {
   return boundary_ray_sum_matrix<Rational_Interval>(false) &&
          boundary_supported_native_lane(3);
 }
 
+/*!
+  \brief Check ray arithmetic retains finite and infinite endpoint
+    attainment.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001086
+*/
 bool
 cross_policy_infinite_cut_difference() {
   return boundary_supported_native_lane(4);
 }
 
+/*!
+  \brief Check interval equality and set order at unbounded boundaries.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000704
+*/
 bool
 finite_and_unbounded_equality_order() {
   for (int shift : {-2, 0, 3}) {
@@ -2832,8 +3281,13 @@ finite_and_unbounded_equality_order() {
   return true;
 }
 
-// Held source-only control: the finite checked-integer domain has adjacent
-// representable cutoffs excluding each actual infinity singleton.
+/*!
+  \brief Held source-only control: the finite checked-integer domain has
+    adjacent representable cutoffs excluding each actual infinity singleton.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000723
+  @verifies PPL-SPEC-001078
+*/
 bool
 held_closed_checked_integer_infinity_singleton_complements() {
   using Boundary =
@@ -2885,20 +3339,47 @@ held_closed_checked_integer_infinity_singleton_complements() {
   return ok;
 }
 
-// Integral boundary storage does not restrict this open interval to integer
-// members; the policy stores real-interval endpoint inclusion explicitly.
+/*!
+  \brief Integral boundary storage does not restrict this open interval to
+    integer members; the policy stores real-interval endpoint inclusion
+    explicitly.
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001082
+*/
 struct Selected_Product_Integer_Info_Policy : Native_Open_Policy {
   static constexpr bool may_contain_infinity = true;
 };
 
+/*!
+  \brief Check selected product cuts retain endpoint membership and
+    normalization.
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001082
+*/
 using Selected_Product_Integer = Interval<
   Checked_Number<signed char, Extended_Integer_Number_Policy>,
   Interval_Info_Bitset<unsigned, Selected_Product_Integer_Info_Policy>>;
 
+/*!
+  \brief Check selected product cuts retain endpoint membership and
+    normalization.
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001082
+*/
 using Selected_Product_Stored_Integer =
   Interval<int,
            Interval_Info_Bitset<unsigned, Rational_Interval_Info_Policy>>;
 
+/*!
+  \brief Check selected product cuts retain endpoint membership and
+    normalization.
+  \tparam ITV Interval or geometric-domain type selected for the reference
+    comparison.
+  \param scenario Selected independent boundary or diagnostic case.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001082
+*/
 template <typename ITV>
 bool
 check_selected_product_case(unsigned scenario) {
@@ -2973,6 +3454,14 @@ check_selected_product_case(unsigned scenario) {
   return ok;
 }
 
+/*!
+  \brief Check selected product cuts retain endpoint membership and
+    normalization.
+  \param scenario Selected independent boundary or diagnostic case.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001082
+*/
 bool
 check_selected_product_policies(unsigned scenario) {
   bool ok = check_selected_product_case<Rational_Interval>(scenario);
@@ -2997,39 +3486,96 @@ check_selected_product_policies(unsigned scenario) {
   return ok;
 }
 
+/*!
+  \brief Check selected product cuts retain endpoint membership and
+    normalization.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001082
+*/
 bool
 selected_product_retains_attained_lower_endpoint() {
   return check_selected_product_policies(0);
 }
 
+/*!
+  \brief Check selected product cuts retain endpoint membership and
+    normalization.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001082
+*/
 bool
 selected_product_retains_attained_upper_endpoint() {
   return check_selected_product_policies(1);
 }
 
+/*!
+  \brief Check selected product cuts retain endpoint membership and
+    normalization.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001082
+*/
 bool
 selected_product_retains_open_lower_endpoint() {
   return check_selected_product_policies(2);
 }
 
+/*!
+  \brief Check selected product cuts retain endpoint membership and
+    normalization.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001082
+*/
 bool
 selected_product_retains_open_upper_endpoint() {
   return check_selected_product_policies(3);
 }
 
+/*!
+  \brief Check selected product cuts retain endpoint membership and
+    normalization.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001082
+*/
 bool
 selected_product_retains_upper_unbounded_endpoint() {
   return check_selected_product_policies(4);
 }
 
+/*!
+  \brief Check selected product cuts retain endpoint membership and
+    normalization.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001082
+*/
 bool
 selected_product_retains_lower_unbounded_endpoint() {
   return check_selected_product_policies(5);
 }
 
+/*!
+  \brief Check interval constraint tokens and factories against literal
+    relations.
+  @verifies PPL-SPEC-000683
+  @verifies PPL-SPEC-000684
+  @verifies PPL-SPEC-000685
+*/
 const std::array<Result, 8> constraint_relations = {
   {V_LT, V_LE, V_EQ, V_GE, V_GT, V_NE, V_EMPTY, V_LGE}};
 
+/*!
+  \brief Check interval constraint tokens and factories against literal
+    relations.
+  \return Exact value computed by the independent reference model.
+  @verifies PPL-SPEC-000683
+  @verifies PPL-SPEC-000684
+  @verifies PPL-SPEC-000685
+*/
 std::vector<mpq_class>
 canonical_constraint_cutoffs() {
   return {mpq_class(-2),    mpq_class(-3, 2), mpq_class(-1),
@@ -3037,6 +3583,17 @@ canonical_constraint_cutoffs() {
           mpq_class(1),     mpq_class(3, 2),  mpq_class(2)};
 }
 
+/*!
+  \brief Check interval constraint tokens and factories against literal
+    relations.
+  \param relation Independently expected ordering relation.
+  \param cutoff Exact cutoff supplied to the interval constraint.
+  \param witness Independent point or coordinate witness.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000683
+  @verifies PPL-SPEC-000684
+  @verifies PPL-SPEC-000685
+*/
 bool
 constraint_literal_holds(Result relation, const mpq_class& cutoff,
                          const mpq_class& witness) {
@@ -3062,6 +3619,14 @@ constraint_literal_holds(Result relation, const mpq_class& cutoff,
   }
 }
 
+/*!
+  \brief Check interval constraint tokens and factories against literal
+    relations.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000683
+  @verifies PPL-SPEC-000684
+  @verifies PPL-SPEC-000685
+*/
 bool
 constraint_relation_tokens_and_factories() {
   const std::array<Relation_Symbol, 6> symbols = {{LESS_THAN, LESS_OR_EQUAL,
@@ -3096,6 +3661,12 @@ constraint_relation_tokens_and_factories() {
   return true;
 }
 
+/*!
+  \brief Check real constraint conversion against exact rational cutoffs.
+  \param family Operation or scalar family selected by the driver.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000686
+*/
 bool
 rational_real_constraint_family(unsigned family) {
   const auto cutoffs = canonical_constraint_cutoffs();
@@ -3132,26 +3703,52 @@ rational_real_constraint_family(unsigned family) {
   return true;
 }
 
+/*!
+  \brief Check real constraint conversion against exact rational cutoffs.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000686
+*/
 bool
 rational_real_upper_constraint_conversion() {
   return rational_real_constraint_family(0);
 }
 
+/*!
+  \brief Check real constraint conversion against exact rational cutoffs.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000686
+*/
 bool
 rational_real_lower_constraint_conversion() {
   return rational_real_constraint_family(1);
 }
 
+/*!
+  \brief Check real constraint conversion against exact rational cutoffs.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000686
+*/
 bool
 rational_real_equality_constraint_conversion() {
   return rational_real_constraint_family(2);
 }
 
+/*!
+  \brief Check real constraint conversion against exact rational cutoffs.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000686
+*/
 bool
 rational_real_constant_constraint_conversion() {
   return rational_real_constraint_family(3);
 }
 
+/*!
+  \brief Check integral constraint cuts against exact rational predicates.
+  \param family Operation or scalar family selected by the driver.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000688
+*/
 bool
 rational_integer_constraint_family(unsigned family) {
   const auto cutoffs = canonical_constraint_cutoffs();
@@ -3215,26 +3812,53 @@ rational_integer_constraint_family(unsigned family) {
   return true;
 }
 
+/*!
+  \brief Check integral constraint cuts against exact rational predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000688
+*/
 bool
 rational_integer_upper_constraint_conversion() {
   return rational_integer_constraint_family(0);
 }
 
+/*!
+  \brief Check integral constraint cuts against exact rational predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000688
+*/
 bool
 rational_integer_lower_constraint_conversion() {
   return rational_integer_constraint_family(1);
 }
 
+/*!
+  \brief Check integral constraint cuts against exact rational predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000688
+*/
 bool
 rational_integer_equality_constraint_conversion() {
   return rational_integer_constraint_family(2);
 }
 
+/*!
+  \brief Check integral constraint cuts against exact rational predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000688
+*/
 bool
 rational_integer_constant_constraint_conversion() {
   return rational_integer_constraint_family(3);
 }
 
+/*!
+  \brief Check constraint cutoff ownership and borrowed-view histories.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000682
+  @verifies PPL-SPEC-000684
+  @verifies PPL-SPEC-000685
+*/
 bool
 constraint_value_storage_snapshot_history() {
   mpq_class donor(3, 2), other(7, 2);
@@ -3261,6 +3885,13 @@ constraint_value_storage_snapshot_history() {
          copied.get() == mpq_class(3, 2);
 }
 
+/*!
+  \brief Check constraint cutoff ownership and borrowed-view histories.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000682
+  @verifies PPL-SPEC-000684
+  @verifies PPL-SPEC-000685
+*/
 bool
 constraint_borrowed_storage_rebind_history() {
   mpq_class first(3, 2), second(7, 2);
@@ -3289,6 +3920,13 @@ constraint_borrowed_storage_rebind_history() {
          &copied.get() == &first && copied.get() == mpq_class(1, 2);
 }
 
+/*!
+  \brief Check constraint cutoff ownership and borrowed-view histories.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000682
+  @verifies PPL-SPEC-000684
+  @verifies PPL-SPEC-000685
+*/
 bool
 constraint_borrowed_views_and_interval_snapshots() {
   mpq_class cutoff(3, 2), other(-5, 2);
@@ -3318,6 +3956,15 @@ constraint_borrowed_views_and_interval_snapshots() {
          first == snapshot;
 }
 
+/*!
+  \brief Check constraint cutoff ownership and borrowed-view histories.
+  \tparam Criteria Storage/ownership criteria supplied to the constraint
+    factory.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000682
+  @verifies PPL-SPEC-000684
+  @verifies PPL-SPEC-000685
+*/
 template <typename Criteria>
 bool
 unconstrained_constraint_history() {
@@ -3358,12 +4005,26 @@ unconstrained_constraint_history() {
          bounded_below.lower() == first;
 }
 
+/*!
+  \brief Check constraint cutoff ownership and borrowed-view histories.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000682
+  @verifies PPL-SPEC-000684
+  @verifies PPL-SPEC-000685
+*/
 bool
 constraint_unconstrained_reset_history() {
   return unconstrained_constraint_history<By_Value>() &&
          unconstrained_constraint_history<By_Ref>();
 }
 
+/*!
+  \brief Check constraint cutoff ownership and borrowed-view histories.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000682
+  @verifies PPL-SPEC-000684
+  @verifies PPL-SPEC-000685
+*/
 bool
 constraint_owned_cross_type_assignment() {
   int original = -3;
@@ -3733,6 +4394,14 @@ interval_machine_sequential_reuse() {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  \brief Check native constraint cutoff initialization and copied ownership.
+  \tparam T Scalar or control type selected for this verification family.
+  \param family Operation or scalar family selected by the driver.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000682
+  @verifies PPL-SPEC-000684
+*/
 template <typename T>
 bool
 native_constraint_storage_for_type(unsigned family) {
@@ -3758,8 +4427,13 @@ native_constraint_storage_for_type(unsigned family) {
          donor == T(-1.75);
 }
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
-       // PPL_SUPPORTED_LONG_DOUBLE
-
+/*!
+  \brief PPL_SUPPORTED_LONG_DOUBLE
+  \param family Operation or scalar family selected by the driver.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000682
+  @verifies PPL-SPEC-000684
+*/
 bool
 native_constraint_storage_family(unsigned family) {
   (void)family;
@@ -3776,11 +4450,23 @@ native_constraint_storage_family(unsigned family) {
   return ok;
 }
 
+/*!
+  \brief Check native constraint cutoff initialization and copied ownership.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000682
+  @verifies PPL-SPEC-000684
+*/
 bool
 native_constraint_default_zero_storage() {
   return native_constraint_storage_family(0);
 }
 
+/*!
+  \brief Check native constraint cutoff initialization and copied ownership.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000682
+  @verifies PPL-SPEC-000684
+*/
 bool
 native_constraint_owned_copy_isolation() {
   return native_constraint_storage_family(1);
@@ -3828,6 +4514,11 @@ human_interval_infinite_bounds_keep_literal_real_ray_membership() {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
+/*!
+  \brief Native interval carrier for literal endpoint extension checks.
+  \tparam T Scalar or control type selected for this verification family.
+  @verifies PPL-SPEC-000720
+*/
 template <typename T>
 using Literal_Native_Open_Interval =
   Interval<T, Interval_Info_Bitset<unsigned, Native_Open_Policy>>;
@@ -3944,6 +4635,11 @@ native_finite_decimal_underflow_has_literal_subnormal_enclosures() {
   return ok;
 }
 
+/*!
+  \brief Check unconstrained extension uses the requested interval side.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000720
+*/
 bool
 unconstrained_extension_uses_requested_side() {
   const I_Constraint<mpq_class, By_Value> unconstrained;
@@ -3968,8 +4664,18 @@ unconstrained_extension_uses_requested_side() {
   return upper_ok && lower_ok;
 }
 
-// These are direct interval contracts. Box operations can filter emptiness
-// before calling them, so testing only Box does not exercise these histories.
+/*!
+  \brief These are direct interval contracts. Box operations can filter
+    emptiness before calling them, so testing only Box does not exercise
+    these histories.
+  \tparam Interval_Type Interval or geometric-domain type selected for the
+    reference comparison.
+  \param operation Operation index selected by the independent model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000709
+  @verifies PPL-SPEC-000710
+  @verifies PPL-SPEC-000705
+*/
 template <typename Interval_Type>
 bool
 direct_empty_interval_history(unsigned operation) {
@@ -3992,24 +4698,56 @@ direct_empty_interval_history(unsigned operation) {
   return value.is_topologically_closed() && !value.contains_integer_point();
 }
 
+/*!
+  \brief Check empty interval integer and closure histories remain empty.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000709
+  @verifies PPL-SPEC-000710
+  @verifies PPL-SPEC-000705
+*/
 bool
 direct_empty_interval_integer_membership() {
   return direct_empty_interval_history<Rational_Interval>(0) &&
          direct_empty_interval_history<Closed_Rational>(0);
 }
 
+/*!
+  \brief Check empty interval integer and closure histories remain empty.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000709
+  @verifies PPL-SPEC-000710
+  @verifies PPL-SPEC-000705
+*/
 bool
 direct_empty_interval_integer_filter() {
   return direct_empty_interval_history<Rational_Interval>(1) &&
          direct_empty_interval_history<Closed_Rational>(1);
 }
 
+/*!
+  \brief Check empty interval integer and closure histories remain empty.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000709
+  @verifies PPL-SPEC-000710
+  @verifies PPL-SPEC-000705
+*/
 bool
 direct_empty_interval_topological_closure() {
   return direct_empty_interval_history<Rational_Interval>(2) &&
          direct_empty_interval_history<Closed_Rational>(2);
 }
 
+/*!
+  \brief Check interval integer-point normalization against literal integral
+    hulls.
+  \param lower Lower endpoint of the reference interval.
+  \param upper Upper endpoint of the reference interval.
+  \param lower_open Whether the lower endpoint is excluded.
+  \param upper_open Whether the upper endpoint is excluded.
+  \param expected Independent expected value or diagnostic result.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000710
+*/
 bool
 direct_integer_hull_case(const mpq_class& lower, const mpq_class& upper,
                          bool lower_open, bool upper_open,
@@ -4029,6 +4767,12 @@ direct_integer_hull_case(const mpq_class& lower, const mpq_class& upper,
   return first && value == expected && value.OK();
 }
 
+/*!
+  \brief Check interval integer-point normalization against literal integral
+    hulls.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000710
+*/
 bool
 direct_integral_endpoint_integer_hulls() {
   for (bool lower_open : {false, true}) {
@@ -4046,6 +4790,12 @@ direct_integral_endpoint_integer_hulls() {
   return true;
 }
 
+/*!
+  \brief Check interval integer-point normalization against literal integral
+    hulls.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000710
+*/
 bool
 direct_fractional_endpoint_integer_hulls() {
   // Every choice of endpoint openness has the same integers -2,-1,0,1,2.
@@ -4061,6 +4811,12 @@ direct_fractional_endpoint_integer_hulls() {
   return true;
 }
 
+/*!
+  \brief Check interval integer-point normalization against literal integral
+    hulls.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000710
+*/
 bool
 direct_empty_integer_fibers() {
   const Rational_Interval empty(EMPTY);
@@ -4073,6 +4829,12 @@ direct_empty_integer_fibers() {
                                   false, empty);
 }
 
+/*!
+  \brief Check interval integer-point normalization against literal integral
+    hulls.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000710
+*/
 bool
 direct_unbounded_integer_hulls() {
   const std::array<int, 4> cut_numerator = {{3, -3, 2, -2}};
@@ -4103,6 +4865,11 @@ direct_unbounded_integer_hulls() {
   return true;
 }
 
+/*!
+  \brief Check closure preserves an already closed interval.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000705
+*/
 bool
 direct_closed_interval_closure_preserves_bounds() {
   Closed_Rational value(UNIVERSE);
@@ -4312,6 +5079,11 @@ endpoint_models() {
   return result;
 }
 
+/*!
+  \brief Check extended interval set relations against literal member sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000704
+*/
 bool
 extended_interval_containment_and_disjointness_match_literal_sets() {
   const auto models = endpoint_models();
@@ -4407,6 +5179,11 @@ extended_interval_quantifier_matrix(Relation_Symbol relation,
   return true;
 }
 
+/*!
+  \brief Check existential disequality uses the witness cardinality.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000716
+*/
 bool
 existential_disequality_distinguishes_singleton_witnesses() {
   return extended_interval_quantifier_matrix(NOT_EQUAL, false);
@@ -4768,6 +5545,11 @@ restricted_joinability_assertions() {
 
 #endif // !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))
 
+/*!
+  \brief Check restricted interval joinability guards reject invalid inputs.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000713
+*/
 bool
 restricted_joinability_debug_guards_reject_each_precondition_violation() {
 #if !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))
