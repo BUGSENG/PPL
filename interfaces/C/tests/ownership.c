@@ -401,27 +401,35 @@ test_grid_proper_congruence(void) {
   DEFINE_AFFINE_HULL_TEST(CLASS, CLASS)
 
 #ifdef PPL_TEST_Rational_Box
+/* @verifies PPL-SPEC-001556 */
 DEFINE_SHAPE_TESTS(Rational_Box)
 #endif
 #ifdef PPL_TEST_Double_Box
+/* @verifies PPL-SPEC-001556 */
 DEFINE_SHAPE_TESTS(Double_Box)
 #endif
 #ifdef PPL_TEST_BD_Shape_mpz_class
+/* @verifies PPL-SPEC-001556 */
 DEFINE_SHAPE_TESTS(BD_Shape_mpz_class)
 #endif
 #ifdef PPL_TEST_BD_Shape_mpq_class
+/* @verifies PPL-SPEC-001556 */
 DEFINE_SHAPE_TESTS(BD_Shape_mpq_class)
 #endif
 #ifdef PPL_TEST_BD_Shape_double
+/* @verifies PPL-SPEC-001556 */
 DEFINE_SHAPE_TESTS(BD_Shape_double)
 #endif
 #ifdef PPL_TEST_Octagonal_Shape_mpz_class
+/* @verifies PPL-SPEC-001556 */
 DEFINE_SHAPE_TESTS(Octagonal_Shape_mpz_class)
 #endif
 #ifdef PPL_TEST_Octagonal_Shape_mpq_class
+/* @verifies PPL-SPEC-001556 */
 DEFINE_SHAPE_TESTS(Octagonal_Shape_mpq_class)
 #endif
 #ifdef PPL_TEST_Octagonal_Shape_double
+/* @verifies PPL-SPEC-001556 */
 DEFINE_SHAPE_TESTS(Octagonal_Shape_double)
 #endif
 

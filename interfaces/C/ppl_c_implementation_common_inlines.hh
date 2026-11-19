@@ -33,73 +33,96 @@ namespace Interfaces {
 namespace C {
 
 //! Reinterpret an mpz_t as mpz_class.
+/* @satisfies PPL-SPEC-001523 */
 inline mpz_class&
 reinterpret_mpz_class(mpz_t n) {
   return reinterpret_cast<mpz_class&>(*n);
 }
 
+/* @satisfies PPL-SPEC-001514 */
 DECLARE_CONVERSIONS(Coefficient, Coefficient)
 
+/* @satisfies PPL-SPEC-001514 */
 DECLARE_CONVERSIONS(Linear_Expression, Linear_Expression)
 
+/* @satisfies PPL-SPEC-001514 */
 DECLARE_CONVERSIONS(Constraint, Constraint)
 
+/* @satisfies PPL-SPEC-001514 */
 DECLARE_CONVERSIONS(Constraint_System, Constraint_System)
 
+/* @satisfies PPL-SPEC-001514 */
 DECLARE_CONVERSIONS(Constraint_System_const_iterator,
                     Constraint_System_const_iterator)
 
+/* @satisfies PPL-SPEC-001514 */
 DECLARE_CONVERSIONS(Generator, Generator)
 
+/* @satisfies PPL-SPEC-001514 */
 DECLARE_CONVERSIONS(Generator_System, Generator_System)
 
+/* @satisfies PPL-SPEC-001514 */
 DECLARE_CONVERSIONS(Generator_System_const_iterator,
                     Generator_System_const_iterator)
 
+/* @satisfies PPL-SPEC-001514 */
 DECLARE_CONVERSIONS(Congruence, Congruence)
 
+/* @satisfies PPL-SPEC-001514 */
 DECLARE_CONVERSIONS(Congruence_System, Congruence_System)
 
 /* @satisfies PPL-SPEC-001538 */
 typedef Congruence_System::const_iterator Congruence_System_const_iterator;
+/* @satisfies PPL-SPEC-001514 */
 DECLARE_CONVERSIONS(Congruence_System_const_iterator,
                     Congruence_System_const_iterator)
 
+/* @satisfies PPL-SPEC-001514 */
 DECLARE_CONVERSIONS(Grid_Generator, Grid_Generator)
 
+/* @satisfies PPL-SPEC-001514 */
 DECLARE_CONVERSIONS(Grid_Generator_System, Grid_Generator_System)
 
 /* @satisfies PPL-SPEC-001538 */
 typedef Grid_Generator_System::const_iterator
 Grid_Generator_System_const_iterator;
+/* @satisfies PPL-SPEC-001514 */
 DECLARE_CONVERSIONS(Grid_Generator_System_const_iterator,
                     Grid_Generator_System_const_iterator)
 
 /* @satisfies PPL-SPEC-001550 */
 typedef PIP_Tree_Node::Artificial_Parameter
 Artificial_Parameter;
+/* @satisfies PPL-SPEC-001514 */
 DECLARE_CONVERSIONS(Artificial_Parameter, Artificial_Parameter)
 
 /* @satisfies PPL-SPEC-001551 */
 typedef PIP_Tree_Node::Artificial_Parameter_Sequence
 Artificial_Parameter_Sequence;
+/* @satisfies PPL-SPEC-001514 */
 DECLARE_CONVERSIONS(Artificial_Parameter_Sequence,
                     Artificial_Parameter_Sequence)
 
 /* @satisfies PPL-SPEC-001551 */
 typedef PIP_Tree_Node::Artificial_Parameter_Sequence::const_iterator
 Artificial_Parameter_Sequence_const_iterator;
+/* @satisfies PPL-SPEC-001514 */
 DECLARE_CONVERSIONS(Artificial_Parameter_Sequence_const_iterator,
                     Artificial_Parameter_Sequence_const_iterator)
 
+/* @satisfies PPL-SPEC-001514 */
 DECLARE_CONVERSIONS(MIP_Problem, MIP_Problem)
 
+/* @satisfies PPL-SPEC-001514 */
 DECLARE_CONVERSIONS(PIP_Problem, PIP_Problem)
 
+/* @satisfies PPL-SPEC-001514 */
 DECLARE_CONVERSIONS(PIP_Tree_Node, PIP_Tree_Node)
 
+/* @satisfies PPL-SPEC-001514 */
 DECLARE_CONVERSIONS(PIP_Decision_Node, PIP_Decision_Node)
 
+/* @satisfies PPL-SPEC-001514 */
 DECLARE_CONVERSIONS(PIP_Solution_Node, PIP_Solution_Node)
 
 inline Relation_Symbol

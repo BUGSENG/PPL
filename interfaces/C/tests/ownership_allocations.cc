@@ -31,13 +31,21 @@ site: https://bugseng.com/ppl . */
 using namespace Parma_Polyhedra_Library;
 
 namespace {
+/* @verifies PPL-SPEC-001556
+   @verifies PPL-SPEC-001562 */
 long live_allocations = 0;
+/* @verifies PPL-SPEC-001556
+   @verifies PPL-SPEC-001562 */
 long allocation_attempts = 0;
+/* @verifies PPL-SPEC-001556
+   @verifies PPL-SPEC-001562 */
 long fail_at = -1;
 /* @verifies PPL-SPEC-001556
    @verifies PPL-SPEC-001562 */
 unsigned failure_cases = 0;
 
+/* @verifies PPL-SPEC-001556
+   @verifies PPL-SPEC-001562 */
 void check(bool ok, const char* expression, int line) {
   if (!ok) {
     std::cerr << "ownership_allocations:" << line << ": " << expression << '\n';
@@ -77,6 +85,8 @@ void operator delete(void* p) noexcept {
 void* operator new[](std::size_t size) { return ::operator new(size); }
 void operator delete[](void* p) noexcept { ::operator delete(p); }
 void operator delete(void* p, std::size_t) noexcept { ::operator delete(p); }
+/* @verifies PPL-SPEC-001556
+   @verifies PPL-SPEC-001562 */
 void operator delete[](void* p, std::size_t) noexcept { ::operator delete(p); }
 
 namespace {
@@ -100,6 +110,8 @@ void check_borrow(const Source& source, const System& expected,
 
 // Warm lazy caches before each sweep. The pre-existing output must remain
 // untouched on failure, and all allocations made by the failed call must go.
+/* @verifies PPL-SPEC-001556
+   @verifies PPL-SPEC-001562 */
 template <typename Source, typename Source_Handle, typename Output,
           typename Const_Output>
 void check_constructor(const Source& source,
