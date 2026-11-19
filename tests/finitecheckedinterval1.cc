@@ -32,6 +32,17 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check finite interval quotients against exact rational endpoint
+    sets.
+  \param lower Lower endpoint of the reference interval.
+  \param upper Upper endpoint of the reference interval.
+  \param lower_open Whether the lower endpoint is excluded.
+  \param upper_open Whether the upper endpoint is excluded.
+  \return Independently constructed expected interval or endpoint
+    description.
+  @verifies PPL-SPEC-000732
+*/
 Rational_Interval
 bounded(const mpq_class& lower, const mpq_class& upper,
         bool lower_open = false, bool upper_open = false) {
@@ -43,6 +54,15 @@ bounded(const mpq_class& lower, const mpq_class& upper,
   return result;
 }
 
+/*!
+  \brief Check finite interval quotients against exact rational endpoint
+    sets.
+  \param numerator Exact source numerator or dividend.
+  \param denominator Source divisor in the independent quotient comparison.
+  \param expected Independent expected value or diagnostic result.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000732
+*/
 bool
 quotient_case(const Rational_Interval& numerator,
               const Rational_Interval& denominator,
@@ -56,6 +76,12 @@ quotient_case(const Rational_Interval& numerator,
          denominator == original_denominator;
 }
 
+/*!
+  \brief Check finite interval quotients against exact rational endpoint
+    sets.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000732
+*/
 bool
 rational_interval_quotients_cover_both_denominator_and_numerator_signs() {
   return quotient_case(bounded(2, 6), bounded(2, 3),
@@ -70,6 +96,12 @@ rational_interval_quotients_cover_both_denominator_and_numerator_signs() {
          quotient_case(bounded(-6, 2), bounded(-3, -2), bounded(-1, 3));
 }
 
+/*!
+  \brief Check finite interval quotients against exact rational endpoint
+    sets.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000732
+*/
 bool
 open_quotient_extrema_are_attained_only_when_their_endpoints_are() {
   return quotient_case(bounded(2, 6), bounded(2, 3, false, true),
@@ -83,6 +115,14 @@ open_quotient_extrema_are_attained_only_when_their_endpoints_are() {
                        Rational_Interval(mpq_class(0)));
 }
 
+/*!
+  \brief Check scalar intersection against exact interval point membership.
+  \param source Numerical input whose value and preservation are checked.
+  \param scalar Literal scalar operand of the interval operation.
+  \param expected_nonempty Whether the literal expected set is nonempty.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000714
+*/
 bool
 intersection_case(const Rational_Interval& source, int scalar,
                   bool expected_nonempty) {
@@ -94,6 +134,11 @@ intersection_case(const Rational_Interval& source, int scalar,
                             : status == I_EMPTY && actual.is_empty());
 }
 
+/*!
+  \brief Check scalar intersection against exact interval point membership.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000714
+*/
 bool
 scalar_intersection_recognizes_closed_endpoint_and_interior_membership() {
   return intersection_case(bounded(-2, 3), 1, true) &&
@@ -103,6 +148,11 @@ scalar_intersection_recognizes_closed_endpoint_and_interior_membership() {
          intersection_case(bounded(-3, -2), -2, true);
 }
 
+/*!
+  \brief Check scalar intersection against exact interval point membership.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000714
+*/
 bool
 scalar_intersection_respects_open_endpoints_empty_and_unbounded_sets() {
   return intersection_case(bounded(1, 3, true, false), 1, false) &&
@@ -112,9 +162,28 @@ scalar_intersection_respects_open_endpoints_empty_and_unbounded_sets() {
          intersection_case(Rational_Interval(UNIVERSE), -2, true);
 }
 
+/*!
+  \brief Check rational-to-integer conversion against literal integral
+    bounds.
+  @verifies PPL-SPEC-000262
+*/
 using Rational = Checked_Number<mpq_class, Debug_WRD_Extended_Number_Policy>;
+/*!
+  \brief Check rational-to-integer conversion against literal integral
+    bounds.
+  @verifies PPL-SPEC-000262
+*/
 using Integer = Checked_Number<mpz_class, Check_Overflow_Policy<mpz_class>>;
 
+/*!
+  \brief Check rational-to-integer conversion against literal integral
+    bounds.
+  \param exact Exact rational or integer reference value.
+  \param floor Independent lower integral bound.
+  \param ceiling Independent upper integral bound.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000262
+*/
 bool
 rational_integer_case(const mpq_class& exact, const mpz_class& floor,
                       const mpz_class& ceiling) {
@@ -134,6 +203,12 @@ rational_integer_case(const mpq_class& exact, const mpz_class& floor,
          source.raw_value() == exact;
 }
 
+/*!
+  \brief Check rational-to-integer conversion against literal integral
+    bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000262
+*/
 bool
 finite_checked_rationals_round_to_literal_integer_floor_and_ceiling() {
   return rational_integer_case(mpq_class(7, 3), mpz_class(2), mpz_class(3)) &&
@@ -144,6 +219,12 @@ finite_checked_rationals_round_to_literal_integer_floor_and_ceiling() {
          rational_integer_case(mpq_class(0), mpz_class(0), mpz_class(0));
 }
 
+/*!
+  \brief Check rational-to-integer conversion against literal integral
+    bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000262
+*/
 bool
 large_finite_rationals_keep_their_integer_part_and_strict_relation() {
   mpz_class magnitude = 1;
@@ -159,8 +240,18 @@ large_finite_rationals_keep_their_integer_part_and_strict_relation() {
          rational_integer_case(mpq_class(magnitude), magnitude, magnitude);
 }
 
+/*!
+  \brief Check bounded integer roots against literal square neighbors.
+  @verifies PPL-SPEC-000840
+*/
 using Small = Checked_Number<unsigned char, Debug_WRD_Extended_Number_Policy>;
 
+/*!
+  \brief Check bounded integer roots against literal square neighbors.
+  \param value Input value inspected or supplied by this control.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000840
+*/
 bool
 square_root_case(unsigned value) {
   // The independent integer loop uses at most16*16, safely inside unsigned.
@@ -182,6 +273,11 @@ square_root_case(unsigned value) {
          static_cast<unsigned>(source.raw_value()) == value;
 }
 
+/*!
+  \brief Check bounded integer roots against literal square neighbors.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000840
+*/
 bool
 unsigned_char_square_roots_are_exact_at_literal_perfect_squares() {
   for (unsigned value : {0U, 1U, 4U, 9U, 16U, 49U, 100U, 196U}) {
@@ -192,6 +288,11 @@ unsigned_char_square_roots_are_exact_at_literal_perfect_squares() {
   return true;
 }
 
+/*!
+  \brief Check bounded integer roots against literal square neighbors.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000840
+*/
 bool
 unsigned_char_square_roots_bound_nonsquares_and_neighboring_values() {
   for (unsigned value :
@@ -203,8 +304,21 @@ unsigned_char_square_roots_bound_nonsquares_and_neighboring_values() {
   return true;
 }
 
+/*!
+  \brief Check signed subtraction bounds and finite recovery after overflow.
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+*/
 using Signed = Checked_Number<int, Check_Overflow_Policy<int>>;
 
+/*!
+  \brief Check signed subtraction bounds and finite recovery after overflow.
+  \param left Left source or independent reference value.
+  \param right Right source or independent reference value.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+*/
 bool
 subtraction_cell(int left, int right) {
   Signed x;
@@ -222,6 +336,12 @@ subtraction_cell(int left, int right) {
          x.raw_value() == left && y.raw_value() == right;
 }
 
+/*!
+  \brief Check signed subtraction bounds and finite recovery after overflow.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+*/
 bool
 checked_signed_subtraction_preserves_exact_values_at_finite_limits() {
   const int high = std::numeric_limits<int>::max();
@@ -232,6 +352,12 @@ checked_signed_subtraction_preserves_exact_values_at_finite_limits() {
          subtraction_cell(high, high);
 }
 
+/*!
+  \brief Check signed subtraction bounds and finite recovery after overflow.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+*/
 bool
 checked_signed_overflow_has_directed_bounds_and_safe_finite_recovery() {
   const int high = std::numeric_limits<int>::max();
@@ -271,6 +397,12 @@ checked_signed_overflow_has_directed_bounds_and_safe_finite_recovery() {
          one.raw_value() == 1;
 }
 
+/*!
+  \brief Check interval emptiness claims agree with their represented sets.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000681
+  @verifies PPL-SPEC-000708
+*/
 bool
 interval_empty_checks_use_the_same_operation_status_and_geometry() {
   Rational_Interval empty(EMPTY);
@@ -304,6 +436,12 @@ interval_empty_checks_use_the_same_operation_status_and_geometry() {
          singleton.OK();
 }
 
+/*!
+  \brief Check null interval metadata leaves unsupported properties absent.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000663
+  @verifies PPL-SPEC-000668
+*/
 bool
 scalar_interval_null_policy_retains_no_unsupported_properties_or_records() {
   Scalar_As_Interval_Info first, second;
@@ -336,6 +474,12 @@ scalar_interval_null_policy_retains_no_unsupported_properties_or_records() {
   return tail == "tail";
 }
 
+/*!
+  \brief Check open interval metadata and its literal reload records.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000664
+  @verifies PPL-SPEC-000668
+*/
 bool
 scalar_interval_open_policy_roundtrips_its_literal_open_and_closed_records() {
   for (bool is_open : {false, true}) {
@@ -363,6 +507,13 @@ scalar_interval_open_policy_roundtrips_its_literal_open_and_closed_records() {
   return !invalid.ascii_load(bad) && !truncated.ascii_load(absent);
 }
 
+/*!
+  \brief Check independent interval metadata claims under their selected
+    policy.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000665
+  @verifies PPL-SPEC-000666
+*/
 bool
 rational_info_empty_and_singleton_cache_histories_remain_distinct() {
   Rational_Interval_Info empty, singleton;
@@ -391,6 +542,13 @@ rational_info_empty_and_singleton_cache_histories_remain_distinct() {
          !singleton.get_interval_property(Interval_NS::CARDINALITY_0);
 }
 
+/*!
+  \brief Check independent interval metadata claims under their selected
+    policy.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000665
+  @verifies PPL-SPEC-000666
+*/
 bool
 integer_info_empty_cache_does_not_enable_unsupported_open_boundaries() {
   Integer_Interval_Info info;
@@ -417,6 +575,16 @@ integer_info_empty_cache_does_not_enable_unsupported_open_boundaries() {
          !info.get_interval_property(Interval_NS::CARDINALITY_1);
 }
 
+/*!
+  \brief Check metadata cardinality records and stream framing.
+  \tparam Info Scalar or control type selected for this verification family.
+  \param empty_record Literal empty-state metadata record expected by the
+    model.
+  \param singleton_record Literal singleton-state metadata record expected by
+    the model.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000668
+*/
 template <typename Info>
 bool
 cardinality_record(const char* empty_record, const char* singleton_record) {
@@ -469,16 +637,31 @@ cardinality_record(const char* empty_record, const char* singleton_record) {
          malformed.flags() == malformed_flags;
 }
 
+/*!
+  \brief Check metadata cardinality records and stream framing.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000668
+*/
 bool
 rational_info_cardinality_records_preserve_stream_base_and_trailing_tokens() {
   return cardinality_record<Rational_Interval_Info>("30", "50");
 }
 
+/*!
+  \brief Check metadata cardinality records and stream framing.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000668
+*/
 bool
 integer_info_cardinality_records_preserve_stream_base_and_trailing_tokens() {
   return cardinality_record<Integer_Interval_Info>("c", "14");
 }
 
+/*!
+  \brief Check owned GMP rational swap including zero and self exchange.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001633
+*/
 bool
 gmp_rational_swap_exchanges_large_owned_numerators_and_denominators() {
   mpz_class first_numerator = 1;
@@ -505,6 +688,11 @@ gmp_rational_swap_exchanges_large_owned_numerators_and_denominators() {
          expected_first == mpq_class(first_numerator, mpz_class(3));
 }
 
+/*!
+  \brief Check owned GMP rational swap including zero and self exchange.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001633
+*/
 bool
 gmp_rational_swap_handles_zero_and_self_without_losing_canonical_values() {
   mpq_class nonzero(-7, 11), zero(0);
@@ -521,9 +709,15 @@ gmp_rational_swap_handles_zero_and_self_without_losing_canonical_values() {
   return nonzero == mpq_class(-7, 11) && zero == 0 && zero.get_den() == 1;
 }
 
-// These are direct tests of the production boundary helpers with their
-// actual scalar information object, not a new Interval policy or a claim
-// about a public Rational_Interval call path.
+/*!
+  \brief These are direct tests of the production boundary helpers with their
+    actual scalar information object, not a new Interval policy or a claim
+    about a public Rational_Interval call path.
+  \tparam T Scalar or control type selected for this verification family.
+  \param value Input value inspected or supplied by this control.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001077
+*/
 template <typename T>
 bool
 exact_scalar_has_finite_neighbors_but_no_domain_extreme(const T& value) {
@@ -536,6 +730,13 @@ exact_scalar_has_finite_neighbors_but_no_domain_extreme(const T& value) {
          value == saved;
 }
 
+/*!
+  \brief Check scalar-domain extrema against native limits and exact
+    carriers.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001077
+*/
 template <typename T>
 bool
 signed_scalar_extremes_match_native_limits() {
@@ -552,6 +753,12 @@ signed_scalar_extremes_match_native_limits() {
   return true;
 }
 
+/*!
+  \brief Check scalar-domain extrema against native limits and exact
+    carriers.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001077
+*/
 bool
 scalar_domain_extremes_distinguish_unbounded_exact_and_bounded_native_types() {
   // Z and Q have no least or greatest member: x-1 and x+1 witness both
@@ -581,7 +788,12 @@ scalar_domain_extremes_distinguish_unbounded_exact_and_bounded_native_types() {
          signed_scalar_extremes_match_native_limits<long long>();
 }
 
-// Disjoint subtraction preserves every source point in either ordering.
+/*!
+  \brief Disjoint subtraction preserves every source point in either
+    ordering.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000715
+*/
 bool
 rational_interval_difference_preserves_both_strictly_disjoint_orders() {
   const Rational_Interval left = bounded(-3, -1);
@@ -593,6 +805,11 @@ rational_interval_difference_preserves_both_strictly_disjoint_orders() {
          from_right == right;
 }
 
+/*!
+  \brief Check closure includes finite boundary points exactly when required.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000705
+*/
 bool
 rational_interval_topological_closure_observes_each_finite_open_boundary() {
   const Rational_Interval closed = bounded(-2, 3);
@@ -615,9 +832,12 @@ rational_interval_topological_closure_observes_each_finite_open_boundary() {
   return true;
 }
 
-// These models use only exact rational points and open segments. Their
-// union is the complete arrangement of the four input endpoints, so testing
-// one midpoint per segment determines every component of A minus B.
+/*!
+  \brief These models use only exact rational points and open segments. Their
+    union is the complete arrangement of the four input endpoints, so testing
+    one midpoint per segment determines every component of A minus B.
+  @verifies PPL-SPEC-000715
+*/
 struct Exact_Interval_Atom {
   mpq_class lower;
   mpq_class upper;
@@ -625,12 +845,29 @@ struct Exact_Interval_Atom {
   bool upper_open;
 };
 
+/*!
+  \brief Compute and check exact interval difference hulls using endpoint
+    atoms.
+  \param x First source entry value in the independent comparison.
+  \param point Exact scalar point whose membership is checked.
+  \return Whether the independent interval atom contains the selected point.
+  @verifies PPL-SPEC-000715
+*/
 bool
 atom_contains(const Exact_Interval_Atom& x, const mpq_class& point) {
   return (point > x.lower || (point == x.lower && !x.lower_open)) &&
          (point < x.upper || (point == x.upper && !x.upper_open));
 }
 
+/*!
+  \brief Compute and check exact interval difference hulls using endpoint
+    atoms.
+  \param a First exact input of the independent arithmetic model.
+  \param b Second exact input of the independent arithmetic model.
+  \return Independently constructed expected interval or endpoint
+    description.
+  @verifies PPL-SPEC-000715
+*/
 Rational_Interval
 exact_difference_hull(const Exact_Interval_Atom& a,
                       const Exact_Interval_Atom& b) {
@@ -666,6 +903,15 @@ exact_difference_hull(const Exact_Interval_Atom& a,
                   : Rational_Interval(EMPTY);
 }
 
+/*!
+  \brief Compute and check exact interval difference hulls using endpoint
+    atoms.
+  \param a First exact input of the independent arithmetic model.
+  \param b Second exact input of the independent arithmetic model.
+  \return Independent sign, classification or size selected by this reference
+    model.
+  @verifies PPL-SPEC-000715
+*/
 unsigned
 difference_geometry(const Exact_Interval_Atom& a,
                     const Exact_Interval_Atom& b) {
@@ -687,6 +933,13 @@ difference_geometry(const Exact_Interval_Atom& a,
   return 4;
 }
 
+/*!
+  \brief Compute and check exact interval difference hulls using endpoint
+    atoms.
+  \param geometry Expected literal interval geometry.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000715
+*/
 bool
 rational_interval_difference_atom_matrix(unsigned geometry) {
   const std::array<mpq_class, 5> cuts = {{mpq_class(-3, 2), mpq_class(-1, 2),
@@ -736,36 +989,77 @@ rational_interval_difference_atom_matrix(unsigned geometry) {
   return cases != 0;
 }
 
+/*!
+  \brief Compute and check exact interval difference hulls using endpoint
+    atoms.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000715
+*/
 bool
 rational_difference_separated_and_touching_endpoints_match_exact_atoms() {
   return rational_interval_difference_atom_matrix(0);
 }
 
+/*!
+  \brief Compute and check exact interval difference hulls using endpoint
+    atoms.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000715
+*/
 bool
 rational_difference_covering_intervals_preserve_excluded_endpoint_points() {
   return rational_interval_difference_atom_matrix(1);
 }
 
+/*!
+  \brief Compute and check exact interval difference hulls using endpoint
+    atoms.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000715
+*/
 bool
 rational_difference_left_cuts_complement_each_endpoint_openness() {
   return rational_interval_difference_atom_matrix(2);
 }
 
+/*!
+  \brief Compute and check exact interval difference hulls using endpoint
+    atoms.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000715
+*/
 bool
 rational_difference_right_cuts_complement_each_endpoint_openness() {
   return rational_interval_difference_atom_matrix(3);
 }
 
+/*!
+  \brief Compute and check exact interval difference hulls using endpoint
+    atoms.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000715
+*/
 bool
 rational_difference_interior_holes_have_the_original_convex_hull() {
   return rational_interval_difference_atom_matrix(4);
 }
 
+/*!
+  \brief Compute and check exact interval difference hulls using endpoint
+    atoms.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000715
+*/
 bool
 rational_difference_singleton_operands_match_exact_point_membership() {
   return rational_interval_difference_atom_matrix(5);
 }
 
+/*!
+  \brief Check unbounded interval closure preserves excluded infinite limits.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000705
+*/
 bool
 rational_unbounded_interval_closure_ignores_only_infinite_open_endpoints() {
   for (bool finite_open : {false, true}) {
@@ -793,6 +1087,12 @@ rational_unbounded_interval_closure_ignores_only_infinite_open_endpoints() {
          Rational_Interval(EMPTY).is_topologically_closed();
 }
 
+/*!
+  \brief Check interval difference identities for empty and universe
+    operands.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000715
+*/
 bool
 rational_interval_difference_respects_empty_and_universe_identities() {
   for (bool lower_open : {false, true}) {

@@ -25,8 +25,12 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
-// This existing supported policy includes actual infinity points, rather
-// than merely using infinity to mark an excluded unbounded real endpoint.
+/*!
+  \brief This existing supported policy includes actual infinity points,
+    rather than merely using infinity to mark an excluded unbounded real
+    endpoint.
+  @verifies PPL-SPEC-000726
+*/
 struct Extended_Point_Info_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_special = false;
   static constexpr bool may_contain_infinity = true;
