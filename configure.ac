@@ -148,6 +148,8 @@ AC_ARG_WITH(cxxflags,
                  [add XXX to the options for the C++ compiler]),
   CXXFLAGS="$CXXFLAGS $with_cxxflags")
 
+PPL_SAVE_DISTCHECK_FLAGS
+
 # Checks for programs.
 
 # Note that AC_PROG_CC must precede the first use of $GCC and AC_PROG_CXX
@@ -989,6 +991,7 @@ AC_USE_LIBTOOL
 # Checks on the GMP library.
 
 AC_CHECK_GMP
+PPL_CONFIGURE_DISTCHECK
 if test x"$have_gmp" = xno
 then
   AC_MSG_ERROR([Cannot find GMP version 6.3.0 or higher.

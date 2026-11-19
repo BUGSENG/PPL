@@ -207,8 +207,15 @@ example, for a build intended for macOS 27.2 or later:
 export MACOSX_DEPLOYMENT_TARGET=27.2
 ../configure --with-gmp=/opt/homebrew
 make
-make distcheck DISTCHECK_CONFIGURE_FLAGS='--enable-shared --with-gmp=/opt/homebrew'
+make distcheck
 ```
+
+`make distcheck` automatically preserves the selected C and C++ compilers,
+the caller's compiler, preprocessor and linker flags, and the `--with-gmp`,
+`--with-gmp-include`, `--with-gmp-lib` and `--with-gmp-build` selections.
+Relative GMP directories are resolved against the original build directory.
+Additional `DISTCHECK_CONFIGURE_FLAGS` are applied after these defaults, so
+they can override a selection for the distribution check.
 
 Select the minimum version appropriate to the intended machines and check
 that dependencies support it too. Rebuild objects when changing that target.
