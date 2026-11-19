@@ -24,9 +24,19 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
-// Check each literal row once in its processed/pending class. Sorting is not
-// an ordering promise for pending rows, and removal need not keep a sorted
-// flag.
+/*!
+  \brief Check each literal row once in its processed/pending class. Sorting
+    is not an ordering promise for pending rows, and removal need not keep a
+    sorted flag.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param system Geometric row system compared with its literal model.
+  \param dimension Ambient dimension of the independent geometric model.
+  \param processed Number or classification of processed rows.
+  \param pending Number or classification of pending rows.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000414
+  @verifies PPL-SPEC-000415
+*/
 template <typename Row>
 bool
 matches(const Linear_System<Row>& system, const dimension_type dimension,
@@ -57,6 +67,16 @@ matches(const Linear_System<Row>& system, const dimension_type dimension,
   return processed.empty() && pending.empty();
 }
 
+/*!
+  \brief Check linear-system coordinate transforms preserve exact descriptor
+    associations.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param row Row compared with independently specified coefficient values.
+  \param dimension Ambient dimension of the independent geometric model.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000414
+  @verifies PPL-SPEC-000415
+*/
 template <typename Row>
 Row
 ambient(Row row, const dimension_type dimension) {
@@ -64,6 +84,13 @@ ambient(Row row, const dimension_type dimension) {
   return row;
 }
 
+/*!
+  \brief Check linear-system coordinate transforms preserve exact descriptor
+    associations.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000414
+  @verifies PPL-SPEC-000415
+*/
 bool
 closed_constraints_remove_zero_columns_in_both_partitions() {
   const Variable A(0), B(1), C(2), D(3), E(4);
@@ -84,6 +111,13 @@ closed_constraints_remove_zero_columns_in_both_partitions() {
   return true;
 }
 
+/*!
+  \brief Check linear-system coordinate transforms preserve exact descriptor
+    associations.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000414
+  @verifies PPL-SPEC-000415
+*/
 bool
 strict_constraints_keep_their_epsilon_and_pending_classes() {
   const Variable A(0), B(1), C(2), D(3), E(4);
@@ -105,6 +139,13 @@ strict_constraints_keep_their_epsilon_and_pending_classes() {
   return true;
 }
 
+/*!
+  \brief Check linear-system coordinate transforms preserve exact descriptor
+    associations.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000414
+  @verifies PPL-SPEC-000415
+*/
 bool
 removing_no_dimensions_preserves_rows_and_pending_classes() {
   const Variable A(0), B(1);
@@ -128,6 +169,13 @@ removing_no_dimensions_preserves_rows_and_pending_classes() {
   return true;
 }
 
+/*!
+  \brief Check linear-system coordinate transforms preserve exact descriptor
+    associations.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000414
+  @verifies PPL-SPEC-000415
+*/
 bool
 removing_all_zero_columns_retains_constant_constraints() {
   for (Representation representation : {DENSE, SPARSE}) {
@@ -145,6 +193,13 @@ removing_all_zero_columns_retains_constant_constraints() {
   return true;
 }
 
+/*!
+  \brief Check linear-system coordinate transforms preserve exact descriptor
+    associations.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000414
+  @verifies PPL-SPEC-000415
+*/
 bool
 closed_generators_insert_interior_zero_columns() {
   const Variable A(0), B(1), C(2), D(3), E(4);
@@ -163,6 +218,13 @@ closed_generators_insert_interior_zero_columns() {
   return true;
 }
 
+/*!
+  \brief Check linear-system coordinate transforms preserve exact descriptor
+    associations.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000414
+  @verifies PPL-SPEC-000415
+*/
 bool
 nnc_generators_preserve_divisors_and_included_or_closure_kind() {
   const Variable A(0), B(1), C(2), D(3), E(4);
@@ -213,6 +275,13 @@ nnc_generators_preserve_divisors_and_included_or_closure_kind() {
   return true;
 }
 
+/*!
+  \brief Check linear-system coordinate transforms preserve exact descriptor
+    associations.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000414
+  @verifies PPL-SPEC-000415
+*/
 bool
 grid_generators_keep_rational_points_parameters_and_lines() {
   const Variable A(0), B(1), C(2), D(3), E(4);
@@ -233,6 +302,13 @@ grid_generators_keep_rational_points_parameters_and_lines() {
   return true;
 }
 
+/*!
+  \brief Check linear-system coordinate transforms preserve exact descriptor
+    associations.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000414
+  @verifies PPL-SPEC-000415
+*/
 bool
 endpoint_and_zero_shifts_preserve_scalar_and_empty_systems() {
   const Variable A(0), B(1);

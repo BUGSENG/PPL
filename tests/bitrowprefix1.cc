@@ -301,6 +301,14 @@ bit_row_clear_boundaries_preserve_lower_bits() {
   return true;
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \tparam UInt Unsigned native type used by the independent bit model.
+  \param word Native unsigned word compared with the integer model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001630
+*/
 template <typename UInt>
 bool
 word_scan_matches_division(UInt word) {
@@ -327,6 +335,13 @@ word_scan_matches_division(UInt word) {
          Implementation::last_one(word) == highest;
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \tparam UInt Unsigned native type used by the independent bit model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001630
+*/
 template <typename UInt>
 bool
 all_word_scan_boundaries() {
@@ -351,16 +366,34 @@ all_word_scan_boundaries() {
   return word_scan_matches_division(std::numeric_limits<UInt>::max());
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001630
+*/
 bool
 unsigned_int_word_scans() {
   return all_word_scan_boundaries<unsigned int>();
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001630
+*/
 bool
 unsigned_long_word_scans() {
   return all_word_scan_boundaries<unsigned long>();
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001630
+*/
 bool
 unsigned_long_long_word_scans() {
   return all_word_scan_boundaries<unsigned long long>();
@@ -456,8 +489,15 @@ vector_bit_row_exchange_preserves_owned_sets() {
   return true;
 }
 
-// These types do not undergo integer promotion to signed int.  Every tested
-// width is strictly below digits, as required by low_bits_mask's guard.
+/*!
+  \brief These types do not undergo integer promotion to signed int.  Every
+    tested width is strictly below digits, as required by low_bits_mask's
+    guard.
+  \tparam UInt Unsigned native type used by the independent bit model.
+  \param value Input value inspected or supplied by this control.
+  \return Exact value computed by the independent reference model.
+  @verifies PPL-SPEC-000915
+*/
 template <typename UInt>
 mpz_class
 mask_word_as_integer(UInt value) {
@@ -473,6 +513,13 @@ mask_word_as_integer(UInt value) {
   return result;
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \param bits Number of low bit positions in the independent mask model.
+  \return Exact value computed by the independent reference model.
+  @verifies PPL-SPEC-000915
+*/
 mpz_class
 mask_integer_model(unsigned bits) {
   mpz_class result = 1;
@@ -480,6 +527,13 @@ mask_integer_model(unsigned bits) {
   return result - 1;
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \tparam UInt Unsigned native type used by the independent bit model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000915
+*/
 template <typename UInt>
 bool
 low_mask_matches_integer_model() {
@@ -505,21 +559,46 @@ low_mask_matches_integer_model() {
   return true;
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000915
+*/
 bool
 unsigned_int_low_mask_integer_model() {
   return low_mask_matches_integer_model<unsigned int>();
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000915
+*/
 bool
 unsigned_long_low_mask_integer_model() {
   return low_mask_matches_integer_model<unsigned long>();
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000915
+*/
 bool
 unsigned_long_long_low_mask_integer_model() {
   return low_mask_matches_integer_model<unsigned long long>();
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \tparam UInt Unsigned native type used by the independent bit model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000915
+*/
 template <typename UInt>
 bool
 low_mask_selects_exact_residue() {
@@ -554,21 +633,46 @@ low_mask_selects_exact_residue() {
   return true;
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000915
+*/
 bool
 unsigned_int_low_mask_residue_selection() {
   return low_mask_selects_exact_residue<unsigned int>();
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000915
+*/
 bool
 unsigned_long_low_mask_residue_selection() {
   return low_mask_selects_exact_residue<unsigned long>();
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000915
+*/
 bool
 unsigned_long_long_low_mask_residue_selection() {
   return low_mask_selects_exact_residue<unsigned long long>();
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \tparam UInt Unsigned native type used by the independent bit model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000915
+*/
 template <typename UInt>
 bool
 low_mask_nested_prefix_model() {
@@ -592,6 +696,12 @@ low_mask_nested_prefix_model() {
   return true;
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000915
+*/
 bool
 low_masks_form_nested_prefix_sets() {
   return low_mask_nested_prefix_model<unsigned int>() &&
@@ -599,6 +709,13 @@ low_masks_form_nested_prefix_sets() {
          low_mask_nested_prefix_model<unsigned long long>();
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \tparam UInt Unsigned native type used by the independent bit model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000915
+*/
 template <typename UInt>
 bool
 low_mask_adjacent_boundary_model() {
@@ -617,6 +734,12 @@ low_mask_adjacent_boundary_model() {
   return true;
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000915
+*/
 bool
 low_mask_extension_adds_one_exact_boundary_bit() {
   return low_mask_adjacent_boundary_model<unsigned int>() &&
@@ -662,6 +785,12 @@ low_masks_agree_with_owned_bit_row_prefixes() {
          low_mask_bit_row_model<unsigned long long>();
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000915
+*/
 bool
 low_masks_agree_across_native_unsigned_types() {
   const unsigned common =
@@ -681,6 +810,13 @@ low_masks_agree_across_native_unsigned_types() {
   return true;
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \tparam UInt Unsigned native type used by the independent bit model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000915
+*/
 template <typename UInt>
 bool
 low_mask_partition_model() {
@@ -698,6 +834,12 @@ low_mask_partition_model() {
   return true;
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000915
+*/
 bool
 low_masks_partition_the_unsigned_word() {
   return low_mask_partition_model<unsigned int>() &&
@@ -705,6 +847,13 @@ low_masks_partition_the_unsigned_word() {
          low_mask_partition_model<unsigned long long>();
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \tparam UInt Unsigned native type used by the independent bit model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000915
+*/
 template <typename UInt>
 bool
 low_mask_highest_legal_boundary_model() {
@@ -719,6 +868,12 @@ low_mask_highest_legal_boundary_model() {
          low_bits_mask<UInt>(0) == 0;
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000915
+*/
 bool
 low_masks_cover_zero_and_highest_legal_widths() {
   return low_mask_highest_legal_boundary_model<unsigned int>() &&
@@ -726,6 +881,13 @@ low_masks_cover_zero_and_highest_legal_widths() {
          low_mask_highest_legal_boundary_model<unsigned long long>();
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000915
+*/
 template <typename T>
 bool
 all_low_masks() {
@@ -744,6 +906,12 @@ all_low_masks() {
   return true;
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000915
+*/
 bool
 signed_masks_are_defined() {
   return all_low_masks<signed char>() && all_low_masks<short>() &&
@@ -751,11 +919,23 @@ signed_masks_are_defined() {
          all_low_masks<long long>();
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000915
+*/
 bool
 promoted_unsigned_masks_are_defined() {
   return all_low_masks<unsigned char>() && all_low_masks<unsigned short>();
 }
 
+/*!
+  \brief Check native bit positions and low masks against independent integer
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000915
+*/
 bool
 wide_unsigned_controls_preserve_masks() {
   return all_low_masks<unsigned int>() && all_low_masks<unsigned long>() &&

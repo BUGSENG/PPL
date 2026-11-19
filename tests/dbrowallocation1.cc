@@ -26,6 +26,14 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Count row element lifetimes across allocation and construction
+    failures.
+  \tparam Number Scalar or control type selected for this verification
+    family.
+  @verifies PPL-SPEC-000652
+  @verifies PPL-SPEC-000660
+*/
 template <typename Number>
 using Row_Impl = typename DB_Row_Impl_Handler<Number>::Impl;
 
@@ -327,6 +335,12 @@ native_impl_capacity_preserves_exact_small_values() {
   });
 }
 
+/*!
+  \brief Count row element lifetimes across allocation and construction
+    failures.
+  @verifies PPL-SPEC-000652
+  @verifies PPL-SPEC-000660
+*/
 class Lifetime_Number : public Native_Number {
 public:
   static unsigned live;
@@ -334,17 +348,38 @@ public:
   static unsigned destructions;
   static unsigned copies;
 
+  /*!
+    \brief Count row element lifetimes across allocation and construction
+      failures.
+    @verifies PPL-SPEC-000652
+    @verifies PPL-SPEC-000660
+  */
   [[maybe_unused]] Lifetime_Number() : Native_Number() {
     ++live;
     ++constructions;
   }
 
+  /*!
+    \brief Count row element lifetimes across allocation and construction
+      failures.
+    \param value Input value inspected or supplied by this control.
+    \param direction Rounding request passed to the numerical operation.
+    @verifies PPL-SPEC-000652
+    @verifies PPL-SPEC-000660
+  */
   Lifetime_Number(const Plus_Infinity& value, Rounding_Dir direction)
     : Native_Number(value, direction) {
     ++live;
     ++constructions;
   }
 
+  /*!
+    \brief Count row element lifetimes across allocation and construction
+      failures.
+    \param value Input value inspected or supplied by this control.
+    @verifies PPL-SPEC-000652
+    @verifies PPL-SPEC-000660
+  */
   [[maybe_unused]] Lifetime_Number(const Lifetime_Number& value)
     : Native_Number(value) {
     ++live;
@@ -352,6 +387,12 @@ public:
     ++constructions;
   }
 
+  /*!
+    \brief Count row element lifetimes across allocation and construction
+      failures.
+    @verifies PPL-SPEC-000652
+    @verifies PPL-SPEC-000660
+  */
   ~Lifetime_Number() {
     --live;
     ++destructions;
@@ -363,9 +404,18 @@ unsigned Lifetime_Number::constructions = 0;
 unsigned Lifetime_Number::destructions = 0;
 unsigned Lifetime_Number::copies = 0;
 
-// The one-element fallback reuses its already-live first coefficient.
-// Supply the scalar protocol by forwarding assignment to the checked base;
-// assigning a value must not start or end a Lifetime_Number lifetime.
+/*!
+  \brief The one-element fallback reuses its already-live first coefficient.
+    Supply the scalar protocol by forwarding assignment to the checked base;
+    assigning a value must not start or end a Lifetime_Number lifetime.
+  \param to Destination value, carrier or reference range endpoint.
+  \param value Input value inspected or supplied by this control.
+  \param direction Rounding request passed to the numerical operation.
+  \return Arithmetic or interval result flags produced by the selected
+    operation.
+  @verifies PPL-SPEC-000652
+  @verifies PPL-SPEC-000660
+*/
 [[maybe_unused]] Result
 assign_r(Lifetime_Number& to, const Plus_Infinity& value,
          Rounding_Dir direction) {

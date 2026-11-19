@@ -31,7 +31,17 @@ static_assert(requires {
   static_cast<void (Polyhedron::*)(Generator_System &&)>(
       &Polyhedron::add_generators);
 });
+/*!
+  \brief Check whole-system row transfer ownership and controlled
+    construction failure.
+  @verifies PPL-SPEC-000411
+*/
 struct Throwing_Transfer_Row : Constraint {
+  /*!
+    \brief Check whole-system row transfer ownership and controlled
+      construction failure.
+    @verifies PPL-SPEC-000411
+  */
   Throwing_Transfer_Row(Throwing_Transfer_Row &,
                         const Container_Transfer_Tag &) noexcept(false);
 };
@@ -57,19 +67,44 @@ encoding(const T &x)
   x.ascii_dump(out);
   return out.str();
 }
+/*!
+  \brief Check whole-system row transfer ownership and controlled
+    construction failure.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000411
+*/
 template <class Row> Row sample();
+/*!
+  \brief Check whole-system row transfer ownership and controlled
+    construction failure.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000411
+*/
 template <>
 Constraint
 sample<Constraint>()
 {
   return Variable(0) + 2 * Variable(1) >= 1;
 }
+/*!
+  \brief Check whole-system row transfer ownership and controlled
+    construction failure.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000411
+*/
 template <>
 Generator
 sample<Generator>()
 {
   return point(Variable(0) + 2 * Variable(1), 3);
 }
+/*!
+  \brief Check whole-system row transfer ownership and controlled
+    construction failure.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000411
+*/
 template <>
 Grid_Generator
 sample<Grid_Generator>()

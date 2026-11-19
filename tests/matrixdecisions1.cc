@@ -29,6 +29,18 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check matrix construction and owned permutation histories against
+    literal rows.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param matrix Matrix compared with independently specified rows.
+  \param columns Number of columns in the reference rectangle.
+  \param values Independent ordered collection of reference values.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000362
+  @verifies PPL-SPEC-000363
+  @verifies PPL-SPEC-000371
+*/
 template <typename Row>
 bool
 matches(const Matrix<Row>& matrix, dimension_type columns,
@@ -54,6 +66,16 @@ matches(const Matrix<Row>& matrix, dimension_type columns,
   return true;
 }
 
+/*!
+  \brief Check matrix construction and owned permutation histories against
+    literal rows.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param matrix Matrix compared with independently specified rows.
+  \param values Independent ordered collection of reference values.
+  @verifies PPL-SPEC-000362
+  @verifies PPL-SPEC-000363
+  @verifies PPL-SPEC-000371
+*/
 template <typename Row>
 void
 fill(Matrix<Row>& matrix,
@@ -71,6 +93,15 @@ fill(Matrix<Row>& matrix,
   }
 }
 
+/*!
+  \brief Check matrix construction and owned permutation histories against
+    literal rows.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000362
+  @verifies PPL-SPEC-000363
+  @verifies PPL-SPEC-000371
+*/
 template <typename Row>
 bool
 square_history() {
@@ -90,11 +121,25 @@ square_history() {
          matches(saved, 3, {{-2, 0, 3}, {5, -7, 0}, {0, 11, -13}});
 }
 
+/*!
+  \brief Check matrix construction and owned permutation histories against
+    literal rows.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000362
+  @verifies PPL-SPEC-000363
+  @verifies PPL-SPEC-000371
+*/
 bool
 square_constructor_supplies_zeroes_and_owned_permuted_rows() {
   return square_history<Dense_Row>() && square_history<Sparse_Row>();
 }
 
+/*!
+  \brief Check matrix record replacement establishes independent owned rows.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000374
+*/
 template <typename Row>
 bool
 load_history() {
@@ -113,11 +158,22 @@ load_history() {
          matches(receiver, 3, {{-2, 0, -37}});
 }
 
+/*!
+  \brief Check matrix record replacement establishes independent owned rows.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000374
+*/
 bool
 successful_load_replaces_existing_rows_with_independent_values() {
   return load_history<Dense_Row>() && load_history<Sparse_Row>();
 }
 
+/*!
+  \brief Check matrix equality includes its shape and every coefficient.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000373
+*/
 template <typename Row>
 bool
 empty_shapes() {
@@ -138,11 +194,22 @@ empty_shapes() {
          !(saved == no_rows3);
 }
 
+/*!
+  \brief Check matrix equality includes its shape and every coefficient.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000373
+*/
 bool
 equality_distinguishes_column_counts_and_zero_width_row_counts() {
   return empty_shapes<Dense_Row>() && empty_shapes<Sparse_Row>();
 }
 
+/*!
+  \brief Check matrix equality includes its shape and every coefficient.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000373
+*/
 template <typename Row>
 bool
 differing_cell() {
@@ -160,11 +227,25 @@ differing_cell() {
          matches(right, 4, {{2, 0, -3, 0}, {0, 5, 0, -7}, {-11, 0, 13, 0}});
 }
 
+/*!
+  \brief Check matrix equality includes its shape and every coefficient.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000373
+*/
 bool
 equality_rejects_a_different_trailing_coefficient_and_accepts_restore() {
   return differing_cell<Dense_Row>() && differing_cell<Sparse_Row>();
 }
 
+/*!
+  \brief Check Boolean matrix equality and independent copied rows.
+  \param matrix Matrix compared with independently specified rows.
+  \param columns Number of columns in the reference rectangle.
+  \param values Independent ordered collection of reference values.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000471
+  @verifies PPL-SPEC-000463
+*/
 bool
 bit_matches(const Bit_Matrix& matrix, dimension_type columns,
             std::initializer_list<std::initializer_list<unsigned>> values) {
@@ -188,6 +269,12 @@ bit_matches(const Bit_Matrix& matrix, dimension_type columns,
   return true;
 }
 
+/*!
+  \brief Check Boolean matrix equality and independent copied rows.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000471
+  @verifies PPL-SPEC-000463
+*/
 bool
 bit_equality_distinguishes_dimensions_cells_and_owned_copies() {
   Bit_Matrix source(3, 5);
@@ -213,6 +300,12 @@ bit_equality_distinguishes_dimensions_cells_and_owned_copies() {
                      {{1, 0, 0, 1, 0}, {0, 1, 0, 0, 1}, {0, 0, 1, 0, 0}});
 }
 
+/*!
+  \brief Check Boolean row sorting and transposition against literal arrays.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000468
+  @verifies PPL-SPEC-000467
+*/
 bool
 bit_sort_deduplicates_unordered_rows_before_literal_transpose() {
   Bit_Matrix matrix(4, 5);
@@ -253,6 +346,12 @@ bit_sort_deduplicates_unordered_rows_before_literal_transpose() {
                      {{0, 0, 0, 0, 0}, {0, 1, 0, 0, 0}, {1, 0, 0, 0, 1}});
 }
 
+/*!
+  \brief Check row record rejection and fresh exact replacement.
+  \param text Independent expected or supplied scalar text.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001628
+*/
 std::vector<std::string>
 codec_tokens(const std::string& text) {
   std::istringstream input(text);
@@ -264,6 +363,14 @@ codec_tokens(const std::string& text) {
   return result;
 }
 
+/*!
+  \brief Check row record rejection and fresh exact replacement.
+  \param words Number or collection of independently modeled words.
+  \param count Number of entries or controlled operations.
+  \param corrupt Selected record corruption or truncation.
+  \return Complete literal or observed text record.
+  @verifies PPL-SPEC-001628
+*/
 std::string
 codec_prefix(const std::vector<std::string>& words, std::size_t count,
              std::size_t corrupt) {
@@ -277,6 +384,13 @@ codec_prefix(const std::vector<std::string>& words, std::size_t count,
   return text;
 }
 
+/*!
+  \brief Check row record rejection and fresh exact replacement.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \return Borrowed position, value or control object selected by this
+    fixture.
+  @verifies PPL-SPEC-001628
+*/
 template <typename Row>
 const char*
 canonical_row_text() {
@@ -287,6 +401,13 @@ canonical_row_text() {
   }
 }
 
+/*!
+  \brief Check row record rejection and fresh exact replacement.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param row Row compared with independently specified coefficient values.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001628
+*/
 template <typename Row>
 bool
 exact_codec_row(const Row& row) {
@@ -302,6 +423,13 @@ exact_codec_row(const Row& row) {
   return true;
 }
 
+/*!
+  \brief Check row record rejection and fresh exact replacement.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param truncate Whether to supply a truncated input record.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001628
+*/
 template <typename Row>
 bool
 malformed_row_token_matrix(bool truncate) {
@@ -336,26 +464,53 @@ malformed_row_token_matrix(bool truncate) {
   return true;
 }
 
+/*!
+  \brief Check row record rejection and fresh exact replacement.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001628
+*/
 bool
 sparse_row_codec_rejects_all_truncated_tokens_then_loads_a_fresh_receiver() {
   return malformed_row_token_matrix<Sparse_Row>(true);
 }
 
+/*!
+  \brief Check row record rejection and fresh exact replacement.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001628
+*/
 bool
 sparse_row_codec_rejects_each_bad_token_then_loads_a_fresh_receiver() {
   return malformed_row_token_matrix<Sparse_Row>(false);
 }
 
+/*!
+  \brief Check row record rejection and fresh exact replacement.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001628
+*/
 bool
 dense_row_codec_rejects_all_truncated_tokens_then_loads_a_fresh_receiver() {
   return malformed_row_token_matrix<Dense_Row>(true);
 }
 
+/*!
+  \brief Check row record rejection and fresh exact replacement.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001628
+*/
 bool
 dense_row_codec_rejects_each_bad_token_then_loads_a_fresh_receiver() {
   return malformed_row_token_matrix<Dense_Row>(false);
 }
 
+/*!
+  \brief Check matrix record rejection and fresh rectangular replacement.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param truncate Whether to supply a truncated input record.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000374
+*/
 template <typename Row>
 bool
 malformed_matrix_token_matrix(bool truncate) {
@@ -393,21 +548,41 @@ malformed_matrix_token_matrix(bool truncate) {
   return true;
 }
 
+/*!
+  \brief Check matrix record rejection and fresh rectangular replacement.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000374
+*/
 bool
 sparse_matrix_codec_rejects_all_truncated_tokens_then_loads_a_fresh_receiver() {
   return malformed_matrix_token_matrix<Sparse_Row>(true);
 }
 
+/*!
+  \brief Check matrix record rejection and fresh rectangular replacement.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000374
+*/
 bool
 sparse_matrix_codec_rejects_each_bad_token_then_loads_a_fresh_receiver() {
   return malformed_matrix_token_matrix<Sparse_Row>(false);
 }
 
+/*!
+  \brief Check matrix record rejection and fresh rectangular replacement.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000374
+*/
 bool
 dense_matrix_codec_rejects_all_truncated_tokens_then_loads_a_fresh_receiver() {
   return malformed_matrix_token_matrix<Dense_Row>(true);
 }
 
+/*!
+  \brief Check matrix record rejection and fresh rectangular replacement.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000374
+*/
 bool
 dense_matrix_codec_rejects_each_bad_token_then_loads_a_fresh_receiver() {
   return malformed_matrix_token_matrix<Dense_Row>(false);

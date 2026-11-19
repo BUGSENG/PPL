@@ -323,6 +323,11 @@ memory_and_validity_queries() {
   return invalid.OK(1, 2);
 }
 
+/*!
+  \brief Inject and identify element failures in bound-row construction
+    controls.
+  @verifies PPL-SPEC-000660
+*/
 struct Element_Failure {};
 
 /*!
@@ -424,6 +429,16 @@ int Tracked::copy_fail = -1;
 int Tracked::infinity_fail = -1;
 int Tracked::default_fail = -1;
 
+/*!
+  \brief Inject and identify element failures in bound-row construction
+    controls.
+  \param to Destination value, carrier or reference range endpoint.
+  \param value Input value inspected or supplied by this control.
+  \param rounding Requested direction for the controlled arithmetic.
+  \return Arithmetic or interval result flags produced by the selected
+    operation.
+  @verifies PPL-SPEC-000660
+*/
 [[maybe_unused]] Result
 assign_r(Tracked& to, const Plus_Infinity& value, Rounding_Dir rounding) {
   Tracked::check(Tracked::infinity_fail);

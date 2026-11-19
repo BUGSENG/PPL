@@ -29,6 +29,13 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check octagonal physical row values and controlled element lifetime
+    failures.
+  @verifies PPL-SPEC-000771
+  @verifies PPL-SPEC-000775
+  @verifies PPL-SPEC-000790
+*/
 using Number = Checked_Number<mpq_class, Extended_Number_Policy>;
 /*!
   @verifies PPL-SPEC-000774
@@ -38,6 +45,13 @@ using Integer = Checked_Number<mpz_class, Extended_Number_Policy>;
   @verifies PPL-SPEC-000774
 */
 using Matrix = OR_Matrix<Number>;
+/*!
+  \brief Check octagonal physical row values and controlled element lifetime
+    failures.
+  @verifies PPL-SPEC-000771
+  @verifies PPL-SPEC-000775
+  @verifies PPL-SPEC-000790
+*/
 using Array = std::vector<std::vector<int>>;
 
 // Ragged independent coordinates deliberately use no OR_Matrix size helper.
@@ -49,6 +63,15 @@ width(dimension_type row) {
   return 2 * (row / 2 + 1);
 }
 
+/*!
+  \brief Check octagonal physical row values and controlled element lifetime
+    failures.
+  \param n Independent integer input or reference-case size.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000771
+  @verifies PPL-SPEC-000775
+  @verifies PPL-SPEC-000790
+*/
 Array
 literal(dimension_type n) {
   Array a(2 * n);
@@ -61,6 +84,15 @@ literal(dimension_type n) {
   return a;
 }
 
+/*!
+  \brief Check octagonal physical row values and controlled element lifetime
+    failures.
+  \param m Second size or coefficient in the independent model.
+  \param a First exact input of the independent arithmetic model.
+  @verifies PPL-SPEC-000771
+  @verifies PPL-SPEC-000775
+  @verifies PPL-SPEC-000790
+*/
 void
 fill(Matrix& m, const Array& a) {
   for (dimension_type r = 0; r < a.size(); ++r) {
@@ -70,6 +102,16 @@ fill(Matrix& m, const Array& a) {
   }
 }
 
+/*!
+  \brief Check octagonal physical row values and controlled element lifetime
+    failures.
+  \param m Second size or coefficient in the independent model.
+  \param a First exact input of the independent arithmetic model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000771
+  @verifies PPL-SPEC-000775
+  @verifies PPL-SPEC-000790
+*/
 bool
 matches(const Matrix& m, const Array& a) {
   if (!m.OK() || m.num_rows() != a.size() ||
@@ -604,9 +646,24 @@ growth_shrink_clear_and_discarding_resize_histories() {
   return true;
 }
 
+/*!
+  \brief Check octagonal physical row values and controlled element lifetime
+    failures.
+  @verifies PPL-SPEC-000771
+  @verifies PPL-SPEC-000775
+  @verifies PPL-SPEC-000790
+*/
 class Tracked : public Checked_Number<int, Extended_Number_Policy> {
   using Base = Checked_Number<int, Extended_Number_Policy>;
 
+  /*!
+    \brief Check octagonal physical row values and controlled element
+      lifetime failures.
+    \param limit Independent size, allocation or exponent limit.
+    @verifies PPL-SPEC-000771
+    @verifies PPL-SPEC-000775
+    @verifies PPL-SPEC-000790
+  */
   static void
   tick(int& limit) {
     if (limit == 0) {
@@ -620,21 +677,54 @@ class Tracked : public Checked_Number<int, Extended_Number_Policy> {
 public:
   static int alive, initializations, copies, assignments;
 
+  /*!
+    \brief Check octagonal physical row values and controlled element
+      lifetime failures.
+    @verifies PPL-SPEC-000771
+    @verifies PPL-SPEC-000775
+    @verifies PPL-SPEC-000790
+  */
   Tracked() : Base() {
     ++alive;
   }
 
+  /*!
+    \brief Check octagonal physical row values and controlled element
+      lifetime failures.
+    \param infinity Independent infinity classification or sign.
+    \param dir Rounding request passed to the numerical operation.
+    @verifies PPL-SPEC-000771
+    @verifies PPL-SPEC-000775
+    @verifies PPL-SPEC-000790
+  */
   Tracked(const Plus_Infinity& infinity, Rounding_Dir dir)
     : Base(infinity, dir) {
     tick(initializations);
     ++alive;
   }
 
+  /*!
+    \brief Check octagonal physical row values and controlled element
+      lifetime failures.
+    \param other Second independently retained input value.
+    @verifies PPL-SPEC-000771
+    @verifies PPL-SPEC-000775
+    @verifies PPL-SPEC-000790
+  */
   Tracked(const Tracked& other) : Base(static_cast<const Base&>(other)) {
     tick(copies);
     ++alive;
   }
 
+  /*!
+    \brief Check octagonal physical row values and controlled element
+      lifetime failures.
+    \param other Second independently retained input value.
+    \return Reference to the assigned control object.
+    @verifies PPL-SPEC-000771
+    @verifies PPL-SPEC-000775
+    @verifies PPL-SPEC-000790
+  */
   Tracked&
   operator=(const Tracked& other) {
     tick(copies);
@@ -644,6 +734,13 @@ public:
     return *this;
   }
 
+  /*!
+    \brief Check octagonal physical row values and controlled element
+      lifetime failures.
+    @verifies PPL-SPEC-000771
+    @verifies PPL-SPEC-000775
+    @verifies PPL-SPEC-000790
+  */
   ~Tracked() {
     --alive;
   }

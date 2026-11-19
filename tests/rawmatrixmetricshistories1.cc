@@ -489,9 +489,14 @@ container_nan_is_rejected_with_expected_diagnostic(Predicate predicate) {
   return !accepted && diagnostic_matches;
 }
 
-// All finite fixtures below fit exactly in every tested scalar type. Use
-// same-type copies so their exact status does not depend on debug-only
-// ROUND_NOT_NEEDED conversion checks.
+/*!
+  \brief All finite fixtures below fit exactly in every tested scalar type.
+    Use same-type copies so their exact status does not depend on debug-only
+    ROUND_NOT_NEEDED conversion checks.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000659
+*/
 template <typename T>
 bool
 db_row_nan_rejection_and_restoration() {
@@ -530,6 +535,12 @@ db_row_nan_rejection_and_restoration() {
   return true;
 }
 
+/*!
+  \brief Check bound-row validity rejects NaN payloads and admits finite
+    restoration.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000659
+*/
 bool
 db_row_checker_rejects_policy_valid_nan_in_each_coefficient() {
   bool ok = db_row_nan_rejection_and_restoration<int>() &&
@@ -891,10 +902,19 @@ or_matrix_equality_distinguishes_dimensions_and_changed_cells() {
   return true;
 }
 
-// Each comparison uses exact rational norms of the entry-value tuples.
-// Squared inequalities avoid an approximate square-root oracle.
+/*!
+  \brief Each comparison uses exact rational norms of the entry-value tuples.
+    Squared inequalities avoid an approximate square-root oracle.
+  @verifies PPL-SPEC-000770
+  @verifies PPL-SPEC-000799
+*/
 class Matrix_Metric_Rounding {
 public:
+  /*!
+    \brief Preserve caller floating state around raw matrix metric controls.
+    @verifies PPL-SPEC-000770
+    @verifies PPL-SPEC-000799
+  */
   Matrix_Metric_Rounding() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
     saved = std::fegetround();
@@ -902,6 +922,11 @@ public:
 #endif
   }
 
+  /*!
+    \brief Preserve caller floating state around raw matrix metric controls.
+    @verifies PPL-SPEC-000770
+    @verifies PPL-SPEC-000799
+  */
   ~Matrix_Metric_Rounding() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
     if (saved != -1) {
@@ -910,11 +935,23 @@ public:
 #endif
   }
 
+  /*!
+    \brief Preserve caller floating state around raw matrix metric controls.
+    \return Observed or independently modeled condition used by this control.
+    @verifies PPL-SPEC-000770
+    @verifies PPL-SPEC-000799
+  */
   bool
   valid() const {
     return ready;
   }
 
+  /*!
+    \brief Preserve caller floating state around raw matrix metric controls.
+    \return Observed or independently modeled condition used by this control.
+    @verifies PPL-SPEC-000770
+    @verifies PPL-SPEC-000799
+  */
   bool
   unchanged() const {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE

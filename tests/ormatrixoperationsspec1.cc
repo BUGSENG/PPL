@@ -54,19 +54,45 @@ using Number = Checked_Number<mpq_class, Extended_Number_Policy>;
 */
 using Matrix = OR_Matrix<Number>;
 
+/*!
+  \brief Capture octagonal matrix diagnostics with scoped stream restoration.
+  @verifies PPL-SPEC-000793
+  @verifies PPL-SPEC-000795
+*/
 struct Diagnostic_Capture {
   std::ostringstream text;
   std::streambuf* previous;
 
+  /*!
+    \brief Capture octagonal matrix diagnostics with scoped stream
+      restoration.
+    @verifies PPL-SPEC-000793
+    @verifies PPL-SPEC-000795
+  */
   Diagnostic_Capture() : previous(std::cerr.rdbuf(text.rdbuf())) {
   }
 
+  /*!
+    \brief Capture octagonal matrix diagnostics with scoped stream
+      restoration.
+    @verifies PPL-SPEC-000793
+    @verifies PPL-SPEC-000795
+  */
   ~Diagnostic_Capture() {
     std::cerr.rdbuf(previous);
   }
 };
 
+/*!
+  \brief Inject octagonal matrix output-delivery failure.
+  @verifies PPL-SPEC-000793
+*/
 struct Rejecting_Buffer : std::streambuf {
+  /*!
+    \brief Inject octagonal matrix output-delivery failure.
+    \return Value or reference-model result used by the selected control.
+    @verifies PPL-SPEC-000793
+  */
   int_type
   overflow(int_type) override {
     return traits_type::eof();
@@ -538,16 +564,38 @@ native_directed_workspaces() {
   return good;
 }
 
+/*!
+  \brief Instrument selected coefficient validity in octagonal matrix checks.
+  @verifies PPL-SPEC-000795
+*/
 class Validated : public Checked_Number<int, Extended_Number_Policy> {
   using Base = Checked_Number<int, Extended_Number_Policy>;
 
 public:
   bool valid = true;
+  /*!
+    \brief Instrument selected coefficient validity in octagonal matrix
+      checks.
+    @verifies PPL-SPEC-000795
+  */
   Validated() = default;
 
+  /*!
+    \brief Instrument selected coefficient validity in octagonal matrix
+      checks.
+    \param value Input value inspected or supplied by this control.
+    \param dir Rounding request passed to the numerical operation.
+    @verifies PPL-SPEC-000795
+  */
   Validated(const Plus_Infinity& value, Rounding_Dir dir) : Base(value, dir) {
   }
 
+  /*!
+    \brief Instrument selected coefficient validity in octagonal matrix
+      checks.
+    \return Observed or independently modeled condition used by this control.
+    @verifies PPL-SPEC-000795
+  */
   bool
   OK() const {
     return valid && Base::OK();

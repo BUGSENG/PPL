@@ -65,19 +65,46 @@ using Cell = std::pair<bool, int>; // true denotes a finite integer; false
 */
 using Array = std::vector<std::vector<Cell>>;
 
+/*!
+  \brief Capture bound-matrix diagnostics without retaining the caller stream
+    buffer.
+  @verifies PPL-SPEC-000763
+  @verifies PPL-SPEC-000765
+*/
 struct Diagnostic_Capture {
   std::ostringstream text;
   std::streambuf* saved;
 
+  /*!
+    \brief Capture bound-matrix diagnostics without retaining the caller
+      stream buffer.
+    @verifies PPL-SPEC-000763
+    @verifies PPL-SPEC-000765
+  */
   Diagnostic_Capture() : saved(std::cerr.rdbuf(text.rdbuf())) {
   }
 
+  /*!
+    \brief Capture bound-matrix diagnostics without retaining the caller
+      stream buffer.
+    @verifies PPL-SPEC-000763
+    @verifies PPL-SPEC-000765
+  */
   ~Diagnostic_Capture() {
     std::cerr.rdbuf(saved);
   }
 };
 
+/*!
+  \brief Inject matrix presentation stream-delivery failure.
+  @verifies PPL-SPEC-000763
+*/
 struct Rejecting_Buffer : std::streambuf {
+  /*!
+    \brief Inject matrix presentation stream-delivery failure.
+    \return Value or reference-model result used by the selected control.
+    @verifies PPL-SPEC-000763
+  */
   int_type
   overflow(int_type) override {
     return traits_type::eof();

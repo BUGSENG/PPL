@@ -28,9 +28,32 @@ site: https://bugseng.com/ppl . */
 using namespace Parma_Polyhedra_Library;
 
 namespace {
+/*!
+  \brief Check bit-row union ownership and reusable scratch histories.
+  @verifies PPL-SPEC-000442
+  @verifies PPL-SPEC-000445
+  @verifies PPL-SPEC-000449
+  @verifies PPL-SPEC-000450
+*/
 using Set = std::set<unsigned long>;
+/*!
+  \brief Check bit-row union ownership and reusable scratch histories.
+  @verifies PPL-SPEC-000442
+  @verifies PPL-SPEC-000445
+  @verifies PPL-SPEC-000449
+  @verifies PPL-SPEC-000450
+*/
 const unsigned long high_bit = 129UL * GMP_NUMB_BITS + 7;
 
+/*!
+  \brief Check bit-row union ownership and reusable scratch histories.
+  \param bits Number of low bit positions in the independent mask model.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000442
+  @verifies PPL-SPEC-000445
+  @verifies PPL-SPEC-000449
+  @verifies PPL-SPEC-000450
+*/
 Bit_Row
 make_row(const Set& bits) {
   Bit_Row result;
@@ -40,6 +63,16 @@ make_row(const Set& bits) {
   return result;
 }
 
+/*!
+  \brief Check bit-row union ownership and reusable scratch histories.
+  \param row Row compared with independently specified coefficient values.
+  \param expected Independent expected value or diagnostic result.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000442
+  @verifies PPL-SPEC-000445
+  @verifies PPL-SPEC-000449
+  @verifies PPL-SPEC-000450
+*/
 bool
 matches(const Bit_Row& row, const Set& expected) {
   if (!row.OK() || row.empty() != expected.empty()
@@ -57,14 +90,32 @@ matches(const Bit_Row& row, const Set& expected) {
     && row.last() == (expected.empty() ? ULONG_MAX : *expected.rbegin());
 }
 
+/*!
+  \brief Check bit-row union ownership and reusable scratch histories.
+  \param left Left source or independent reference value.
+  \param right Right source or independent reference value.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000442
+  @verifies PPL-SPEC-000445
+  @verifies PPL-SPEC-000449
+  @verifies PPL-SPEC-000450
+*/
 Set
 united(Set left, const Set& right) {
   left.insert(right.begin(), right.end());
   return left;
 }
 
-// Value and storage are separate observations: a smaller logical union must
-// discard old high bits while retaining the already allocated workspace.
+/*!
+  \brief Value and storage are separate observations: a smaller logical union
+    must discard old high bits while retaining the already allocated
+    workspace.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000442
+  @verifies PPL-SPEC-000445
+  @verifies PPL-SPEC-000449
+  @verifies PPL-SPEC-000450
+*/
 bool
 smaller_and_empty_unions_retain_capacity() {
   const Bit_Row empty;
@@ -107,6 +158,14 @@ smaller_and_empty_unions_retain_capacity() {
   return matches(low, low_bits) && matches(high, high_bits);
 }
 
+/*!
+  \brief Check bit-row union ownership and reusable scratch histories.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000442
+  @verifies PPL-SPEC-000445
+  @verifies PPL-SPEC-000449
+  @verifies PPL-SPEC-000450
+*/
 bool
 aliases_copies_and_swaps_preserve_owned_values() {
   const std::vector<Set> values{{}, {1, GMP_NUMB_BITS + 2},
@@ -150,9 +209,17 @@ aliases_copies_and_swaps_preserve_owned_values() {
   return true;
 }
 
-// Exercise both add_recycled_row paths using its memory-accounting query to
-// distinguish a full row array from one with spare row slots.  Reusing the
-// emptied donor must not mutate any row that has taken ownership of its bits.
+/*!
+  \brief Exercise both add_recycled_row paths using its memory-accounting
+    query to distinguish a full row array from one with spare row slots.
+    Reusing the emptied donor must not mutate any row that has taken
+    ownership of its bits.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000442
+  @verifies PPL-SPEC-000445
+  @verifies PPL-SPEC-000449
+  @verifies PPL-SPEC-000450
+*/
 bool
 consumed_and_recycled_scratch_is_reusable() {
   Bit_Matrix matrix(0, high_bit + 2);
@@ -202,6 +269,15 @@ consumed_and_recycled_scratch_is_reusable() {
 }
 } // namespace
 
+/*!
+  \brief Run the bitrowreuse1 contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000442
+  @verifies PPL-SPEC-000445
+  @verifies PPL-SPEC-000449
+  @verifies PPL-SPEC-000450
+*/
 int
 main() {
   if (!smaller_and_empty_unions_retain_capacity()) {

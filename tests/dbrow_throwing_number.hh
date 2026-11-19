@@ -126,9 +126,18 @@ public:
     --live;
   }
 
-  // Without zero-length arrays, a row's first object is preconstructed.
-  // Assigning its initial infinity must consume the same failure point
-  // as constructing each logical coefficient in the other layout.
+  /*!
+    \brief Without zero-length arrays, a row's first object is
+      preconstructed. Assigning its initial infinity must consume the same
+      failure point as constructing each logical coefficient in the other
+      layout.
+    \param to Destination value, carrier or reference range endpoint.
+    \param value Input value inspected or supplied by this control.
+    \param dir Rounding request passed to the numerical operation.
+    \return Arithmetic or interval result flags produced by the selected
+      operation.
+    @verifies PPL-SPEC-000660
+  */
   friend Result
   assign_r(Throwing_Number& to, const Plus_Infinity& value,
            const Rounding_Dir dir) {

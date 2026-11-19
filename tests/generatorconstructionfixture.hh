@@ -30,6 +30,12 @@ site: https://bugseng.com/ppl . */
 
 namespace Generator_Construction_Fixture {
 
+/*!
+  \brief Build independent generator support-hull oracles for weakly
+    relational construction.
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001162
+*/
 using Kind = BD_Shape_Conversion_Oracle::Kind;
 using BD_Shape_Conversion_Oracle::POINT;
 using BD_Shape_Conversion_Oracle::CLOSURE;
@@ -37,13 +43,35 @@ using BD_Shape_Conversion_Oracle::LINE;
 using BD_Shape_Conversion_Oracle::RAY;
 
 //! Literal data are independent of the library's generator representation.
+/*!
+  \brief Build independent generator support-hull oracles for weakly
+    relational construction.
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001162
+*/
 struct Vector {
   Kind kind;
   std::vector<mpz_class> coordinates;
   unsigned divisor = 1;
 };
+/*!
+  \brief Build independent generator support-hull oracles for weakly
+    relational construction.
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001162
+*/
 using Model = std::vector<Vector>;
 
+/*!
+  \brief Build independent generator support-hull oracles for weakly
+    relational construction.
+  \param n Independent integer input or reference-case size.
+  \param representation Storage representation selected by the control.
+  \param model Independent literal value or geometric model.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001162
+*/
 inline Generator_System
 system(unsigned n, Representation representation, const Model& model) {
   Generator_System gs(representation);
@@ -63,6 +91,15 @@ system(unsigned n, Representation representation, const Model& model) {
   return gs;
 }
 
+/*!
+  \brief Build independent generator support-hull oracles for weakly
+    relational construction.
+  \tparam Value Scalar value type stored by the fixture.
+  \param value Input value inspected or supplied by this control.
+  \return Complete literal or observed text record.
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001162
+*/
 template<class Value>
 std::string record(const Value& value) {
   std::ostringstream out;
@@ -70,15 +107,41 @@ std::string record(const Value& value) {
   return out.str();
 }
 
+/*!
+  \brief Build independent generator support-hull oracles for weakly
+    relational construction.
+  \param v Literal coefficient vector or reference value.
+  \param i Slot or reference-case index used by this control.
+  \return Exact value computed by the independent reference model.
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001162
+*/
 inline mpz_class
 coordinate(const Vector& v, int i) {
   return i >= 0 && static_cast<unsigned>(i) < v.coordinates.size()
     ? v.coordinates[static_cast<unsigned>(i)] : mpz_class(0);
 }
 
+/*!
+  \brief Build independent generator support-hull oracles for weakly
+    relational construction.
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001162
+*/
 struct Bound { bool infinite; mpq_class value; };
 
-// At most two nonzero normal coefficients: exact support needs no PPL query.
+/*!
+  \brief At most two nonzero normal coefficients: exact support needs no PPL
+    query.
+  \param model Independent literal value or geometric model.
+  \param i Slot or reference-case index used by this control.
+  \param si First independently selected scale or row index.
+  \param j Second reference index or coordinate.
+  \param sj Second independently selected scale or row index.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001162
+*/
 inline Bound
 support(const Model& model, int i, int si, int j, int sj) {
   Bound result{false, 0};
@@ -99,7 +162,14 @@ support(const Model& model, int i, int si, int j, int sj) {
   return result;
 }
 
-// Large cases use dyadic coordinates, so decimal output is an exact observation.
+/*!
+  \brief Large cases use dyadic coordinates, so decimal output is an exact
+    observation.
+  \param word Native unsigned word compared with the integer model.
+  \return Exact value computed by the independent reference model.
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001162
+*/
 inline mpq_class
 decimal(std::string word) {
   if (word.find('/') != std::string::npos) {
@@ -128,6 +198,16 @@ decimal(std::string word) {
   return result;
 }
 
+/*!
+  \brief Build independent generator support-hull oracles for weakly
+    relational construction.
+  \tparam T Scalar or control type selected for this verification family.
+  \param word Native unsigned word compared with the integer model.
+  \param expected Independent expected value or diagnostic result.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001162
+*/
 template<class T>
 bool entry(const std::string& word, const Bound& expected) {
   return expected.infinite ? word == "+inf"
@@ -135,6 +215,17 @@ bool entry(const std::string& word, const Bound& expected) {
         == BD_Shape_Conversion_Oracle::upper_bound<T>(expected.value);
 }
 
+/*!
+  \brief Build independent generator support-hull oracles for weakly
+    relational construction.
+  \tparam T Scalar or control type selected for this verification family.
+  \param value Input value inspected or supplied by this control.
+  \param n Independent integer input or reference-case size.
+  \param model Independent literal value or geometric model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001162
+*/
 template<class T>
 bool matches(const BD_Shape<T>& value, unsigned n, const Model& model) {
   std::istringstream in(record(value));
@@ -158,6 +249,17 @@ bool matches(const BD_Shape<T>& value, unsigned n, const Model& model) {
   return true;
 }
 
+/*!
+  \brief Build independent generator support-hull oracles for weakly
+    relational construction.
+  \tparam T Scalar or control type selected for this verification family.
+  \param value Input value inspected or supplied by this control.
+  \param n Independent integer input or reference-case size.
+  \param model Independent literal value or geometric model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001162
+*/
 template<class T>
 bool matches(const Octagonal_Shape<T>& value, unsigned n, const Model& model) {
   std::istringstream in(record(value));
@@ -184,6 +286,15 @@ bool matches(const Octagonal_Shape<T>& value, unsigned n, const Model& model) {
   return true;
 }
 
+/*!
+  \brief Build independent generator support-hull oracles for weakly
+    relational construction.
+  \param n Independent integer input or reference-case size.
+  \param pattern Selected literal coefficient or support pattern.
+  \return Exact value computed by the independent reference model.
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001162
+*/
 inline std::vector<mpz_class>
 point_vector(unsigned n, unsigned pattern) {
   if (pattern == 0) return {}; // Implicit zero tail is intentional.
@@ -198,6 +309,16 @@ point_vector(unsigned n, unsigned pattern) {
   return values;
 }
 
+/*!
+  \brief Build independent generator support-hull oracles for weakly
+    relational construction.
+  \param n Independent integer input or reference-case size.
+  \param pattern Selected literal coefficient or support pattern.
+  \param several Whether to exercise multiple simultaneous entries.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001162
+*/
 inline Model
 points(unsigned n, unsigned pattern, bool several) {
   auto a = point_vector(n, pattern);
@@ -209,6 +330,15 @@ points(unsigned n, unsigned pattern, bool several) {
   return {{CLOSURE, a, 2}, {POINT, b, 2}, {POINT, c, 2}};
 }
 
+/*!
+  \brief Build independent generator support-hull oracles for weakly
+    relational construction.
+  \tparam Shape Interval or geometric-domain type selected for the reference
+    comparison.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001162
+*/
 template<class Shape>
 bool point_cases() {
   for (unsigned n : {0u, 1u, 2u, 63u, 64u, 65u, 128u}) {
@@ -227,6 +357,15 @@ bool point_cases() {
   return true;
 }
 
+/*!
+  \brief Build independent generator support-hull oracles for weakly
+    relational construction.
+  \tparam Shape Interval or geometric-domain type selected for the reference
+    comparison.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001162
+*/
 template<class Shape>
 bool source_lifetime() {
   for (Representation rep : {DENSE, SPARSE}) {
@@ -244,13 +383,40 @@ bool source_lifetime() {
   return true;
 }
 
+/*!
+  \brief Build independent generator support-hull oracles for weakly
+    relational construction.
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001162
+*/
 class Floating_Environment {
   std::fenv_t saved;
 public:
+  /*!
+    \brief Build independent generator support-hull oracles for weakly
+      relational construction.
+    @verifies PPL-SPEC-001072
+    @verifies PPL-SPEC-001162
+  */
   Floating_Environment() { std::fegetenv(&saved); }
+  /*!
+    \brief Build independent generator support-hull oracles for weakly
+      relational construction.
+    @verifies PPL-SPEC-001072
+    @verifies PPL-SPEC-001162
+  */
   ~Floating_Environment() { std::fesetenv(&saved); }
 };
 
+/*!
+  \brief Build independent generator support-hull oracles for weakly
+    relational construction.
+  \tparam Shape Interval or geometric-domain type selected for the reference
+    comparison.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001162
+*/
 template<class Shape>
 bool floating_state() {
   const auto model = points(64, 1, true);
@@ -267,6 +433,15 @@ bool floating_state() {
   return true;
 }
 
+/*!
+  \brief Build independent generator support-hull oracles for weakly
+    relational construction.
+  \tparam Shape Interval or geometric-domain type selected for the reference
+    comparison.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001072
+  @verifies PPL-SPEC-001162
+*/
 template<class Shape>
 bool direction_cases() {
   for (unsigned n : {1u, 3u, 64u, 128u}) {

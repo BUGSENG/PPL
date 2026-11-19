@@ -26,12 +26,20 @@ site: https://bugseng.com/ppl . */
 
 namespace Test_Allocation {
 
-// A negative value disables injection; zero fails the next allocation.
+/*!
+  \brief A negative value disables injection; zero fails the next allocation.
+  @verifies PPL-SPEC-000766
+  @verifies PPL-SPEC-000790
+*/
 static long countdown = -1;
-// Difference between successful replacement allocations and nonnull
-// deletions. Shared-library binding can expose only one end of a lifetime:
-// this observer is not a complete count of live storage or a leak/no-leak
-// certificate.
+/*!
+  \brief Difference between successful replacement allocations and nonnull
+    deletions. Shared-library binding can expose only one end of a lifetime:
+    this observer is not a complete count of live storage or a leak/no-leak
+    certificate.
+  @verifies PPL-SPEC-000766
+  @verifies PPL-SPEC-000790
+*/
 static long outstanding = 0;
 
 /*!
@@ -106,6 +114,15 @@ struct Balance_Observations {
 #if defined(__GNUC__)
 __attribute__((__noinline__))
 #endif
+/*!
+  \brief Track owned allocations and inject controlled matrix construction
+    failures.
+  \param size Logical number of entries in the reference object.
+  \return Borrowed position, value or control object selected by this
+    fixture.
+  @verifies PPL-SPEC-000766
+  @verifies PPL-SPEC-000790
+*/
 void*
 operator new(std::size_t size) {
   if (Test_Allocation::countdown >= 0 && Test_Allocation::countdown-- == 0) {
@@ -142,11 +159,25 @@ operator delete[](void* p) noexcept {
   ::operator delete(p);
 }
 
+/*!
+  \brief Track owned allocations and inject controlled matrix construction
+    failures.
+  \param p Borrowed address of the observed allocation or placement storage.
+  @verifies PPL-SPEC-000766
+  @verifies PPL-SPEC-000790
+*/
 void
 operator delete(void* p, std::size_t) noexcept {
   ::operator delete(p);
 }
 
+/*!
+  \brief Track owned allocations and inject controlled matrix construction
+    failures.
+  \param p Borrowed address of the observed allocation or placement storage.
+  @verifies PPL-SPEC-000766
+  @verifies PPL-SPEC-000790
+*/
 void
 operator delete[](void* p, std::size_t) noexcept {
   ::operator delete(p);

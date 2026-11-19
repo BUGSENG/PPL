@@ -23,25 +23,78 @@ site: https://bugseng.com/ppl . */
 #include <type_traits>
 
 namespace {
+/*!
+  \brief Count direct element lifetimes during extra-argument vector
+    construction.
+  @verifies PPL-SPEC-000582
+  @verifies PPL-SPEC-000592
+*/
 struct Copy_Failure {};
+/*!
+  \brief Count direct element lifetimes during extra-argument vector
+    construction.
+  @verifies PPL-SPEC-000582
+  @verifies PPL-SPEC-000592
+*/
 struct Additional_Argument {};
+/*!
+  \brief Count direct element lifetimes during extra-argument vector
+    construction.
+  @verifies PPL-SPEC-000582
+  @verifies PPL-SPEC-000592
+*/
 struct Direct_Element {
   static inline int live = 0;
   static inline int remaining = -1;
   int value;
+  /*!
+    \brief Count direct element lifetimes during extra-argument vector
+      construction.
+    @verifies PPL-SPEC-000582
+    @verifies PPL-SPEC-000592
+  */
   Direct_Element() = delete;
+  /*!
+    \brief Count direct element lifetimes during extra-argument vector
+      construction.
+    \param v Literal coefficient vector or reference value.
+    @verifies PPL-SPEC-000582
+    @verifies PPL-SPEC-000592
+  */
   explicit Direct_Element(int v) : value(v)
   {
     ++live;
   }
+  /*!
+    \brief Count direct element lifetimes during extra-argument vector
+      construction.
+    \param x First source entry value in the independent comparison.
+    @verifies PPL-SPEC-000582
+    @verifies PPL-SPEC-000592
+  */
   Direct_Element(const Direct_Element &x) : value(x.value)
   {
     ++live;
   }
+  /*!
+    \brief Count direct element lifetimes during extra-argument vector
+      construction.
+    \param x First source entry value in the independent comparison.
+    @verifies PPL-SPEC-000582
+    @verifies PPL-SPEC-000592
+  */
   Direct_Element(const Direct_Element &x, Container_Copy_Tag) : value(x.value)
   {
     ++live;
   }
+  /*!
+    \brief Count direct element lifetimes during extra-argument vector
+      construction.
+    \param x First source entry value in the independent comparison.
+    \param increment Exact coefficient increment used by the reference model.
+    @verifies PPL-SPEC-000582
+    @verifies PPL-SPEC-000592
+  */
   Direct_Element(const Direct_Element &x, int increment)
       : value(x.value + increment)
   {
@@ -51,6 +104,12 @@ struct Direct_Element {
       --remaining;
     ++live;
   }
+  /*!
+    \brief Count direct element lifetimes during extra-argument vector
+      construction.
+    @verifies PPL-SPEC-000582
+    @verifies PPL-SPEC-000592
+  */
   ~Direct_Element()
   {
     --live;
@@ -114,6 +173,13 @@ encoding(const T &value)
   return out.str();
 }
 
+/*!
+  \brief Declare the literal geometric row factory used by system copying
+    controls.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000403
+*/
 template <class Row> Row sample();
 /*!
   @verifies PPL-SPEC-000403

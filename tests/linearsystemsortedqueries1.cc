@@ -29,30 +29,90 @@ namespace {
 template <typename Row>
 struct Model;
 
+/*!
+  \brief Check processed and pending row ordering against literal sequences.
+  @verifies PPL-SPEC-000408
+  @verifies PPL-SPEC-000419
+  @verifies PPL-SPEC-000420
+*/
 template <>
 struct Model<Constraint> {
+  /*!
+    \brief Check processed and pending row ordering against literal
+      sequences.
+    \param label Diagnostic label identifying the selected control.
+    \param representation Storage representation selected by the control.
+    \return Value or reference-model result used by the selected control.
+    @verifies PPL-SPEC-000408
+    @verifies PPL-SPEC-000419
+    @verifies PPL-SPEC-000420
+  */
   static Constraint
   make(int label, Representation representation) {
     return Constraint(Constraint(Variable(0) >= label), representation);
   }
 };
 
+/*!
+  \brief Check processed and pending row ordering against literal sequences.
+  @verifies PPL-SPEC-000408
+  @verifies PPL-SPEC-000419
+  @verifies PPL-SPEC-000420
+*/
 template <>
 struct Model<Generator> {
+  /*!
+    \brief Check processed and pending row ordering against literal
+      sequences.
+    \param label Diagnostic label identifying the selected control.
+    \param representation Storage representation selected by the control.
+    \return Value or reference-model result used by the selected control.
+    @verifies PPL-SPEC-000408
+    @verifies PPL-SPEC-000419
+    @verifies PPL-SPEC-000420
+  */
   static Generator
   make(int label, Representation representation) {
     return point(label * Variable(0), 3, representation);
   }
 };
 
+/*!
+  \brief Check processed and pending row ordering against literal sequences.
+  @verifies PPL-SPEC-000408
+  @verifies PPL-SPEC-000419
+  @verifies PPL-SPEC-000420
+*/
 template <>
 struct Model<Grid_Generator> {
+  /*!
+    \brief Check processed and pending row ordering against literal
+      sequences.
+    \param label Diagnostic label identifying the selected control.
+    \param representation Storage representation selected by the control.
+    \return Value or reference-model result used by the selected control.
+    @verifies PPL-SPEC-000408
+    @verifies PPL-SPEC-000419
+    @verifies PPL-SPEC-000420
+  */
   static Grid_Generator
   make(int label, Representation representation) {
     return parameter(label * Variable(0), 3, representation);
   }
 };
 
+/*!
+  \brief Check processed and pending row ordering against literal sequences.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param rows Literal rows defining the independent matrix or system.
+  \param representation Storage representation selected by the control.
+  \param processed Number or classification of processed rows.
+  \param pending Number or classification of pending rows.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000408
+  @verifies PPL-SPEC-000419
+  @verifies PPL-SPEC-000420
+*/
 template <typename Row>
 bool
 metadata(const Linear_System<Row>& rows, Representation representation,
@@ -73,6 +133,18 @@ metadata(const Linear_System<Row>& rows, Representation representation,
   return true;
 }
 
+/*!
+  \brief Check processed and pending row ordering against literal sequences.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param rows Literal rows defining the independent matrix or system.
+  \param begin First element of the selected half-open reference range.
+  \param representation Storage representation selected by the control.
+  \param labels Diagnostic labels for the reference cases.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000408
+  @verifies PPL-SPEC-000419
+  @verifies PPL-SPEC-000420
+*/
 template <typename Row>
 bool
 sequence(const Linear_System<Row>& rows, dimension_type begin,
@@ -89,6 +161,16 @@ sequence(const Linear_System<Row>& rows, dimension_type begin,
   return true;
 }
 
+/*!
+  \brief Check processed and pending row ordering against literal sequences.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param rows Literal rows defining the independent matrix or system.
+  \param representation Storage representation selected by the control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000408
+  @verifies PPL-SPEC-000419
+  @verifies PPL-SPEC-000420
+*/
 template <typename Row>
 bool
 two_literal_rows(const Linear_System<Row>& rows,
@@ -101,6 +183,15 @@ two_literal_rows(const Linear_System<Row>& rows,
           (rows[0].is_equal_to(two) && rows[1].is_equal_to(one)));
 }
 
+/*!
+  \brief Check processed and pending row ordering against literal sequences.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param representation Storage representation selected by the control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000408
+  @verifies PPL-SPEC-000419
+  @verifies PPL-SPEC-000420
+*/
 template <typename Row>
 bool
 processed_descent(Representation representation) {
@@ -121,6 +212,15 @@ processed_descent(Representation representation) {
          rows.check_sorted();
 }
 
+/*!
+  \brief Check processed and pending row ordering against literal sequences.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param representation Storage representation selected by the control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000408
+  @verifies PPL-SPEC-000419
+  @verifies PPL-SPEC-000420
+*/
 template <typename Row>
 bool
 pending_tail_and_copy_boundaries(Representation representation) {
@@ -165,6 +265,15 @@ pending_tail_and_copy_boundaries(Representation representation) {
          source.is_sorted() && source.check_sorted();
 }
 
+/*!
+  \brief Check processed and pending row ordering against literal sequences.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param representation Storage representation selected by the control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000408
+  @verifies PPL-SPEC-000419
+  @verifies PPL-SPEC-000420
+*/
 template <typename Row>
 bool
 zero_prefix_singleton_and_duplicate_boundaries(
@@ -208,6 +317,15 @@ zero_prefix_singleton_and_duplicate_boundaries(
          rows.check_sorted();
 }
 
+/*!
+  \brief Check processed and pending row ordering against literal sequences.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param representation Storage representation selected by the control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000408
+  @verifies PPL-SPEC-000419
+  @verifies PPL-SPEC-000420
+*/
 template <typename Row>
 bool
 promotion_after_a_genuine_false_sorted_flag(Representation representation) {
@@ -237,6 +355,15 @@ promotion_after_a_genuine_false_sorted_flag(Representation representation) {
          rows.check_sorted();
 }
 
+/*!
+  \brief Check processed and pending row ordering against literal sequences.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param history Selected sequence of ownership or state transitions.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000408
+  @verifies PPL-SPEC-000419
+  @verifies PPL-SPEC-000420
+*/
 template <typename Row>
 bool
 all_representations(unsigned history) {
@@ -260,6 +387,14 @@ all_representations(unsigned history) {
   return true;
 }
 
+/*!
+  \brief Check processed and pending row ordering against literal sequences.
+  \param history Selected sequence of ownership or state transitions.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000408
+  @verifies PPL-SPEC-000419
+  @verifies PPL-SPEC-000420
+*/
 bool
 all_row_families(unsigned history) {
   return all_representations<Constraint>(history) &&
@@ -267,21 +402,49 @@ all_row_families(unsigned history) {
          all_representations<Grid_Generator>(history);
 }
 
+/*!
+  \brief Check processed and pending row ordering against literal sequences.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000408
+  @verifies PPL-SPEC-000419
+  @verifies PPL-SPEC-000420
+*/
 bool
 processed_rows_detect_a_real_descent_and_sort_to_literal_unique_rows() {
   return all_row_families(0);
 }
 
+/*!
+  \brief Check processed and pending row ordering against literal sequences.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000408
+  @verifies PPL-SPEC-000419
+  @verifies PPL-SPEC-000420
+*/
 bool
 sorted_prefix_and_unsorted_pending_tail_have_distinct_copy_classifications() {
   return all_row_families(1);
 }
 
+/*!
+  \brief Check processed and pending row ordering against literal sequences.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000408
+  @verifies PPL-SPEC-000419
+  @verifies PPL-SPEC-000420
+*/
 bool
 empty_prefix_singletons_and_duplicates_obey_processed_ordering() {
   return all_row_families(2);
 }
 
+/*!
+  \brief Check processed and pending row ordering against literal sequences.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000408
+  @verifies PPL-SPEC-000419
+  @verifies PPL-SPEC-000420
+*/
 bool
 promotion_from_a_genuine_unsorted_state_preserves_valid_status() {
   return all_row_families(3);

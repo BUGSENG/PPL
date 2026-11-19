@@ -30,30 +30,85 @@ namespace {
 template <typename Row>
 struct Model;
 
+/*!
+  \brief Check linear-system removal histories against exact survivor
+    sequences.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 template <>
 struct Model<Constraint> {
+  /*!
+    \brief Check linear-system removal histories against exact survivor
+      sequences.
+    \param label Diagnostic label identifying the selected control.
+    \param representation Storage representation selected by the control.
+    \return Value or reference-model result used by the selected control.
+    @verifies PPL-SPEC-000412
+    @verifies PPL-SPEC-000413
+  */
   static Constraint
   make(int label, Representation representation) {
     return Constraint(Constraint(Variable(0) >= label), representation);
   }
 };
 
+/*!
+  \brief Check linear-system removal histories against exact survivor
+    sequences.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 template <>
 struct Model<Generator> {
+  /*!
+    \brief Check linear-system removal histories against exact survivor
+      sequences.
+    \param label Diagnostic label identifying the selected control.
+    \param representation Storage representation selected by the control.
+    \return Value or reference-model result used by the selected control.
+    @verifies PPL-SPEC-000412
+    @verifies PPL-SPEC-000413
+  */
   static Generator
   make(int label, Representation representation) {
     return point(label * Variable(0), 3, representation);
   }
 };
 
+/*!
+  \brief Check linear-system removal histories against exact survivor
+    sequences.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 template <>
 struct Model<Grid_Generator> {
+  /*!
+    \brief Check linear-system removal histories against exact survivor
+      sequences.
+    \param label Diagnostic label identifying the selected control.
+    \param representation Storage representation selected by the control.
+    \return Value or reference-model result used by the selected control.
+    @verifies PPL-SPEC-000412
+    @verifies PPL-SPEC-000413
+  */
   static Grid_Generator
   make(int label, Representation representation) {
     return parameter(label * Variable(0), 3, representation);
   }
 };
 
+/*!
+  \brief Check linear-system removal histories against exact survivor
+    sequences.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param rows Literal rows defining the independent matrix or system.
+  \param representation Storage representation selected by the control.
+  \param boundary Boundary value or descriptor being checked.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 template <typename Row>
 void
 fill(Linear_System<Row>& rows, Representation representation,
@@ -66,6 +121,20 @@ fill(Linear_System<Row>& rows, Representation representation,
   }
 }
 
+/*!
+  \brief Check linear-system removal histories against exact survivor
+    sequences.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param rows Literal rows defining the independent matrix or system.
+  \param representation Storage representation selected by the control.
+  \param processed Number or classification of processed rows.
+  \param pending Number or classification of pending rows.
+  \param preserve_order Whether to retain the entry sequence of row
+    identities.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 template <typename Row>
 bool
 matches(const Linear_System<Row>& rows, Representation representation,
@@ -99,6 +168,16 @@ matches(const Linear_System<Row>& rows, Representation representation,
   return true;
 }
 
+/*!
+  \brief Check linear-system removal histories against exact survivor
+    sequences.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param which Selected literal reference case.
+  \param representation Storage representation selected by the control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 template <typename Row>
 bool
 scenario(unsigned which, Representation representation) {
@@ -169,6 +248,14 @@ scenario(unsigned which, Representation representation) {
   return matches(rows, representation, {7}, {}, true);
 }
 
+/*!
+  \brief Check linear-system removal histories against exact survivor
+    sequences.
+  \param which Selected literal reference case.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 bool
 all_rows(unsigned which) {
   for (Representation representation : {DENSE, SPARSE}) {
@@ -181,41 +268,99 @@ all_rows(unsigned which) {
   return true;
 }
 
+/*!
+  \brief Check linear-system removal histories against exact survivor
+    sequences.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 bool
 sorted_single_removal_preserves_the_pending_boundary() {
   return all_rows(0);
 }
 
+/*!
+  \brief Check linear-system removal histories against exact survivor
+    sequences.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 bool
 processed_only_single_removal_preserves_the_survivor_set() {
   return all_rows(1);
 }
 
+/*!
+  \brief Check linear-system removal histories against exact survivor
+    sequences.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 bool
 pending_single_removal_preserves_processed_rows() {
   return all_rows(2);
 }
 
+/*!
+  \brief Check linear-system removal histories against exact survivor
+    sequences.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 bool
 mixed_indexed_removal_preserves_order_and_status() {
   return all_rows(3);
 }
 
+/*!
+  \brief Check linear-system removal histories against exact survivor
+    sequences.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 bool
 processed_indexed_removal_preserves_pending_rows() {
   return all_rows(4);
 }
 
+/*!
+  \brief Check linear-system removal histories against exact survivor
+    sequences.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 bool
 pending_indexed_removal_allows_processed_reuse() {
   return all_rows(5);
 }
 
+/*!
+  \brief Check linear-system removal histories against exact survivor
+    sequences.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 bool
 empty_and_complete_index_lists_allow_owned_reuse() {
   return all_rows(6);
 }
 
+/*!
+  \brief Check linear-system removal histories against exact survivor
+    sequences.
+  \param label Diagnostic label identifying the selected control.
+  \param representation Storage representation selected by the control.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 Generator
 nnc_point(int label, Representation representation) {
   NNC_Polyhedron owner(1);
@@ -228,6 +373,13 @@ nnc_point(int label, Representation representation) {
   throw std::logic_error("Singleton generator system has no included point.");
 }
 
+/*!
+  \brief Check linear-system removal histories against exact survivor
+    sequences.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 bool
 nnc_indexed_removal_retains_point_and_closure_membership() {
   const Variable A(0);

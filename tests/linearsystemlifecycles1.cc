@@ -26,6 +26,15 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Inspect linear-system row ranges and owned storage independently.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param row Row compared with independently specified coefficient values.
+  \param dimension Ambient dimension of the independent geometric model.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000406
+  @verifies PPL-SPEC-000424
+*/
 template <typename Row>
 Row
 ambient(Row row, dimension_type dimension) {
@@ -33,6 +42,14 @@ ambient(Row row, dimension_type dimension) {
   return row;
 }
 
+/*!
+  \brief Inspect linear-system row ranges and owned storage independently.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param system Geometric row system compared with its literal model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000406
+  @verifies PPL-SPEC-000424
+*/
 template <typename Row>
 bool
 observe_ranges_and_owned_memory(Linear_System<Row>& system) {
@@ -78,6 +95,19 @@ observe_ranges_and_owned_memory(Linear_System<Row>& system) {
          system.external_memory_in_bytes() >= row_external;
 }
 
+/*!
+  \brief Inspect linear-system row ranges and owned storage independently.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param system Geometric row system compared with its literal model.
+  \param dimension Ambient dimension of the independent geometric model.
+  \param topology Open or closed geometric topology selected by the control.
+  \param representation Storage representation selected by the control.
+  \param processed Number or classification of processed rows.
+  \param pending Number or classification of pending rows.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000406
+  @verifies PPL-SPEC-000424
+*/
 template <typename Row>
 bool
 matches(Linear_System<Row>& system, dimension_type dimension,
@@ -115,6 +145,15 @@ matches(Linear_System<Row>& system, dimension_type dimension,
          observe_ranges_and_owned_memory(system);
 }
 
+/*!
+  \brief Check linear-system assignment owns each literal row and metadata
+    value.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param processed Number or classification of processed rows.
+  \param pending Number or classification of pending rows.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000404
+*/
 template <typename Row>
 std::vector<Row>
 all_rows(std::vector<Row> processed, const std::vector<Row>& pending) {
@@ -122,6 +161,17 @@ all_rows(std::vector<Row> processed, const std::vector<Row>& pending) {
   return processed;
 }
 
+/*!
+  \brief Check linear-system assignment owns each literal row and metadata
+    value.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param processed Number or classification of processed rows.
+  \param pending Number or classification of pending rows.
+  \param topology Open or closed geometric topology selected by the control.
+  \param representation Storage representation selected by the control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000404
+*/
 template <typename Row>
 bool
 ordinary_assignment(const std::vector<Row>& processed,
@@ -150,6 +200,12 @@ ordinary_assignment(const std::vector<Row>& processed,
                  all_rows(processed, pending), {});
 }
 
+/*!
+  \brief Check linear-system assignment owns each literal row and metadata
+    value.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000404
+*/
 bool
 closed_constraint_assignment_promotes_pending_and_replaces_old_metadata() {
   const Variable A(0), B(1);
@@ -163,6 +219,12 @@ closed_constraint_assignment_promotes_pending_and_replaces_old_metadata() {
   return true;
 }
 
+/*!
+  \brief Check linear-system assignment owns each literal row and metadata
+    value.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000404
+*/
 bool
 strict_constraint_assignment_keeps_real_nnc_rows_and_owned_values() {
   const Variable A(0), B(1);
@@ -176,6 +238,12 @@ strict_constraint_assignment_keeps_real_nnc_rows_and_owned_values() {
   return true;
 }
 
+/*!
+  \brief Check linear-system assignment owns each literal row and metadata
+    value.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000404
+*/
 bool
 closed_generator_assignment_copies_points_lines_and_pending_rays() {
   const Variable A(0), B(1);
@@ -189,6 +257,15 @@ closed_generator_assignment_copies_points_lines_and_pending_rays() {
   return true;
 }
 
+/*!
+  \brief Check linear-system assignment owns each literal row and metadata
+    value.
+  \param system Geometric row system compared with its literal model.
+  \param representation Storage representation selected by the control.
+  \param pending_ray Whether the literal ray is in the pending partition.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000404
+*/
 bool
 matches_nnc_generators(Linear_System<Generator>& system,
                        Representation representation, bool pending_ray) {
@@ -232,6 +309,12 @@ matches_nnc_generators(Linear_System<Generator>& system,
          observe_ranges_and_owned_memory(system);
 }
 
+/*!
+  \brief Check linear-system assignment owns each literal row and metadata
+    value.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000404
+*/
 bool
 nnc_generator_assignment_preserves_included_point_and_closure_identity() {
   const Variable A(0), B(1);
@@ -270,6 +353,12 @@ nnc_generator_assignment_preserves_included_point_and_closure_identity() {
   return true;
 }
 
+/*!
+  \brief Check linear-system assignment owns each literal row and metadata
+    value.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000404
+*/
 bool
 grid_generator_assignment_keeps_rational_point_parameter_and_line_rows() {
   const Variable A(0), B(1);
@@ -283,6 +372,15 @@ grid_generator_assignment_keeps_rational_point_parameter_and_line_rows() {
   return true;
 }
 
+/*!
+  \brief Check linear-system copy modes retain the intended pending boundary.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param processed Number or classification of processed rows.
+  \param pending Number or classification of pending rows.
+  \param representation Storage representation selected by the control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000403
+*/
 template <typename Row>
 bool
 pending_copy_modes(const Row& processed, const Row& pending,
@@ -314,6 +412,11 @@ pending_copy_modes(const Row& processed, const Row& pending,
                  {processed, pending}, {});
 }
 
+/*!
+  \brief Check linear-system copy modes retain the intended pending boundary.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000403
+*/
 bool
 full_copies_preserve_pending_while_ordinary_copies_promote_it() {
   const Variable A(0), B(1);
@@ -330,6 +433,16 @@ full_copies_preserve_pending_while_ordinary_copies_promote_it() {
   return true;
 }
 
+/*!
+  \brief Check linear-system assignment through self, empty and reuse
+    histories.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param processed Number or classification of processed rows.
+  \param pending Number or classification of pending rows.
+  \param representation Storage representation selected by the control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000404
+*/
 template <typename Row>
 bool
 empty_and_self_assignment(const Row& processed, const Row& pending,
@@ -361,6 +474,12 @@ empty_and_self_assignment(const Row& processed, const Row& pending,
          source != empty;
 }
 
+/*!
+  \brief Check linear-system assignment through self, empty and reuse
+    histories.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000404
+*/
 bool
 self_empty_and_reused_systems_keep_rows_and_dimensions_independent() {
   const Variable A(0), B(1);
@@ -377,6 +496,16 @@ self_empty_and_reused_systems_keep_rows_and_dimensions_independent() {
   return true;
 }
 
+/*!
+  \brief Check row-wise linear-system normalization on each valid descriptor
+    kind.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param processed Number or classification of processed rows.
+  \param pending Number or classification of pending rows.
+  \param representation Storage representation selected by the control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000418
+*/
 template <typename Row>
 bool
 normalize_valid_rows(const std::vector<Row>& processed,
@@ -402,6 +531,12 @@ normalize_valid_rows(const std::vector<Row>& processed,
                  pending);
 }
 
+/*!
+  \brief Check row-wise linear-system normalization on each valid descriptor
+    kind.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000418
+*/
 bool
 sign_normalization_is_idempotent_on_valid_mixed_row_kinds_and_partitions() {
   const Variable A(0), B(1);

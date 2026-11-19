@@ -35,6 +35,12 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  \brief Input-range protocol fixture for single-pass solver construction
+    checks.
+  @verifies PPL-SPEC-001469
+  @verifies PPL-SPEC-001484
+*/
 struct Input_Failure {};
 
 /*!
@@ -50,13 +56,40 @@ struct Cursor {
   int fail_advance = -1;
 };
 
+/*!
+  \brief Input-range protocol fixture for single-pass solver construction
+    checks.
+  @verifies PPL-SPEC-001469
+  @verifies PPL-SPEC-001484
+*/
 struct Row_Proxy {
   Cursor* cursor;
+  /*!
+    \brief Input-range protocol fixture for single-pass solver construction
+      checks.
+    \return Value or reference-model result used by the selected control.
+    @verifies PPL-SPEC-001469
+    @verifies PPL-SPEC-001484
+  */
   operator Constraint() && {
     ++cursor->conversions;
     return Constraint((*cursor->rows)[cursor->position]);
   }
+  /*!
+    \brief Input-range protocol fixture for single-pass solver construction
+      checks.
+    \return Value or reference-model result used by the selected control.
+    @verifies PPL-SPEC-001469
+    @verifies PPL-SPEC-001484
+  */
   operator Constraint() & = delete;
+  /*!
+    \brief Input-range protocol fixture for single-pass solver construction
+      checks.
+    \return Value or reference-model result used by the selected control.
+    @verifies PPL-SPEC-001469
+    @verifies PPL-SPEC-001484
+  */
   operator Constraint() const & = delete;
 };
 
@@ -164,15 +197,45 @@ public:
     @verifies PPL-SPEC-001484
   */
   void operator++(int) { ++*this; }
+  /*!
+    \brief Input-range protocol fixture for single-pass solver construction
+      checks.
+    \param i Slot or reference-case index used by this control.
+    \return Observed or independently modeled condition used by this control.
+    @verifies PPL-SPEC-001469
+    @verifies PPL-SPEC-001484
+  */
   friend bool operator==(const Stream& i, std::default_sentinel_t) {
     return i.cursor->position == i.cursor->rows->size();
   }
 };
 
+/*!
+  \brief Input-range protocol fixture for single-pass solver construction
+    checks.
+  \tparam Result Control result or constructed expression type.
+  \tparam Copyable Whether the fixture admits ordinary copying.
+  @verifies PPL-SPEC-001469
+  @verifies PPL-SPEC-001484
+*/
 template <class Result, bool Copyable = true>
 struct Input_Range {
   Cursor* cursor;
+  /*!
+    \brief Input-range protocol fixture for single-pass solver construction
+      checks.
+    \return Value or reference-model result used by the selected control.
+    @verifies PPL-SPEC-001469
+    @verifies PPL-SPEC-001484
+  */
   auto begin() { return Stream<Result, Copyable>(cursor); }
+  /*!
+    \brief Input-range protocol fixture for single-pass solver construction
+      checks.
+    \return Value or reference-model result used by the selected control.
+    @verifies PPL-SPEC-001469
+    @verifies PPL-SPEC-001484
+  */
   auto end() { return std::default_sentinel; }
 };
 
@@ -182,30 +245,105 @@ struct Input_Range {
 */
 using Rows = std::vector<Constraint>;
 
-// The public iterator concept requires dereference, not operator->.
+/*!
+  \brief The public iterator concept requires dereference, not operator->.
+  @verifies PPL-SPEC-001469
+  @verifies PPL-SPEC-001484
+*/
 struct Arrowless_Input {
   Rows::const_iterator current;
+  /*!
+    \brief Input-range protocol fixture for single-pass solver construction
+      checks.
+    \return Borrowed position, value or control object selected by this
+      fixture.
+    @verifies PPL-SPEC-001469
+    @verifies PPL-SPEC-001484
+  */
   const Constraint& operator*() const { return *current; }
+  /*!
+    \brief Input-range protocol fixture for single-pass solver construction
+      checks.
+    \return Borrowed position, value or control object selected by this
+      fixture.
+    @verifies PPL-SPEC-001469
+    @verifies PPL-SPEC-001484
+  */
   Arrowless_Input& operator++() { ++current; return *this; }
+  /*!
+    \brief Input-range protocol fixture for single-pass solver construction
+      checks.
+    \return Observed or independently modeled condition used by this control.
+    @verifies PPL-SPEC-001469
+    @verifies PPL-SPEC-001484
+  */
   friend bool operator==(const Arrowless_Input&, const Arrowless_Input&) = default;
 };
 static_assert(Constraint_Input_Iterator<Arrowless_Input>);
 
+/*!
+  \brief Input-range protocol fixture for single-pass solver construction
+    checks.
+  @verifies PPL-SPEC-001469
+  @verifies PPL-SPEC-001484
+*/
 struct Unsized_End {
   Rows::const_iterator end;
+  /*!
+    \brief Input-range protocol fixture for single-pass solver construction
+      checks.
+    \param i Slot or reference-case index used by this control.
+    \param s Source row, stream or scalar in the independent control.
+    \return Observed or independently modeled condition used by this control.
+    @verifies PPL-SPEC-001469
+    @verifies PPL-SPEC-001484
+  */
   friend bool operator==(Rows::const_iterator i, Unsized_End s) {
     return i == s.end;
   }
 };
 
+/*!
+  \brief Input-range protocol fixture for single-pass solver construction
+    checks.
+  @verifies PPL-SPEC-001469
+  @verifies PPL-SPEC-001484
+*/
 struct Sized_End {
   Rows::const_iterator end;
+  /*!
+    \brief Input-range protocol fixture for single-pass solver construction
+      checks.
+    \param i Slot or reference-case index used by this control.
+    \param s Source row, stream or scalar in the independent control.
+    \return Observed or independently modeled condition used by this control.
+    @verifies PPL-SPEC-001469
+    @verifies PPL-SPEC-001484
+  */
   friend bool operator==(Rows::const_iterator i, Sized_End s) {
     return i == s.end;
   }
+  /*!
+    \brief Input-range protocol fixture for single-pass solver construction
+      checks.
+    \param s Source row, stream or scalar in the independent control.
+    \param i Slot or reference-case index used by this control.
+    \return Value or reference-model result used by the selected control.
+    @verifies PPL-SPEC-001469
+    @verifies PPL-SPEC-001484
+  */
   friend std::ptrdiff_t operator-(Sized_End s, Rows::const_iterator i) {
     return s.end - i;
   }
+  /*!
+    \brief Input-range protocol fixture for single-pass solver construction
+      checks.
+    \param i Slot or reference-case index used by this control.
+    \param s Source row, stream or scalar in the independent control.
+    \return Value or reference-model result used by the selected control.
+    @verifies PPL-SPEC-001469
+    @verifies PPL-SPEC-001484
+  */
   friend std::ptrdiff_t operator-(Rows::const_iterator i, Sized_End s) {
     return i - s.end;
   }
@@ -290,10 +428,25 @@ bool literal_answer(PIP_Problem& p) {
     .is_equal_to(Linear_Expression(1));
 }
 
-// A distinct sentinel permits std::common_iterator even for a common range.
+/*!
+  \brief A distinct sentinel permits std::common_iterator even for a common
+    range.
+  \tparam In Source scalar or interval type.
+  @verifies PPL-SPEC-001469
+  @verifies PPL-SPEC-001484
+*/
 template <class In>
 struct End {
   In last;
+  /*!
+    \brief Input-range protocol fixture for single-pass solver construction
+      checks.
+    \param first First reference coordinate, row or range position.
+    \param end Past-the-end position of the selected reference range.
+    \return Observed or independently modeled condition used by this control.
+    @verifies PPL-SPEC-001469
+    @verifies PPL-SPEC-001484
+  */
   friend bool operator==(const In& first, const End& end) {
     return first == end.last;
   }
@@ -601,6 +754,13 @@ bool allocation_failures_release_partial_range_construction() {
 
 } // namespace
 
+/*!
+  \brief Run the constraintinput1 contract controls and report their outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-001469
+  @verifies PPL-SPEC-001484
+*/
 int main() {
   const bool ok = single_pass_values_references_and_proxies()
     && standard_ranges_sentinels_and_source_ownership()

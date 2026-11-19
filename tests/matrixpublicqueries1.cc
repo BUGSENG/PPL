@@ -25,6 +25,19 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check public matrix queries and transformations against literal
+    rectangular arrays.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param matrix Matrix compared with independently specified rows.
+  \param columns Number of columns in the reference rectangle.
+  \param expected Independent expected value or diagnostic result.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000371
+  @verifies PPL-SPEC-000369
+  @verifies PPL-SPEC-000364
+  @verifies PPL-SPEC-000375
+*/
 template <typename Row>
 bool
 matches(const Matrix<Row>& matrix, dimension_type columns,
@@ -49,6 +62,17 @@ matches(const Matrix<Row>& matrix, dimension_type columns,
   return true;
 }
 
+/*!
+  \brief Check public matrix queries and transformations against literal
+    rectangular arrays.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param matrix Matrix compared with independently specified rows.
+  \param values Independent ordered collection of reference values.
+  @verifies PPL-SPEC-000371
+  @verifies PPL-SPEC-000369
+  @verifies PPL-SPEC-000364
+  @verifies PPL-SPEC-000375
+*/
 template <typename Row>
 void
 fill(Matrix<Row>& matrix,
@@ -68,6 +92,13 @@ fill(Matrix<Row>& matrix,
   }
 }
 
+/*!
+  \brief Check public matrix queries and transformations against literal
+    rectangular arrays.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000371
+*/
 template <typename Row>
 bool
 column_history() {
@@ -99,11 +130,24 @@ column_history() {
     {{0, -3, 5, 0, 11}, {13, 0, -17, 19, 0}, {-23, 29, 0, -31, 37}});
 }
 
+/*!
+  \brief Check public matrix queries and transformations against literal
+    rectangular arrays.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000371
+*/
 bool
 column_swaps_move_signed_values_and_zeroes_in_rectangular_rows() {
   return column_history<Dense_Row>() && column_history<Sparse_Row>();
 }
 
+/*!
+  \brief Check public matrix queries and transformations against literal
+    rectangular arrays.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000369
+*/
 template <typename Row>
 bool
 range_history() {
@@ -140,11 +184,24 @@ range_history() {
          external[0] == 41 && external[1] == 0 && external[2] == 37;
 }
 
+/*!
+  \brief Check public matrix queries and transformations against literal
+    rectangular arrays.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000369
+*/
 bool
 iterator_range_removal_preserves_columns_order_and_refill_independence() {
   return range_history<Dense_Row>() && range_history<Sparse_Row>();
 }
 
+/*!
+  \brief Check public matrix queries and transformations against literal
+    rectangular arrays.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000364
+*/
 template <typename Row>
 bool
 row_count_history() {
@@ -175,11 +232,25 @@ row_count_history() {
   return matrix.has_no_rows() && matches(matrix, 0, {});
 }
 
+/*!
+  \brief Check public matrix queries and transformations against literal
+    rectangular arrays.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000364
+*/
 bool
 no_rows_is_distinct_from_zero_width_across_resize_and_clear() {
   return row_count_history<Dense_Row>() && row_count_history<Sparse_Row>();
 }
 
+/*!
+  \brief Check public matrix queries and transformations against literal
+    rectangular arrays.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param matrix Matrix compared with independently specified rows.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000375
+*/
 template <typename Row>
 bool
 memory_partition(const Matrix<Row>& matrix) {
@@ -194,6 +265,13 @@ memory_partition(const Matrix<Row>& matrix) {
          matrix.total_memory_in_bytes() == sizeof(matrix) + owned;
 }
 
+/*!
+  \brief Check public matrix queries and transformations against literal
+    rectangular arrays.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000375
+*/
 template <typename Row>
 bool
 memory_history() {
@@ -234,6 +312,12 @@ memory_history() {
          memory_partition(saved);
 }
 
+/*!
+  \brief Check public matrix queries and transformations against literal
+    rectangular arrays.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000375
+*/
 bool
 memory_queries_partition_owned_rows_without_changing_literal_values() {
   return memory_history<Dense_Row>() && memory_history<Sparse_Row>();

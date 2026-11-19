@@ -29,6 +29,13 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/*!
+  \brief Check bound-row capacity against the complete object byte limit.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000652
+  @verifies PPL-SPEC-000655
+*/
 template <typename T>
 bool
 capacity_respects_object_byte_limit() {
@@ -51,6 +58,14 @@ capacity_respects_object_byte_limit() {
 
 } // namespace
 
+/*!
+  \brief Run the dbrowobjectlimits1 contract controls and report their
+    outcome.
+  \return Zero for passed controls, nonzero for a failure or the documented
+    skip status.
+  @verifies PPL-SPEC-000652
+  @verifies PPL-SPEC-000655
+*/
 int
 main() {
   bool okay = true;

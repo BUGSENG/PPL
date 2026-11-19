@@ -191,6 +191,15 @@ resize_allocation_failures() {
          allocation_failures(4, 19, false, true, 19);
 }
 
+/*!
+  \brief Check bound-matrix growth releases incompletely constructed
+    coefficients.
+  \param old_size Entry logical size retained for comparison.
+  \param reserve_rows Requested row reservation beyond the logical size.
+  \param no_copy Whether to select the explicitly noncopying protocol path.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000766
+*/
 bool
 coefficient_construction_failures(const dimension_type old_size,
                                   const bool reserve_rows,
