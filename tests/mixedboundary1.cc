@@ -25,6 +25,14 @@ Distributed under the GNU Affero General Public License, version 3 only. */
 
 namespace {
 
+/*!
+  \brief Reconstruct exact scalar values for mixed-order comparisons.
+  \tparam T Scalar or control type selected for this verification family.
+  \param value Input value inspected or supplied by this control.
+  \return Exact reference value computed without the operation under test.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 template <typename T>
 mpq_class
 exact_value(T value) {
@@ -67,22 +75,53 @@ exact_value(T value) {
   }
 }
 
+/*!
+  \brief Reconstruct exact scalar values for mixed-order comparisons.
+  \param value Input value inspected or supplied by this control.
+  \return Exact reference value computed without the operation under test.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 mpq_class
 exact_value(const mpz_class& value) {
   return mpq_class(value);
 }
 
+/*!
+  \brief Reconstruct exact scalar values for mixed-order comparisons.
+  \param value Input value inspected or supplied by this control.
+  \return Exact reference value computed without the operation under test.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 mpq_class
 exact_value(const mpq_class& value) {
   return value;
 }
 
+/*!
+  \brief Reconstruct exact scalar values for mixed-order comparisons.
+  \tparam T Scalar or control type selected for this verification family.
+  \tparam P Scalar or control type selected for this verification family.
+  \param value Input value inspected or supplied by this control.
+  \return Exact reference value computed without the operation under test.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 template <typename T, typename P>
 mpq_class
 exact_value(const Checked_Number<T, P>& value) {
   return exact_value(value.raw_value());
 }
 
+/*!
+  \brief Reconstruct exact scalar values for mixed-order comparisons.
+  \tparam I Scalar or control type selected for this verification family.
+  \tparam F Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 template <typename I, typename F>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 mixed_pair() {
@@ -151,6 +190,13 @@ mixed_pair() {
   return true;
 }
 
+/*!
+  \brief Reconstruct exact scalar values for mixed-order comparisons.
+  \tparam F Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 template <typename F>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 mixed_for_float() {
@@ -161,6 +207,14 @@ mixed_for_float() {
          mixed_pair<long long, F>() && mixed_pair<unsigned long long, F>();
 }
 
+/*!
+  \brief Reconstruct exact scalar values for mixed-order comparisons.
+  \tparam F Scalar or control type selected for this verification family.
+  \tparam G Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 template <typename F, typename G>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 gmp_mixed_pair() {
@@ -214,6 +268,13 @@ gmp_mixed_pair() {
   return true;
 }
 
+/*!
+  \brief Reconstruct exact scalar values for mixed-order comparisons.
+  \tparam F Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 template <typename F>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 finite_oracle_for_float() {
@@ -230,6 +291,12 @@ finite_oracle_for_float() {
   return true;
 }
 
+/*!
+  \brief Reconstruct exact scalar values for mixed-order comparisons.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 bool
 finite_oracle() {
   bool ok = true;
@@ -245,6 +312,12 @@ finite_oracle() {
   return ok;
 }
 
+/*!
+  \brief Check mixed native and exact scalar order against rational values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 bool
 mixed_comparisons() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
@@ -286,6 +359,15 @@ mixed_comparisons() {
        // PPL_SUPPORTED_LONG_DOUBLE
 }
 
+/*!
+  \brief Check outward endpoint arithmetic and openness at exact rational
+    cuts.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+*/
 template <typename T>
 bool
 finite_boundaries() {
@@ -360,6 +442,11 @@ finite_boundaries() {
   return true;
 }
 
+/*!
+  \brief Check directed GMP quotients at each supported destination alias.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000513
+*/
 bool
 gmp_division_aliases() {
   for (long numerator : {-7, -6, 6, 7}) {
@@ -390,6 +477,13 @@ gmp_division_aliases() {
   return true;
 }
 
+/*!
+  \brief Run outward arithmetic checks for each supported boundary carrier.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001086
+  @verifies PPL-SPEC-001087
+  @verifies PPL-SPEC-001088
+*/
 bool
 boundary_dispatch() {
   using namespace Boundary_NS;
@@ -452,9 +546,22 @@ boundary_dispatch() {
   return true;
 }
 
-// Check_Overflow_Policy reports a Result; it does not install an exception
-// handler or implicit rounding mode.  Never evaluate an overflowing native
-// expression while constructing the independent mathematical expectations.
+/*!
+  \brief Check_Overflow_Policy reports a Result; it does not install an
+    exception handler or implicit rounding mode.  Never evaluate an
+    overflowing native expression while constructing the independent
+    mathematical expectations.
+  \tparam T Scalar or control type selected for this verification family.
+  \tparam Output Scalar or control type selected for this verification
+    family.
+  \param output Observed destination value or output carrier.
+  \param result Numerical result code produced by the selected operation.
+  \param exact Exact rational or integer reference value.
+  \param dir Rounding request passed to the numerical operation.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+*/
 template <typename T, typename Output>
 bool
 integer_result_matches(const Output& output, Result result,
@@ -474,6 +581,15 @@ integer_result_matches(const Output& output, Result result,
   return result == V_EQ && exact_value(output) == exact;
 }
 
+/*!
+  \brief Check native arithmetic overflow bounds against exact values.
+  \tparam T Scalar or control type selected for this verification family.
+  \tparam Output Scalar or control type selected for this verification
+    family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+*/
 template <typename T, typename Output>
 bool
 signed_overflow_results_for_output() {
@@ -521,6 +637,13 @@ signed_overflow_results_for_output() {
   return true;
 }
 
+/*!
+  \brief Check native arithmetic overflow bounds against exact values.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+*/
 template <typename T>
 bool
 signed_overflow_results_for_type() {
@@ -529,6 +652,12 @@ signed_overflow_results_for_type() {
          signed_overflow_results_for_output<T, Number>();
 }
 
+/*!
+  \brief Check native arithmetic overflow bounds against exact values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+*/
 bool
 native_signed_overflow_results() {
   // signed char normally uses a wider intermediate; long long exercises
@@ -538,6 +667,15 @@ native_signed_overflow_results() {
          signed_overflow_results_for_type<signed long long>();
 }
 
+/*!
+  \brief Check native arithmetic overflow bounds against exact values.
+  \tparam T Scalar or control type selected for this verification family.
+  \tparam Output Scalar or control type selected for this verification
+    family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+*/
 template <typename T, typename Output>
 bool
 unsigned_overflow_results_for_output() {
@@ -571,6 +709,12 @@ unsigned_overflow_results_for_output() {
   return true;
 }
 
+/*!
+  \brief Check native arithmetic overflow bounds against exact values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+*/
 bool
 native_unsigned_overflow_results() {
   using Small =
@@ -585,17 +729,39 @@ native_unsigned_overflow_results() {
          unsigned_overflow_results_for_output<unsigned long long, Large>();
 }
 
-// This test supplies the application policy explicitly.  Overflow detection
-// alone promises a Result, not that Check_Overflow_Policy itself throws.
-// These calls are sequential, so a single cause witness serves both types.
+/*!
+  \brief This test supplies the application policy explicitly.  Overflow
+    detection alone promises a Result, not that Check_Overflow_Policy itself
+    throws. These calls are sequential, so a single cause witness serves both
+    types.
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000128
+  @verifies PPL-SPEC-000551
+*/
 Result integer_overflow_cause = V_EQ;
 
+/*!
+  \brief Observe checked integer overflow causes and policy exception
+    routing.
+  \tparam T Scalar or control type selected for this verification family.
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000128
+  @verifies PPL-SPEC-000551
+*/
 template <typename T>
 struct Throwing_Integer_Overflow_Policy : Check_Overflow_Policy<T> {
   static constexpr Rounding_Dir ROUND_DEFAULT_CONSTRUCTOR = ROUND_NOT_NEEDED;
   static constexpr Rounding_Dir ROUND_DEFAULT_OPERATOR = ROUND_DOWN;
   static constexpr Rounding_Dir ROUND_DEFAULT_FUNCTION = ROUND_DOWN;
 
+  /*!
+    \brief Observe checked integer overflow causes and policy exception
+      routing.
+    \param result Numerical result code produced by the selected operation.
+    @verifies PPL-SPEC-000834
+    @verifies PPL-SPEC-000128
+    @verifies PPL-SPEC-000551
+  */
   static void
   handle_result(Result result) {
     integer_overflow_cause = result;
@@ -605,6 +771,19 @@ struct Throwing_Integer_Overflow_Policy : Check_Overflow_Policy<T> {
   }
 };
 
+/*!
+  \brief Observe checked integer overflow causes and policy exception
+    routing.
+  \tparam T Scalar or control type selected for this verification family.
+  \tparam Action Callable type applying the selected operation or independent
+    check.
+  \param action Callable whose result or exception is observed.
+  \param expected Independent expected value or diagnostic result.
+  \return Whether the action reports the expected integer overflow cause.
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000128
+  @verifies PPL-SPEC-000551
+*/
 template <typename T, typename Action>
 bool
 has_integer_overflow_cause(Action action, Result expected) {
@@ -618,6 +797,15 @@ has_integer_overflow_cause(Action action, Result expected) {
   return false;
 }
 
+/*!
+  \brief Observe checked integer overflow causes and policy exception
+    routing.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000128
+  @verifies PPL-SPEC-000551
+*/
 template <typename T>
 bool
 integer_operator_overflow_for_type() {
@@ -655,14 +843,28 @@ integer_operator_overflow_for_type() {
          (low / minus_one).raw_value() == std::numeric_limits<T>::max();
 }
 
+/*!
+  \brief Observe checked integer overflow causes and policy exception
+    routing.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000834
+  @verifies PPL-SPEC-000128
+  @verifies PPL-SPEC-000551
+*/
 bool
 native_integer_exception_policy() {
   return integer_operator_overflow_for_type<signed int>() &&
          integer_operator_overflow_for_type<signed long long>();
 }
 
-// Powers of two are formed in unbounded arithmetic: in particular, the
-// full-width power must never be evaluated as a native shift.
+/*!
+  \brief Powers of two are formed in unbounded arithmetic: in particular, the
+    full-width power must never be evaluated as a native shift.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000837
+  @verifies PPL-SPEC-000834
+*/
 template <typename T>
 bool
 native_binary_scale_overflows_for_type() {
@@ -712,6 +914,12 @@ native_binary_scale_overflows_for_type() {
   return true;
 }
 
+/*!
+  \brief Check native binary-scale overflow against exact integer bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000837
+  @verifies PPL-SPEC-000834
+*/
 bool
 native_binary_scale_overflows() {
   return native_binary_scale_overflows_for_type<signed char>() &&
@@ -720,6 +928,12 @@ native_binary_scale_overflows() {
          native_binary_scale_overflows_for_type<unsigned long long>();
 }
 
+/*!
+  \brief Check directed native quotient cells with signed divisors.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000838
+*/
 template <typename T>
 bool
 native_binary_scale_division_for_type() {
@@ -762,6 +976,11 @@ native_binary_scale_division_for_type() {
   return true;
 }
 
+/*!
+  \brief Check directed native quotient cells with signed divisors.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000838
+*/
 bool
 native_binary_scale_division() {
   return native_binary_scale_division_for_type<signed char>() &&
@@ -770,6 +989,10 @@ native_binary_scale_division() {
          native_binary_scale_division_for_type<unsigned long long>();
 }
 
+/*!
+  \brief Check directed native quotient cells with signed divisors.
+  @verifies PPL-SPEC-000838
+*/
 struct Quotient_Case {
   const char* name;
   int numerator;
@@ -778,6 +1001,11 @@ struct Quotient_Case {
   int upper;
 };
 
+/*!
+  \brief Check directed native quotient cells with signed divisors.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000838
+*/
 bool
 negative_divisor_rounding() {
   bool ok = true;
@@ -811,6 +1039,15 @@ negative_divisor_rounding() {
   return ok;
 }
 
+/*!
+  \brief Check exact integral ordering across native widths and GMP storage.
+  \tparam X Scalar or control type selected for this verification family.
+  \tparam Y Scalar or control type selected for this verification family.
+  \param x First source entry value in the independent comparison.
+  \param y Second source entry value in the independent comparison.
+  \return Whether every checked predicate agrees with the exact source order.
+  @verifies PPL-SPEC-000575
+*/
 template <typename X, typename Y>
 bool
 finite_order_matches(const X& x, const Y& y) {
@@ -845,6 +1082,14 @@ finite_order_matches(const X& x, const Y& y) {
   return true;
 }
 
+/*!
+  \brief Check exact integral ordering across native widths and GMP storage.
+  \tparam T Scalar or control type selected for this verification family.
+  \param negative_only Restrict the control to the negative reference cases.
+  \return Reference value or control result for the selected verification
+    case.
+  @verifies PPL-SPEC-000575
+*/
 template <typename T>
 std::vector<T>
 native_order_samples(bool negative_only = false) {
@@ -864,6 +1109,15 @@ native_order_samples(bool negative_only = false) {
   return values;
 }
 
+/*!
+  \brief Check exact integral ordering across native widths and GMP storage.
+  \tparam X Scalar or control type selected for this verification family.
+  \tparam Y Scalar or control type selected for this verification family.
+  \param negative_first Whether to put the negative input in the first
+    operand.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+*/
 template <typename X, typename Y>
 bool
 native_order_pair(bool negative_first = false) {
@@ -877,6 +1131,14 @@ native_order_pair(bool negative_first = false) {
   return true;
 }
 
+/*!
+  \brief Check exact integral ordering across native widths and GMP storage.
+  \tparam X Scalar or control type selected for this verification family.
+  \param negative_first Whether to put the negative input in the first
+    operand.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+*/
 template <typename X>
 bool
 signed_order_row(bool negative_first = false) {
@@ -887,6 +1149,14 @@ signed_order_row(bool negative_first = false) {
          native_order_pair<X, long long>(negative_first);
 }
 
+/*!
+  \brief Check exact integral ordering across native widths and GMP storage.
+  \tparam X Scalar or control type selected for this verification family.
+  \param negative_first Whether to put the negative input in the first
+    operand.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+*/
 template <typename X>
 bool
 unsigned_order_row(bool negative_first = false) {
@@ -897,6 +1167,11 @@ unsigned_order_row(bool negative_first = false) {
          native_order_pair<X, unsigned long long>(negative_first);
 }
 
+/*!
+  \brief Check exact integral ordering across native widths and GMP storage.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+*/
 bool
 signed_native_order_lattice() {
   return signed_order_row<signed char>() && signed_order_row<short>() &&
@@ -904,6 +1179,11 @@ signed_native_order_lattice() {
          signed_order_row<long long>();
 }
 
+/*!
+  \brief Check exact integral ordering across native widths and GMP storage.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+*/
 bool
 unsigned_native_order_lattice() {
   return unsigned_order_row<unsigned char>() &&
@@ -913,6 +1193,11 @@ unsigned_native_order_lattice() {
          unsigned_order_row<unsigned long long>();
 }
 
+/*!
+  \brief Check exact integral ordering across native widths and GMP storage.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+*/
 bool
 opposite_sign_native_order_lattice() {
   // Every negative signed value precedes every unsigned value, including
@@ -923,6 +1208,11 @@ opposite_sign_native_order_lattice() {
          unsigned_order_row<long long>(true);
 }
 
+/*!
+  \brief Check exact integral ordering across native widths and GMP storage.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+*/
 bool
 mixed_width_native_order_lattice() {
   return signed_order_row<unsigned char>() &&
@@ -932,6 +1222,14 @@ mixed_width_native_order_lattice() {
          signed_order_row<unsigned long long>();
 }
 
+/*!
+  \brief Check exact integral ordering across native widths and GMP storage.
+  \tparam T Scalar or control type selected for this verification family.
+  \param fractional Select the fractional rather than integral reference
+    cell.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+*/
 template <typename T>
 bool
 gmp_native_order_row(bool fractional) {
@@ -962,6 +1260,11 @@ gmp_native_order_row(bool fractional) {
   return true;
 }
 
+/*!
+  \brief Check exact integral ordering across native widths and GMP storage.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+*/
 bool
 signed_gmp_order_lattice() {
   return gmp_native_order_row<signed char>(false) &&
@@ -971,6 +1274,11 @@ signed_gmp_order_lattice() {
          gmp_native_order_row<long long>(false);
 }
 
+/*!
+  \brief Check exact integral ordering across native widths and GMP storage.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+*/
 bool
 unsigned_gmp_order_lattice() {
   return gmp_native_order_row<unsigned char>(false) &&
@@ -980,6 +1288,11 @@ unsigned_gmp_order_lattice() {
          gmp_native_order_row<unsigned long long>(false);
 }
 
+/*!
+  \brief Check exact mixed floating and rational scalar ordering.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000576
+*/
 bool
 rational_native_fractional_order() {
   return gmp_native_order_row<signed char>(true) &&
@@ -994,6 +1307,11 @@ rational_native_fractional_order() {
          gmp_native_order_row<unsigned long long>(true);
 }
 
+/*!
+  \brief Check exact mixed floating and rational scalar ordering.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000576
+*/
 bool
 rational_integer_fractional_order() {
   const mpz_class huge = (mpz_class(1) << 257) + 19;
@@ -1015,6 +1333,14 @@ rational_integer_fractional_order() {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  \brief Check exact mixed floating and rational scalar ordering.
+  \tparam T Scalar or control type selected for this verification family.
+  \param family Operation or scalar family selected by the driver.
+  \return Reference value or control result for the selected verification
+    case.
+  @verifies PPL-SPEC-000576
+*/
 template <typename T>
 std::vector<T>
 native_float_order_samples(unsigned family) {
@@ -1049,6 +1375,14 @@ native_float_order_samples(unsigned family) {
   return values;
 }
 
+/*!
+  \brief Check exact mixed floating and rational scalar ordering.
+  \tparam X Scalar or control type selected for this verification family.
+  \tparam Y Scalar or control type selected for this verification family.
+  \param family Operation or scalar family selected by the driver.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000576
+*/
 template <typename X, typename Y>
 bool
 native_float_order_pair(unsigned family) {
@@ -1064,6 +1398,13 @@ native_float_order_pair(unsigned family) {
   return true;
 }
 
+/*!
+  \brief Check exact mixed floating and rational scalar ordering.
+  \tparam X Scalar or control type selected for this verification family.
+  \param family Operation or scalar family selected by the driver.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000576
+*/
 template <typename X>
 bool
 native_float_order_row(unsigned family) {
@@ -1080,8 +1421,12 @@ native_float_order_row(unsigned family) {
   return ok;
 }
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
-       // PPL_SUPPORTED_LONG_DOUBLE
-
+/*!
+  \brief PPL_SUPPORTED_LONG_DOUBLE
+  \param family Operation or scalar family selected by the driver.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000576
+*/
 bool
 native_float_order_family(unsigned family) {
   (void)family;
@@ -1098,26 +1443,53 @@ native_float_order_family(unsigned family) {
   return ok;
 }
 
+/*!
+  \brief Check exact mixed floating and rational scalar ordering.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000576
+*/
 bool
 cross_float_fractional_order() {
   return native_float_order_family(0);
 }
 
+/*!
+  \brief Check exact mixed floating and rational scalar ordering.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000576
+*/
 bool
 cross_float_exponent_order() {
   return native_float_order_family(1);
 }
 
+/*!
+  \brief Check exact mixed floating and rational scalar ordering.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000576
+*/
 bool
 cross_float_zero_subnormal_order() {
   return native_float_order_family(2);
 }
 
+/*!
+  \brief Check exact mixed floating and rational scalar ordering.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000576
+*/
 bool
 cross_float_precision_neighbor_order() {
   return native_float_order_family(3);
 }
 
+/*!
+  \brief Check unbounded-to-native assignment at finite endpoints.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 template <typename T>
 bool
 gmp_assignment_endpoints_for_type() {
@@ -1149,6 +1521,12 @@ gmp_assignment_endpoints_for_type() {
   return true;
 }
 
+/*!
+  \brief Check unbounded-to-native assignment at finite endpoints.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 bool
 signed_gmp_assignment_endpoints() {
   return gmp_assignment_endpoints_for_type<signed char>() &&
@@ -1158,6 +1536,12 @@ signed_gmp_assignment_endpoints() {
          gmp_assignment_endpoints_for_type<long long>();
 }
 
+/*!
+  \brief Check unbounded-to-native assignment at finite endpoints.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 bool
 unsigned_gmp_assignment_endpoints() {
   return gmp_assignment_endpoints_for_type<unsigned char>() &&
@@ -1167,6 +1551,14 @@ unsigned_gmp_assignment_endpoints() {
          gmp_assignment_endpoints_for_type<unsigned long long>();
 }
 
+/*!
+  \brief Check exact GMP assignment histories and independent retained
+    values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000091
+  @verifies PPL-SPEC-000261
+  @verifies PPL-SPEC-001633
+*/
 bool
 gmp_cross_representation_histories() {
   using Integer = Checked_Number<mpz_class, Extended_Number_Policy>;
@@ -1191,6 +1583,12 @@ gmp_cross_representation_histories() {
   return true;
 }
 
+/*!
+  \brief Check mixed-policy order across scalar assignment histories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 bool
 checked_mixed_policy_order_histories() {
   using Bounded = Checked_Number<long long, Check_Overflow_Policy<long long>>;
@@ -1218,11 +1616,23 @@ checked_mixed_policy_order_histories() {
   return true;
 }
 
-// Keep all finite inputs in the exact range of the chosen native types.
-// GMP arithmetic supplies an independent unbounded value model.
+/*!
+  \brief Keep all finite inputs in the exact range of the chosen native
+    types. GMP arithmetic supplies an independent unbounded value model.
+  \tparam T Scalar or control type selected for this verification family.
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000551
+*/
 template <typename T>
 using Exact_Checked = Checked_Number<T, Checked_Number_Transparent_Policy<T>>;
 
+/*!
+  \brief Check finite cross-type construction and its selected policy
+    default.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000551
+*/
 bool
 checked_default_cross_type_constructor_histories() {
   for (short literal :
@@ -1249,6 +1659,12 @@ checked_default_cross_type_constructor_histories() {
   return true;
 }
 
+/*!
+  \brief Check finite native constructor overloads against literal values.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000557
+*/
 template <typename T>
 bool
 checked_finite_native_constructor_model() {
@@ -1263,6 +1679,11 @@ checked_finite_native_constructor_model() {
   return true;
 }
 
+/*!
+  \brief Check finite native constructor overloads against literal values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000557
+*/
 bool
 checked_native_constructor_overload_models() {
   return checked_finite_native_constructor_model<char>() &&
@@ -1278,6 +1699,12 @@ checked_native_constructor_overload_models() {
          checked_finite_native_constructor_model<unsigned long long>();
 }
 
+/*!
+  \brief Check scalar value conversion and independent copied storage.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000556
+  @verifies PPL-SPEC-000558
+*/
 bool
 checked_native_value_conversion_and_independent_copy() {
   for (long long literal : {-31LL, -1LL, 0LL, 7LL, 31LL}) {
@@ -1293,6 +1720,11 @@ checked_native_value_conversion_and_independent_copy() {
   return true;
 }
 
+/*!
+  \brief Check prefix updates return the mutated checked object.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000906
+*/
 bool
 checked_prefix_update_returns_the_mutated_object() {
   for (int literal : {-11, -1, 0, 1, 11}) {
@@ -1310,6 +1742,11 @@ checked_prefix_update_returns_the_mutated_object() {
   return true;
 }
 
+/*!
+  \brief Check postfix updates preserve an independent entry snapshot.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001195
+*/
 bool
 checked_postfix_update_retains_the_previous_owned_value() {
   for (int literal : {-11, -1, 0, 1, 11}) {
@@ -1328,6 +1765,12 @@ checked_postfix_update_retains_the_previous_owned_value() {
   return true;
 }
 
+/*!
+  \brief Check binary checked values and raw/checked operand conversion.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000904
+  @verifies PPL-SPEC-000905
+*/
 bool
 checked_binary_integer_wrappers_follow_literal_arithmetic() {
   for (long a : {-11L, -3L, 0L, 2L, 13L}) {
@@ -1348,6 +1791,12 @@ checked_binary_integer_wrappers_follow_literal_arithmetic() {
   return true;
 }
 
+/*!
+  \brief Check binary checked values and raw/checked operand conversion.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000904
+  @verifies PPL-SPEC-000905
+*/
 bool
 checked_raw_left_and_right_integer_wrappers() {
   for (int a : {-11, -3, 0, 2, 13}) {
@@ -1365,6 +1814,12 @@ checked_raw_left_and_right_integer_wrappers() {
   return true;
 }
 
+/*!
+  \brief Check compound arithmetic with mixed raw and checked sources.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000903
+  @verifies PPL-SPEC-000905
+*/
 bool
 checked_compound_updates_with_mixed_raw_and_checked_sources() {
   for (int a : {-11, -1, 0, 7, 11}) {
@@ -1382,6 +1837,11 @@ checked_compound_updates_with_mixed_raw_and_checked_sources() {
   return true;
 }
 
+/*!
+  \brief Check unary checked signs without changing the source.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000906
+*/
 bool
 checked_unary_sign_wrappers_preserve_the_source() {
   for (int literal : {-31, -1, 0, 7, 31}) {
@@ -1404,6 +1864,12 @@ checked_unary_sign_wrappers_preserve_the_source() {
   return true;
 }
 
+/*!
+  \brief Check exact quotient and binary-scale convenience functions.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000908
+  @verifies PPL-SPEC-000911
+*/
 bool
 checked_exact_division_and_binary_scaling_histories() {
   for (int a : {-31, -1, 0, 7, 31}) {
@@ -1433,6 +1899,12 @@ checked_exact_division_and_binary_scaling_histories() {
   return true;
 }
 
+/*!
+  \brief Check divisor and Bezout convenience functions with literal
+    identities.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000909
+*/
 bool
 checked_gcd_lcm_and_bezout_wrapper_identities() {
   for (int a : {-21, -7, 0, 14, 35}) {
@@ -1460,6 +1932,11 @@ checked_gcd_lcm_and_bezout_wrapper_identities() {
   return true;
 }
 
+/*!
+  \brief Check convenience rounding against exact rational floor and ceiling.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000907
+*/
 bool
 checked_rational_rounding_wrappers_follow_euclidean_bounds() {
   for (int n : {-17, -6, -1, 0, 1, 6, 17}) {
@@ -1499,6 +1976,11 @@ checked_rational_rounding_wrappers_follow_euclidean_bounds() {
   return true;
 }
 
+/*!
+  \brief Check named finite accumulation and unchanged factor values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000910
+*/
 bool
 checked_accumulated_products_preserve_independent_inputs() {
   for (int a : {-11, 0, 13}) {
@@ -1519,6 +2001,12 @@ checked_accumulated_products_preserve_independent_inputs() {
   return true;
 }
 
+/*!
+  \brief Check checked numeric stream roundtrips and owned results.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000530
+  @verifies PPL-SPEC-000556
+*/
 bool
 checked_human_roundtrip_owns_the_extracted_exact_number() {
   for (const char* text :
@@ -1543,6 +2031,13 @@ checked_human_roundtrip_owns_the_extracted_exact_number() {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  \brief Check scalar constraint conversion against exact directed cutoff
+    values.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000686
+*/
 template <typename T>
 bool
 native_constraint_exact_dyadic_relations() {
@@ -1562,6 +2057,15 @@ native_constraint_exact_dyadic_relations() {
   return true;
 }
 
+/*!
+  \brief Check scalar constraint conversion against exact directed cutoff
+    values.
+  \tparam T Scalar or control type selected for this verification family.
+  \param cutoff Exact cutoff supplied to the interval constraint.
+  \param relation Independently expected ordering relation.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000686
+*/
 template <typename T>
 bool
 native_constraint_strict_upper_bracket(const mpq_class& cutoff,
@@ -1589,6 +2093,13 @@ native_constraint_strict_upper_bracket(const mpq_class& cutoff,
   return std::isfinite(previous) && exact_value(previous) < cutoff;
 }
 
+/*!
+  \brief Check scalar constraint conversion against exact directed cutoff
+    values.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000686
+*/
 template <typename T>
 bool
 native_constraint_inexact_thirds_upper_cutoffs() {
@@ -1603,6 +2114,13 @@ native_constraint_inexact_thirds_upper_cutoffs() {
   return true;
 }
 
+/*!
+  \brief Check scalar constraint conversion against exact directed cutoff
+    values.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000686
+*/
 template <typename T>
 bool
 native_constraint_unrepresentable_disequalities() {
@@ -1619,6 +2137,13 @@ native_constraint_unrepresentable_disequalities() {
   return true;
 }
 
+/*!
+  \brief Check scalar constraint conversion against exact directed cutoff
+    values.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000686
+*/
 template <typename T>
 bool
 native_constraint_finite_extreme_upper_cutoffs() {
@@ -1647,8 +2172,11 @@ native_constraint_finite_extreme_upper_cutoffs() {
 }
 
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
-       // PPL_SUPPORTED_LONG_DOUBLE
-
+/*!
+  \brief PPL_SUPPORTED_LONG_DOUBLE
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000687
+*/
 bool
 two_output_relation_conversion() {
   mpq_class cutoff(3, 2), lower(17), upper(19);
@@ -1659,6 +2187,17 @@ two_output_relation_conversion() {
   return lower_relation == V_LGE && upper_relation == V_LE && upper == cutoff;
 }
 
+/*!
+  \brief Check independently typed finite scalar comparison combinations.
+  \tparam A Scalar or control type selected for this verification family.
+  \tparam B Scalar or control type selected for this verification family.
+  \param a First exact input of the independent arithmetic model.
+  \param b Second exact input of the independent arithmetic model.
+  \param expected Independent expected value or diagnostic result.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 template <typename A, typename B>
 bool
 mixed_order(const A& a, const B& b, int expected) {
@@ -1674,6 +2213,12 @@ mixed_order(const A& a, const B& b, int expected) {
                         : 0) == -expected;
 }
 
+/*!
+  \brief Check independently typed finite scalar comparison combinations.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+*/
 bool
 independently_typed_finite_orders() {
   return mixed_order(static_cast<signed char>(-1), short(0), -1) &&
@@ -1684,6 +2229,14 @@ independently_typed_finite_orders() {
          mixed_order(mpz_class(3), mpq_class(6, 2), 0);
 }
 
+/*!
+  \brief Check reversed ordering predicates respect each operand policy.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \param inclusive Whether the selected endpoint belongs to the reference
+    set.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+*/
 template <typename Raw>
 bool
 check_reversed_predicate_policies(bool inclusive) {
@@ -1743,6 +2296,11 @@ check_reversed_predicate_policies(bool inclusive) {
   return matched && ok;
 }
 
+/*!
+  \brief Check reversed ordering predicates respect each operand policy.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+*/
 bool
 strict_greater_respects_operand_policies() {
   const bool a = check_reversed_predicate_policies<signed char>(false);
@@ -1750,6 +2308,11 @@ strict_greater_respects_operand_policies() {
   return a && b;
 }
 
+/*!
+  \brief Check reversed ordering predicates respect each operand policy.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+*/
 bool
 nonstrict_greater_respects_operand_policies() {
   const bool a = check_reversed_predicate_policies<signed char>(true);
@@ -1757,6 +2320,12 @@ nonstrict_greater_respects_operand_policies() {
   return a && b;
 }
 
+/*!
+  \brief Check directed lower rational cuts on the integral carrier.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000688
+*/
 template <typename T>
 bool
 lower_rational_cutoff() {
@@ -1788,6 +2357,11 @@ lower_rational_cutoff() {
   return true;
 }
 
+/*!
+  \brief Check directed lower rational cuts on the integral carrier.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000688
+*/
 bool
 native_lower_thirds_match_adjacent_rationals() {
   bool ok = true;
@@ -1803,6 +2377,11 @@ native_lower_thirds_match_adjacent_rationals() {
   return ok;
 }
 
+/*!
+  \brief Distinguish integer singleton points from real interval geometry.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000709
+*/
 bool
 finite_rational_integer_singletons() {
   for (int x : {-7, 0, 9}) {
@@ -1820,6 +2399,11 @@ finite_rational_integer_singletons() {
   return true;
 }
 
+/*!
+  \brief Distinguish integer singleton points from real interval geometry.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000709
+*/
 bool
 nonsingleton_real_sets_are_not_singleton_integers() {
   const rt_r_oc empty(EMPTY), universe(UNIVERSE);

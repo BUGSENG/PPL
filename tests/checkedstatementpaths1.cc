@@ -35,20 +35,45 @@ namespace {
 #if (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||                          \
      PPL_SUPPORTED_LONG_DOUBLE) ||                                           \
   (PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG && defined(FE_INEXACT))
+/*!
+  \brief Preserve caller floating state while checking native numerical
+    controls.
+  @verifies PPL-SPEC-001637
+  @verifies PPL-SPEC-001638
+*/
 class Environment_Guard {
   std::fenv_t saved;
   bool held;
 
 public:
+  /*!
+    \brief Preserve caller floating state while checking native numerical
+      controls.
+    @verifies PPL-SPEC-001637
+    @verifies PPL-SPEC-001638
+  */
   Environment_Guard() : held(std::feholdexcept(&saved) == 0) {
   }
 
+  /*!
+    \brief Preserve caller floating state while checking native numerical
+      controls.
+    @verifies PPL-SPEC-001637
+    @verifies PPL-SPEC-001638
+  */
   ~Environment_Guard() {
     if (held) {
       std::fesetenv(&saved);
     }
   }
 
+  /*!
+    \brief Preserve caller floating state while checking native numerical
+      controls.
+    \return Whether the required floating environment was established.
+    @verifies PPL-SPEC-001637
+    @verifies PPL-SPEC-001638
+  */
   bool
   valid() const {
     return held;
@@ -59,6 +84,15 @@ public:
        // defined(FE_INEXACT))
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  \brief Check native floating neighbors and both zero signs against exact
+    limits.
+  \tparam T Scalar or control type selected for this verification family.
+  \param left Left source or independent reference value.
+  \param right Right source or independent reference value.
+  \return Whether the native values and any zero signs agree.
+  @verifies PPL-SPEC-001637
+*/
 template <typename T>
 bool
 same_number_and_zero_sign(T left, T right) {
@@ -66,6 +100,14 @@ same_number_and_zero_sign(T left, T right) {
          (left != 0 || std::signbit(left) == std::signbit(right));
 }
 
+/*!
+  \brief Check native floating neighbors and both zero signs against exact
+    limits.
+  \tparam T Scalar or control type selected for this verification family.
+  \param scenario Selected independent boundary or diagnostic case.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001637
+*/
 template <typename T>
 bool
 neighbor_cells(unsigned scenario) {
@@ -137,8 +179,12 @@ neighbor_cells(unsigned scenario) {
 }
 
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
-       // PPL_SUPPORTED_LONG_DOUBLE
-
+/*!
+  \brief PPL_SUPPORTED_LONG_DOUBLE
+  \param scenario Selected independent boundary or diagnostic case.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001637
+*/
 bool
 supported_neighbor_cells(unsigned scenario) {
 #if !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||                         \
@@ -159,37 +205,80 @@ supported_neighbor_cells(unsigned scenario) {
   return ok;
 }
 
+/*!
+  \brief Check native floating neighbors and both zero signs against exact
+    limits.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001637
+*/
 bool
 positive_finite_predecessors_match_native_neighbors() {
   return supported_neighbor_cells(0);
 }
 
+/*!
+  \brief Check native floating neighbors and both zero signs against exact
+    limits.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001637
+*/
 bool
 negative_finite_predecessors_match_native_neighbors() {
   return supported_neighbor_cells(1);
 }
 
+/*!
+  \brief Check native floating neighbors and both zero signs against exact
+    limits.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001637
+*/
 bool
 positive_finite_successors_match_native_neighbors() {
   return supported_neighbor_cells(2);
 }
 
+/*!
+  \brief Check native floating neighbors and both zero signs against exact
+    limits.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001637
+*/
 bool
 negative_finite_successors_match_native_neighbors() {
   return supported_neighbor_cells(3);
 }
 
+/*!
+  \brief Check native floating neighbors and both zero signs against exact
+    limits.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001637
+*/
 bool
 both_zero_signs_have_strict_adjacent_values() {
   return supported_neighbor_cells(4);
 }
 
+/*!
+  \brief Check native floating neighbors and both zero signs against exact
+    limits.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001637
+*/
 bool
 inward_infinity_neighbors_are_extreme_finite_values() {
   return supported_neighbor_cells(5);
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  \brief Check native NaN comparisons produce an empty ordered relation.
+  \tparam T Scalar or control type selected for this verification family.
+  \param compare Select comparison rather than sign classification.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+*/
 template <typename T>
 bool
 unordered_native_relations(bool compare) {
@@ -214,8 +303,12 @@ unordered_native_relations(bool compare) {
 }
 
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
-       // PPL_SUPPORTED_LONG_DOUBLE
-
+/*!
+  \brief PPL_SUPPORTED_LONG_DOUBLE
+  \param compare Select comparison rather than sign classification.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+*/
 bool
 supported_unordered_relations(bool compare) {
 #if !(PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||                         \
@@ -236,21 +329,43 @@ supported_unordered_relations(bool compare) {
   return ok;
 }
 
+/*!
+  \brief Check native NaN comparisons produce an empty ordered relation.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+*/
 bool
 native_nan_sign_relation_is_empty() {
   return supported_unordered_relations(false);
 }
 
+/*!
+  \brief Check native NaN comparisons produce an empty ordered relation.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+*/
 bool
 native_nan_comparisons_are_unordered_in_both_positions() {
   return supported_unordered_relations(true);
 }
 
+/*!
+  \brief Check diagnosed signed remainder faults and destination recovery.
+  \tparam T Scalar or control type selected for this verification family.
+  @verifies PPL-SPEC-001713
+*/
 template <typename T>
 struct Zero_Checked_Policy : Check_Overflow_Policy<T> {
   static constexpr bool check_div_zero = true;
 };
 
+/*!
+  \brief Check diagnosed signed remainder faults and destination recovery.
+  \tparam T Scalar or control type selected for this verification family.
+  \param recover Also verify reuse after the diagnosed failure.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001713
+*/
 template <typename T>
 bool
 signed_remainder_zero_cells(bool recover) {
@@ -290,6 +405,12 @@ signed_remainder_zero_cells(bool recover) {
   return true;
 }
 
+/*!
+  \brief Check diagnosed signed remainder faults and destination recovery.
+  \param recover Also verify reuse after the diagnosed failure.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001713
+*/
 bool
 signed_remainder_faults(bool recover) {
   return signed_remainder_zero_cells<signed char>(recover) &&
@@ -299,16 +420,31 @@ signed_remainder_faults(bool recover) {
          signed_remainder_zero_cells<long long>(recover);
 }
 
+/*!
+  \brief Check diagnosed signed remainder faults and destination recovery.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001713
+*/
 bool
 signed_zero_remainders_report_the_modulus_cause() {
   return signed_remainder_faults(false);
 }
 
+/*!
+  \brief Check diagnosed signed remainder faults and destination recovery.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001713
+*/
 bool
 signed_remainders_recover_after_zero_denominator() {
   return signed_remainder_faults(true);
 }
 
+/*!
+  \brief Check nonfloating arithmetic leaves native inexact state unchanged.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000917
+*/
 bool
 nonfloating_inexact_helpers_leave_native_flags_untouched() {
   if (maybe_check_fpu_inexact<int>() != 0 ||
@@ -337,9 +473,17 @@ nonfloating_inexact_helpers_leave_native_flags_untouched() {
 #endif // PPL_CXX_SUPPORTS_IEEE_INEXACT_FLAG && defined(FE_INEXACT)
 }
 
-// Exact small-value models keep every mathematical result within the native
-// destination's range. The residue oracle uses floor division in GMP, rather
-// than the bit masks or fmod implementation under test.
+/*!
+  \brief Exact small-value models keep every mathematical result within the
+    native destination's range. The residue oracle uses floor division in
+    GMP, rather than the bit masks or fmod implementation under test.
+  \param numerator Exact source numerator or dividend.
+  \param denominator Source divisor in the independent quotient comparison.
+  \return Exact reference value computed without the operation under test.
+  @verifies PPL-SPEC-000096
+  @verifies PPL-SPEC-000516
+  @verifies PPL-SPEC-000839
+*/
 mpq_class
 small_canonical_fraction(int numerator, int denominator) {
   mpq_class value(numerator, denominator);
@@ -347,6 +491,17 @@ small_canonical_fraction(int numerator, int denominator) {
   return value;
 }
 
+/*!
+  \brief Compute exact dyadic residue oracles from canonical rational values.
+  \param value Input value inspected or supplied by this control.
+  \param exponent Exponent of the exact power of two.
+  \param centered Select the centered rather than nonnegative residue
+    convention.
+  \return Exact reference value computed without the operation under test.
+  @verifies PPL-SPEC-000096
+  @verifies PPL-SPEC-000516
+  @verifies PPL-SPEC-000839
+*/
 mpq_class
 residue_model(const mpq_class& value, unsigned exponent, bool centered) {
   mpz_class modulus(1);
@@ -362,6 +517,16 @@ residue_model(const mpq_class& value, unsigned exponent, bool centered) {
   return result;
 }
 
+/*!
+  \brief Compare native integer residues with independent half-open period
+    models.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \param centered Select the centered rather than nonnegative residue
+    convention.
+  \param unsigned_source Select the unsigned source family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000839
+*/
 template <typename Raw>
 bool
 finite_integer_residues(bool centered, bool unsigned_source) {
@@ -400,6 +565,12 @@ finite_integer_residues(bool centered, bool unsigned_source) {
   return true;
 }
 
+/*!
+  \brief Compare native integer residues with independent half-open period
+    models.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000839
+*/
 bool
 signed_native_unsigned_residues_match_literal_floor_remainders() {
   return finite_integer_residues<signed char>(false, false) &&
@@ -409,6 +580,12 @@ signed_native_unsigned_residues_match_literal_floor_remainders() {
          finite_integer_residues<long long>(false, false);
 }
 
+/*!
+  \brief Compare native integer residues with independent half-open period
+    models.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000839
+*/
 bool
 signed_native_centered_residues_match_half_open_periods() {
   return finite_integer_residues<signed char>(true, false) &&
@@ -418,6 +595,12 @@ signed_native_centered_residues_match_half_open_periods() {
          finite_integer_residues<long long>(true, false);
 }
 
+/*!
+  \brief Compare native integer residues with independent half-open period
+    models.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000839
+*/
 bool
 unsigned_native_unsigned_residues_match_literal_floor_remainders() {
   return finite_integer_residues<unsigned char>(false, true) &&
@@ -427,6 +610,12 @@ unsigned_native_unsigned_residues_match_literal_floor_remainders() {
          finite_integer_residues<unsigned long long>(false, true);
 }
 
+/*!
+  \brief Compare native integer residues with independent half-open period
+    models.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000839
+*/
 bool
 unsigned_centered_residues_round_negative_values_up_to_zero() {
   return finite_integer_residues<unsigned char>(true, true) &&
@@ -436,6 +625,15 @@ unsigned_centered_residues_round_negative_values_up_to_zero() {
          finite_integer_residues<unsigned long long>(true, true);
 }
 
+/*!
+  \brief Compare GMP dyadic residues with exact period models and aliases.
+  \param rational Exact rational reference value.
+  \param centered Select the centered rather than nonnegative residue
+    convention.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000096
+  @verifies PPL-SPEC-000516
+*/
 bool
 gmp_residue_matrix(bool rational, bool centered) {
   for (int numerator = -19; numerator <= 19; ++numerator) {
@@ -486,27 +684,56 @@ gmp_residue_matrix(bool rational, bool centered) {
   return true;
 }
 
+/*!
+  \brief Check exact unbounded integer residue aliases.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000516
+*/
 bool
 gmp_integer_unsigned_residues_preserve_alias_and_source() {
   return gmp_residue_matrix(false, false);
 }
 
+/*!
+  \brief Check exact unbounded integer residue aliases.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000516
+*/
 bool
 gmp_integer_centered_residues_preserve_alias_and_source() {
   return gmp_residue_matrix(false, true);
 }
 
+/*!
+  \brief Check exact fractional residues in rational power-of-two cells.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000096
+*/
 bool
 rational_unsigned_residues_match_exact_fractional_periods() {
   return gmp_residue_matrix(true, false);
 }
 
+/*!
+  \brief Check exact fractional residues in rational power-of-two cells.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000096
+*/
 bool
 rational_centered_residues_match_exact_fractional_periods() {
   return gmp_residue_matrix(true, true);
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  \brief Compare native floating residues with exact rational period values.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \param centered Select the centered rather than nonnegative residue
+    convention.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 template <typename Raw>
 bool
 native_dyadic_residue_matrix(bool centered) {
@@ -537,7 +764,14 @@ native_dyadic_residue_matrix(bool centered) {
   return true;
 }
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
-       // PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  \brief PPL_SUPPORTED_LONG_DOUBLE
+  \param centered Select the centered rather than nonnegative residue
+    convention.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 bool
 supported_dyadic_residues(bool centered) {
   bool good = true;
@@ -553,16 +787,35 @@ supported_dyadic_residues(bool centered) {
   return good;
 }
 
+/*!
+  \brief Compare native floating residues with exact rational period values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 bool
 native_dyadic_unsigned_residues_match_exact_quarter_points() {
   return supported_dyadic_residues(false);
 }
 
+/*!
+  \brief Compare native floating residues with exact rational period values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000508
+  @verifies PPL-SPEC-000509
+*/
 bool
 native_dyadic_centered_residues_match_exact_quarter_points() {
   return supported_dyadic_residues(true);
 }
 
+/*!
+  \brief Check nonfinite dyadic modulus causes and source-policy
+    interpretation.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001713
+*/
 template <typename Raw>
 bool
 extended_modulus_causes() {
@@ -596,12 +849,24 @@ extended_modulus_causes() {
   return true;
 }
 
+/*!
+  \brief Check nonfinite dyadic modulus causes and source-policy
+    interpretation.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001713
+*/
 bool
 checked_integer_dyadic_moduli_report_nonfinite_causes() {
   return extended_modulus_causes<int>() &&
          extended_modulus_causes<mpz_class>();
 }
 
+/*!
+  \brief Check nonfinite dyadic modulus causes and source-policy
+    interpretation.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001713
+*/
 bool
 checked_native_dyadic_moduli_report_nonfinite_causes() {
   bool good = true;
@@ -624,6 +889,11 @@ checked_native_dyadic_moduli_report_nonfinite_causes() {
   return good;
 }
 
+/*!
+  \brief Check exact rational binary scaling and power offsets.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000096
+*/
 bool
 rational_binary_scaling_matches_literal_affine_operations() {
   for (int numerator = -19; numerator <= 19; ++numerator) {
@@ -671,6 +941,15 @@ rational_binary_scaling_matches_literal_affine_operations() {
   return true;
 }
 
+/*!
+  \brief Check native dyadic quotients against literal directed unit bounds.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \param unsigned_source Select the unsigned source family.
+  \param wide_exponent Select an exponent beyond the ordinary native-width
+    case.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000838
+*/
 template <typename Raw>
 bool
 integer_dyadic_division_matrix(bool unsigned_source, bool wide_exponent) {
@@ -718,6 +997,11 @@ integer_dyadic_division_matrix(bool unsigned_source, bool wide_exponent) {
   return true;
 }
 
+/*!
+  \brief Check native dyadic quotients against literal directed unit bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000838
+*/
 bool
 signed_native_dyadic_division_matches_floor_and_ceiling() {
   return integer_dyadic_division_matrix<signed char>(false, false) &&
@@ -727,6 +1011,11 @@ signed_native_dyadic_division_matches_floor_and_ceiling() {
          integer_dyadic_division_matrix<long long>(false, false);
 }
 
+/*!
+  \brief Check native dyadic quotients against literal directed unit bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000838
+*/
 bool
 signed_native_wide_dyadic_division_preserves_directed_unit_bounds() {
   return integer_dyadic_division_matrix<signed char>(false, true) &&
@@ -736,6 +1025,11 @@ signed_native_wide_dyadic_division_preserves_directed_unit_bounds() {
          integer_dyadic_division_matrix<long long>(false, true);
 }
 
+/*!
+  \brief Check native dyadic quotients against literal directed unit bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000838
+*/
 bool
 unsigned_native_dyadic_division_matches_floor_and_ceiling() {
   return integer_dyadic_division_matrix<unsigned char>(true, false) &&
@@ -745,6 +1039,11 @@ unsigned_native_dyadic_division_matches_floor_and_ceiling() {
          integer_dyadic_division_matrix<unsigned long long>(true, false);
 }
 
+/*!
+  \brief Check native dyadic quotients against literal directed unit bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000838
+*/
 bool
 unsigned_native_wide_dyadic_division_preserves_directed_unit_bounds() {
   return integer_dyadic_division_matrix<unsigned char>(true, true) &&
@@ -754,6 +1053,13 @@ unsigned_native_wide_dyadic_division_preserves_directed_unit_bounds() {
          integer_dyadic_division_matrix<unsigned long long>(true, true);
 }
 
+/*!
+  \brief Check exact rational unit centering at fractional tie boundaries.
+  \param odd_denominator Select exact reference fractions with odd
+    denominators.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000096
+*/
 bool
 rational_unit_centering_matrix(bool odd_denominator) {
   for (int denominator : {1, 2, 3, 4, 5, 7, 8, 9, 17}) {
@@ -780,17 +1086,36 @@ rational_unit_centering_matrix(bool odd_denominator) {
   return true;
 }
 
+/*!
+  \brief Check exact rational unit centering at fractional tie boundaries.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000096
+*/
 bool
 rational_unit_centering_preserves_exact_odd_denominator_periods() {
   return rational_unit_centering_matrix(true);
 }
 
+/*!
+  \brief Check exact rational unit centering at fractional tie boundaries.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000096
+*/
 bool
 rational_unit_centering_handles_integral_and_even_denominator_points() {
   return rational_unit_centering_matrix(false);
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  \brief Check transparent native quotient NaN propagation and finite
+    recovery.
+  \tparam T Scalar or control type selected for this verification family.
+  \param scenario Selected independent boundary or diagnostic case.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-000506
+*/
 template <typename T>
 bool
 transparent_native_quotient_cells(unsigned scenario) {
@@ -839,8 +1164,13 @@ transparent_native_quotient_cells(unsigned scenario) {
   return true;
 }
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
-       // PPL_SUPPORTED_LONG_DOUBLE
-
+/*!
+  \brief PPL_SUPPORTED_LONG_DOUBLE
+  \param scenario Selected independent boundary or diagnostic case.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-000506
+*/
 bool
 transparent_quotient_supported_types([[maybe_unused]] unsigned scenario) {
   bool ok = true;
@@ -856,17 +1186,38 @@ transparent_quotient_supported_types([[maybe_unused]] unsigned scenario) {
   return ok;
 }
 
+/*!
+  \brief Check transparent native quotient NaN propagation and finite
+    recovery.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-000506
+*/
 bool
 transparent_native_integral_quotients_propagate_each_nan_operand() {
   return transparent_quotient_supported_types(0) &&
          transparent_quotient_supported_types(1);
 }
 
+/*!
+  \brief Check transparent native quotient NaN propagation and finite
+    recovery.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-000506
+*/
 bool
 transparent_native_integral_quotients_propagate_infinity_over_infinity() {
   return transparent_quotient_supported_types(2);
 }
 
+/*!
+  \brief Check transparent native quotient NaN propagation and finite
+    recovery.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-000506
+*/
 bool
 transparent_native_integral_quotients_propagate_zero_over_zero() {
   return transparent_quotient_supported_types(3);

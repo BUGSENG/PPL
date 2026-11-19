@@ -29,6 +29,17 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check signed-to-unsigned conversion bounds and reusable
+    destinations.
+  \tparam Unsigned Scalar or control type selected for this verification
+    family.
+  \tparam Signed Scalar or control type selected for this verification
+    family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000165
+*/
 template <typename Unsigned, typename Signed>
 bool
 positive_signed_to_unsigned_cells() {
@@ -80,6 +91,13 @@ positive_signed_to_unsigned_cells() {
   }
 }
 
+/*!
+  \brief Check signed-to-unsigned conversion bounds and reusable
+    destinations.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000165
+*/
 bool
 positive_signed_to_smaller_unsigned_bounds_and_recovery() {
   return positive_signed_to_unsigned_cells<unsigned char, short>() &&
@@ -90,11 +108,22 @@ positive_signed_to_smaller_unsigned_bounds_and_recovery() {
          positive_signed_to_unsigned_cells<unsigned int, long long>();
 }
 
+/*!
+  \brief Check diagnosed zero-divisor remainders and finite recovery.
+  \tparam T Scalar or control type selected for this verification family.
+  @verifies PPL-SPEC-001713
+*/
 template <typename T>
 struct Checked_Zero_Divisor_Policy : Check_Overflow_Policy<T> {
   static constexpr bool check_div_zero = true;
 };
 
+/*!
+  \brief Check diagnosed zero-divisor remainders and finite recovery.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001713
+*/
 template <typename T>
 bool
 signed_zero_remainder_cells() {
@@ -126,6 +155,11 @@ signed_zero_remainder_cells() {
   return true;
 }
 
+/*!
+  \brief Check diagnosed zero-divisor remainders and finite recovery.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001713
+*/
 bool
 signed_checked_remainder_zero_causes_and_recovery() {
   return signed_zero_remainder_cells<signed char>() &&
@@ -135,8 +169,20 @@ signed_checked_remainder_zero_causes_and_recovery() {
          signed_zero_remainder_cells<long long>();
 }
 
+/*!
+  \brief Extended rational carrier for numeric-input rejection controls.
+  @verifies PPL-SPEC-000525
+  @verifies PPL-SPEC-000526
+*/
 using Extended_Rational = Checked_Number<mpq_class, Extended_Number_Policy>;
 
+/*!
+  \brief Check numeric token grammar with literal radix values and rejection
+    cases.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000525
+  @verifies PPL-SPEC-000526
+*/
 bool
 radix36_all_digits_match_a_literal_polynomial() {
   // These two literal words have digits 0,1,...,35. Compute the mathematical
@@ -164,6 +210,13 @@ radix36_all_digits_match_a_literal_polynomial() {
   return true;
 }
 
+/*!
+  \brief Check numeric token grammar with literal radix values and rejection
+    cases.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000525
+  @verifies PPL-SPEC-000526
+*/
 bool
 malformed_special_radix_and_exponent_prefixes_reject_then_recover() {
   const std::array<const char*, 10> malformed = {{"na?", "ix", "in?", "36^",
@@ -226,6 +279,14 @@ const Arithmetic_Cell ARITHMETIC_CELLS[] = {
   {FINITE_CELL, 2},        {FINITE_CELL, 5},  {MINUS_INFINITY_CELL, 0},
   {PLUS_INFINITY_CELL, 0}, {NAN_CELL, 0}};
 
+/*!
+  \brief Scalar carrier for the independent binary arithmetic matrix.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \tparam Policy Scalar or control type selected for this verification
+    family.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+*/
 template <typename Raw, typename Policy = Debug_WRD_Extended_Number_Policy>
 using Matrix_Number = Checked_Number<Raw, Policy>;
 
@@ -308,6 +369,19 @@ cell_is_preserved(const Matrix_Number<Raw, Policy>& value,
          exact_matrix_payload(value.raw_value()) == cell.finite;
 }
 
+/*!
+  \brief Compute the independent finite and extended binary-operation oracle.
+  \param cell Independent finite or special value-class description.
+  \return Independent sign, classification or size selected by this reference
+    model.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+  @verifies PPL-SPEC-000093
+  @verifies PPL-SPEC-000095
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000832
+  @verifies PPL-SPEC-000833
+*/
 int
 cell_sign(Arithmetic_Cell cell) {
   return cell.kind == FINITE_CELL ? (cell.finite > 0   ? 1
@@ -325,6 +399,20 @@ struct Arithmetic_Model {
   Result cause;
 };
 
+/*!
+  \brief Compute the independent finite and extended binary-operation oracle.
+  \param operation Operation index selected by the independent model.
+  \param x First source entry value in the independent comparison.
+  \param y Second source entry value in the independent comparison.
+  \return Independent expected value class, exact value and diagnostic cause.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+  @verifies PPL-SPEC-000093
+  @verifies PPL-SPEC-000095
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000832
+  @verifies PPL-SPEC-000833
+*/
 Arithmetic_Model
 binary_arithmetic_model(unsigned operation, Arithmetic_Cell x,
                         Arithmetic_Cell y) {
@@ -395,6 +483,24 @@ binary_arithmetic_model(unsigned operation, Arithmetic_Cell x,
           V_EQ};
 }
 
+/*!
+  \brief Compute the independent finite and extended binary-operation oracle.
+  \tparam Number Scalar or control type selected for this verification
+    family.
+  \param operation Operation index selected by the independent model.
+  \param output Observed destination value or output carrier.
+  \param x First source entry value in the independent comparison.
+  \param y Second source entry value in the independent comparison.
+  \param direction Rounding request passed to the numerical operation.
+  \return Numerical result from the selected operation under test.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+  @verifies PPL-SPEC-000093
+  @verifies PPL-SPEC-000095
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000832
+  @verifies PPL-SPEC-000833
+*/
 template <typename Number>
 Result
 apply_binary_arithmetic(unsigned operation, Number& output, const Number& x,
@@ -463,6 +569,22 @@ arithmetic_result_matches(const Matrix_Number<Raw, Policy>& output,
   return actual == model.finite;
 }
 
+/*!
+  \brief Compare scalar binary operations with the independent class/value
+    model.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \tparam Policy Scalar or control type selected for this verification
+    family.
+  \param operation Operation index selected by the independent model.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+  @verifies PPL-SPEC-000093
+  @verifies PPL-SPEC-000095
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000832
+  @verifies PPL-SPEC-000833
+*/
 template <typename Raw, typename Policy>
 bool
 checked_binary_matrix(unsigned operation) {
@@ -531,6 +653,21 @@ checked_binary_matrix(unsigned operation) {
   return true;
 }
 
+/*!
+  \brief Compare scalar binary operations with the independent class/value
+    model.
+  \tparam Policy Scalar or control type selected for this verification
+    family.
+  \param operation Operation index selected by the independent model.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+  @verifies PPL-SPEC-000093
+  @verifies PPL-SPEC-000095
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000832
+  @verifies PPL-SPEC-000833
+*/
 template <typename Policy>
 bool
 supported_binary_policy_matrix(unsigned operation) {
@@ -550,6 +687,19 @@ supported_binary_policy_matrix(unsigned operation) {
   return good;
 }
 
+/*!
+  \brief Compare scalar binary operations with the independent class/value
+    model.
+  \param operation Operation index selected by the independent model.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+  @verifies PPL-SPEC-000093
+  @verifies PPL-SPEC-000095
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000832
+  @verifies PPL-SPEC-000833
+*/
 bool
 supported_binary_matrix(unsigned operation) {
   // Preserve the complete floating environment, including exception flags.
@@ -564,31 +714,76 @@ supported_binary_matrix(unsigned operation) {
   return std::fesetenv(&saved) == 0 && good;
 }
 
+/*!
+  \brief Check finite and extended addition or subtraction policy matrices.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-000093
+  @verifies PPL-SPEC-000831
+*/
 bool
 checked_addition_finite_and_special_policy_matrix() {
   return supported_binary_matrix(0);
 }
 
+/*!
+  \brief Check finite and extended addition or subtraction policy matrices.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-000093
+  @verifies PPL-SPEC-000831
+*/
 bool
 checked_subtraction_finite_and_special_policy_matrix() {
   return supported_binary_matrix(1);
 }
 
+/*!
+  \brief Check finite and extended multiplication policy matrices.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-000093
+  @verifies PPL-SPEC-000831
+*/
 bool
 checked_multiplication_finite_and_special_policy_matrix() {
   return supported_binary_matrix(2);
 }
 
+/*!
+  \brief Check finite and extended directed division policy matrices.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-000093
+  @verifies PPL-SPEC-000832
+*/
 bool
 checked_division_finite_and_special_policy_matrix() {
   return supported_binary_matrix(3);
 }
 
+/*!
+  \brief Check truncated quotient values and nonfinite division causes.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-000095
+  @verifies PPL-SPEC-000833
+  @verifies PPL-SPEC-000506
+*/
 bool
 checked_integral_quotient_finite_and_special_policy_matrix() {
   return supported_binary_matrix(4);
 }
 
+/*!
+  \brief Check finite remainders and enabled nonfinite modulus faults.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001713
+  @verifies PPL-SPEC-000095
+  @verifies PPL-SPEC-000833
+  @verifies PPL-SPEC-000507
+  @verifies PPL-SPEC-001654
+*/
 bool
 checked_remainder_finite_and_special_policy_matrix() {
   return supported_binary_matrix(5);
@@ -721,6 +916,16 @@ checked_lcm_finite_and_infinite_operand_matrix() {
   return std::fesetenv(&saved) == 0 && good;
 }
 
+/*!
+  \brief Compare scalar ordering with an independent extended-value oracle.
+  \param x First source entry value in the independent comparison.
+  \param y Second source entry value in the independent comparison.
+  \return Reference value or control result for the selected verification
+    case.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+  @verifies PPL-SPEC-000920
+*/
 Result_Relation
 comparison_model(Arithmetic_Cell x, Arithmetic_Cell y) {
   if (x.kind == NAN_CELL || y.kind == NAN_CELL) {
@@ -740,6 +945,16 @@ comparison_model(Arithmetic_Cell x, Arithmetic_Cell y) {
   return x.finite < y.finite ? VR_LT : VR_GT;
 }
 
+/*!
+  \brief Compare scalar ordering with an independent extended-value oracle.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \tparam Policy Scalar or control type selected for this verification
+    family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+  @verifies PPL-SPEC-000920
+*/
 template <typename Raw, typename Policy>
 bool
 checked_comparison_matrix() {
@@ -769,6 +984,15 @@ checked_comparison_matrix() {
   return true;
 }
 
+/*!
+  \brief Compare scalar ordering with an independent extended-value oracle.
+  \tparam Policy Scalar or control type selected for this verification
+    family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+  @verifies PPL-SPEC-000920
+*/
 template <typename Policy>
 bool
 supported_comparison_matrix() {
@@ -788,6 +1012,13 @@ supported_comparison_matrix() {
   return good;
 }
 
+/*!
+  \brief Compare scalar ordering with an independent extended-value oracle.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+  @verifies PPL-SPEC-000920
+*/
 bool
 checked_ordering_and_unordered_special_value_matrix() {
   std::fenv_t saved;
@@ -800,6 +1031,21 @@ checked_ordering_and_unordered_special_value_matrix() {
   return std::fesetenv(&saved) == 0 && good;
 }
 
+/*!
+  \brief Check accumulated products against independent finite and extended
+    models.
+  \param subtract Select subtraction rather than addition.
+  \param accumulator Accumulator entry value in the independent product
+    model.
+  \param x First source entry value in the independent comparison.
+  \param y Second source entry value in the independent comparison.
+  \return Independent expected value class, exact value and diagnostic cause.
+  @verifies PPL-SPEC-001714
+  @verifies PPL-SPEC-000097
+  @verifies PPL-SPEC-000512
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+*/
 Arithmetic_Model
 accumulated_product_model(bool subtract, Arithmetic_Cell accumulator,
                           Arithmetic_Cell x, Arithmetic_Cell y) {
@@ -816,11 +1062,37 @@ accumulated_product_model(bool subtract, Arithmetic_Cell accumulator,
   return binary_arithmetic_model(subtract ? 1 : 0, accumulator, product_cell);
 }
 
+/*!
+  \brief Check accumulated products against independent finite and extended
+    models.
+  \param x First source entry value in the independent comparison.
+  \param y Second source entry value in the independent comparison.
+  \return Whether the stored value matches the independent arithmetic cell.
+  @verifies PPL-SPEC-001714
+  @verifies PPL-SPEC-000097
+  @verifies PPL-SPEC-000512
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+*/
 bool
 same_arithmetic_cell(Arithmetic_Cell x, Arithmetic_Cell y) {
   return x.kind == y.kind && (x.kind != FINITE_CELL || x.finite == y.finite);
 }
 
+/*!
+  \brief Check accumulated products against independent finite and extended
+    models.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \tparam Policy Scalar or control type selected for this verification
+    family.
+  \param subtract Select subtraction rather than addition.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001714
+  @verifies PPL-SPEC-000097
+  @verifies PPL-SPEC-000512
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+*/
 template <typename Raw, typename Policy>
 bool
 checked_accumulated_product_matrix(bool subtract) {
@@ -899,6 +1171,19 @@ checked_accumulated_product_matrix(bool subtract) {
   return true;
 }
 
+/*!
+  \brief Check accumulated products against independent finite and extended
+    models.
+  \tparam Policy Scalar or control type selected for this verification
+    family.
+  \param subtract Select subtraction rather than addition.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001714
+  @verifies PPL-SPEC-000097
+  @verifies PPL-SPEC-000512
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+*/
 template <typename Policy>
 bool
 supported_accumulated_product_matrix(bool subtract) {
@@ -920,6 +1205,17 @@ supported_accumulated_product_matrix(bool subtract) {
   return good;
 }
 
+/*!
+  \brief Check accumulated products against independent finite and extended
+    models.
+  \param subtract Select subtraction rather than addition.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001714
+  @verifies PPL-SPEC-000097
+  @verifies PPL-SPEC-000512
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+*/
 bool
 checked_accumulated_product_policy_matrix(bool subtract) {
   std::fenv_t saved;
@@ -933,19 +1229,52 @@ checked_accumulated_product_policy_matrix(bool subtract) {
   return std::fesetenv(&saved) == 0 && good;
 }
 
+/*!
+  \brief Check each accumulated-product policy and operand position.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001714
+  @verifies PPL-SPEC-000097
+  @verifies PPL-SPEC-000512
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+*/
 bool
 checked_add_multiply_accumulator_and_operand_policy_matrix() {
   return checked_accumulated_product_policy_matrix(false);
 }
 
+/*!
+  \brief Check each accumulated-product policy and operand position.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001714
+  @verifies PPL-SPEC-000097
+  @verifies PPL-SPEC-000512
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+*/
 bool
 checked_subtract_multiply_accumulator_and_operand_policy_matrix() {
   return checked_accumulated_product_policy_matrix(true);
 }
 
-// Exercise the mixed operand policies separately from the same-policy matrix.
-// The destination policy controls checking; input policies describe their
-// existing representations. Reuse the independent exact arithmetic model.
+/*!
+  \brief Exercise the mixed operand policies separately from the same-policy
+    matrix. The destination policy controls checking; input policies describe
+    their existing representations. Reuse the independent exact arithmetic
+    model.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \tparam Left_Policy Scalar or control type selected for this verification
+    family.
+  \tparam Right_Policy Scalar or control type selected for this verification
+    family.
+  \param subtract Select subtraction rather than addition.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001714
+  @verifies PPL-SPEC-000097
+  @verifies PPL-SPEC-000512
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+*/
 template <typename Raw, typename Left_Policy, typename Right_Policy>
 bool
 checked_accumulated_policy_matrix(bool subtract) {
@@ -992,6 +1321,17 @@ checked_accumulated_policy_matrix(bool subtract) {
   return true;
 }
 
+/*!
+  \brief Check cross-policy accumulated products and unchanged source values.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \param subtract Select subtraction rather than addition.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001714
+  @verifies PPL-SPEC-000097
+  @verifies PPL-SPEC-000512
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+*/
 template <typename Raw>
 bool
 checked_accumulated_raw_matrix(bool subtract) {
@@ -1005,6 +1345,16 @@ checked_accumulated_raw_matrix(bool subtract) {
            subtract);
 }
 
+/*!
+  \brief Check cross-policy accumulated products and unchanged source values.
+  \param subtract Select subtraction rather than addition.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001714
+  @verifies PPL-SPEC-000097
+  @verifies PPL-SPEC-000512
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+*/
 bool
 supported_accumulated_policy_matrix(bool subtract) {
   std::fenv_t saved;
@@ -1028,16 +1378,46 @@ supported_accumulated_policy_matrix(bool subtract) {
   return std::fesetenv(&saved) == 0 && good;
 }
 
+/*!
+  \brief Check cross-policy accumulated products and unchanged source values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001714
+  @verifies PPL-SPEC-000097
+  @verifies PPL-SPEC-000512
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+*/
 bool
 checked_add_multiply_cross_policy_three_operand_matrix() {
   return supported_accumulated_policy_matrix(false);
 }
 
+/*!
+  \brief Check cross-policy accumulated products and unchanged source values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001714
+  @verifies PPL-SPEC-000097
+  @verifies PPL-SPEC-000512
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+*/
 bool
 checked_subtract_multiply_cross_policy_three_operand_matrix() {
   return supported_accumulated_policy_matrix(true);
 }
 
+/*!
+  \brief Check heterogeneous scalar ordering without narrowing away its
+    value.
+  \tparam Left_Raw Scalar or control type selected for this verification
+    family.
+  \tparam Right_Raw Scalar or control type selected for this verification
+    family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+  @verifies PPL-SPEC-000920
+*/
 template <typename Left_Raw, typename Right_Raw>
 bool
 heterogeneous_comparison_cells() {
@@ -1081,6 +1461,16 @@ heterogeneous_comparison_cells() {
   return true;
 }
 
+/*!
+  \brief Check heterogeneous scalar ordering without narrowing away its
+    value.
+  \tparam Left Scalar or control type selected for this verification family.
+  \tparam Right Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+  @verifies PPL-SPEC-000920
+*/
 template <typename Left, typename Right>
 bool
 heterogeneous_comparison_pair() {
@@ -1093,21 +1483,53 @@ heterogeneous_comparison_pair() {
   return std::fesetenv(&saved) == 0 && good;
 }
 
+/*!
+  \brief Check heterogeneous scalar ordering without narrowing away its
+    value.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+  @verifies PPL-SPEC-000920
+*/
 bool
 checked_mixed_integer_widths_compare_finite_and_special_values() {
   return heterogeneous_comparison_pair<signed char, long long>();
 }
 
+/*!
+  \brief Check heterogeneous scalar ordering without narrowing away its
+    value.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+  @verifies PPL-SPEC-000920
+*/
 bool
 checked_gmp_and_native_integers_compare_finite_and_special_values() {
   return heterogeneous_comparison_pair<mpz_class, int>();
 }
 
+/*!
+  \brief Check heterogeneous scalar ordering without narrowing away its
+    value.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+  @verifies PPL-SPEC-000920
+*/
 bool
 checked_rational_and_native_integers_compare_finite_and_special_values() {
   return heterogeneous_comparison_pair<mpq_class, int>();
 }
 
+/*!
+  \brief Check heterogeneous scalar ordering without narrowing away its
+    value.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+  @verifies PPL-SPEC-000920
+*/
 bool
 checked_native_precisions_compare_finite_and_special_values() {
   bool good = true;
@@ -1120,6 +1542,14 @@ checked_native_precisions_compare_finite_and_special_values() {
   return good;
 }
 
+/*!
+  \brief Check heterogeneous scalar ordering without narrowing away its
+    value.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+  @verifies PPL-SPEC-000920
+*/
 bool
 checked_gmp_integer_and_native_floats_compare_finite_and_special_values() {
   bool good = true;
@@ -1135,6 +1565,14 @@ checked_gmp_integer_and_native_floats_compare_finite_and_special_values() {
   return good;
 }
 
+/*!
+  \brief Check heterogeneous scalar ordering without narrowing away its
+    value.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000575
+  @verifies PPL-SPEC-000576
+  @verifies PPL-SPEC-000920
+*/
 bool
 checked_rational_and_native_floats_compare_finite_and_special_values() {
   bool good = true;
@@ -1150,15 +1588,33 @@ checked_rational_and_native_floats_compare_finite_and_special_values() {
   return good;
 }
 
-// Native endpoints are ordinary integers in a transparent source, even when
-// the same bit pattern is reserved by an extended destination.  Compute the
-// exact input and public destination limits in GMP, before selecting a bound.
+/*!
+  \brief Native endpoints are ordinary integers in a transparent source, even
+    when the same bit pattern is reserved by an extended destination.
+    Compute the exact input and public destination limits in GMP, before
+    selecting a bound.
+  \tparam T Scalar or control type selected for this verification family.
+  \param value Input value inspected or supplied by this control.
+  \return Exact reference value computed without the operation under test.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000165
+*/
 template <typename T>
 mpz_class
 conversion_literal(T value) {
   return mpz_class(std::to_string(value));
 }
 
+/*!
+  \brief Check finite native conversions against exact directed endpoint
+    values.
+  \tparam T Scalar or control type selected for this verification family.
+  \param value Input value inspected or supplied by this control.
+  \return Reference value or control result for the selected verification
+    case.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000165
+*/
 template <typename T>
 T
 native_from_conversion_literal(const mpz_class& value) {
@@ -1169,18 +1625,51 @@ native_from_conversion_literal(const mpz_class& value) {
   }
 }
 
+/*!
+  \brief Check finite native conversions against exact directed endpoint
+    values.
+  \tparam Number Scalar or control type selected for this verification
+    family.
+  \return Exact reference value computed without the operation under test.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000165
+*/
 template <typename Number>
 mpz_class
 finite_conversion_lower() {
   return conversion_literal(std::numeric_limits<Number>::min().raw_value());
 }
 
+/*!
+  \brief Check finite native conversions against exact directed endpoint
+    values.
+  \tparam Number Scalar or control type selected for this verification
+    family.
+  \return Exact reference value computed without the operation under test.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000165
+*/
 template <typename Number>
 mpz_class
 finite_conversion_upper() {
   return conversion_literal(std::numeric_limits<Number>::max().raw_value());
 }
 
+/*!
+  \brief Check finite native conversions against exact directed endpoint
+    values.
+  \tparam Output Scalar or control type selected for this verification
+    family.
+  \param output Observed destination value or output carrier.
+  \param result Numerical result code produced by the selected operation.
+  \param value Input value inspected or supplied by this control.
+  \param lower Lower endpoint of the reference interval.
+  \param upper Upper endpoint of the reference interval.
+  \param direction Rounding request passed to the numerical operation.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000165
+*/
 template <typename Output>
 bool
 directed_integer_conversion_matches(const Output& output, Result result,
@@ -1210,6 +1699,18 @@ directed_integer_conversion_matches(const Output& output, Result result,
   }
 }
 
+/*!
+  \brief Check finite native conversions against exact directed endpoint
+    values.
+  \tparam To Scalar or control type selected for this verification family.
+  \tparam From Scalar or control type selected for this verification family.
+  \tparam Extended_Destination Whether the destination policy admits special
+    values.
+  \tparam Extended_Source Whether the source policy admits special values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000165
+*/
 template <typename To, typename From, bool Extended_Destination,
           bool Extended_Source = false>
 bool
@@ -1273,6 +1774,13 @@ finite_native_conversion_pairs() {
   return true;
 }
 
+/*!
+  \brief Check finite native conversions against exact directed endpoint
+    values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000165
+*/
 bool
 signed_same_width_policy_reservations_are_directed_overflows() {
   return finite_native_conversion_pairs<signed char, signed char, true>() &&
@@ -1282,6 +1790,13 @@ signed_same_width_policy_reservations_are_directed_overflows() {
          finite_native_conversion_pairs<long long, long long, true>();
 }
 
+/*!
+  \brief Check finite native conversions against exact directed endpoint
+    values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000165
+*/
 bool
 unsigned_same_width_policy_reservations_are_directed_overflows() {
   return finite_native_conversion_pairs<unsigned char, unsigned char,
@@ -1295,6 +1810,13 @@ unsigned_same_width_policy_reservations_are_directed_overflows() {
                                         unsigned long long, true>();
 }
 
+/*!
+  \brief Check finite native conversions against exact directed endpoint
+    values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000165
+*/
 bool
 signed_narrowing_checks_both_finite_endpoints_and_recovers() {
   return finite_native_conversion_pairs<signed char, short, false>() &&
@@ -1302,6 +1824,13 @@ signed_narrowing_checks_both_finite_endpoints_and_recovers() {
          finite_native_conversion_pairs<int, long long, false>();
 }
 
+/*!
+  \brief Check finite native conversions against exact directed endpoint
+    values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000165
+*/
 bool
 unsigned_narrowing_checks_its_upper_endpoint_and_recovers() {
   return finite_native_conversion_pairs<unsigned char, unsigned short,
@@ -1312,6 +1841,13 @@ unsigned_narrowing_checks_its_upper_endpoint_and_recovers() {
                                         false>();
 }
 
+/*!
+  \brief Check finite native conversions against exact directed endpoint
+    values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000165
+*/
 bool
 signed_to_unsigned_conversion_distinguishes_negative_and_large_inputs() {
   return finite_native_conversion_pairs<unsigned char, short, false>() &&
@@ -1319,6 +1855,13 @@ signed_to_unsigned_conversion_distinguishes_negative_and_large_inputs() {
          finite_native_conversion_pairs<unsigned long long, int, false>();
 }
 
+/*!
+  \brief Check finite native conversions against exact directed endpoint
+    values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000165
+*/
 bool
 unsigned_to_signed_conversion_checks_equal_and_unequal_widths() {
   return finite_native_conversion_pairs<signed char, unsigned short,
@@ -1328,6 +1871,13 @@ unsigned_to_signed_conversion_checks_equal_and_unequal_widths() {
                                         false>();
 }
 
+/*!
+  \brief Check finite native conversions against exact directed endpoint
+    values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000165
+*/
 bool
 widening_native_conversions_preserve_signed_and_unsigned_values() {
   return finite_native_conversion_pairs<long long, signed char, false>() &&
@@ -1336,6 +1886,13 @@ widening_native_conversions_preserve_signed_and_unsigned_values() {
          finite_native_conversion_pairs<long long, unsigned char, false>();
 }
 
+/*!
+  \brief Check finite native conversions against exact directed endpoint
+    values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000165
+*/
 bool
 widening_extended_destinations_do_not_reserve_source_endpoint_values() {
   return finite_native_conversion_pairs<long long, signed char, true>() &&
@@ -1344,6 +1901,13 @@ widening_extended_destinations_do_not_reserve_source_endpoint_values() {
          finite_native_conversion_pairs<long long, unsigned char, true>();
 }
 
+/*!
+  \brief Check finite native conversions against exact directed endpoint
+    values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000165
+*/
 bool
 finite_extended_sources_keep_their_meaning_across_policy_changes() {
   return finite_native_conversion_pairs<signed char, int, false, true>() &&
@@ -1354,6 +1918,15 @@ finite_extended_sources_keep_their_meaning_across_policy_changes() {
                                         false, true>();
 }
 
+/*!
+  \brief Check cross-policy special conversion and destination
+    representability.
+  \tparam To Scalar or control type selected for this verification family.
+  \tparam From Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000844
+*/
 template <typename To, typename From>
 bool
 special_native_conversion_pairs() {
@@ -1408,6 +1981,13 @@ special_native_conversion_pairs() {
   return true;
 }
 
+/*!
+  \brief Check cross-policy special conversion and destination
+    representability.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000844
+*/
 bool
 extended_native_symbols_convert_to_finite_signed_bounds_or_diagnose() {
   return special_native_conversion_pairs<signed char, int>() &&
@@ -1415,6 +1995,13 @@ extended_native_symbols_convert_to_finite_signed_bounds_or_diagnose() {
          special_native_conversion_pairs<long long, long long>();
 }
 
+/*!
+  \brief Check cross-policy special conversion and destination
+    representability.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000844
+*/
 bool
 extended_native_symbols_convert_to_finite_unsigned_bounds_or_diagnose() {
   return special_native_conversion_pairs<unsigned char, int>() &&
@@ -1422,12 +2009,25 @@ extended_native_symbols_convert_to_finite_unsigned_bounds_or_diagnose() {
          special_native_conversion_pairs<unsigned long long, long long>();
 }
 
+/*!
+  \brief Compare short sums using exact original addends and directed bounds.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \param value Input value inspected or supplied by this control.
+  \return Exact reference value computed without the operation under test.
+  @verifies PPL-SPEC-001635
+*/
 template <typename Raw>
 mpz_class
 sum_filter_exact_integer(Raw value) {
   return mpz_class(std::to_string(value));
 }
 
+/*!
+  \brief Compare short sums using exact original addends and directed bounds.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001635
+*/
 template <typename Raw>
 bool
 checked_three_term_sum_retains_prefix_inexactness_for() {
@@ -1468,6 +2068,11 @@ checked_three_term_sum_retains_prefix_inexactness_for() {
   return true;
 }
 
+/*!
+  \brief Compare short sums using exact original addends and directed bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001635
+*/
 bool
 checked_three_term_sum_keeps_a_clamped_prefix_inexact_after_recovery() {
   return checked_three_term_sum_retains_prefix_inexactness_for<
@@ -1478,6 +2083,12 @@ checked_three_term_sum_keeps_a_clamped_prefix_inexact_after_recovery() {
          checked_three_term_sum_retains_prefix_inexactness_for<long long>();
 }
 
+/*!
+  \brief Compare short sums using exact original addends and directed bounds.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001635
+*/
 template <typename Raw>
 bool
 checked_three_term_comparison_recovers_exact_originals_for() {
@@ -1520,6 +2131,11 @@ checked_three_term_comparison_recovers_exact_originals_for() {
   return true;
 }
 
+/*!
+  \brief Compare short sums using exact original addends and directed bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001635
+*/
 bool
 checked_three_term_comparisons_use_originals_after_prefix_overflow() {
   return checked_three_term_comparison_recovers_exact_originals_for<
@@ -1532,9 +2148,15 @@ checked_three_term_comparisons_use_originals_after_prefix_overflow() {
            long long>();
 }
 
-// All source bounds are finite.  A directed prefix may saturate to a finite
-// endpoint or infinity before an opposite-signed third addend is processed.
-// The oracle uses unbounded integers and models each directed addition.
+/*!
+  \brief All source bounds are finite.  A directed prefix may saturate to a
+    finite endpoint or infinity before an opposite-signed third addend is
+    processed. The oracle uses unbounded integers and models each directed
+    addition.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001635
+*/
 template <typename Raw>
 bool
 directed_checked_sum_matrix_for() {
@@ -1609,6 +2231,11 @@ directed_checked_sum_matrix_for() {
   return true;
 }
 
+/*!
+  \brief Compare short sums using exact original addends and directed bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001635
+*/
 bool
 directed_checked_sums_match_sequential_saturation_and_keep_sources() {
   return directed_checked_sum_matrix_for<signed char>() &&
@@ -1618,6 +2245,16 @@ directed_checked_sums_match_sequential_saturation_and_keep_sources() {
          directed_checked_sum_matrix_for<long long>();
 }
 
+/*!
+  \brief Compare short sums using exact original addends and directed bounds.
+  \tparam Left_Count Number of addends in the first independently modeled
+    sum.
+  \tparam Right_Count Number of addends in the second independently modeled
+    sum.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001635
+*/
 template <unsigned Left_Count, unsigned Right_Count, typename Raw>
 bool
 exact_checked_sum_order_matrix_for() {
@@ -1675,6 +2312,15 @@ exact_checked_sum_order_matrix_for() {
   return true;
 }
 
+/*!
+  \brief Compare short sums using exact original addends and directed bounds.
+  \tparam Left_Count Number of addends in the first independently modeled
+    sum.
+  \tparam Right_Count Number of addends in the second independently modeled
+    sum.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001635
+*/
 template <unsigned Left_Count, unsigned Right_Count>
 bool
 exact_checked_sum_order_widths() {
@@ -1689,24 +2335,44 @@ exact_checked_sum_order_widths() {
                                             long long>();
 }
 
+/*!
+  \brief Compare short sums using exact original addends and directed bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001635
+*/
 bool
 two_term_sum_order_matches_exact_original_addends() {
   return exact_checked_sum_order_widths<2, 2>();
 }
 
+/*!
+  \brief Compare short sums using exact original addends and directed bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001635
+*/
 bool
 mixed_arity_sum_order_matches_exact_original_addends() {
   return exact_checked_sum_order_widths<2, 3>() &&
          exact_checked_sum_order_widths<3, 2>();
 }
 
+/*!
+  \brief Compare short sums using exact original addends and directed bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001635
+*/
 bool
 three_term_sum_order_matches_exact_original_addends() {
   return exact_checked_sum_order_widths<3, 3>();
 }
 
-// Each source is exactly representable.  A cached sum may already have been
-// stored while the other sum is still evaluated in an x87 register.
+/*!
+  \brief Each source is exactly representable.  A cached sum may already have
+    been stored while the other sum is still evaluated in an x87 register.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001635
+*/
 template <typename Raw>
 bool
 floating_two_term_sum_order_for() {
@@ -1773,6 +2439,11 @@ floating_two_term_sum_order_for() {
   return true;
 }
 
+/*!
+  \brief Compare short sums using exact original addends and directed bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001635
+*/
 bool
 floating_two_term_sums_compare_exact_original_addends() {
   bool ok = true;
