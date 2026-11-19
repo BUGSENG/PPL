@@ -46,6 +46,7 @@ concept Has_Box_Extrapolation = requires(Rational_Box& box, const T& y,
   box.CC76_narrowing_assign(y);
 };
 
+/* @verifies PPL-SPEC-001371 */
 struct Derived_Box : Rational_Box {};
 static_assert(Has_Box_Extrapolation<Rational_Box>);
 static_assert(!Has_Box_Extrapolation<Derived_Box>);
@@ -67,6 +68,7 @@ h79_default_is_the_zero_dimensional_universe_certificate() {
          !before(initial, copied) && !before(copied, initial);
 }
 
+/* @verifies PPL-SPEC-001311 */
 bool
 grid_default_is_the_zero_dimensional_universe_certificate() {
   const Grid_Certificate initial;
@@ -152,6 +154,7 @@ h79_closed_box_adapters_preserve_the_same_certificate() {
          adapted.compare(ray) == 1 && interval == saved;
 }
 
+/* @verifies PPL-SPEC-001311 */
 bool
 grid_losing_equalities_certifies_affine_growth() {
   const Variable A(0), B(1);
@@ -175,6 +178,7 @@ grid_losing_equalities_certifies_affine_growth() {
          snapshot.compare(point) == 0 && snapshot.OK();
 }
 
+/* @verifies PPL-SPEC-001311 */
 bool
 grid_modulus_changes_and_losing_discreteness_are_distinct() {
   const Variable A(0);

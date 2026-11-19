@@ -25,7 +25,9 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 #define REVERSED_TEST
 #include "partially_reduced_product_test.hh"
 
+/* @verifies PPL-SPEC-001433 */
 typedef NNC_Polyhedron DOMAIN1;
+/* @verifies PPL-SPEC-001433 */
 typedef Grid DOMAIN2;
 /*!
   @verifies PPL-SPEC-001445

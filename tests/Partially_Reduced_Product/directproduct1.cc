@@ -24,7 +24,9 @@ site: https://bugseng.com/ppl . */
 using namespace Parma_Polyhedra_Library::IO_Operators;
 #include "partially_reduced_product_test.hh"
 
+/* @verifies PPL-SPEC-001433 */
 typedef NNC_Polyhedron DOMAIN1;
+/* @verifies PPL-SPEC-001433 */
 typedef Grid DOMAIN2;
 /* @verifies PPL-SPEC-001433 */
 typedef Domain_Product<DOMAIN1x, DOMAIN2x>::Direct_Product Product;

@@ -664,6 +664,9 @@ big_oracle_enter(Big_Oracle_Stats& stats,
   return true;
 }
 
+/* @verifies PPL-SPEC-001492
+   @verifies PPL-SPEC-001496
+   @verifies PPL-SPEC-001503 */
 bool big_tree_values(const PIP_Tree_Node* node,
                      std::vector<Big_Affine> values,
                      const Variable& X, const Variable& Y, const Variable& M,

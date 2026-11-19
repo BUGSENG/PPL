@@ -26,7 +26,9 @@ using namespace Parma_Polyhedra_Library::IO_Operators;
 
 /* @verifies PPL-SPEC-001433 */
 typedef NNC_Polyhedron Poly;
+/* @verifies PPL-SPEC-001433 */
 typedef Poly DOMAIN1;
+/* @verifies PPL-SPEC-001433 */
 typedef Grid DOMAIN2;
 /*!
   @verifies PPL-SPEC-001434

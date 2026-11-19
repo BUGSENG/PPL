@@ -100,8 +100,11 @@ fail_if_leaked() {
 }
 
 extern "C" {
+  /* @verifies PPL-SPEC-001374 */
   void* cxx_malloc(size_t size);
+  /* @verifies PPL-SPEC-001374 */
   void cxx_free(void* p, size_t size);
+  /* @verifies PPL-SPEC-001374 */
   void* cxx_realloc(void* p, size_t old_size, size_t new_size);
 }
 
@@ -429,7 +432,7 @@ dense_row_shift_failure_preserves_live_coefficients() {
 
 } // namespace
 
-extern "C" void ppl_set_GMP_memory_allocation_functions();
+extern "C" /* @verifies PPL-SPEC-001374 */ void ppl_set_GMP_memory_allocation_functions();
 
 extern "C" void
 ppl_set_GMP_memory_allocation_functions() {

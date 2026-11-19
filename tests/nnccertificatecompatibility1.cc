@@ -74,6 +74,8 @@ check(const NNC_Polyhedron& old, const NNC_Polyhedron& current) {
   return true;
 }
 
+/* @verifies PPL-SPEC-001371
+   @verifies PPL-SPEC-001372 */
 bool
 strict_facets_and_excluded_vertices() {
   const Variable x(0), y(1);
@@ -104,6 +106,8 @@ strict_facets_and_excluded_vertices() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001371
+   @verifies PPL-SPEC-001372 */
 bool
 affine_and_lineality_growth() {
   const Variable x(0), y(1), z(2);
@@ -166,6 +170,8 @@ four_dimensional_strict_slopes_need_epsilon_reconciliation() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001371
+   @verifies PPL-SPEC-001372 */
 bool
 ascending_histories_and_nonprogressing_join_control() {
   const Variable x(0);
@@ -246,6 +252,7 @@ powerset_history(Widening widening) {
   return unchanged_tail >= 4;
 }
 
+/* @verifies PPL-SPEC-001428 */
 bool
 nnc_powerset_ascending_histories() {
   return powerset_history<H79_Certificate>(

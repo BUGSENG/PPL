@@ -79,15 +79,27 @@ using Traits = Weightwatch_Traits;
 #error The profiling fixture requires NDEBUG.
 #endif
 
+/* @verifies PPL-SPEC-001598
+   @verifies PPL-SPEC-001599
+   @verifies PPL-SPEC-001600
+   @verifies PPL-SPEC-001601 */
 struct Capture {
   std::ostringstream text;
   std::streambuf* old = std::cout.rdbuf(text.rdbuf());
 
+  /* @verifies PPL-SPEC-001598
+     @verifies PPL-SPEC-001599
+     @verifies PPL-SPEC-001600
+     @verifies PPL-SPEC-001601 */
   ~Capture() {
     std::cout.rdbuf(old);
   }
 };
 
+/* @verifies PPL-SPEC-001598
+   @verifies PPL-SPEC-001599
+   @verifies PPL-SPEC-001600
+   @verifies PPL-SPEC-001601 */
 std::string
 report(Weight_Profiler& point) {
   Capture capture;
@@ -97,6 +109,10 @@ report(Weight_Profiler& point) {
 
 // Read labelled numeric fields without assuming a particular rounding of
 // sqrt.
+/* @verifies PPL-SPEC-001598
+   @verifies PPL-SPEC-001599
+   @verifies PPL-SPEC-001600
+   @verifies PPL-SPEC-001601 */
 std::vector<double>
 fields(const std::string& text, const std::string& key) {
   std::vector<double> values;
@@ -113,6 +129,10 @@ fields(const std::string& text, const std::string& key) {
   return values;
 }
 
+/* @verifies PPL-SPEC-001598
+   @verifies PPL-SPEC-001599
+   @verifies PPL-SPEC-001600
+   @verifies PPL-SPEC-001601 */
 bool
 field_is(const std::string& text, const std::string& key,
          std::initializer_list<double> expected) {
@@ -120,6 +140,10 @@ field_is(const std::string& text, const std::string& key,
 }
 
 // Schedule an interval whose adjusted time is exactly per_iteration * factor.
+/* @verifies PPL-SPEC-001598
+   @verifies PPL-SPEC-001599
+   @verifies PPL-SPEC-001600
+   @verifies PPL-SPEC-001601 */
 void
 sample(Weight_Profiler& point, unsigned int factor,
        unsigned long long per_iteration) {
@@ -306,20 +330,41 @@ unvisited_valid_discarded_disabled_limit_and_lifetime_reports() {
            "flush:47: Weight_Profiler never reached.\nflush:47: Weight_Profiler never reached.\n";
 }
 
-unsigned int delta_evaluations = 0, factor_evaluations = 0;
+/* @verifies PPL-SPEC-001598
+@verifies PPL-SPEC-001599
+@verifies PPL-SPEC-001600
+@verifies PPL-SPEC-001601 */
+unsigned int delta_evaluations = 0;
+/* @verifies PPL-SPEC-001598
+@verifies PPL-SPEC-001599
+@verifies PPL-SPEC-001600
+@verifies PPL-SPEC-001601 */
+unsigned int factor_evaluations = 0;
 
+/* @verifies PPL-SPEC-001598
+   @verifies PPL-SPEC-001599
+   @verifies PPL-SPEC-001600
+   @verifies PPL-SPEC-001601 */
 Traits::Delta
 delta_expression(Traits::Delta value) {
   ++delta_evaluations;
   return value;
 }
 
+/* @verifies PPL-SPEC-001598
+   @verifies PPL-SPEC-001599
+   @verifies PPL-SPEC-001600
+   @verifies PPL-SPEC-001601 */
 unsigned int
 factor_expression(unsigned int value) {
   ++factor_evaluations;
   return value;
 }
 
+/* @verifies PPL-SPEC-001598
+   @verifies PPL-SPEC-001599
+   @verifies PPL-SPEC-001600
+   @verifies PPL-SPEC-001601 */
 void
 multiplied_site(Traits::Delta delta, unsigned int factor) {
   WEIGHT_BEGIN();
@@ -328,6 +373,10 @@ multiplied_site(Traits::Delta delta, unsigned int factor) {
   clock_step = 10;
 }
 
+/* @verifies PPL-SPEC-001598
+   @verifies PPL-SPEC-001599
+   @verifies PPL-SPEC-001600
+   @verifies PPL-SPEC-001601 */
 void
 single_site() {
   WEIGHT_BEGIN();

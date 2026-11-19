@@ -780,17 +780,20 @@ thread_entry_failures() {
 }
 
 #if defined(PPL_TEST_ROUNDING_FAILURE) && PPL_CAN_CONTROL_FPU
+/* @verifies PPL-SPEC-000034 */
 struct Signal_Actions {
 #if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
   struct sigaction alarm;
   struct sigaction profile;
   bool captured;
 
+  /* @verifies PPL-SPEC-000034 */
   Signal_Actions()
     : captured(sigaction(SIGALRM, nullptr, &alarm) == 0 &&
                sigaction(SIGPROF, nullptr, &profile) == 0) {
   }
 
+  /* @verifies PPL-SPEC-000034 */
   bool
   restored() const {
     if (!captured) {
@@ -822,6 +825,7 @@ struct Signal_Actions {
 #endif
 };
 
+/* @verifies PPL-SPEC-000034 */
 bool
 native_rounding_failure_retry(bool direct, bool library) {
   prepare_preceding_state();
