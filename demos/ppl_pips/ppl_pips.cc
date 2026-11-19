@@ -90,32 +90,41 @@ namespace PPL = Parma_Polyhedra_Library;
 
 namespace {
 
+/* @satisfies PPL-SPEC-001706 */
 const char* check_file_name = nullptr;
+/* @satisfies PPL-SPEC-001706 */
 bool checking_requested = false;
 
+/* @satisfies PPL-SPEC-001706 */
 PPL::PIP_Problem::Control_Parameter_Value cutting_strategy
   = PPL::PIP_Problem::CUTTING_STRATEGY_FIRST;
 
+/* @satisfies PPL-SPEC-001706 */
 PPL::PIP_Problem::Control_Parameter_Value pivot_row_strategy
     = PPL::PIP_Problem::PIVOT_ROW_STRATEGY_FIRST;
 
+/* @satisfies PPL-SPEC-001706 */
 long loop_iterations = 1;
 
 /*! @satisfies PPL-SPEC-001706 Builds the native parameterized problem and prints its guarded solution. */
 class PIP_Parser {
 public:
+  /* @satisfies PPL-SPEC-001706 */
   PIP_Parser() : pip() {
     pip.set_control_parameter(cutting_strategy);
     pip.set_control_parameter(pivot_row_strategy);
   }
 
+  /* @satisfies PPL-SPEC-001706 */
   virtual ~PIP_Parser() {
   }
 
+  /* @satisfies PPL-SPEC-001706 */
   const PPL::PIP_Problem& problem() const {
     return pip;
   }
 
+  /* @satisfies PPL-SPEC-001706 */
   virtual bool read(std::istream& in) = 0;
 
 #ifdef PPL_PIPS_HAVE_ISL
@@ -125,6 +134,7 @@ public:
 #endif
 
   //! Output the solution in "if-then-else" format.
+  /* @satisfies PPL-SPEC-001706 */
   void output_solution_tree(std::ostream& out) {
     const PPL::PIP_Tree solution = pip.solution();
     if (solution) {
@@ -143,6 +153,7 @@ public:
   typedef std::vector<PPL::Coefficient> Coeff_Vector;
   typedef std::vector<int> Int_Vector;
 
+  /* @satisfies PPL-SPEC-001706 */
   bool update_pip(const PPL::dimension_type num_vars,
                   const PPL::dimension_type num_params,
                   const PPL::dimension_type num_constraints,
@@ -254,6 +265,7 @@ public:
   }
 
 protected:
+  /* @satisfies PPL-SPEC-001706 */
   struct Constraint_Rows {
     PPL::dimension_type num_vars;
     PPL::dimension_type num_params;
@@ -263,6 +275,7 @@ protected:
     const Int_Vector& constraint_type;
     const Int_Vector& ctx_type;
 
+    /* @satisfies PPL-SPEC-001706 */
     PPL::Constraint at(const std::size_t index) const {
       const bool is_constraint = index < num_constraints;
       const auto row = is_constraint ? index : index - num_constraints;
@@ -283,6 +296,7 @@ protected:
   // Input-category, value-yielding iterator: its exact distance is known
   // without evaluating or copying a row, but no multipass reference promise
   // is made. The range constructor recognizes its sized sentinel relation.
+  /* @satisfies PPL-SPEC-001706 */
   class Constraint_Row_Iterator {
   public:
     using value_type = PPL::Constraint;
@@ -292,29 +306,36 @@ protected:
     using iterator_category = std::input_iterator_tag;
     using iterator_concept = std::input_iterator_tag;
 
+    /* @satisfies PPL-SPEC-001706 */
     [[maybe_unused]] Constraint_Row_Iterator() noexcept
       : rows_(nullptr), index_(0) {
     }
+    /* @satisfies PPL-SPEC-001706 */
     Constraint_Row_Iterator(const Constraint_Rows* rows,
                              const difference_type index)
       : rows_(rows), index_(index) {
     }
+    /* @satisfies PPL-SPEC-001706 */
     value_type operator*() const {
       return rows_->at(static_cast<std::size_t>(index_));
     }
+    /* @satisfies PPL-SPEC-001706 */
     Constraint_Row_Iterator& operator++() {
       ++index_;
       return *this;
     }
+    /* @satisfies PPL-SPEC-001706 */
     [[maybe_unused]] Constraint_Row_Iterator operator++(int) {
       const auto old = *this;
       ++*this;
       return old;
     }
+    /* @satisfies PPL-SPEC-001706 */
     friend bool operator==(const Constraint_Row_Iterator& x,
                             const Constraint_Row_Iterator& y) {
       return x.rows_ == y.rows_ && x.index_ == y.index_;
     }
+    /* @satisfies PPL-SPEC-001706 */
     friend difference_type operator-(const Constraint_Row_Iterator& x,
                                       const Constraint_Row_Iterator& y) {
       assert(x.rows_ == y.rows_);
@@ -339,11 +360,13 @@ protected:
 #endif
 
   // Reject negative dimensions before extraction into an unsigned type.
+  /* @satisfies PPL-SPEC-001706 */
   static bool read_dimension(std::istream& in, PPL::dimension_type& value) {
     in >> std::ws;
     return in.peek() != '-' && bool(in >> value);
   }
 
+  /* @satisfies PPL-SPEC-001706 */
   static bool matrix_size(const PPL::dimension_type rows,
                           const PPL::dimension_type width,
                           Coeff_Vector::size_type& size) {
@@ -354,6 +377,7 @@ protected:
     return true;
   }
 
+  /* @satisfies PPL-SPEC-001706 */
   static bool end_of_line(std::istream& in) {
     in >> std::ws;
     return in.eof();
@@ -363,11 +387,14 @@ protected:
   PPL::PIP_Problem pip;
 }; // class PIP_Parser
 
+/* @satisfies PPL-SPEC-001706 */
 class PIP_PolyLib_Parser : public PIP_Parser {
 public:
+  /* @satisfies PPL-SPEC-001706 */
   PIP_PolyLib_Parser(): PIP_Parser() {
   }
 
+  /* @satisfies PPL-SPEC-001706 */
   bool read(std::istream& in) override {
     std::string line;
     PPL::dimension_type num_ctx_rows;
@@ -479,6 +506,7 @@ public:
   }
 
 protected:
+  /* @satisfies PPL-SPEC-001706 */
   static bool getline_no_comment(std::istream& in, std::string& s) {
     while (getline(in, s)) {
       const std::string::size_type comment = s.find('#');
@@ -493,12 +521,15 @@ protected:
   }
 }; // class PIP_PolyLib_Parser
 
+/* @satisfies PPL-SPEC-001706 */
 class PIP_PipLib_Parser : public PIP_Parser {
 public:
+  /* @satisfies PPL-SPEC-001706 */
   PIP_PipLib_Parser()
     : PIP_Parser(), comment() {
   }
 
+  /* @satisfies PPL-SPEC-001706 */
   bool read(std::istream& in) override {
     if (!expect(in, '(') || !expect(in, '(') || !read_comment(in)) {
       return false;
@@ -573,6 +604,7 @@ public:
   }
 
 protected:
+  /* @satisfies PPL-SPEC-001706 */
   bool read_comment(std::istream& in) {
     comment = "";
     std::string::size_type count = 1;
@@ -594,11 +626,13 @@ protected:
     return true;
   }
 
+  /* @satisfies PPL-SPEC-001706 */
   static bool expect(std::istream& in, const char c) {
     char a;
     return bool(in >> a) && a == c;
   }
 
+  /* @satisfies PPL-SPEC-001706 */
   static bool read_vector(std::istream& in,
                           const PPL::dimension_type row_index,
                           const PPL::dimension_type row_size,
@@ -645,6 +679,7 @@ protected:
 }; // class PIP_PipLib_Parser
 
 #ifdef PPL_HAVE_GETOPT_H
+/* @satisfies PPL-SPEC-001706 */
 struct option long_options[] = {
   {"check",          required_argument, nullptr, 'c'},
   {"max-cpu",        required_argument, nullptr, 'C'},
@@ -666,6 +701,7 @@ struct option long_options[] = {
 };
 #endif
 
+/* @satisfies PPL-SPEC-001706 */
 static const char* const usage_string
 = "Usage: %s [OPTION]... [FILE]\n"
 "Reads the definition of a Parametric Integer Programming problem\n"
@@ -703,17 +739,24 @@ static const char* const usage_string
 
 #define OPTION_LETTERS "c:C:R:ho:Pptvi:VfdaFM"
 
+/* @satisfies PPL-SPEC-001706 */
 const char* program_name = nullptr;
+/* @satisfies PPL-SPEC-001706 */
 int failure_status = 1;
 
+/* @satisfies PPL-SPEC-001706 */
 unsigned long max_bytes_of_virtual_memory = 0;
 #ifdef PPL_PIPS_SUPPORTS_LIMIT_ON_CPU_TIME
+/* @satisfies PPL-SPEC-001706 */
 unsigned long max_seconds_of_cpu_time = 0;
 #endif
+/* @satisfies PPL-SPEC-001706 */
 bool print_timings = false;
+/* @satisfies PPL-SPEC-001706 */
 bool verbose = false;
 
 // Check callers and the forwarded format string as printf-style arguments.
+/* @satisfies PPL-SPEC-001706 */
 [[noreturn]]
 #if defined(__GNUC__)
 __attribute__((format(printf, 1, 2)))
@@ -729,9 +772,12 @@ fatal(const char* format, ...) {
   exit(failure_status);
 }
 
+/* @satisfies PPL-SPEC-001706 */
 const char* input_file_name = nullptr;
+/* @satisfies PPL-SPEC-001706 */
 std::istream* input_stream_p = nullptr;
 
+/* @satisfies PPL-SPEC-001706 */
 void
 set_input(const char* const file_name) {
   if (input_stream_p && (input_stream_p != &std::cin)) {
@@ -750,9 +796,12 @@ set_input(const char* const file_name) {
   }
 }
 
+/* @satisfies PPL-SPEC-001706 */
 const char* output_file_name = nullptr;
+/* @satisfies PPL-SPEC-001706 */
 std::ostream* output_stream_p = nullptr;
 
+/* @satisfies PPL-SPEC-001706 */
 void
 set_output(const char* const file_name) {
   if (output_stream_p && (output_stream_p != &std::cout)) {
@@ -773,6 +822,7 @@ set_output(const char* const file_name) {
   }
 }
 
+/* @satisfies PPL-SPEC-001706 */
 bool piplib_format = false;
 
 } // namespace
@@ -782,6 +832,7 @@ bool piplib_format = false;
 // SIGXCPU can interrupt allocation or stream operations in the solver.
 // Report failure using only async-signal-safe functions, without flushing
 // buffered solution output or running cleanup code.
+/* @satisfies PPL-SPEC-001706 */
 static void
 cpu_timeout(const int) {
   const char message[] = "TIMEOUT\n";
@@ -790,6 +841,7 @@ cpu_timeout(const int) {
   _exit(124);
 }
 
+/* @satisfies PPL-SPEC-001706 */
 static bool
 is_finite_cpu_limit(const rlim_t value) {
   return value != RLIM_INFINITY
@@ -802,6 +854,7 @@ is_finite_cpu_limit(const rlim_t value) {
     ;
 }
 
+/* @satisfies PPL-SPEC-001706 */
 static void
 limit_cpu_time(const unsigned long seconds) {
   // Resource-limit sentinels are not finite numbers of seconds.
@@ -867,6 +920,7 @@ limit_virtual_memory(const unsigned long bytes) {
 
 #else
 
+/* @satisfies PPL-SPEC-001706 */
 static void
 limit_virtual_memory(const unsigned long) {
 }
@@ -876,6 +930,7 @@ limit_virtual_memory(const unsigned long) {
 // Select the checking-mode error status before getopt can reject an option.
 // Respect option arguments and `--', so an output filename cannot enable
 // checking. getopt remains responsible for validating the actual options.
+/* @satisfies PPL-SPEC-001706 */
 static bool
 has_check_option(const int argc, char* const argv[]) {
   for (int i = 1; i < argc; ++i) {
@@ -938,6 +993,7 @@ has_check_option(const int argc, char* const argv[]) {
   return false;
 }
 
+/* @satisfies PPL-SPEC-001706 */
 static void
 process_options(const int argc, char* const argv[]) {
   while (true) {
@@ -1080,6 +1136,7 @@ process_options(const int argc, char* const argv[]) {
   }
 }
 
+/* @satisfies PPL-SPEC-001706 */
 static void
 maybe_start_clock() {
   if (print_timings) {
@@ -1087,6 +1144,7 @@ maybe_start_clock() {
   }
 }
 
+/* @satisfies PPL-SPEC-001706 */
 static void
 maybe_print_clock() {
   if (print_timings) {
