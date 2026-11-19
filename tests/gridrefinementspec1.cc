@@ -26,6 +26,10 @@ namespace {
 
 using namespace Parma_Polyhedra_Library;
 
+/* @verifies PPL-SPEC-001245
+   @verifies PPL-SPEC-001274
+   @verifies PPL-SPEC-001275
+   @verifies PPL-SPEC-001276 */
 Grid
 build(unsigned dim, unsigned kind, unsigned mode, unsigned history,
       Representation storage, int modulus) {

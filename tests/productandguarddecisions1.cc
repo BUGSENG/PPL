@@ -23,9 +23,15 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001445 */
 template <typename First, typename Second>
 using Direct_Product = typename Domain_Product<First, Second>::Direct_Product;
 
+/*!
+  \brief Check second component saturates a constraint ignored by the first.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001445
+*/
 bool
 second_component_saturates_a_constraint_ignored_by_the_first() {
   const Variable A(0), B(1);
@@ -55,6 +61,11 @@ second_component_saturates_a_constraint_ignored_by_the_first() {
          saved.relation_with(boundary) == included_saturated;
 }
 
+/*!
+  \brief Check second component proves a congruence from opposed halfspaces.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001445
+*/
 bool
 second_component_proves_a_congruence_from_opposed_halfspaces() {
   const Variable A(0), B(1);
@@ -84,6 +95,12 @@ second_component_proves_a_congruence_from_opposed_halfspaces() {
          value.relation_with(point(2 * A)) == Poly_Gen_Relation::nothing();
 }
 
+/*!
+  \brief Check closed product minimized constraints describe an owned
+  rational segment.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001443
+*/
 bool
 closed_product_minimized_constraints_describe_an_owned_rational_segment() {
   const Variable A(0), B(1);
@@ -106,6 +123,12 @@ closed_product_minimized_constraints_describe_an_owned_rational_segment() {
          C_Polyhedron(value.minimized_constraints()) == expected;
 }
 
+/*!
+  \brief Check bd variable image rejects disequality and a fresh exact image
+  works.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001113
+*/
 bool
 bd_variable_image_rejects_disequality_and_a_fresh_exact_image_works() {
   const Variable A(0), B(1);
@@ -133,6 +156,12 @@ bd_variable_image_rejects_disequality_and_a_fresh_exact_image_works() {
   return fresh.OK() && C_Polyhedron(fresh) == C_Polyhedron(generators);
 }
 
+/*!
+  \brief Check bd expression preimage rejects disequality and fresh equality
+  projects.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001116
+*/
 bool
 bd_expression_preimage_rejects_disequality_and_fresh_equality_projects() {
   const Variable A(0), B(1);
@@ -163,6 +192,7 @@ bd_expression_preimage_rejects_disequality_and_fresh_equality_projects() {
   return fresh.OK() && C_Polyhedron(fresh) == C_Polyhedron(generators);
 }
 
+/* @verifies PPL-SPEC-000923 */
 template <typename Interval_Type>
 bool
 two_variable_dimension_guard() {
@@ -204,6 +234,12 @@ two_variable_dimension_guard() {
          fresh.inhomogeneous_term().upper() == 0;
 }
 
+/*!
+  \brief Check two variable form rejects unrepresentable dimension before
+  allocation.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000923
+*/
 bool
 two_variable_form_rejects_unrepresentable_dimension_before_allocation() {
   return two_variable_dimension_guard<Rational_Interval>() &&

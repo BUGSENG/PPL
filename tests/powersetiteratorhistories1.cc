@@ -24,8 +24,10 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001382 */
 using Cover = Pointset_Powerset<C_Polyhedron>;
 
+/* @verifies PPL-SPEC-001382 */
 C_Polyhedron
 piece(unsigned index) {
   const Variable A(0), B(1);
@@ -36,6 +38,7 @@ piece(unsigned index) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001382 */
 Cover
 three_segments() {
   Cover result(2, EMPTY);
@@ -45,6 +48,7 @@ three_segments() {
   return result;
 }
 
+/* @verifies PPL-SPEC-001382 */
 bool
 literal_order(const Cover& owner, std::vector<C_Polyhedron>& ordered) {
   std::array<unsigned, 3> seen = {{0, 0, 0}};
@@ -69,6 +73,11 @@ literal_order(const Cover& owner, std::vector<C_Polyhedron>& ordered) {
   return ordered.size() == 3 && seen[0] == 1 && seen[1] == 1 && seen[2] == 1;
 }
 
+/*!
+  \brief Check default iterators are attached before any observation.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001382
+*/
 bool
 default_iterators_are_attached_before_any_observation() {
   Cover owner = three_segments();
@@ -93,6 +102,12 @@ default_iterators_are_attached_before_any_observation() {
          owner.OK();
 }
 
+/*!
+  \brief Check postincrement preserves the old position and mixed const
+  equality.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001382
+*/
 bool
 postincrement_preserves_the_old_position_and_mixed_const_equality() {
   Cover owner = three_segments();
@@ -124,6 +139,11 @@ postincrement_preserves_the_old_position_and_mixed_const_equality() {
          cursor == readable && owner == saved && owner.OK();
 }
 
+/*!
+  \brief Check postdecrement from end preserves only observed live positions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001382
+*/
 bool
 postdecrement_from_end_preserves_only_observed_live_positions() {
   Cover owner = three_segments();
@@ -152,6 +172,11 @@ postdecrement_from_end_preserves_only_observed_live_positions() {
          cursor == readable && owner == saved && owner.OK();
 }
 
+/*!
+  \brief Check assigned and converted iterators remain independent positions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001382
+*/
 bool
 assigned_and_converted_iterators_remain_independent_positions() {
   Cover owner = three_segments();

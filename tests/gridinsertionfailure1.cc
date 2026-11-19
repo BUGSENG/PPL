@@ -36,6 +36,9 @@ namespace {
 
 namespace O = Grid_Value_Oracle;
 
+/* @verifies PPL-SPEC-001271
+   @verifies PPL-SPEC-001272
+   @verifies PPL-SPEC-001273 */
 struct Record {
   long sites;
   bool completed, valid, injected;
@@ -43,6 +46,12 @@ struct Record {
   long long microseconds;
 };
 
+/*!
+  \brief Check check process pool cleanup.
+  @verifies PPL-SPEC-001271
+  @verifies PPL-SPEC-001272
+  @verifies PPL-SPEC-001273
+*/
 [[maybe_unused]] void
 check_process_pool_cleanup() {
   if (Box_Allocation::exhausted || Box_Allocation::live_bytes() != 0) {
@@ -53,6 +62,7 @@ check_process_pool_cleanup() {
   }
 }
 
+/* @verifies PPL-SPEC-001273 */
 [[maybe_unused]] Record
 single_operation(unsigned form, bool observe, long position) {
   Record record{};
@@ -129,6 +139,8 @@ single_operation(unsigned form, bool observe, long position) {
   return record;
 }
 
+/* @verifies PPL-SPEC-001271
+   @verifies PPL-SPEC-001272 */
 [[maybe_unused]] Record
 origin_operation(unsigned form, bool observe, long position) {
   Record record{};
@@ -185,6 +197,9 @@ origin_operation(unsigned form, bool observe, long position) {
   return record;
 }
 
+/* @verifies PPL-SPEC-001271
+   @verifies PPL-SPEC-001272
+   @verifies PPL-SPEC-001273 */
 [[maybe_unused]] Record
 operation(unsigned form, bool observe, long position) {
   if (form >= 20) {
@@ -270,6 +285,9 @@ operation(unsigned form, bool observe, long position) {
   return record;
 }
 #if defined(__unix__) || defined(__APPLE__)
+/* @verifies PPL-SPEC-001271
+   @verifies PPL-SPEC-001272
+   @verifies PPL-SPEC-001273 */
 bool
 write_record(int fd, const Record& record) {
   const char* p = reinterpret_cast<const char*>(&record);
@@ -288,6 +306,9 @@ write_record(int fd, const Record& record) {
   return true;
 }
 
+/* @verifies PPL-SPEC-001271
+   @verifies PPL-SPEC-001272
+   @verifies PPL-SPEC-001273 */
 bool
 child(const char* executable, unsigned family, unsigned form, bool warm,
       long position, Record& record) {

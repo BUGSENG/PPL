@@ -23,14 +23,17 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001425 */
 using Grid_Powerset = Pointset_Powerset<Grid>;
 
 #if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
 constexpr bool small_coefficients = true;
 #else
+/* @verifies PPL-SPEC-001425 */
 constexpr bool small_coefficients = false;
 #endif
 
+/* @verifies PPL-SPEC-001425 */
 bool
 matches(const Grid_Powerset& actual, const Grid_Powerset& expected) {
   return actual.space_dimension() == expected.space_dimension() &&
@@ -38,6 +41,7 @@ matches(const Grid_Powerset& actual, const Grid_Powerset& expected) {
          expected.OK();
 }
 
+/* @verifies PPL-SPEC-001425 */
 bool
 has_point(const Grid_Powerset& grids, const Linear_Expression& coordinates,
           int divisor = 1) {
@@ -45,6 +49,7 @@ has_point(const Grid_Powerset& grids, const Linear_Expression& coordinates,
     .implies(Poly_Gen_Relation::subsumes());
 }
 
+/* @verifies PPL-SPEC-001425 */
 void
 add_point(Grid_Powerset& grids, const Linear_Expression& coordinates,
           int divisor = 1) {
@@ -56,6 +61,7 @@ add_point(Grid_Powerset& grids, const Linear_Expression& coordinates,
 // Even the narrowest supported wrapping width needs a frequency of 256.
 // Use representable inputs so the checked-int8 exception comes from the
 // requested wrapping operation, rather than from construction of a fixture.
+/* @verifies PPL-SPEC-001425 */
 bool
 wrapping_frequency_range_error(Bounded_Integer_Type_Width width,
                                Bounded_Integer_Type_Representation sign,
@@ -94,6 +100,11 @@ wrapping_frequency_range_error(Bounded_Integer_Type_Width width,
   return source.OK();
 }
 
+/*!
+  \brief Check unsigned byte wrapping preserves finite disjunctive image.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001425
+*/
 bool
 unsigned_byte_wrapping_preserves_finite_disjunctive_image() {
   if constexpr (small_coefficients) {
@@ -123,6 +134,11 @@ unsigned_byte_wrapping_preserves_finite_disjunctive_image() {
   return !has_point(actual, A, 2);
 }
 
+/*!
+  \brief Check signed byte wrapping uses twos complement boundary images.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001425
+*/
 bool
 signed_byte_wrapping_uses_twos_complement_boundary_images() {
   if constexpr (small_coefficients) {
@@ -154,6 +170,11 @@ signed_byte_wrapping_uses_twos_complement_boundary_images() {
   return !has_point(actual, A, 2);
 }
 
+/*!
+  \brief Check simultaneous wrapping retains correlation between disjuncts.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001425
+*/
 bool
 simultaneous_wrapping_retains_correlation_between_disjuncts() {
   if constexpr (small_coefficients) {
@@ -185,6 +206,7 @@ simultaneous_wrapping_retains_correlation_between_disjuncts() {
   return source.space_dimension() == 2 && source.OK();
 }
 
+/* @verifies PPL-SPEC-001425 */
 Grid
 rational_slice(int first_coordinate) {
   const Variable A(0), B(1);
@@ -194,6 +216,12 @@ rational_slice(int first_coordinate) {
   return result;
 }
 
+/*!
+  \brief Check signed word wrapping preserves unwrapped rational
+  progressions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001425
+*/
 bool
 signed_word_wrapping_preserves_unwrapped_rational_progressions() {
   if constexpr (small_coefficients) {
@@ -218,6 +246,11 @@ signed_word_wrapping_preserves_unwrapped_rational_progressions() {
          !has_point(actual, 131073 * A + 2 * B, 4);
 }
 
+/*!
+  \brief Check impossible overflow discards only out of range disjuncts.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001425
+*/
 bool
 impossible_overflow_discards_only_out_of_range_disjuncts() {
   if constexpr (small_coefficients) {
@@ -247,6 +280,11 @@ impossible_overflow_discards_only_out_of_range_disjuncts() {
          all_outside.OK();
 }
 
+/*!
+  \brief Check set cylindrification preserves two distinct rational slices.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001409
+*/
 bool
 set_cylindrification_preserves_two_distinct_rational_slices() {
   const Variable A(0), B(1), C(2);
@@ -301,6 +339,12 @@ set_cylindrification_preserves_two_distinct_rational_slices() {
          !has_point(saved, A - B + first_numerator * C, first_denominator);
 }
 
+/*!
+  \brief Check full set cylindrification respects bottom and scalar
+  histories.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001409
+*/
 bool
 full_set_cylindrification_respects_bottom_and_scalar_histories() {
   const Variable A(0), B(1);

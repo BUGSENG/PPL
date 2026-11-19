@@ -22,18 +22,24 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001397 */
 template <typename First, typename Second>
 using Product = typename Domain_Product<First, Second>::Direct_Product;
+/* @verifies PPL-SPEC-001397 */
 using Poly_Grid_Product = Product<C_Polyhedron, Grid>;
+/* @verifies PPL-SPEC-001397 */
 using Grid_Product = Product<Grid, Grid>;
+/* @verifies PPL-SPEC-001397 */
 using Boxes = Pointset_Powerset<Rational_Box>;
 
+/* @verifies PPL-SPEC-001397 */
 C_Polyhedron
 literal_point() {
   const Variable A(0), B(1);
   return C_Polyhedron(Generator_System(point(5 * A - 6 * B, 15)));
 }
 
+/* @verifies PPL-SPEC-001397 */
 C_Polyhedron
 literal_cylinder() {
   const Variable A(0), B(1), C(2);
@@ -43,6 +49,7 @@ literal_cylinder() {
   return C_Polyhedron(generators);
 }
 
+/* @verifies PPL-SPEC-001397 */
 Congruence_System
 cylinder_equalities() {
   const Variable A(0), C(2);
@@ -52,6 +59,7 @@ cylinder_equalities() {
   return constraints;
 }
 
+/* @verifies PPL-SPEC-001397 */
 bool
 matches(const Boxes& boxes, const C_Polyhedron& literal) {
   const Boxes expected(literal);
@@ -59,6 +67,12 @@ matches(const Boxes& boxes, const C_Polyhedron& literal) {
          boxes.geometrically_equals(expected) && boxes.OK();
 }
 
+/*!
+  \brief Check const congruence products construct exact rational singleton
+  powersets.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001397
+*/
 bool
 const_congruence_products_construct_exact_rational_singleton_powersets() {
   const Variable A(0), B(1);
@@ -74,6 +88,12 @@ const_congruence_products_construct_exact_rational_singleton_powersets() {
          Grid(frozen) == Grid(literal) && product.OK();
 }
 
+/*!
+  \brief Check bounded complexity conversion preserves coordinate aligned
+  cylinders.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001397
+*/
 bool
 bounded_complexity_conversion_preserves_coordinate_aligned_cylinders() {
   const Congruence_System equations = cylinder_equalities();
@@ -87,6 +107,12 @@ bounded_complexity_conversion_preserves_coordinate_aligned_cylinders() {
          product.OK();
 }
 
+/*!
+  \brief Check contradictory const systems preserve bottom in both
+  constructor paths.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001397
+*/
 bool
 contradictory_const_systems_preserve_bottom_in_both_constructor_paths() {
   const Variable A(0);
@@ -103,6 +129,12 @@ contradictory_const_systems_preserve_bottom_in_both_constructor_paths() {
          eager.OK() && bounded.OK() && product.is_empty() && product.OK();
 }
 
+/*!
+  \brief Check degenerate products retain scalar and positive dimension
+  identities.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001397
+*/
 bool
 degenerate_products_retain_scalar_and_positive_dimension_identities() {
   for (dimension_type dimension : {0U, 2U}) {
@@ -127,6 +159,12 @@ degenerate_products_retain_scalar_and_positive_dimension_identities() {
   return true;
 }
 
+/*!
+  \brief Check converted powersets own independent component and disjunct
+  histories.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001397
+*/
 bool
 converted_powersets_own_independent_component_and_disjunct_histories() {
   const Variable A(0), B(1), C(2);
@@ -148,6 +186,11 @@ converted_powersets_own_independent_component_and_disjunct_histories() {
          matches(retained, literal_cylinder());
 }
 
+/*!
+  \brief Check proper rational cosets convert to their exact box hull.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001397
+*/
 bool
 proper_rational_cosets_convert_to_their_exact_box_hull() {
   const Variable A(0), B(1);

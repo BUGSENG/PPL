@@ -22,8 +22,10 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001403 */
 using Boxes = Pointset_Powerset<Rational_Box>;
 
+/* @verifies PPL-SPEC-001403 */
 bool
 unchanged_query(const Rational_Box& query, const Boxes& cover,
                 bool expected) {
@@ -34,6 +36,11 @@ unchanged_query(const Rational_Box& query, const Boxes& cover,
          query.OK() && cover.OK();
 }
 
+/*!
+  \brief Check scalar unions respect empty and nonempty queries.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001403
+*/
 bool
 scalar_unions_respect_empty_and_nonempty_queries() {
   const Rational_Box scalar(0), empty_scalar(0, EMPTY);
@@ -46,6 +53,12 @@ scalar_unions_respect_empty_and_nonempty_queries() {
          unchanged_query(scalar, universe, true);
 }
 
+/*!
+  \brief Check touching rational intervals cover without a single containing
+  disjunct.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001403
+*/
 bool
 touching_rational_intervals_cover_without_a_single_containing_disjunct() {
   const Variable A(0);
@@ -62,6 +75,11 @@ touching_rational_intervals_cover_without_a_single_containing_disjunct() {
          unchanged_query(query, cover, true);
 }
 
+/*!
+  \brief Check a rational gap cannot be filled by the box hull.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001403
+*/
 bool
 a_rational_gap_cannot_be_filled_by_the_box_hull() {
   const Variable A(0);
@@ -82,6 +100,11 @@ a_rational_gap_cannot_be_filled_by_the_box_hull() {
          unchanged_query(left, gap, true);
 }
 
+/*!
+  \brief Check four rectangles cover the square including all seams.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001403
+*/
 bool
 four_rectangles_cover_the_square_including_all_seams() {
   const Variable A(0), B(1);
@@ -116,6 +139,11 @@ four_rectangles_cover_the_square_including_all_seams() {
          unchanged_query(seam, cover, true);
 }
 
+/*!
+  \brief Check diagonal pieces do not cover the off diagonal rectangles.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001403
+*/
 bool
 diagonal_pieces_do_not_cover_the_off_diagonal_rectangles() {
   const Variable A(0), B(1);
@@ -143,6 +171,12 @@ diagonal_pieces_do_not_cover_the_off_diagonal_rectangles() {
          unchanged_query(seam, diagonal, true);
 }
 
+/*!
+  \brief Check free coordinate cylinders and hashes preserve geometric
+  queries.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001403
+*/
 bool
 free_coordinate_cylinders_and_hashes_preserve_geometric_queries() {
   const Variable A(0), B(1), C(2);

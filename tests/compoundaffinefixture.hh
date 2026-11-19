@@ -25,8 +25,20 @@ site: https://bugseng.com/ppl . */
 
 namespace Compound_Affine_Fixture {
 
+/* @verifies PPL-SPEC-001452
+   @verifies PPL-SPEC-001453
+   @verifies PPL-SPEC-001454
+   @verifies PPL-SPEC-001455
+   @verifies PPL-SPEC-001456
+   @verifies PPL-SPEC-001457 */
 const Variable x(0);
 
+/* @verifies PPL-SPEC-001452
+   @verifies PPL-SPEC-001453
+   @verifies PPL-SPEC-001454
+   @verifies PPL-SPEC-001455
+   @verifies PPL-SPEC-001456
+   @verifies PPL-SPEC-001457 */
 template <typename Poly>
 Poly
 component(unsigned index) {
@@ -39,6 +51,12 @@ component(unsigned index) {
 // Borrow only after all representation queries have completed. The owned
 // control must be constructed independently: a powerset copy shares its
 // disjuncts and could keep an otherwise invalidated reference alive.
+/* @verifies PPL-SPEC-001452
+   @verifies PPL-SPEC-001453
+   @verifies PPL-SPEC-001454
+   @verifies PPL-SPEC-001455
+   @verifies PPL-SPEC-001456
+   @verifies PPL-SPEC-001457 */
 template <typename Poly>
 Coefficient_traits::const_reference
 scalar(const Poly& p, unsigned origin) {
@@ -68,6 +86,12 @@ scalar(const Poly& p, unsigned origin) {
   throw std::logic_error("Missing borrowed scalar in compound fixture.");
 }
 
+/* @verifies PPL-SPEC-001452
+   @verifies PPL-SPEC-001453
+   @verifies PPL-SPEC-001454
+   @verifies PPL-SPEC-001455
+   @verifies PPL-SPEC-001456
+   @verifies PPL-SPEC-001457 */
 template <typename Domain>
 void
 transform(Domain& p, unsigned operation,

@@ -22,6 +22,7 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-000227 */
 template <typename Object>
 Object
 resized_copy(const Object& source, dimension_type dimension,
@@ -30,11 +31,13 @@ resized_copy(const Object& source, dimension_type dimension,
                               : Object(source, dimension);
 }
 
+/* @verifies PPL-SPEC-000227 */
 Representation
 opposite(Representation representation) {
   return representation == DENSE ? SPARSE : DENSE;
 }
 
+/* @verifies PPL-SPEC-000227 */
 bool
 check_copies(const Grid_Generator& source, dimension_type dimension,
              const Grid_Generator& expected) {
@@ -66,6 +69,11 @@ check_copies(const Grid_Generator& source, dimension_type dimension,
   return ok;
 }
 
+/*!
+  \brief Check parameter prefix copies preserve the rational lattice step.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000227
+*/
 bool
 parameter_prefix_copies_preserve_the_rational_lattice_step() {
   const Variable A(0), B(1);
@@ -87,6 +95,11 @@ parameter_prefix_copies_preserve_the_rational_lattice_step() {
   return ok;
 }
 
+/*!
+  \brief Check grid point prefix copies preserve the zero parameter trailer.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000227
+*/
 bool
 grid_point_prefix_copies_preserve_the_zero_parameter_trailer() {
   const Variable A(0), B(1);
@@ -108,6 +121,11 @@ grid_point_prefix_copies_preserve_the_zero_parameter_trailer() {
   return ok;
 }
 
+/*!
+  \brief Check nonzero grid line prefix copies preserve the retained span.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000227
+*/
 bool
 nonzero_grid_line_prefix_copies_preserve_the_retained_span() {
   const Variable A(0), B(1);
@@ -127,6 +145,11 @@ nonzero_grid_line_prefix_copies_preserve_the_retained_span() {
   return ok;
 }
 
+/*!
+  \brief Check zero dimensional parameters and origins can grow.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000227
+*/
 bool
 zero_dimensional_parameters_and_origins_can_grow() {
   bool ok = true;
@@ -147,6 +170,11 @@ zero_dimensional_parameters_and_origins_can_grow() {
   return ok;
 }
 
+/*!
+  \brief Check parameter steps do not collapse to normalized directions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000227
+*/
 bool
 parameter_steps_do_not_collapse_to_normalized_directions() {
   const Variable A(0), B(1);

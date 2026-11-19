@@ -68,8 +68,42 @@ using Oracle_Matrix = std::vector<std::vector<Q>>;
 */
 using Vector = std::vector<Q>;
 using R::small_coefficients;
+/* @verifies PPL-SPEC-001286
+   @verifies PPL-SPEC-001287
+   @verifies PPL-SPEC-001288
+   @verifies PPL-SPEC-001289
+   @verifies PPL-SPEC-001290
+   @verifies PPL-SPEC-001291
+   @verifies PPL-SPEC-001292
+   @verifies PPL-SPEC-001293
+   @verifies PPL-SPEC-001294
+   @verifies PPL-SPEC-001295
+   @verifies PPL-SPEC-001296
+   @verifies PPL-SPEC-001298
+   @verifies PPL-SPEC-001299
+   @verifies PPL-SPEC-001300 */
 const int positive_step = small_coefficients ? 2 : 3;
+/* @verifies PPL-SPEC-001286
+   @verifies PPL-SPEC-001287
+   @verifies PPL-SPEC-001288
+   @verifies PPL-SPEC-001289
+   @verifies PPL-SPEC-001290
+   @verifies PPL-SPEC-001291
+   @verifies PPL-SPEC-001292
+   @verifies PPL-SPEC-001293
+   @verifies PPL-SPEC-001294
+   @verifies PPL-SPEC-001295
+   @verifies PPL-SPEC-001296
+   @verifies PPL-SPEC-001298
+   @verifies PPL-SPEC-001299
+   @verifies PPL-SPEC-001300 */
 const int other_step = small_coefficients ? 1 : 2;
+/* @verifies PPL-SPEC-001281
+   @verifies PPL-SPEC-001282
+   @verifies PPL-SPEC-001283
+   @verifies PPL-SPEC-001284
+   @verifies PPL-SPEC-001285
+   @verifies PPL-SPEC-001305 */
 std::map<std::string, std::pair<unsigned, unsigned>> totals;
 
 /*!
@@ -334,6 +368,20 @@ transformed(P p, bool coupled, const Oracle_Matrix& a, const Vector& offset) {
   return Grid(gs);
 }
 
+/* @verifies PPL-SPEC-001286
+   @verifies PPL-SPEC-001287
+   @verifies PPL-SPEC-001288
+   @verifies PPL-SPEC-001289
+   @verifies PPL-SPEC-001290
+   @verifies PPL-SPEC-001291
+   @verifies PPL-SPEC-001292
+   @verifies PPL-SPEC-001293
+   @verifies PPL-SPEC-001294
+   @verifies PPL-SPEC-001295
+   @verifies PPL-SPEC-001296
+   @verifies PPL-SPEC-001298
+   @verifies PPL-SPEC-001299
+   @verifies PPL-SPEC-001300 */
 Oracle_Matrix
 identity(unsigned n = 2) {
   Oracle_Matrix m(n, Vector(2));

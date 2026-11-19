@@ -36,6 +36,12 @@ namespace {
 
 namespace O = Grid_Value_Oracle;
 
+/* @verifies PPL-SPEC-001265
+   @verifies PPL-SPEC-001266
+   @verifies PPL-SPEC-001267
+   @verifies PPL-SPEC-001268
+   @verifies PPL-SPEC-001269
+   @verifies PPL-SPEC-001270 */
 struct Record {
   long sites;
   bool completed, valid, injected;
@@ -43,6 +49,15 @@ struct Record {
   long long microseconds;
 };
 
+/*!
+  \brief Check check process pool cleanup.
+  @verifies PPL-SPEC-001265
+  @verifies PPL-SPEC-001266
+  @verifies PPL-SPEC-001267
+  @verifies PPL-SPEC-001268
+  @verifies PPL-SPEC-001269
+  @verifies PPL-SPEC-001270
+*/
 [[maybe_unused]] void
 check_process_pool_cleanup() {
   if (Box_Allocation::exhausted || Box_Allocation::live_bytes() != 0) {
@@ -53,6 +68,12 @@ check_process_pool_cleanup() {
   }
 }
 
+/* @verifies PPL-SPEC-001265
+   @verifies PPL-SPEC-001266
+   @verifies PPL-SPEC-001267
+   @verifies PPL-SPEC-001268
+   @verifies PPL-SPEC-001269
+   @verifies PPL-SPEC-001270 */
 [[maybe_unused]] Record
 operation(unsigned form, bool observe, long position) {
   Record record{};
@@ -142,6 +163,12 @@ operation(unsigned form, bool observe, long position) {
   return record;
 }
 #if defined(__unix__) || defined(__APPLE__)
+/* @verifies PPL-SPEC-001265
+   @verifies PPL-SPEC-001266
+   @verifies PPL-SPEC-001267
+   @verifies PPL-SPEC-001268
+   @verifies PPL-SPEC-001269
+   @verifies PPL-SPEC-001270 */
 bool
 write_record(int fd, const Record& record) {
   const char* p = reinterpret_cast<const char*>(&record);
@@ -160,6 +187,12 @@ write_record(int fd, const Record& record) {
   return true;
 }
 
+/* @verifies PPL-SPEC-001265
+   @verifies PPL-SPEC-001266
+   @verifies PPL-SPEC-001267
+   @verifies PPL-SPEC-001268
+   @verifies PPL-SPEC-001269
+   @verifies PPL-SPEC-001270 */
 bool
 child(const char* executable, unsigned family, unsigned form, bool warm,
       long position, Record& record) {

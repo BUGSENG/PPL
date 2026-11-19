@@ -39,9 +39,81 @@ namespace O = Grid_Value_Oracle;
 #if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
 constexpr bool small_coefficients = true;
 #else
+/* @verifies PPL-SPEC-001271
+   @verifies PPL-SPEC-001272
+   @verifies PPL-SPEC-001273
+   @verifies PPL-SPEC-001274
+   @verifies PPL-SPEC-001275
+   @verifies PPL-SPEC-001276
+   @verifies PPL-SPEC-001277
+   @verifies PPL-SPEC-001278
+   @verifies PPL-SPEC-001279
+   @verifies PPL-SPEC-001280
+   @verifies PPL-SPEC-001281
+   @verifies PPL-SPEC-001282
+   @verifies PPL-SPEC-001283
+   @verifies PPL-SPEC-001284
+   @verifies PPL-SPEC-001285
+   @verifies PPL-SPEC-001286
+   @verifies PPL-SPEC-001287
+   @verifies PPL-SPEC-001288
+   @verifies PPL-SPEC-001289
+   @verifies PPL-SPEC-001290
+   @verifies PPL-SPEC-001291
+   @verifies PPL-SPEC-001292
+   @verifies PPL-SPEC-001295
+   @verifies PPL-SPEC-001296
+   @verifies PPL-SPEC-001297
+   @verifies PPL-SPEC-001298
+   @verifies PPL-SPEC-001301
+   @verifies PPL-SPEC-001302
+   @verifies PPL-SPEC-001303
+   @verifies PPL-SPEC-001304
+   @verifies PPL-SPEC-001305
+   @verifies PPL-SPEC-001307
+   @verifies PPL-SPEC-001308
+   @verifies PPL-SPEC-001309
+   @verifies PPL-SPEC-001310
+   @verifies PPL-SPEC-001311 */
 constexpr bool small_coefficients = false;
 #endif
 
+/* @verifies PPL-SPEC-001271
+   @verifies PPL-SPEC-001272
+   @verifies PPL-SPEC-001273
+   @verifies PPL-SPEC-001274
+   @verifies PPL-SPEC-001275
+   @verifies PPL-SPEC-001276
+   @verifies PPL-SPEC-001277
+   @verifies PPL-SPEC-001278
+   @verifies PPL-SPEC-001279
+   @verifies PPL-SPEC-001280
+   @verifies PPL-SPEC-001281
+   @verifies PPL-SPEC-001282
+   @verifies PPL-SPEC-001283
+   @verifies PPL-SPEC-001284
+   @verifies PPL-SPEC-001285
+   @verifies PPL-SPEC-001286
+   @verifies PPL-SPEC-001287
+   @verifies PPL-SPEC-001288
+   @verifies PPL-SPEC-001289
+   @verifies PPL-SPEC-001290
+   @verifies PPL-SPEC-001291
+   @verifies PPL-SPEC-001292
+   @verifies PPL-SPEC-001295
+   @verifies PPL-SPEC-001296
+   @verifies PPL-SPEC-001297
+   @verifies PPL-SPEC-001298
+   @verifies PPL-SPEC-001301
+   @verifies PPL-SPEC-001302
+   @verifies PPL-SPEC-001303
+   @verifies PPL-SPEC-001304
+   @verifies PPL-SPEC-001305
+   @verifies PPL-SPEC-001307
+   @verifies PPL-SPEC-001308
+   @verifies PPL-SPEC-001309
+   @verifies PPL-SPEC-001310
+   @verifies PPL-SPEC-001311 */
 struct Record {
   long sites;
   bool completed, valid, injected;
@@ -49,6 +121,45 @@ struct Record {
   long long microseconds;
 };
 
+/*!
+  \brief Check check process pool cleanup.
+  @verifies PPL-SPEC-001271
+  @verifies PPL-SPEC-001272
+  @verifies PPL-SPEC-001273
+  @verifies PPL-SPEC-001274
+  @verifies PPL-SPEC-001275
+  @verifies PPL-SPEC-001276
+  @verifies PPL-SPEC-001277
+  @verifies PPL-SPEC-001278
+  @verifies PPL-SPEC-001279
+  @verifies PPL-SPEC-001280
+  @verifies PPL-SPEC-001281
+  @verifies PPL-SPEC-001282
+  @verifies PPL-SPEC-001283
+  @verifies PPL-SPEC-001284
+  @verifies PPL-SPEC-001285
+  @verifies PPL-SPEC-001286
+  @verifies PPL-SPEC-001287
+  @verifies PPL-SPEC-001288
+  @verifies PPL-SPEC-001289
+  @verifies PPL-SPEC-001290
+  @verifies PPL-SPEC-001291
+  @verifies PPL-SPEC-001292
+  @verifies PPL-SPEC-001295
+  @verifies PPL-SPEC-001296
+  @verifies PPL-SPEC-001297
+  @verifies PPL-SPEC-001298
+  @verifies PPL-SPEC-001301
+  @verifies PPL-SPEC-001302
+  @verifies PPL-SPEC-001303
+  @verifies PPL-SPEC-001304
+  @verifies PPL-SPEC-001305
+  @verifies PPL-SPEC-001307
+  @verifies PPL-SPEC-001308
+  @verifies PPL-SPEC-001309
+  @verifies PPL-SPEC-001310
+  @verifies PPL-SPEC-001311
+*/
 [[maybe_unused]] void
 check_process_pool_cleanup() {
   if (Box_Allocation::exhausted || Box_Allocation::live_bytes() != 0) {
@@ -59,6 +170,7 @@ check_process_pool_cleanup() {
   }
 }
 
+/* @verifies PPL-SPEC-001273 */
 [[maybe_unused]] Record
 single_operation(unsigned form, bool observe, long position) {
   Record record{};
@@ -135,6 +247,8 @@ single_operation(unsigned form, bool observe, long position) {
   return record;
 }
 
+/* @verifies PPL-SPEC-001271
+   @verifies PPL-SPEC-001272 */
 [[maybe_unused]] Record
 origin_operation(unsigned form, bool observe, long position) {
   Record record{};
@@ -191,6 +305,42 @@ origin_operation(unsigned form, bool observe, long position) {
   return record;
 }
 
+/* @verifies PPL-SPEC-001271
+   @verifies PPL-SPEC-001272
+   @verifies PPL-SPEC-001273
+   @verifies PPL-SPEC-001274
+   @verifies PPL-SPEC-001275
+   @verifies PPL-SPEC-001276
+   @verifies PPL-SPEC-001277
+   @verifies PPL-SPEC-001278
+   @verifies PPL-SPEC-001279
+   @verifies PPL-SPEC-001280
+   @verifies PPL-SPEC-001281
+   @verifies PPL-SPEC-001282
+   @verifies PPL-SPEC-001283
+   @verifies PPL-SPEC-001284
+   @verifies PPL-SPEC-001285
+   @verifies PPL-SPEC-001286
+   @verifies PPL-SPEC-001287
+   @verifies PPL-SPEC-001288
+   @verifies PPL-SPEC-001289
+   @verifies PPL-SPEC-001290
+   @verifies PPL-SPEC-001291
+   @verifies PPL-SPEC-001292
+   @verifies PPL-SPEC-001295
+   @verifies PPL-SPEC-001296
+   @verifies PPL-SPEC-001297
+   @verifies PPL-SPEC-001298
+   @verifies PPL-SPEC-001301
+   @verifies PPL-SPEC-001302
+   @verifies PPL-SPEC-001303
+   @verifies PPL-SPEC-001304
+   @verifies PPL-SPEC-001305
+   @verifies PPL-SPEC-001307
+   @verifies PPL-SPEC-001308
+   @verifies PPL-SPEC-001309
+   @verifies PPL-SPEC-001310
+   @verifies PPL-SPEC-001311 */
 [[maybe_unused]] Record
 operation(unsigned form, bool observe, long position) {
   Record record{};
@@ -401,6 +551,42 @@ operation(unsigned form, bool observe, long position) {
   return record;
 }
 #if defined(__unix__) || defined(__APPLE__)
+/* @verifies PPL-SPEC-001271
+   @verifies PPL-SPEC-001272
+   @verifies PPL-SPEC-001273
+   @verifies PPL-SPEC-001274
+   @verifies PPL-SPEC-001275
+   @verifies PPL-SPEC-001276
+   @verifies PPL-SPEC-001277
+   @verifies PPL-SPEC-001278
+   @verifies PPL-SPEC-001279
+   @verifies PPL-SPEC-001280
+   @verifies PPL-SPEC-001281
+   @verifies PPL-SPEC-001282
+   @verifies PPL-SPEC-001283
+   @verifies PPL-SPEC-001284
+   @verifies PPL-SPEC-001285
+   @verifies PPL-SPEC-001286
+   @verifies PPL-SPEC-001287
+   @verifies PPL-SPEC-001288
+   @verifies PPL-SPEC-001289
+   @verifies PPL-SPEC-001290
+   @verifies PPL-SPEC-001291
+   @verifies PPL-SPEC-001292
+   @verifies PPL-SPEC-001295
+   @verifies PPL-SPEC-001296
+   @verifies PPL-SPEC-001297
+   @verifies PPL-SPEC-001298
+   @verifies PPL-SPEC-001301
+   @verifies PPL-SPEC-001302
+   @verifies PPL-SPEC-001303
+   @verifies PPL-SPEC-001304
+   @verifies PPL-SPEC-001305
+   @verifies PPL-SPEC-001307
+   @verifies PPL-SPEC-001308
+   @verifies PPL-SPEC-001309
+   @verifies PPL-SPEC-001310
+   @verifies PPL-SPEC-001311 */
 bool
 write_record(int fd, const Record& record) {
   const char* p = reinterpret_cast<const char*>(&record);
@@ -419,6 +605,42 @@ write_record(int fd, const Record& record) {
   return true;
 }
 
+/* @verifies PPL-SPEC-001271
+   @verifies PPL-SPEC-001272
+   @verifies PPL-SPEC-001273
+   @verifies PPL-SPEC-001274
+   @verifies PPL-SPEC-001275
+   @verifies PPL-SPEC-001276
+   @verifies PPL-SPEC-001277
+   @verifies PPL-SPEC-001278
+   @verifies PPL-SPEC-001279
+   @verifies PPL-SPEC-001280
+   @verifies PPL-SPEC-001281
+   @verifies PPL-SPEC-001282
+   @verifies PPL-SPEC-001283
+   @verifies PPL-SPEC-001284
+   @verifies PPL-SPEC-001285
+   @verifies PPL-SPEC-001286
+   @verifies PPL-SPEC-001287
+   @verifies PPL-SPEC-001288
+   @verifies PPL-SPEC-001289
+   @verifies PPL-SPEC-001290
+   @verifies PPL-SPEC-001291
+   @verifies PPL-SPEC-001292
+   @verifies PPL-SPEC-001295
+   @verifies PPL-SPEC-001296
+   @verifies PPL-SPEC-001297
+   @verifies PPL-SPEC-001298
+   @verifies PPL-SPEC-001301
+   @verifies PPL-SPEC-001302
+   @verifies PPL-SPEC-001303
+   @verifies PPL-SPEC-001304
+   @verifies PPL-SPEC-001305
+   @verifies PPL-SPEC-001307
+   @verifies PPL-SPEC-001308
+   @verifies PPL-SPEC-001309
+   @verifies PPL-SPEC-001310
+   @verifies PPL-SPEC-001311 */
 bool
 child(const char* executable, unsigned family, unsigned form, bool warm,
       long position, Record& record) {

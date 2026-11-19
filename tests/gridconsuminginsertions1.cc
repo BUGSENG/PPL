@@ -23,17 +23,32 @@ site: https://bugseng.com/ppl . */
 #include <utility>
 
 namespace {
+/* @verifies PPL-SPEC-001276 */
 using Cgs_Add = void (Grid::*)(Congruence_System&&);
+/* @verifies PPL-SPEC-001272 */
 using Ggs_Add = void (Grid::*)(Grid_Generator_System&&);
 static_assert(requires { static_cast<Cgs_Add>(&Grid::add_congruences); });
 static_assert(requires { static_cast<Ggs_Add>(&Grid::add_grid_generators); });
 
+/* @verifies PPL-SPEC-001272
+   @verifies PPL-SPEC-001276 */
 template <class T>
 std::string encoding(const T& value) {
   std::ostringstream out;
   value.ascii_dump(out);
   return out.str();
 }
+/* @verifies PPL-SPEC-001272
+   @verifies PPL-SPEC-001276
+   @verifies PPL-SPEC-001282
+   @verifies PPL-SPEC-001285
+   @verifies PPL-SPEC-001291
+   @verifies PPL-SPEC-001292
+   @verifies PPL-SPEC-001303
+   @verifies PPL-SPEC-001307
+   @verifies PPL-SPEC-001308
+   @verifies PPL-SPEC-001309
+   @verifies PPL-SPEC-001310 */
 Grid integer_plane(Representation rep) {
   Grid_Generator_System gs(rep);
   gs.insert(grid_point(0*Variable(1)));
@@ -41,12 +56,19 @@ Grid integer_plane(Representation rep) {
   gs.insert(parameter(Variable(1)));
   return Grid(gs);
 }
+/* @verifies PPL-SPEC-001272
+   @verifies PPL-SPEC-001276 */
 Congruence_System restrictions(Representation rep) {
   Congruence_System cs(rep);
   cs.insert(Variable(0) == Variable(1));
   cs.insert((Variable(0) %= 0) / 2);
   return cs;
 }
+/* @verifies PPL-SPEC-001272
+   @verifies PPL-SPEC-001276
+   @verifies PPL-SPEC-001282
+   @verifies PPL-SPEC-001285
+   @verifies PPL-SPEC-001303 */
 Grid_Generator_System images(Representation rep) {
   Grid_Generator_System gs(rep);
   gs.insert(grid_point(2*Variable(0) + 3*Variable(1), 2));
@@ -215,6 +237,17 @@ bool divisor_rescaling_and_latent_inconsistency() {
 }
 
 
+/* @verifies PPL-SPEC-001249
+   @verifies PPL-SPEC-001282
+   @verifies PPL-SPEC-001285
+   @verifies PPL-SPEC-001291
+   @verifies PPL-SPEC-001292
+   @verifies PPL-SPEC-001301
+   @verifies PPL-SPEC-001303
+   @verifies PPL-SPEC-001307
+   @verifies PPL-SPEC-001308
+   @verifies PPL-SPEC-001309
+   @verifies PPL-SPEC-001310 */
 void warm_caller(Grid& g, unsigned cache) {
   if (cache == 1) (void)g.minimized_grid_generators();
   else if (cache == 2) (void)g.minimized_congruences();

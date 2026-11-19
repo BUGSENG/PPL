@@ -28,11 +28,23 @@ namespace Grid_Scalar_Query_Oracle {
 namespace V = Grid_Value_Oracle;
 using V::Q;
 
+/* @verifies PPL-SPEC-001265
+   @verifies PPL-SPEC-001266
+   @verifies PPL-SPEC-001267
+   @verifies PPL-SPEC-001268
+   @verifies PPL-SPEC-001269
+   @verifies PPL-SPEC-001270 */
 struct Image {
   bool empty, continuous;
   Q origin, period;
 };
 
+/* @verifies PPL-SPEC-001265
+   @verifies PPL-SPEC-001266
+   @verifies PPL-SPEC-001267
+   @verifies PPL-SPEC-001268
+   @verifies PPL-SPEC-001269
+   @verifies PPL-SPEC-001270 */
 inline Q
 rational_gcd(const std::vector<Q>& values) {
   mpz_class denominator = 1, numerator = 0;
@@ -49,6 +61,12 @@ rational_gcd(const std::vector<Q>& values) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001265
+   @verifies PPL-SPEC-001266
+   @verifies PPL-SPEC-001267
+   @verifies PPL-SPEC-001268
+   @verifies PPL-SPEC-001269
+   @verifies PPL-SPEC-001270 */
 inline Image
 image(const V::Model& model, const std::vector<int>& a, int constant) {
   Image result{model.empty, false, Q(constant), 0};
@@ -85,6 +103,12 @@ image(const V::Model& model, const std::vector<int>& a, int constant) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001265
+   @verifies PPL-SPEC-001266
+   @verifies PPL-SPEC-001267
+   @verifies PPL-SPEC-001268
+   @verifies PPL-SPEC-001269
+   @verifies PPL-SPEC-001270 */
 inline std::vector<std::vector<int>>
 objectives(unsigned n) {
   std::vector<std::vector<int>> result{std::vector<int>(n, 0),
@@ -104,6 +128,12 @@ objectives(unsigned n) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001265
+   @verifies PPL-SPEC-001266
+   @verifies PPL-SPEC-001267
+   @verifies PPL-SPEC-001268
+   @verifies PPL-SPEC-001269
+   @verifies PPL-SPEC-001270 */
 inline bool
 fraction(const Coefficient& n, const Coefficient& d, Q& result) {
   const Q a = V::rational(n), b = V::rational(d);
@@ -115,6 +145,12 @@ fraction(const Coefficient& n, const Coefficient& d, Q& result) {
   return result.get_num() == a && result.get_den() == b;
 }
 
+/* @verifies PPL-SPEC-001265
+   @verifies PPL-SPEC-001266
+   @verifies PPL-SPEC-001267
+   @verifies PPL-SPEC-001268
+   @verifies PPL-SPEC-001269
+   @verifies PPL-SPEC-001270 */
 inline bool
 frequency(const Image& image, const Coefficient& n, const Coefficient& d,
           const Coefficient& vn, const Coefficient& vd) {
@@ -132,6 +168,12 @@ frequency(const Image& image, const Coefficient& n, const Coefficient& d,
   return quotient.get_den() == 1 && 2 * magnitude <= period;
 }
 
+/* @verifies PPL-SPEC-001265
+   @verifies PPL-SPEC-001266
+   @verifies PPL-SPEC-001267
+   @verifies PPL-SPEC-001268
+   @verifies PPL-SPEC-001269
+   @verifies PPL-SPEC-001270 */
 inline bool
 witness(const V::Model& model, const std::vector<int>& a, int constant,
         const Generator& p, const Q& extremum) {

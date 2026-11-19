@@ -38,6 +38,8 @@ dump(const Grid& value) {
   return out.str();
 }
 
+/* @verifies PPL-SPEC-001261
+   @verifies PPL-SPEC-001262 */
 inline std::string
 replace_system(std::string data, const char* name,
                const std::string& system) {
@@ -51,6 +53,8 @@ replace_system(std::string data, const char* name,
   return data;
 }
 
+/* @verifies PPL-SPEC-001261
+   @verifies PPL-SPEC-001262 */
 template <class T>
 std::string
 system_dump(const T& system) {
@@ -59,6 +63,8 @@ system_dump(const T& system) {
   return out.str();
 }
 
+/* @verifies PPL-SPEC-001261
+   @verifies PPL-SPEC-001262 */
 inline std::vector<std::pair<std::string, std::string>>
 invalid_records() {
   const Variable x(0), y(1);

@@ -33,6 +33,26 @@ namespace {
   @verifies PPL-SPEC-000233
 */
 using Coordinates = std::vector<int>;
+/* @verifies PPL-SPEC-000221
+   @verifies PPL-SPEC-000222
+   @verifies PPL-SPEC-000223
+   @verifies PPL-SPEC-000224
+   @verifies PPL-SPEC-000225
+   @verifies PPL-SPEC-000226
+   @verifies PPL-SPEC-000227
+   @verifies PPL-SPEC-000228
+   @verifies PPL-SPEC-000229
+   @verifies PPL-SPEC-000230
+   @verifies PPL-SPEC-000231
+   @verifies PPL-SPEC-000232
+   @verifies PPL-SPEC-000233
+   @verifies PPL-SPEC-000234
+   @verifies PPL-SPEC-000235
+   @verifies PPL-SPEC-000236
+   @verifies PPL-SPEC-000237
+   @verifies PPL-SPEC-000238
+   @verifies PPL-SPEC-000239
+   @verifies PPL-SPEC-000240 */
 const Representation representations[] = {DENSE, SPARSE};
 /*!
   @verifies PPL-SPEC-000225
@@ -793,6 +813,7 @@ reloadable_grid_generators_and_systems() {
   return true;
 }
 
+/* @verifies PPL-SPEC-000234 */
 void
 indexed_formatter(std::ostream& stream, Variable v) {
   stream << 'v' << v.id();

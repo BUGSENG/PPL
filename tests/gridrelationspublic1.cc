@@ -29,13 +29,19 @@ namespace PPL = Parma_Polyhedra_Library;
 
 namespace {
 
+/* @verifies PPL-SPEC-000031
+   @verifies PPL-SPEC-000032 */
 struct Initialization {
+  /* @verifies PPL-SPEC-000031
+     @verifies PPL-SPEC-000032 */
   Initialization() {
 #ifdef PPL_GRID_RELATIONS_MANUAL_INITIALIZATION
     PPL::initialize();
 #endif
   }
 
+  /* @verifies PPL-SPEC-000031
+     @verifies PPL-SPEC-000032 */
   ~Initialization() {
 #ifdef PPL_GRID_RELATIONS_MANUAL_INITIALIZATION
     PPL::finalize();

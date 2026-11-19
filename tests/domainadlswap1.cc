@@ -22,10 +22,16 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001060 */
 using BD = BD_Shape<mpq_class>;
+/* @verifies PPL-SPEC-001150 */
 using Octagon = Octagonal_Shape<mpq_class>;
+/* @verifies PPL-SPEC-001435 */
 using Product = Domain_Product<C_Polyhedron, Grid>::Direct_Product;
 
+/* @verifies PPL-SPEC-001060
+   @verifies PPL-SPEC-001150
+   @verifies PPL-SPEC-001435 */
 template <typename Domain>
 void
 swap_by_adl(Domain& first, Domain& second) {
@@ -33,6 +39,9 @@ swap_by_adl(Domain& first, Domain& second) {
   swap(first, second);
 }
 
+/* @verifies PPL-SPEC-001060
+   @verifies PPL-SPEC-001150
+   @verifies PPL-SPEC-001435 */
 C_Polyhedron
 literal_point3(int a, int b, int c, int divisor) {
   const Variable A(0), B(1), C(2);
@@ -40,6 +49,7 @@ literal_point3(int a, int b, int c, int divisor) {
     Generator_System(point(a * A + b * B + c * C, divisor)));
 }
 
+/* @verifies PPL-SPEC-001435 */
 bool
 product_matches(const Product& product, const C_Polyhedron& literal) {
   return product.OK() &&
@@ -47,6 +57,11 @@ product_matches(const Product& product, const C_Polyhedron& literal) {
          product.domain1() == literal && product.domain2() == Grid(literal);
 }
 
+/*!
+  \brief Check bd swap transfers cached point and empty dimensions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001060
+*/
 bool
 bd_swap_transfers_cached_point_and_empty_dimensions() {
   const Variable A(0), B(1), C(2);
@@ -79,6 +94,12 @@ bd_swap_transfers_cached_point_and_empty_dimensions() {
          first.is_empty() && C_Polyhedron(second) == expected;
 }
 
+/*!
+  \brief Check octagon swap keeps independent affine and projection
+  histories.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001150
+*/
 bool
 octagon_swap_keeps_independent_affine_and_projection_histories() {
   const Variable A(0), B(1), C(2);
@@ -115,6 +136,11 @@ octagon_swap_keeps_independent_affine_and_projection_histories() {
          C_Polyhedron(second) == expected_point;
 }
 
+/*!
+  \brief Check product swap transfers components and cached reduction state.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001435
+*/
 bool
 product_swap_transfers_components_and_cached_reduction_state() {
   const Variable A(0), B(1);
@@ -148,6 +174,9 @@ product_swap_transfers_components_and_cached_reduction_state() {
          product_matches(second, line_after);
 }
 
+/* @verifies PPL-SPEC-001060
+   @verifies PPL-SPEC-001150
+   @verifies PPL-SPEC-001435 */
 template <typename Domain>
 bool
 swap_and_restore_dimensions(Domain& first, Domain& second) {
@@ -163,6 +192,13 @@ swap_and_restore_dimensions(Domain& first, Domain& second) {
          second.space_dimension() == second_dimension;
 }
 
+/*!
+  \brief Check large rational swaps preserve values and self swap histories.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001060
+  @verifies PPL-SPEC-001150
+  @verifies PPL-SPEC-001435
+*/
 bool
 large_rational_swaps_preserve_values_and_self_swap_histories() {
   const Variable A(0), B(1), C(2);
