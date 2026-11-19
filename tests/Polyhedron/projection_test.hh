@@ -115,6 +115,7 @@ inline Constraint_System one_sided_rows() {
 */
 struct Projection_Access_Tag {
   using type=bool(Polyhedron::*)(const Variables_Set&);
+  /* @verifies PPL-SPEC-001356 */
   friend type projection_member(Projection_Access_Tag);
 };
 /*!

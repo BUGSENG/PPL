@@ -36,6 +36,7 @@ struct Join_Access { /* @verifies PPL-SPEC-001674
 */
 struct Join_Backend {
   using type=bool(PPL::Polyhedron::*)(size_t) const;
+  /* @verifies PPL-SPEC-001675 */
   friend type member(Join_Backend);
 };
 template struct Join_Access<Join_Backend,&PPL::Polyhedron::use_generator_support_for_join>;

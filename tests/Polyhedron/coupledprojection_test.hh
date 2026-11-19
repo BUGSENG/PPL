@@ -31,6 +31,7 @@ using namespace projection_test;
 */
 struct Coupled_Access_Tag {
   using type = bool (Polyhedron::*)(const Variables_Set&);
+  /* @verifies PPL-SPEC-001684 */
   friend type projection_member(Coupled_Access_Tag);
 };
 /*!

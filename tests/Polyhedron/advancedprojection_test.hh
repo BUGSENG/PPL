@@ -136,6 +136,7 @@ inline Constraint_System interval_rows(dimension_type n=10,dimension_type keep=9
 */
 struct rank_attempt_Tag {
   using type=bool(Polyhedron::*)(const Variables_Set&);
+  /* @verifies PPL-SPEC-001685 */
   friend type advanced_member(rank_attempt_Tag);
 };
 template struct Access<rank_attempt_Tag,&Polyhedron::try_binary_equality_projection>;
@@ -155,6 +156,7 @@ inline bool rank_attempt(Polyhedron& p,const Variables_Set& vars) {
 */
 struct pair_attempt_Tag {
   using type=bool(Polyhedron::*)(const Variables_Set&);
+  /* @verifies PPL-SPEC-001686 */
   friend type advanced_member(pair_attempt_Tag);
 };
 template struct Access<pair_attempt_Tag,&Polyhedron::try_binary_pair_projection>;
@@ -174,6 +176,7 @@ inline bool pair_attempt(Polyhedron& p,const Variables_Set& vars) {
 */
 struct interval_attempt_Tag {
   using type=bool(Polyhedron::*)(const Variables_Set&);
+  /* @verifies PPL-SPEC-001687 */
   friend type advanced_member(interval_attempt_Tag);
 };
 template struct Access<interval_attempt_Tag,&Polyhedron::try_interval_projection>;

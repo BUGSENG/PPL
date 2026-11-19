@@ -34,16 +34,19 @@ struct Branching_Access {
 /* @verifies PPL-SPEC-001652 */
 struct Cached_Point {
   using type = Generator MIP_Problem::*;
+  /* @verifies PPL-SPEC-001652 */
   friend type member(Cached_Point);
 };
 /* @verifies PPL-SPEC-001652 */
 struct Input_Rows {
   using type = std::vector<Constraint*> MIP_Problem::*;
+  /* @verifies PPL-SPEC-001652 */
   friend type member(Input_Rows);
 };
 /* @verifies PPL-SPEC-001652 */
 struct Choose_Branch {
   using type = bool (*)(const MIP_Problem&, const Variables_Set&, dimension_type&);
+  /* @verifies PPL-SPEC-001652 */
   friend type member(Choose_Branch);
 };
 template struct Branching_Access<Cached_Point, &MIP_Problem::last_generator>;
