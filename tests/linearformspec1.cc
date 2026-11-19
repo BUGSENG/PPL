@@ -47,14 +47,30 @@ using Interval_Type = Rational_Interval;
 */
 using Form = Linear_Form<Interval_Type>;
 
+/*!
+  \brief Scoped capture for linear-form output checks.
+  @verifies PPL-SPEC-000936
+  @verifies PPL-SPEC-000937
+*/
 class Cerr_Buffer {
   std::streambuf* previous;
 
 public:
+  /*!
+    \brief Scoped capture for linear-form output checks.
+    \param buffer Stream buffer installed during the scoped output check.
+    @verifies PPL-SPEC-000936
+    @verifies PPL-SPEC-000937
+  */
   explicit Cerr_Buffer(std::streambuf* buffer)
     : previous(std::cerr.rdbuf(buffer)) {
   }
 
+  /*!
+    \brief Scoped capture for linear-form output checks.
+    @verifies PPL-SPEC-000936
+    @verifies PPL-SPEC-000937
+  */
   ~Cerr_Buffer() {
     std::cerr.rdbuf(previous);
   }

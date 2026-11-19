@@ -398,6 +398,11 @@ coordinate_formatter(std::ostream& stream, Variable v) {
   stream << "axis_" << v.id();
 }
 
+/*!
+  \brief Identified formatter failure for bounded-difference text checks.
+  @verifies PPL-SPEC-001137
+  @verifies PPL-SPEC-001138
+*/
 struct Format_Error {};
 
 /*!

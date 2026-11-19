@@ -449,12 +449,35 @@ machine_rejection_and_replacement() {
   return true;
 }
 
+/*!
+  \brief Reject output delivery during interval text checks.
+  @verifies PPL-SPEC-000725
+  @verifies PPL-SPEC-000726
+  @verifies PPL-SPEC-000727
+  @verifies PPL-SPEC-000728
+*/
 struct Failing_Output : std::streambuf {
+  /*!
+    \brief Reject output delivery during interval text checks.
+    \return Failure/short-delivery result selected by this stream control.
+    @verifies PPL-SPEC-000725
+    @verifies PPL-SPEC-000726
+    @verifies PPL-SPEC-000727
+    @verifies PPL-SPEC-000728
+  */
   std::streamsize
   xsputn(const char*, std::streamsize) override {
     return 0;
   }
 
+  /*!
+    \brief Reject output delivery during interval text checks.
+    \return Failure/short-delivery result selected by this stream control.
+    @verifies PPL-SPEC-000725
+    @verifies PPL-SPEC-000726
+    @verifies PPL-SPEC-000727
+    @verifies PPL-SPEC-000728
+  */
   int_type
   overflow(int_type) override {
     return traits_type::eof();

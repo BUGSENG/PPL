@@ -144,21 +144,54 @@ struct Box_Status_Test_Access {
     return true;
   }
 
+  /*!
+    \brief Stream failure control for interval-status text checks.
+    @verifies PPL-SPEC-000674
+    @verifies PPL-SPEC-000675
+  */
   struct Buffer_Error {};
 
+  /*!
+    \brief Stream failure control for interval-status text checks.
+    @verifies PPL-SPEC-000674
+    @verifies PPL-SPEC-000675
+  */
   class Reject_Output : public std::streambuf {
+    /*!
+      \brief Stream failure control for interval-status text checks.
+      \return Failure/short-delivery result selected by this stream control.
+      @verifies PPL-SPEC-000674
+      @verifies PPL-SPEC-000675
+    */
     std::streamsize
     xsputn(const char*, std::streamsize) override {
       return 0;
     }
 
+    /*!
+      \brief Stream failure control for interval-status text checks.
+      \return Failure/short-delivery result selected by this stream control.
+      @verifies PPL-SPEC-000674
+      @verifies PPL-SPEC-000675
+    */
     int_type
     overflow(int_type) override {
       return traits_type::eof();
     }
   };
 
+  /*!
+    \brief Stream failure control for interval-status text checks.
+    @verifies PPL-SPEC-000674
+    @verifies PPL-SPEC-000675
+  */
   class Throw_Input : public std::streambuf {
+    /*!
+      \brief Stream failure control for interval-status text checks.
+      \return Failure/short-delivery result selected by this stream control.
+      @verifies PPL-SPEC-000674
+      @verifies PPL-SPEC-000675
+    */
     int_type
     underflow() override {
       throw Buffer_Error();

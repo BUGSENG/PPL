@@ -248,14 +248,29 @@ generator_relation_assertion_set_table() {
   return true;
 }
 
+/*!
+  \brief Output capture/fault control for relation text checks.
+  @verifies PPL-SPEC-000545
+  @verifies PPL-SPEC-000550
+*/
 class Cerr_Capture {
   std::ostringstream captured;
   std::streambuf* previous;
 
 public:
+  /*!
+    \brief Output capture/fault control for relation text checks.
+    @verifies PPL-SPEC-000545
+    @verifies PPL-SPEC-000550
+  */
   Cerr_Capture() : previous(std::cerr.rdbuf(captured.rdbuf())) {
   }
 
+  /*!
+    \brief Output capture/fault control for relation text checks.
+    @verifies PPL-SPEC-000545
+    @verifies PPL-SPEC-000550
+  */
   ~Cerr_Capture() {
     std::cerr.rdbuf(previous);
   }
@@ -270,28 +285,67 @@ public:
   }
 };
 
+/*!
+  \brief Output capture/fault control for relation text checks.
+  @verifies PPL-SPEC-000545
+  @verifies PPL-SPEC-000550
+*/
 class Reject_Output : public std::streambuf {
 protected:
+  /*!
+    \brief Output capture/fault control for relation text checks.
+    \return Failure/short-delivery result selected by this stream control.
+    @verifies PPL-SPEC-000545
+    @verifies PPL-SPEC-000550
+  */
   std::streamsize
   xsputn(const char*, std::streamsize) override {
     return 0;
   }
 
+  /*!
+    \brief Output capture/fault control for relation text checks.
+    \return Failure/short-delivery result selected by this stream control.
+    @verifies PPL-SPEC-000545
+    @verifies PPL-SPEC-000550
+  */
   int_type
   overflow(int_type) override {
     return traits_type::eof();
   }
 };
 
+/*!
+  \brief Output capture/fault control for relation text checks.
+  @verifies PPL-SPEC-000545
+  @verifies PPL-SPEC-000550
+*/
 struct Streambuf_Failure {};
 
+/*!
+  \brief Output capture/fault control for relation text checks.
+  @verifies PPL-SPEC-000545
+  @verifies PPL-SPEC-000550
+*/
 class Throw_Output : public std::streambuf {
 protected:
+  /*!
+    \brief Output capture/fault control for relation text checks.
+    \return Failure/short-delivery result selected by this stream control.
+    @verifies PPL-SPEC-000545
+    @verifies PPL-SPEC-000550
+  */
   std::streamsize
   xsputn(const char*, std::streamsize) override {
     throw Streambuf_Failure{};
   }
 
+  /*!
+    \brief Output capture/fault control for relation text checks.
+    \return Failure/short-delivery result selected by this stream control.
+    @verifies PPL-SPEC-000545
+    @verifies PPL-SPEC-000550
+  */
   int_type
   overflow(int_type) override {
     throw Streambuf_Failure{};

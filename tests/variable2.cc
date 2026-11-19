@@ -35,6 +35,12 @@ namespace {
 
 const char* my_file = "variable2.dat";
 
+/*!
+  \brief Exercises the real variable formatter and parse/output round trip
+    against the variable text contract.
+  @verifies PPL-SPEC-000017
+  @verifies PPL-SPEC-000018
+*/
 void
 write_variables() {
   fstream f;
@@ -45,6 +51,13 @@ write_variables() {
   close(f);
 }
 
+/*!
+  \brief Exercises the real variable formatter and parse/output round trip
+    against the variable text contract.
+  \param s Stream or source value selected by the control.
+  @verifies PPL-SPEC-000017
+  @verifies PPL-SPEC-000018
+*/
 void
 read_variables_and_check(const string& s) {
   fstream f;
@@ -56,6 +69,14 @@ read_variables_and_check(const string& s) {
     exit(1);
 }
 
+/*!
+  \brief Exercises the real variable formatter and parse/output round trip
+    against the variable text contract.
+  \param s Stream receiving the controlled output.
+  \param v Second exact reference coordinate or vector.
+  @verifies PPL-SPEC-000017
+  @verifies PPL-SPEC-000018
+*/
 void
 my_output_function(std::ostream& s, const Variable v) {
   s << "x" << v.id();

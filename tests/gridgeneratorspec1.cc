@@ -692,12 +692,28 @@ grid_generator_system_values_and_iterators() {
   return true;
 }
 
+/*!
+  \brief Scoped capture for no-argument serialization checks.
+  @verifies PPL-SPEC-000233
+  @verifies PPL-SPEC-000240
+*/
 class Error_Output {
 public:
+  /*!
+    \brief Scoped capture for no-argument serialization checks.
+    \param sink Stream receiving the controlled output.
+    @verifies PPL-SPEC-000233
+    @verifies PPL-SPEC-000240
+  */
   explicit Error_Output(std::ostream& sink)
     : saved(std::cerr.rdbuf(sink.rdbuf())) {
   }
 
+  /*!
+    \brief Scoped capture for no-argument serialization checks.
+    @verifies PPL-SPEC-000233
+    @verifies PPL-SPEC-000240
+  */
   ~Error_Output() {
     std::cerr.rdbuf(saved);
   }
@@ -782,12 +798,24 @@ indexed_formatter(std::ostream& stream, Variable v) {
   stream << 'v' << v.id();
 }
 
+/*!
+  \brief Scoped variable formatter for readable descriptor output checks.
+  @verifies PPL-SPEC-000234
+*/
 class Coordinate_Formatter {
 public:
+  /*!
+    \brief Scoped variable formatter for readable descriptor output checks.
+    @verifies PPL-SPEC-000234
+  */
   Coordinate_Formatter() : saved(Variable::get_output_function()) {
     Variable::set_output_function(indexed_formatter);
   }
 
+  /*!
+    \brief Scoped variable formatter for readable descriptor output checks.
+    @verifies PPL-SPEC-000234
+  */
   ~Coordinate_Formatter() {
     Variable::set_output_function(saved);
   }

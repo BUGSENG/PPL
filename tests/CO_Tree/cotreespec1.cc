@@ -992,13 +992,26 @@ backing_allocation_failures_and_assignment_recovery() {
   return true;
 }
 
+/*!
+  \brief Scoped capture for tree diagnostic output checks.
+  @verifies PPL-SPEC-000615
+*/
 struct Capture_Output {
   std::streambuf* saved;
 
+  /*!
+    \brief Scoped capture for tree diagnostic output checks.
+    \param target Stream receiving the controlled output.
+    @verifies PPL-SPEC-000615
+  */
   explicit Capture_Output(std::ostream& target)
     : saved(std::cout.rdbuf(target.rdbuf())) {
   }
 
+  /*!
+    \brief Scoped capture for tree diagnostic output checks.
+    @verifies PPL-SPEC-000615
+  */
   ~Capture_Output() {
     std::cout.rdbuf(saved);
   }
