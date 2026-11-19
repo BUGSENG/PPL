@@ -24,8 +24,30 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
-const Variable x(0), y(1), outside(2);
+/* @verifies PPL-SPEC-000951
+@verifies PPL-SPEC-001056
+@verifies PPL-SPEC-001146
+@verifies PPL-SPEC-001241
+@verifies PPL-SPEC-001316 */
+const Variable x(0);
+/* @verifies PPL-SPEC-000951
+@verifies PPL-SPEC-001056
+@verifies PPL-SPEC-001146
+@verifies PPL-SPEC-001241
+@verifies PPL-SPEC-001316 */
+const Variable y(1);
+/* @verifies PPL-SPEC-000951
+@verifies PPL-SPEC-001056
+@verifies PPL-SPEC-001146
+@verifies PPL-SPEC-001241
+@verifies PPL-SPEC-001316 */
+const Variable outside(2);
 
+/* @verifies PPL-SPEC-000951
+   @verifies PPL-SPEC-001056
+   @verifies PPL-SPEC-001146
+   @verifies PPL-SPEC-001241
+   @verifies PPL-SPEC-001316 */
 template <typename Value>
 std::string
 record(const Value& value) {
@@ -34,6 +56,11 @@ record(const Value& value) {
   return out.str();
 }
 
+/* @verifies PPL-SPEC-000951
+   @verifies PPL-SPEC-001056
+   @verifies PPL-SPEC-001146
+   @verifies PPL-SPEC-001241
+   @verifies PPL-SPEC-001316 */
 template <typename Domain>
 Domain
 initial(bool empty) {
@@ -45,6 +72,46 @@ initial(bool empty) {
   return value;
 }
 
+/* @verifies PPL-SPEC-001021
+   @verifies PPL-SPEC-001022
+   @verifies PPL-SPEC-001023
+   @verifies PPL-SPEC-001024
+   @verifies PPL-SPEC-001025
+   @verifies PPL-SPEC-001026
+   @verifies PPL-SPEC-001027
+   @verifies PPL-SPEC-001028
+   @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001112
+   @verifies PPL-SPEC-001113
+   @verifies PPL-SPEC-001114
+   @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116
+   @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118
+   @verifies PPL-SPEC-001206
+   @verifies PPL-SPEC-001207
+   @verifies PPL-SPEC-001208
+   @verifies PPL-SPEC-001209
+   @verifies PPL-SPEC-001210
+   @verifies PPL-SPEC-001211
+   @verifies PPL-SPEC-001212
+   @verifies PPL-SPEC-001213
+   @verifies PPL-SPEC-001287
+   @verifies PPL-SPEC-001288
+   @verifies PPL-SPEC-001289
+   @verifies PPL-SPEC-001290
+   @verifies PPL-SPEC-001291
+   @verifies PPL-SPEC-001292
+   @verifies PPL-SPEC-001293
+   @verifies PPL-SPEC-001294
+   @verifies PPL-SPEC-001346
+   @verifies PPL-SPEC-001347
+   @verifies PPL-SPEC-001348
+   @verifies PPL-SPEC-001349
+   @verifies PPL-SPEC-001350
+   @verifies PPL-SPEC-001351
+   @verifies PPL-SPEC-001352
+   @verifies PPL-SPEC-001353 */
 template <typename Domain>
 void
 apply(Domain& value, unsigned operation, Relation_Symbol relation,
@@ -71,6 +138,46 @@ apply(Domain& value, unsigned operation, Relation_Symbol relation,
   }
 }
 
+/* @verifies PPL-SPEC-001021
+   @verifies PPL-SPEC-001022
+   @verifies PPL-SPEC-001023
+   @verifies PPL-SPEC-001024
+   @verifies PPL-SPEC-001025
+   @verifies PPL-SPEC-001026
+   @verifies PPL-SPEC-001027
+   @verifies PPL-SPEC-001028
+   @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001112
+   @verifies PPL-SPEC-001113
+   @verifies PPL-SPEC-001114
+   @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116
+   @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118
+   @verifies PPL-SPEC-001206
+   @verifies PPL-SPEC-001207
+   @verifies PPL-SPEC-001208
+   @verifies PPL-SPEC-001209
+   @verifies PPL-SPEC-001210
+   @verifies PPL-SPEC-001211
+   @verifies PPL-SPEC-001212
+   @verifies PPL-SPEC-001213
+   @verifies PPL-SPEC-001287
+   @verifies PPL-SPEC-001288
+   @verifies PPL-SPEC-001289
+   @verifies PPL-SPEC-001290
+   @verifies PPL-SPEC-001291
+   @verifies PPL-SPEC-001292
+   @verifies PPL-SPEC-001293
+   @verifies PPL-SPEC-001294
+   @verifies PPL-SPEC-001346
+   @verifies PPL-SPEC-001347
+   @verifies PPL-SPEC-001348
+   @verifies PPL-SPEC-001349
+   @verifies PPL-SPEC-001350
+   @verifies PPL-SPEC-001351
+   @verifies PPL-SPEC-001352
+   @verifies PPL-SPEC-001353 */
 template <typename Domain>
 bool
 admission(bool strict_allowed) {
@@ -134,6 +241,46 @@ admission(bool strict_allowed) {
   return true;
 }
 
+/* @verifies PPL-SPEC-001021
+   @verifies PPL-SPEC-001022
+   @verifies PPL-SPEC-001023
+   @verifies PPL-SPEC-001024
+   @verifies PPL-SPEC-001025
+   @verifies PPL-SPEC-001026
+   @verifies PPL-SPEC-001027
+   @verifies PPL-SPEC-001028
+   @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001112
+   @verifies PPL-SPEC-001113
+   @verifies PPL-SPEC-001114
+   @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116
+   @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118
+   @verifies PPL-SPEC-001206
+   @verifies PPL-SPEC-001207
+   @verifies PPL-SPEC-001208
+   @verifies PPL-SPEC-001209
+   @verifies PPL-SPEC-001210
+   @verifies PPL-SPEC-001211
+   @verifies PPL-SPEC-001212
+   @verifies PPL-SPEC-001213
+   @verifies PPL-SPEC-001287
+   @verifies PPL-SPEC-001288
+   @verifies PPL-SPEC-001289
+   @verifies PPL-SPEC-001290
+   @verifies PPL-SPEC-001291
+   @verifies PPL-SPEC-001292
+   @verifies PPL-SPEC-001293
+   @verifies PPL-SPEC-001294
+   @verifies PPL-SPEC-001346
+   @verifies PPL-SPEC-001347
+   @verifies PPL-SPEC-001348
+   @verifies PPL-SPEC-001349
+   @verifies PPL-SPEC-001350
+   @verifies PPL-SPEC-001351
+   @verifies PPL-SPEC-001352
+   @verifies PPL-SPEC-001353 */
 template <typename Domain>
 bool
 descriptor_aliases() {
@@ -186,6 +333,46 @@ descriptor_aliases() {
   return true;
 }
 
+/* @verifies PPL-SPEC-001021
+   @verifies PPL-SPEC-001022
+   @verifies PPL-SPEC-001023
+   @verifies PPL-SPEC-001024
+   @verifies PPL-SPEC-001025
+   @verifies PPL-SPEC-001026
+   @verifies PPL-SPEC-001027
+   @verifies PPL-SPEC-001028
+   @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001112
+   @verifies PPL-SPEC-001113
+   @verifies PPL-SPEC-001114
+   @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116
+   @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118
+   @verifies PPL-SPEC-001206
+   @verifies PPL-SPEC-001207
+   @verifies PPL-SPEC-001208
+   @verifies PPL-SPEC-001209
+   @verifies PPL-SPEC-001210
+   @verifies PPL-SPEC-001211
+   @verifies PPL-SPEC-001212
+   @verifies PPL-SPEC-001213
+   @verifies PPL-SPEC-001287
+   @verifies PPL-SPEC-001288
+   @verifies PPL-SPEC-001289
+   @verifies PPL-SPEC-001290
+   @verifies PPL-SPEC-001291
+   @verifies PPL-SPEC-001292
+   @verifies PPL-SPEC-001293
+   @verifies PPL-SPEC-001294
+   @verifies PPL-SPEC-001346
+   @verifies PPL-SPEC-001347
+   @verifies PPL-SPEC-001348
+   @verifies PPL-SPEC-001349
+   @verifies PPL-SPEC-001350
+   @verifies PPL-SPEC-001351
+   @verifies PPL-SPEC-001352
+   @verifies PPL-SPEC-001353 */
 template <typename Domain>
 bool
 matrix(bool strict_allowed) {
@@ -194,6 +381,46 @@ matrix(bool strict_allowed) {
 
 // The domain-specific specification tests supply mathematical precision
 // oracles. This matrix checks common admission and the input-entry contract.
+/* @verifies PPL-SPEC-001021
+   @verifies PPL-SPEC-001022
+   @verifies PPL-SPEC-001023
+   @verifies PPL-SPEC-001024
+   @verifies PPL-SPEC-001025
+   @verifies PPL-SPEC-001026
+   @verifies PPL-SPEC-001027
+   @verifies PPL-SPEC-001028
+   @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001112
+   @verifies PPL-SPEC-001113
+   @verifies PPL-SPEC-001114
+   @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116
+   @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118
+   @verifies PPL-SPEC-001206
+   @verifies PPL-SPEC-001207
+   @verifies PPL-SPEC-001208
+   @verifies PPL-SPEC-001209
+   @verifies PPL-SPEC-001210
+   @verifies PPL-SPEC-001211
+   @verifies PPL-SPEC-001212
+   @verifies PPL-SPEC-001213
+   @verifies PPL-SPEC-001287
+   @verifies PPL-SPEC-001288
+   @verifies PPL-SPEC-001289
+   @verifies PPL-SPEC-001290
+   @verifies PPL-SPEC-001291
+   @verifies PPL-SPEC-001292
+   @verifies PPL-SPEC-001293
+   @verifies PPL-SPEC-001294
+   @verifies PPL-SPEC-001346
+   @verifies PPL-SPEC-001347
+   @verifies PPL-SPEC-001348
+   @verifies PPL-SPEC-001349
+   @verifies PPL-SPEC-001350
+   @verifies PPL-SPEC-001351
+   @verifies PPL-SPEC-001352
+   @verifies PPL-SPEC-001353 */
 bool
 base_domains_admit_their_relations_and_preserve_descriptor_entry_values() {
   return matrix<Rational_Box>(true) && matrix<BD_Shape<mpq_class>>(false)
@@ -201,6 +428,58 @@ base_domains_admit_their_relations_and_preserve_descriptor_entry_values() {
     && matrix<C_Polyhedron>(false) && matrix<NNC_Polyhedron>(true);
 }
 
+/* @verifies PPL-SPEC-001021
+   @verifies PPL-SPEC-001022
+   @verifies PPL-SPEC-001023
+   @verifies PPL-SPEC-001024
+   @verifies PPL-SPEC-001025
+   @verifies PPL-SPEC-001026
+   @verifies PPL-SPEC-001027
+   @verifies PPL-SPEC-001028
+   @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001112
+   @verifies PPL-SPEC-001113
+   @verifies PPL-SPEC-001114
+   @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116
+   @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118
+   @verifies PPL-SPEC-001206
+   @verifies PPL-SPEC-001207
+   @verifies PPL-SPEC-001208
+   @verifies PPL-SPEC-001209
+   @verifies PPL-SPEC-001210
+   @verifies PPL-SPEC-001211
+   @verifies PPL-SPEC-001212
+   @verifies PPL-SPEC-001213
+   @verifies PPL-SPEC-001287
+   @verifies PPL-SPEC-001288
+   @verifies PPL-SPEC-001289
+   @verifies PPL-SPEC-001290
+   @verifies PPL-SPEC-001291
+   @verifies PPL-SPEC-001292
+   @verifies PPL-SPEC-001293
+   @verifies PPL-SPEC-001294
+   @verifies PPL-SPEC-001346
+   @verifies PPL-SPEC-001347
+   @verifies PPL-SPEC-001348
+   @verifies PPL-SPEC-001349
+   @verifies PPL-SPEC-001350
+   @verifies PPL-SPEC-001351
+   @verifies PPL-SPEC-001352
+   @verifies PPL-SPEC-001353
+   @verifies PPL-SPEC-001413
+   @verifies PPL-SPEC-001414
+   @verifies PPL-SPEC-001415
+   @verifies PPL-SPEC-001416
+   @verifies PPL-SPEC-001417
+   @verifies PPL-SPEC-001418
+   @verifies PPL-SPEC-001452
+   @verifies PPL-SPEC-001453
+   @verifies PPL-SPEC-001454
+   @verifies PPL-SPEC-001455
+   @verifies PPL-SPEC-001456
+   @verifies PPL-SPEC-001457 */
 bool
 compound_domains_inherit_base_admission_and_descriptor_aliases() {
   using Closed_Product = Domain_Product<C_Polyhedron, Grid>::Direct_Product;
@@ -218,6 +497,30 @@ compound_domains_inherit_base_admission_and_descriptor_aliases() {
     && matrix<Nested_Product>(false);
 }
 
+/* @verifies PPL-SPEC-001021
+   @verifies PPL-SPEC-001022
+   @verifies PPL-SPEC-001023
+   @verifies PPL-SPEC-001024
+   @verifies PPL-SPEC-001025
+   @verifies PPL-SPEC-001026
+   @verifies PPL-SPEC-001027
+   @verifies PPL-SPEC-001028
+   @verifies PPL-SPEC-001111
+   @verifies PPL-SPEC-001112
+   @verifies PPL-SPEC-001113
+   @verifies PPL-SPEC-001114
+   @verifies PPL-SPEC-001115
+   @verifies PPL-SPEC-001116
+   @verifies PPL-SPEC-001117
+   @verifies PPL-SPEC-001118
+   @verifies PPL-SPEC-001206
+   @verifies PPL-SPEC-001207
+   @verifies PPL-SPEC-001208
+   @verifies PPL-SPEC-001209
+   @verifies PPL-SPEC-001210
+   @verifies PPL-SPEC-001211
+   @verifies PPL-SPEC-001212
+   @verifies PPL-SPEC-001213 */
 bool
 native_boundaries_preserve_supported_affine_aliases() {
   bool result = matrix<BD_Shape<int16_t>>(false)

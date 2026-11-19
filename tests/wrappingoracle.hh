@@ -183,6 +183,7 @@ axis(const I& value) {
   return a;
 }
 
+/* @verifies PPL-SPEC-001043 */
 inline bool
 rows_hold(const std::vector<Linear>& rows,
           const std::vector<mpq_class>& point) {
@@ -197,6 +198,7 @@ rows_hold(const std::vector<Linear>& rows,
   return true;
 }
 
+/* @verifies PPL-SPEC-001043 */
 inline Axis
 concrete_box_image(const Axis& entry, Bounded_Integer_Type_Representation r,
                    Bounded_Integer_Type_Overflow overflow,

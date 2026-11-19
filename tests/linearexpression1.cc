@@ -1761,7 +1761,9 @@ bool prefix##_oversized_variable_addition_preserves_destination() { return overs
 bool prefix##_oversized_variable_subtraction_preserves_destination() { return oversized_variable_accumulation_preserves_destination(rep, true); } \
 bool prefix##_literal_pretty_print_with_zero_gaps() { return literal_pretty_print_with_zero_gaps(rep); }
 
+/* @verifies PPL-SPEC-000072 */
 EXPRESSION_BOUNDARY_GROUPS(dense, DENSE)
+/* @verifies PPL-SPEC-000072 */
 EXPRESSION_BOUNDARY_GROUPS(sparse, SPARSE)
 #undef EXPRESSION_BOUNDARY_GROUPS
 

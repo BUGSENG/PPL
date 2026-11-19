@@ -731,6 +731,7 @@ public:
     return Poly_Con_Relation::strictly_intersects();
   }
 
+  /* @verifies PPL-SPEC-001357 */
   void map_space_dimensions(const Partial_Function& mapping) {
     if (generator_mode_) *this = materialized();
     Variables_Set forgotten;
@@ -753,6 +754,7 @@ public:
     dimension_ = n;
   }
 
+  /* @verifies PPL-SPEC-001345 */
   void unconstrain(Variable v) {
     if (generator_mode_) *this = materialized();
     rows_ = project(rows_, {unsigned(v.id())});
@@ -1072,6 +1074,7 @@ public:
   }
 
 
+  /* @verifies PPL-SPEC-001351 */
   void generalized_affine_preimage(const Linear_Expression& lhs,
                                    Relation_Symbol relation,
                                    const Linear_Expression& rhs) {
@@ -1109,6 +1112,7 @@ public:
     remove_higher_space_dimensions(n);
   }
 
+  /* @verifies PPL-SPEC-001348 */
   void generalized_affine_image(Variable v, Relation_Symbol relation,
                                 const Linear_Expression& expression,
                                 Coefficient_traits::const_reference denominator
@@ -1351,6 +1355,7 @@ public:
 // export cannot carry the required native bound numerator or denominator,
 // check that range outcome on a disposable copy; otherwise demand the full
 // exact exported set. No failed receiver is queried or reused.
+/* @verifies PPL-SPEC-001064 */
 template <typename Shape>
 bool
 constraint_export_matches(Shape& value, const Polyhedron& expected,

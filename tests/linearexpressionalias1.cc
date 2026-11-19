@@ -191,6 +191,9 @@ contract_assertions() {
 
 #endif // !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))
 
+/* @verifies PPL-SPEC-000077
+   @verifies PPL-SPEC-000078
+   @verifies PPL-SPEC-001591 */
 bool
 debug_no_alias_contract() {
 #if !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))
@@ -288,6 +291,9 @@ bounded_sparse_intervals() {
 // parent's coverage file.
 #if defined(__unix__) || defined(__APPLE__)
 
+/* @verifies PPL-SPEC-000077
+   @verifies PPL-SPEC-000078
+   @verifies PPL-SPEC-001591 */
 void
 diagnostic_probe_abort(int) {
   _exit(78);

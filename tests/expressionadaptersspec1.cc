@@ -517,7 +517,13 @@ composed_generator_views_literal_payloads(Representation rep) {
     return composed_generator_views_literal_payloads(rep);                   \
   }
 
+/* @verifies PPL-SPEC-001566
+   @verifies PPL-SPEC-001567
+   @verifies PPL-SPEC-001568 */
 ADAPTER_LITERAL_GROUPS(dense, DENSE)
+/* @verifies PPL-SPEC-001566
+   @verifies PPL-SPEC-001567
+   @verifies PPL-SPEC-001568 */
 ADAPTER_LITERAL_GROUPS(sparse, SPARSE)
 #undef ADAPTER_LITERAL_GROUPS
 

@@ -23,8 +23,22 @@ site: https://bugseng.com/ppl . */
 #include "rationalreference.hh"
 
 namespace {
+/* @verifies PPL-SPEC-001316
+   @verifies PPL-SPEC-001319
+   @verifies PPL-SPEC-001320
+   @verifies PPL-SPEC-001332
+   @verifies PPL-SPEC-001333
+   @verifies PPL-SPEC-001356
+   @verifies PPL-SPEC-001357 */
 using Reference = Rational_Reference::Polyhedron;
 
+/* @verifies PPL-SPEC-001316
+   @verifies PPL-SPEC-001319
+   @verifies PPL-SPEC-001320
+   @verifies PPL-SPEC-001332
+   @verifies PPL-SPEC-001333
+   @verifies PPL-SPEC-001356
+   @verifies PPL-SPEC-001357 */
 bool strict_projection_and_coordinate_renaming() {
   const Variable A(0), B(1), C(2);
   Reference relation(3);
@@ -43,6 +57,13 @@ bool strict_projection_and_coordinate_renaming() {
     && range.axis.lower_open && range.axis.upper_open;
 }
 
+/* @verifies PPL-SPEC-001316
+   @verifies PPL-SPEC-001319
+   @verifies PPL-SPEC-001320
+   @verifies PPL-SPEC-001332
+   @verifies PPL-SPEC-001333
+   @verifies PPL-SPEC-001356
+   @verifies PPL-SPEC-001357 */
 bool infeasible_constants_and_zero_extended_points() {
   Reference universe(0), bottom(0, EMPTY);
   if (universe.is_empty() || !bottom.is_empty() || universe == bottom
@@ -57,6 +78,13 @@ bool infeasible_constants_and_zero_extended_points() {
   return interval.is_empty();
 }
 
+/* @verifies PPL-SPEC-001316
+   @verifies PPL-SPEC-001319
+   @verifies PPL-SPEC-001320
+   @verifies PPL-SPEC-001332
+   @verifies PPL-SPEC-001333
+   @verifies PPL-SPEC-001356
+   @verifies PPL-SPEC-001357 */
 bool native_large_and_fractional_records_keep_their_mathematical_values() {
   Reference input(2);
   input.add_halfspace({{1, -1}, mpq_class(mpz_class(1) << 30), false});
@@ -68,6 +96,13 @@ bool native_large_and_fractional_records_keep_their_mathematical_values() {
   return observed == input && observed.box() == input.box() && native.OK();
 }
 
+/* @verifies PPL-SPEC-001316
+   @verifies PPL-SPEC-001319
+   @verifies PPL-SPEC-001320
+   @verifies PPL-SPEC-001332
+   @verifies PPL-SPEC-001333
+   @verifies PPL-SPEC-001356
+   @verifies PPL-SPEC-001357 */
 bool rational_reference_matches_independent_literal_polyhedra() {
   const Variable A(0), B(1);
   for (bool strict : {false, true}) {
@@ -87,6 +122,13 @@ bool rational_reference_matches_independent_literal_polyhedra() {
   }
   return true;
 }
+/* @verifies PPL-SPEC-001316
+   @verifies PPL-SPEC-001319
+   @verifies PPL-SPEC-001320
+   @verifies PPL-SPEC-001332
+   @verifies PPL-SPEC-001333
+   @verifies PPL-SPEC-001356
+   @verifies PPL-SPEC-001357 */
 bool generator_references_match_literal_closed_and_open_hulls() {
   const Variable A(0), B(1), C(2);
   Generator_System vertices;
@@ -108,6 +150,13 @@ bool generator_references_match_literal_closed_and_open_hulls() {
   interval.add_constraint(A < 1);
   return Reference(half_open) == interval;
 }
+/* @verifies PPL-SPEC-001316
+   @verifies PPL-SPEC-001319
+   @verifies PPL-SPEC-001320
+   @verifies PPL-SPEC-001332
+   @verifies PPL-SPEC-001333
+   @verifies PPL-SPEC-001356
+   @verifies PPL-SPEC-001357 */
 bool generator_point_membership_and_zero_dimensional_native_hulls() {
   const Variable A(0);
   Generator_System vertices;
