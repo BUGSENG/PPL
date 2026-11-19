@@ -30,6 +30,15 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Decodes the native value independently as GMP so
+    arithmetic/accumulator comparisons cannot overflow their oracle.
+  \tparam T Scalar or element type selected for this control.
+  \param value Value supplied to this contract check.
+  \return Exact unbounded integer reference value.
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000842
+*/
 template <typename T>
 mpz_class
 exact_integer(T value) {
@@ -37,6 +46,14 @@ exact_integer(T value) {
   return mpz_class(std::to_string(value));
 }
 
+/*!
+  \brief Checks accumulated-product intermediate overflow and directed final
+    range outcomes against exact GMP arithmetic.
+  \tparam T Scalar or element type selected for this control.
+  \param negative Select the negative range/overflow case.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000842
+*/
 template <typename T>
 bool
 product_overflow(bool negative) {
@@ -95,18 +112,38 @@ product_overflow(bool negative) {
   return true;
 }
 
+/*!
+  \brief Checks accumulated-product intermediate overflow and directed final
+    range outcomes against exact GMP arithmetic.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000842
+*/
 template <typename T>
 bool
 positive_product_overflow() {
   return product_overflow<T>(false);
 }
 
+/*!
+  \brief Checks accumulated-product intermediate overflow and directed final
+    range outcomes against exact GMP arithmetic.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000842
+*/
 template <typename T>
 bool
 negative_product_overflow() {
   return product_overflow<T>(true);
 }
 
+/*!
+  \brief Checks accumulated-product intermediate overflow and directed final
+    range outcomes against exact GMP arithmetic.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000842
+*/
 bool
 signed_negative_accumulated_overflow() {
   return negative_product_overflow<signed char>() &&
@@ -116,6 +153,12 @@ signed_negative_accumulated_overflow() {
          negative_product_overflow<long long>();
 }
 
+/*!
+  \brief Checks accumulated-product intermediate overflow and directed final
+    range outcomes against exact GMP arithmetic.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000842
+*/
 bool
 signed_positive_accumulated_overflow() {
   return positive_product_overflow<signed char>() &&
@@ -125,6 +168,12 @@ signed_positive_accumulated_overflow() {
          positive_product_overflow<long long>();
 }
 
+/*!
+  \brief Checks accumulated-product intermediate overflow and directed final
+    range outcomes against exact GMP arithmetic.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000842
+*/
 bool
 unsigned_positive_accumulated_overflow() {
   return positive_product_overflow<unsigned char>() &&
@@ -135,6 +184,15 @@ unsigned_positive_accumulated_overflow() {
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  \brief Checks delegated native narrowing with finite endpoint selection and
+    recoverable destination state.
+  \tparam To Destination scalar storage type.
+  \tparam From Source scalar storage type.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000165
+*/
 template <typename To, typename From>
 bool
 truncating_conversion() {
@@ -169,6 +227,14 @@ truncating_conversion() {
   return true;
 }
 
+/*!
+  \brief Checks delegated native narrowing with finite endpoint selection and
+    recoverable destination state.
+  \tparam From Source scalar storage type.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000165
+*/
 template <typename From>
 bool
 signed_conversion_family() {
@@ -179,6 +245,14 @@ signed_conversion_family() {
          truncating_conversion<long long, From>();
 }
 
+/*!
+  \brief Checks delegated native narrowing with finite endpoint selection and
+    recoverable destination state.
+  \tparam From Source scalar storage type.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000165
+*/
 template <typename From>
 bool
 unsigned_conversion_family() {
@@ -189,8 +263,12 @@ unsigned_conversion_family() {
          truncating_conversion<unsigned long long, From>();
 }
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
-       // PPL_SUPPORTED_LONG_DOUBLE
-
+/*!
+  \brief PPL_SUPPORTED_LONG_DOUBLE
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000165
+*/
 bool
 signed_truncating_native_conversion() {
   bool ok = true;
@@ -206,6 +284,13 @@ signed_truncating_native_conversion() {
   return ok;
 }
 
+/*!
+  \brief Checks delegated native narrowing with finite endpoint selection and
+    recoverable destination state.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000165
+*/
 bool
 unsigned_truncating_native_conversion() {
   bool ok = true;
@@ -221,6 +306,13 @@ unsigned_truncating_native_conversion() {
   return ok;
 }
 
+/*!
+  \brief Checks native unsigned dyadic residues at storage-width and
+    full-mask boundaries.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 template <typename T>
 bool
 unsigned_modulus_identity() {
@@ -255,6 +347,12 @@ unsigned_modulus_identity() {
   return true;
 }
 
+/*!
+  \brief Checks native unsigned dyadic residues at storage-width and
+    full-mask boundaries.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 bool
 unsigned_full_width_modulus() {
   return unsigned_modulus_identity<unsigned char>() &&
@@ -264,9 +362,16 @@ unsigned_full_width_modulus() {
          unsigned_modulus_identity<unsigned long long>();
 }
 
-// The raw native interface uses the production transparent policy. All
-// literals and results below fit even the smallest supported native integer;
-// unchecked arithmetic is never asked to overflow or divide by zero.
+/*!
+  \brief The raw native interface uses the production transparent policy. All
+    literals and results below fit even the smallest supported native
+    integer; unchecked arithmetic is never asked to overflow or divide by
+    zero.
+  \tparam Raw Native integer storage type under test.
+  \tparam Operation Callable operation whose value/status is compared.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000831
+*/
 template <typename Raw, unsigned Operation>
 bool
 transparent_binary_native_cells() {
@@ -300,6 +405,13 @@ transparent_binary_native_cells() {
   return true;
 }
 
+/*!
+  \brief Checks admitted representable native arithmetic with transparent
+    policies and exact source/alias identities.
+  \tparam Operation Callable operation whose value/status is compared.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000831
+*/
 template <unsigned Operation>
 bool
 transparent_signed_binary_family() {
@@ -310,6 +422,13 @@ transparent_signed_binary_family() {
          transparent_binary_native_cells<long long, Operation>();
 }
 
+/*!
+  \brief Checks admitted representable native arithmetic with transparent
+    policies and exact source/alias identities.
+  \tparam Operation Callable operation whose value/status is compared.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000831
+*/
 template <unsigned Operation>
 bool
 transparent_unsigned_binary_family() {
@@ -320,36 +439,80 @@ transparent_unsigned_binary_family() {
          transparent_binary_native_cells<unsigned long long, Operation>();
 }
 
+/*!
+  \brief Checks admitted representable native arithmetic with transparent
+    policies and exact source/alias identities.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000831
+*/
 bool
 transparent_signed_addition_preserves_alias_and_source_contracts() {
   return transparent_signed_binary_family<0>();
 }
 
+/*!
+  \brief Checks admitted representable native arithmetic with transparent
+    policies and exact source/alias identities.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000831
+*/
 bool
 transparent_signed_subtraction_preserves_alias_and_source_contracts() {
   return transparent_signed_binary_family<1>();
 }
 
+/*!
+  \brief Checks admitted representable native arithmetic with transparent
+    policies and exact source/alias identities.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000831
+*/
 bool
 transparent_signed_multiplication_preserves_alias_and_source_contracts() {
   return transparent_signed_binary_family<2>();
 }
 
+/*!
+  \brief Checks admitted representable native arithmetic with transparent
+    policies and exact source/alias identities.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000831
+*/
 bool
 transparent_unsigned_addition_preserves_alias_and_source_contracts() {
   return transparent_unsigned_binary_family<0>();
 }
 
+/*!
+  \brief Checks admitted representable native arithmetic with transparent
+    policies and exact source/alias identities.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000831
+*/
 bool
 transparent_unsigned_subtraction_preserves_alias_and_source_contracts() {
   return transparent_unsigned_binary_family<1>();
 }
 
+/*!
+  \brief Checks admitted representable native arithmetic with transparent
+    policies and exact source/alias identities.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000831
+*/
 bool
 transparent_unsigned_multiplication_preserves_alias_and_source_contracts() {
   return transparent_unsigned_binary_family<2>();
 }
 
+/*!
+  \brief Checks representable transparent native negation/absolute value and
+    source aliasing.
+  \tparam Raw Native integer storage type under test.
+  \tparam Absolute Whether to exercise absolute value rather than negation.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000836
+*/
 template <typename Raw, bool Absolute>
 bool
 transparent_unary_native_cells() {
@@ -374,6 +537,13 @@ transparent_unary_native_cells() {
   return true;
 }
 
+/*!
+  \brief Checks representable transparent native negation/absolute value and
+    source aliasing.
+  \tparam Absolute Whether to exercise absolute value rather than negation.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000836
+*/
 template <bool Absolute>
 bool
 transparent_signed_unary_family() {
@@ -384,16 +554,35 @@ transparent_signed_unary_family() {
          transparent_unary_native_cells<long long, Absolute>();
 }
 
+/*!
+  \brief Checks representable transparent native negation/absolute value and
+    source aliasing.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000836
+*/
 bool
 transparent_signed_negation_preserves_exact_values_and_aliases() {
   return transparent_signed_unary_family<false>();
 }
 
+/*!
+  \brief Checks representable transparent native negation/absolute value and
+    source aliasing.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000836
+*/
 bool
 transparent_signed_absolute_value_preserves_exact_values_and_aliases() {
   return transparent_signed_unary_family<true>();
 }
 
+/*!
+  \brief Checks nonzero-divisor truncated native quotient/remainder literal
+    identities with transparent policies.
+  \tparam Raw Native integer storage type under test.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+*/
 template <typename Raw>
 bool
 transparent_quotient_remainder_native_cells() {
@@ -432,6 +621,12 @@ transparent_quotient_remainder_native_cells() {
   return true;
 }
 
+/*!
+  \brief Checks nonzero-divisor truncated native quotient/remainder literal
+    identities with transparent policies.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+*/
 bool
 transparent_signed_quotients_and_remainders_preserve_literal_identities() {
   return transparent_quotient_remainder_native_cells<signed char>() &&
@@ -441,6 +636,12 @@ transparent_signed_quotients_and_remainders_preserve_literal_identities() {
          transparent_quotient_remainder_native_cells<long long>();
 }
 
+/*!
+  \brief Checks nonzero-divisor truncated native quotient/remainder literal
+    identities with transparent policies.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+*/
 bool
 transparent_unsigned_quotients_and_remainders_preserve_literal_identities() {
   return transparent_quotient_remainder_native_cells<unsigned char>() &&
@@ -454,6 +655,20 @@ transparent_unsigned_quotients_and_remainders_preserve_literal_identities() {
 
 namespace {
 
+/*!
+  \brief Checks exact unbounded-to-native integral values, finite policy
+    endpoints and directed out-of-range outcomes with subsequent reuse.
+  \tparam Number Numerical type whose native/reference results are compared.
+  \param result Result code returned by the operation under test.
+  \param status Result/status value observed after the operation under test.
+  \param exact Independent exact mathematical result.
+  \param minimum Lower finite endpoint admitted by the selected policy.
+  \param maximum Upper finite endpoint admitted by the selected policy.
+  \param direction Rounding request passed to the operation under test.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 template <typename Number>
 bool
 gmp_integer_conversion_observation(const Number& result, Result status,
@@ -482,6 +697,19 @@ gmp_integer_conversion_observation(const Number& result, Result status,
   }
 }
 
+/*!
+  \brief Checks exact unbounded-to-native integral values, finite policy
+    endpoints and directed out-of-range outcomes with subsequent reuse.
+  \tparam T Scalar or element type selected for this control.
+  \tparam Extended Whether the selected policy admits reserved special
+    values.
+  \tparam Extended_Source Whether the source policy admits reserved special
+    values.
+  \param family Scalar/operation family selected by this test driver.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 template <typename T, bool Extended, bool Extended_Source>
 bool
 gmp_integer_conversion_cells(unsigned family) {
@@ -552,6 +780,17 @@ gmp_integer_conversion_cells(unsigned family) {
   return true;
 }
 
+/*!
+  \brief Checks exact unbounded-to-native integral values, finite policy
+    endpoints and directed out-of-range outcomes with subsequent reuse.
+  \tparam Extended Whether the selected policy admits reserved special
+    values.
+  \tparam Source Source type used by this conversion control.
+  \tparam Family Native scalar family instantiated by this driver.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 template <bool Extended, bool Source, unsigned Family>
 bool
 signed_gmp_integer_conversion_family() {
@@ -563,6 +802,17 @@ signed_gmp_integer_conversion_family() {
          gmp_integer_conversion_cells<long long, Extended, Source>(Family);
 }
 
+/*!
+  \brief Checks exact unbounded-to-native integral values, finite policy
+    endpoints and directed out-of-range outcomes with subsequent reuse.
+  \tparam Extended Whether the selected policy admits reserved special
+    values.
+  \tparam Source Source type used by this conversion control.
+  \tparam Family Native scalar family instantiated by this driver.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 template <bool Extended, bool Source, unsigned Family>
 bool
 unsigned_gmp_integer_conversion_family() {
@@ -578,78 +828,170 @@ unsigned_gmp_integer_conversion_family() {
            Family);
 }
 
+/*!
+  \brief Checks exact unbounded-to-native integral values, finite policy
+    endpoints and directed out-of-range outcomes with subsequent reuse.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 bool
 signed_gmp_sources_preserve_finite_native_endpoints_and_limb_seams() {
   return signed_gmp_integer_conversion_family<false, false, 0>() &&
          signed_gmp_integer_conversion_family<false, true, 0>();
 }
 
+/*!
+  \brief Checks exact unbounded-to-native integral values, finite policy
+    endpoints and directed out-of-range outcomes with subsequent reuse.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 bool
 unsigned_gmp_sources_preserve_finite_native_endpoints_and_limb_seams() {
   return unsigned_gmp_integer_conversion_family<false, false, 0>() &&
          unsigned_gmp_integer_conversion_family<false, true, 0>();
 }
 
+/*!
+  \brief Checks exact unbounded-to-native integral values, finite policy
+    endpoints and directed out-of-range outcomes with subsequent reuse.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 bool
 signed_gmp_sources_respect_extended_destination_finite_endpoints() {
   return signed_gmp_integer_conversion_family<true, false, 0>() &&
          signed_gmp_integer_conversion_family<true, true, 0>();
 }
 
+/*!
+  \brief Checks exact unbounded-to-native integral values, finite policy
+    endpoints and directed out-of-range outcomes with subsequent reuse.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 bool
 unsigned_gmp_sources_respect_extended_destination_finite_endpoints() {
   return unsigned_gmp_integer_conversion_family<true, false, 0>() &&
          unsigned_gmp_integer_conversion_family<true, true, 0>();
 }
 
+/*!
+  \brief Checks exact unbounded-to-native integral values, finite policy
+    endpoints and directed out-of-range outcomes with subsequent reuse.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 bool
 negative_gmp_overflow_has_directed_finite_signed_bounds_and_recovery() {
   return signed_gmp_integer_conversion_family<false, false, 1>() &&
          signed_gmp_integer_conversion_family<false, true, 1>();
 }
 
+/*!
+  \brief Checks exact unbounded-to-native integral values, finite policy
+    endpoints and directed out-of-range outcomes with subsequent reuse.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 bool
 positive_gmp_overflow_has_directed_finite_signed_bounds_and_recovery() {
   return signed_gmp_integer_conversion_family<false, false, 2>() &&
          signed_gmp_integer_conversion_family<false, true, 2>();
 }
 
+/*!
+  \brief Checks exact unbounded-to-native integral values, finite policy
+    endpoints and directed out-of-range outcomes with subsequent reuse.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 bool
 negative_gmp_overflow_has_directed_finite_unsigned_bounds_and_recovery() {
   return unsigned_gmp_integer_conversion_family<false, false, 1>() &&
          unsigned_gmp_integer_conversion_family<false, true, 1>();
 }
 
+/*!
+  \brief Checks exact unbounded-to-native integral values, finite policy
+    endpoints and directed out-of-range outcomes with subsequent reuse.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 bool
 positive_gmp_overflow_has_directed_finite_unsigned_bounds_and_recovery() {
   return unsigned_gmp_integer_conversion_family<false, false, 2>() &&
          unsigned_gmp_integer_conversion_family<false, true, 2>();
 }
 
+/*!
+  \brief Checks exact unbounded-to-native integral values, finite policy
+    endpoints and directed out-of-range outcomes with subsequent reuse.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 bool
 negative_gmp_overflow_selects_extended_signed_bounds_or_infinity() {
   return signed_gmp_integer_conversion_family<true, false, 1>() &&
          signed_gmp_integer_conversion_family<true, true, 1>();
 }
 
+/*!
+  \brief Checks exact unbounded-to-native integral values, finite policy
+    endpoints and directed out-of-range outcomes with subsequent reuse.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 bool
 positive_gmp_overflow_selects_extended_signed_bounds_or_infinity() {
   return signed_gmp_integer_conversion_family<true, false, 2>() &&
          signed_gmp_integer_conversion_family<true, true, 2>();
 }
 
+/*!
+  \brief Checks exact unbounded-to-native integral values, finite policy
+    endpoints and directed out-of-range outcomes with subsequent reuse.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 bool
 negative_gmp_overflow_selects_extended_unsigned_bounds_or_infinity() {
   return unsigned_gmp_integer_conversion_family<true, false, 1>() &&
          unsigned_gmp_integer_conversion_family<true, true, 1>();
 }
 
+/*!
+  \brief Checks exact unbounded-to-native integral values, finite policy
+    endpoints and directed out-of-range outcomes with subsequent reuse.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 bool
 positive_gmp_overflow_selects_extended_unsigned_bounds_or_infinity() {
   return unsigned_gmp_integer_conversion_family<true, false, 2>() &&
          unsigned_gmp_integer_conversion_family<true, true, 2>();
 }
 
+/*!
+  \brief Checks exact unbounded-to-native integral values, finite policy
+    endpoints and directed out-of-range outcomes with subsequent reuse.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 template <typename T>
 bool
 transparent_unsigned_gmp_endpoints() {
@@ -694,6 +1036,14 @@ transparent_unsigned_gmp_sources_preserve_every_native_endpoint() {
 
 namespace {
 
+/*!
+  \brief Checks admitted transparent native accumulated products using
+    independent literal/GMP results and both accumulator aliases.
+  \tparam T Scalar or element type selected for this control.
+  \param subtract Select subtraction rather than addition.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000842
+*/
 template <typename T>
 bool
 transparent_fused_cells(bool subtract) {
@@ -745,6 +1095,12 @@ transparent_fused_cells(bool subtract) {
   return true;
 }
 
+/*!
+  \brief Checks admitted transparent native accumulated products using
+    independent literal/GMP results and both accumulator aliases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000842
+*/
 bool
 transparent_signed_add_multiply_preserves_exact_accumulator_aliases() {
   return transparent_fused_cells<signed char>(false) &&
@@ -754,6 +1110,12 @@ transparent_signed_add_multiply_preserves_exact_accumulator_aliases() {
          transparent_fused_cells<long long>(false);
 }
 
+/*!
+  \brief Checks admitted transparent native accumulated products using
+    independent literal/GMP results and both accumulator aliases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000842
+*/
 bool
 transparent_signed_subtract_multiply_preserves_exact_accumulator_aliases() {
   return transparent_fused_cells<signed char>(true) &&
@@ -763,6 +1125,12 @@ transparent_signed_subtract_multiply_preserves_exact_accumulator_aliases() {
          transparent_fused_cells<long long>(true);
 }
 
+/*!
+  \brief Checks admitted transparent native accumulated products using
+    independent literal/GMP results and both accumulator aliases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000842
+*/
 bool
 transparent_unsigned_add_multiply_preserves_exact_accumulator_aliases() {
   return transparent_fused_cells<unsigned char>(false) &&
@@ -772,6 +1140,12 @@ transparent_unsigned_add_multiply_preserves_exact_accumulator_aliases() {
          transparent_fused_cells<unsigned long long>(false);
 }
 
+/*!
+  \brief Checks admitted transparent native accumulated products using
+    independent literal/GMP results and both accumulator aliases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000842
+*/
 bool
 transparent_unsigned_subtract_multiply_preserves_exact_accumulator_aliases() {
   return transparent_fused_cells<unsigned char>(true) &&
@@ -783,9 +1157,18 @@ transparent_unsigned_subtract_multiply_preserves_exact_accumulator_aliases() {
 
 #if PPL_CAN_CONTROL_FPU &&                                                   \
   (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
-// Each input is an exact dyadic. The integer quotient is computed by GMP,
-// independently of the implementation and std::rint. PPL operations are
-// executed under the documented library rounding mode.
+/*!
+  \brief Each input is an exact dyadic. The integer quotient is computed by
+    GMP, independently of the implementation and std::rint. PPL operations
+    are executed under the documented library rounding mode.
+  \tparam To Destination scalar storage type.
+  \tparam From Source scalar storage type.
+  \param seams Select exact precision-seam values instead of fractional
+    cells.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000244
+*/
 template <typename To, typename From>
 bool
 native_directed_integer_cells(bool seams) {
@@ -865,6 +1248,17 @@ native_directed_integer_cells(bool seams) {
   return std::fesetenv(&original) == 0 && good;
 }
 
+/*!
+  \brief Checks finite native floating-to-integral directed rounding,
+    representability seams and range bounds.
+  \tparam From Source scalar storage type.
+  \param unsigned_targets Select the unsigned native destination family.
+  \param seams Select exact precision-seam values instead of fractional
+    cells.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000244
+*/
 template <typename From>
 bool
 native_directed_integer_targets(bool unsigned_targets, bool seams) {
@@ -882,8 +1276,15 @@ native_directed_integer_targets(bool unsigned_targets, bool seams) {
          native_directed_integer_cells<long long, From>(seams);
 }
 #endif // PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
-       // || PPL_SUPPORTED_LONG_DOUBLE)
-
+/*!
+  \brief || PPL_SUPPORTED_LONG_DOUBLE)
+  \param unsigned_targets Select the unsigned native destination family.
+  \param seams Select exact precision-seam values instead of fractional
+    cells.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000244
+*/
 bool
 native_directed_integer_sources(bool unsigned_targets, bool seams) {
   (void)unsigned_targets;
@@ -905,21 +1306,50 @@ native_directed_integer_sources(bool unsigned_targets, bool seams) {
   return good;
 }
 
+/*!
+  \brief Checks finite native floating-to-integral directed rounding,
+    representability seams and range bounds.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000244
+*/
 bool
 signed_native_fraction_conversion_respects_both_directed_bounds() {
   return native_directed_integer_sources(false, false);
 }
 
+/*!
+  \brief Checks finite native floating-to-integral directed rounding,
+    representability seams and range bounds.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000244
+*/
 bool
 unsigned_native_fraction_conversion_respects_both_directed_bounds() {
   return native_directed_integer_sources(true, false);
 }
 
+/*!
+  \brief Checks finite native floating-to-integral directed rounding,
+    representability seams and range bounds.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000244
+*/
 bool
 signed_native_exact_integer_conversion_preserves_precision_seams() {
   return native_directed_integer_sources(false, true);
 }
 
+/*!
+  \brief Checks finite native floating conversion at integral precision/range
+    limits and finite/extended destination reuse; nonfinite-source controls
+    are excluded.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000244
+*/
 bool
 unsigned_native_exact_integer_conversion_preserves_precision_seams() {
   return native_directed_integer_sources(true, true);
@@ -927,6 +1357,18 @@ unsigned_native_exact_integer_conversion_preserves_precision_seams() {
 
 #if PPL_CAN_CONTROL_FPU &&                                                   \
   (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+/*!
+  \brief Checks finite native floating conversion at integral precision/range
+    limits and finite/extended destination reuse; nonfinite-source controls
+    are excluded.
+  \tparam To Destination scalar storage type.
+  \tparam From Source scalar storage type.
+  \tparam Extended Whether the selected policy admits reserved special
+    values.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000244
+*/
 template <typename To, typename From, bool Extended>
 bool
 native_outside_integer_range_cells() {
@@ -1113,11 +1555,27 @@ native_integer_boundary_sources(bool unsigned_targets) {
   return good;
 }
 
+/*!
+  \brief Checks finite native floating conversion at integral precision/range
+    limits and finite/extended destination reuse; nonfinite-source controls
+    are excluded.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000244
+*/
 bool
 native_finite_overflow_selects_finite_signed_integer_bounds_and_recovers() {
   return native_integer_boundary_sources<false, false>(false);
 }
 
+/*!
+  \brief Checks finite native floating conversion at integral precision/range
+    limits and finite/extended destination reuse; nonfinite-source controls
+    are excluded.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000244
+*/
 bool
 native_finite_overflow_selects_finite_unsigned_integer_bounds_and_recovers() {
   return native_integer_boundary_sources<false, false>(true);
@@ -1133,11 +1591,27 @@ native_special_symbols_select_finite_unsigned_integer_bounds_and_recovers() {
   return native_integer_boundary_sources<false, true>(true);
 }
 
+/*!
+  \brief Checks finite native floating conversion at integral precision/range
+    limits and finite/extended destination reuse; nonfinite-source controls
+    are excluded.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000244
+*/
 bool
 native_finite_overflow_selects_extended_signed_integer_bounds_and_recovers() {
   return native_integer_boundary_sources<true, false>(false);
 }
 
+/*!
+  \brief Checks finite native floating conversion at integral precision/range
+    limits and finite/extended destination reuse; nonfinite-source controls
+    are excluded.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000244
+*/
 bool
 native_finite_overflow_selects_extended_unsigned_integer_bounds_and_recovers() {
   return native_integer_boundary_sources<true, false>(true);

@@ -30,8 +30,14 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
-// Compare native modulo with GMP, including masks reaching the sign bit
-// and negative inputs whose unsigned remainder cannot fit in the result.
+/*!
+  \brief Compare native modulo with GMP, including masks reaching the sign
+    bit and negative inputs whose unsigned remainder cannot fit in the
+    result.
+  \tparam Type Native integer storage type under test.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 template <typename Type>
 bool
 test_modulo() {
@@ -67,8 +73,14 @@ test_modulo() {
   return true;
 }
 
-// Preserve exact negative powers of two, overflow reporting and both
-// rounding directions when native division discards low bits.
+/*!
+  \brief Preserve exact negative powers of two, overflow reporting and both
+    rounding directions when native division discards low bits.
+  \tparam Type Native integer storage type under test.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000837
+  @verifies PPL-SPEC-000838
+*/
 template <typename Type>
 bool
 test_shifts() {
@@ -162,6 +174,14 @@ test_float_int_boundaries() {
         && extended.raw_value() == min + 2);
 }
 
+/*!
+  \brief Instantiates the already allocated float-to-integral boundary
+    checker for every native integer destination.
+  \tparam From Source scalar storage type.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000244
+*/
 template <typename From>
 bool
 test_float_conversions() {
@@ -177,8 +197,19 @@ test_float_conversions() {
     && test_float_int_boundaries<unsigned long long, From>();
 }
 
-// Use GMP floor/ceiling as an oracle, avoiding native arithmetic on values
-// that may overflow. An unrepresentable result has no value to compare.
+/*!
+  \brief Use GMP floor/ceiling as an oracle, avoiding native arithmetic on
+    values that may overflow. An unrepresentable result has no value to
+    compare.
+  \tparam Type Native integer storage type under test.
+  \param exact Independent exact mathematical result.
+  \param dir Rounding request passed to the operation under test.
+  \param result Result code returned by the operation under test.
+  \param computed Native value observed after the operation under test.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000165
+  @verifies PPL-SPEC-000834
+*/
 template <typename Type>
 bool
 check_integer_result(const mpq_class& exact, Rounding_Dir dir,
@@ -223,8 +254,14 @@ check_integer_result(const mpq_class& exact, Rounding_Dir dir,
   return true;
 }
 
-// Conversion can overflow when rounding a fractional remainder even if
-// its truncated integer part fits: test both ends and both directions.
+/*!
+  \brief Conversion can overflow when rounding a fractional remainder even if
+    its truncated integer part fits: test both ends and both directions.
+  \tparam Type Native integer storage type under test.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000163
+  @verifies PPL-SPEC-000166
+*/
 template <typename Type>
 bool
 test_rational_int_boundaries() {
@@ -250,8 +287,16 @@ test_rational_int_boundaries() {
   return true;
 }
 
-// Exercise both directions independently: the minimum signed integer has
-// a magnitude that only fits in the corresponding unsigned type.
+/*!
+  \brief Exercise both directions independently: the minimum signed integer
+    has a magnitude that only fits in the corresponding unsigned type.
+  \tparam Type Native integer storage type under test.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+  @verifies PPL-SPEC-000261
+  @verifies PPL-SPEC-000091
+*/
 template <typename Type>
 bool
 test_gmp_int_boundaries() {
@@ -289,8 +334,14 @@ test_gmp_int_boundaries() {
     && extended.raw_value() == max - 1;
 }
 
-// Cover all sign combinations, cancellation, zero, and overflow next to
-// native bounds. GMP computes the exact answers without native overflow.
+/*!
+  \brief Cover all sign combinations, cancellation, zero, and overflow next
+    to native bounds. GMP computes the exact answers without native overflow.
+  \tparam Type Native integer storage type under test.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+*/
 template <typename Type>
 bool
 test_signed_arithmetic() {
@@ -331,9 +382,14 @@ test_signed_arithmetic() {
   return true;
 }
 
-// GMP's integer square root supplies independent floor and remainder
-// values; a nonzero remainder puts the exact root strictly between the
-// two consecutive integer bounds. No native square can overflow here.
+/*!
+  \brief GMP's integer square root supplies independent floor and remainder
+    values; a nonzero remainder puts the exact root strictly between the two
+    consecutive integer bounds. No native square can overflow here.
+  \tparam Type Native integer storage type under test.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000840
+*/
 template <typename Type>
 bool
 check_native_square_roots() {
@@ -366,6 +422,12 @@ check_native_square_roots() {
   return true;
 }
 
+/*!
+  \brief Uses GMP root and remainder to check both native integer square-root
+    bounds.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000840
+*/
 bool
 native_square_root_bounds() {
   return check_native_square_roots<signed char>()
@@ -374,9 +436,19 @@ native_square_root_bounds() {
     && check_native_square_roots<unsigned long long>();
 }
 
-// Unknown numerical results have no finite payload contract. Check their
-// class and directed cause before asking the existing value oracle to
-// read a successfully represented finite result.
+/*!
+  \brief Unknown numerical results have no finite payload contract. Check
+    their class and directed cause before asking the existing value oracle to
+    read a successfully represented finite result.
+  \tparam Type Native integer storage type under test.
+  \param output Observed destination whose value and result status are
+    checked.
+  \param exact Independent exact mathematical result.
+  \param dir Rounding request passed to the operation under test.
+  \param result Result code returned by the operation under test.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000842
+*/
 template <typename Type>
 bool
 check_accumulator_result(
@@ -397,8 +469,14 @@ check_accumulator_result(
   return check_integer_result(exact, dir, result, output.raw_value());
 }
 
-// Keep the product representable to test the final accumulator operation
-// independently. GMP supplies exact answers at both native endpoints.
+/*!
+  \brief Keep the product representable to test the final accumulator
+    operation independently. GMP supplies exact answers at both native
+    endpoints.
+  \tparam Type Native integer storage type under test.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000842
+*/
 template <typename Type>
 bool
 check_native_accumulator_bounds() {
@@ -434,6 +512,12 @@ check_native_accumulator_bounds() {
   return true;
 }
 
+/*!
+  \brief Checks accumulated products against an exact oracle, including the
+    explicitly permitted conservative intermediate-overflow causes.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000842
+*/
 bool
 native_accumulator_bounds() {
   return check_native_accumulator_bounds<signed char>()
@@ -442,9 +526,14 @@ native_accumulator_bounds() {
     && check_native_accumulator_bounds<unsigned long long>();
 }
 
-// Cancellation after an overflowing intermediate product may yield an
-// explicit unknown cause. Check that conservative diagnostic without
-// imposing it on an implementation able to supply a precise safe bound.
+/*!
+  \brief Cancellation after an overflowing intermediate product may yield an
+    explicit unknown cause. Check that conservative diagnostic without
+    imposing it on an implementation able to supply a precise safe bound.
+  \tparam Type Native integer storage type under test.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000842
+*/
 template <typename Type>
 bool
 check_native_accumulator_unknown_causes() {
@@ -479,6 +568,12 @@ check_native_accumulator_unknown_causes() {
   return true;
 }
 
+/*!
+  \brief Checks accumulated products against an exact oracle, including the
+    explicitly permitted conservative intermediate-overflow causes.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000842
+*/
 bool
 native_accumulator_unknown_causes() {
   return check_native_accumulator_unknown_causes<signed char>()
@@ -486,8 +581,16 @@ native_accumulator_unknown_causes() {
 }
 
 
-// Form every expected power/result in GMP. Checking the Result before the
-// payload also covers directed overflow without imposing value retention.
+/*!
+  \brief Form every expected power/result in GMP. Checking the Result before
+    the payload also covers directed overflow without imposing value
+    retention.
+  \tparam T Scalar or element type selected for this control.
+  \param multiply Also exercise binary multiplication in addition to power
+    offsets.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000837
+*/
 template <typename T>
 bool
 check_native_power_offsets(bool multiply) {
@@ -530,6 +633,13 @@ check_native_power_offsets(bool multiply) {
   return true;
 }
 
+/*!
+  \brief Exercises native addition/subtraction/multiplication by powers of
+    two, with checked endpoints or admitted unchecked inputs; it does not
+    test dyadic division.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000837
+*/
 bool
 native_signed_power_offsets() {
   return check_native_power_offsets<signed char>(false)
@@ -538,6 +648,13 @@ native_signed_power_offsets() {
     && check_native_power_offsets<long long>(false);
 }
 
+/*!
+  \brief Exercises native addition/subtraction/multiplication by powers of
+    two, with checked endpoints or admitted unchecked inputs; it does not
+    test dyadic division.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000837
+*/
 bool
 native_unsigned_binary_scales() {
   return check_native_power_offsets<unsigned char>(true)
@@ -546,9 +663,15 @@ native_unsigned_binary_scales() {
     && check_native_power_offsets<unsigned long long>(true);
 }
 
-// Transparent arithmetic has no overflow detection. These inputs keep both
-// the mathematical result and the native expression representable, and never
-// shift a signed one into its sign bit or use an exponent at/above the width.
+/*!
+  \brief Transparent arithmetic has no overflow detection. These inputs keep
+    both the mathematical result and the native expression representable, and
+    never shift a signed one into its sign bit or use an exponent at/above
+    the width.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000837
+*/
 template <typename T>
 bool
 check_valid_unchecked_binary_scales() {
@@ -595,6 +718,13 @@ check_valid_unchecked_binary_scales() {
   return true;
 }
 
+/*!
+  \brief Exercises native addition/subtraction/multiplication by powers of
+    two, with checked endpoints or admitted unchecked inputs; it does not
+    test dyadic division.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000837
+*/
 bool
 valid_unchecked_binary_scales() {
   return check_valid_unchecked_binary_scales<signed char>()
@@ -607,11 +737,28 @@ valid_unchecked_binary_scales() {
     && check_valid_unchecked_binary_scales<unsigned long long>();
 }
 
-// Construct x = q*2^e+r, 0 <= r < 2^e. The literal q is the floor,
-// independently of the binary-division routine under test.
+/*!
+  \brief Construct x = q*2^e+r, 0 <= r < 2^e. The literal q is the floor,
+    independently of the binary-division routine under test.
+  @verifies PPL-SPEC-000515
+*/
 using GMP_Binary_Number
   = Checked_Number<mpz_class, Check_Overflow_Policy<mpz_class>>;
 
+/*!
+  \brief Checks exact integer binary multiplication and directed division
+    against independent GMP quotient/remainder values, including
+    alias/history cases.
+  \param output Observed destination whose value and result status are
+    checked.
+  \param result Result code returned by the operation under test.
+  \param expected Independent expected value used for comparison.
+  \param numerator Exact dividend used by the independent quotient model.
+  \param exponent Exponent of the exact power of two.
+  \param direction Rounding request passed to the operation under test.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000515
+*/
 bool
 check_gmp_binary_observation(const GMP_Binary_Number& output, Result result,
                              const mpz_class& expected,
@@ -637,6 +784,17 @@ check_gmp_binary_observation(const GMP_Binary_Number& output, Result result,
   return ok;
 }
 
+/*!
+  \brief Checks exact integer binary multiplication and directed division
+    against independent GMP quotient/remainder values, including
+    alias/history cases.
+  \param floor Independently calculated lower integral bound.
+  \param remainder Independent residue in the half-open binary modulus cell.
+  \param exponent Exponent of the exact power of two.
+  \param alias Whether the destination reuses the source object.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000515
+*/
 bool
 check_gmp_binary_cell(const mpz_class& floor, const mpz_class& remainder,
                       unsigned exponent, bool alias = false) {
@@ -672,6 +830,13 @@ check_gmp_binary_cell(const mpz_class& floor, const mpz_class& remainder,
   return true;
 }
 
+/*!
+  \brief Checks exact integer binary multiplication and directed division
+    against independent GMP quotient/remainder values, including
+    alias/history cases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000515
+*/
 bool
 gmp_binary_zero_exponent_identity() {
   for (int value : {-13, -1, 0, 1, 13})
@@ -680,6 +845,13 @@ gmp_binary_zero_exponent_identity() {
   return true;
 }
 
+/*!
+  \brief Checks exact integer binary multiplication and directed division
+    against independent GMP quotient/remainder values, including
+    alias/history cases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000515
+*/
 bool
 gmp_binary_positive_residue_rounding() {
   for (unsigned exponent : {3U, 7U}) {
@@ -694,6 +866,13 @@ gmp_binary_positive_residue_rounding() {
   return true;
 }
 
+/*!
+  \brief Checks exact integer binary multiplication and directed division
+    against independent GMP quotient/remainder values, including
+    alias/history cases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000515
+*/
 bool
 gmp_binary_negative_residue_rounding() {
   for (unsigned exponent : {3U, 7U}) {
@@ -708,6 +887,13 @@ gmp_binary_negative_residue_rounding() {
   return true;
 }
 
+/*!
+  \brief Checks exact integer binary multiplication and directed division
+    against independent GMP quotient/remainder values, including
+    alias/history cases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000515
+*/
 bool
 gmp_binary_zero_neighbor_cutoffs() {
   for (unsigned exponent : {1U, 31U, 257U}) {
@@ -720,6 +906,13 @@ gmp_binary_zero_neighbor_cutoffs() {
   return true;
 }
 
+/*!
+  \brief Checks exact integer binary multiplication and directed division
+    against independent GMP quotient/remainder values, including
+    alias/history cases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000515
+*/
 bool
 gmp_binary_large_exact_multiples() {
   const mpz_class magnitude = (mpz_class(1) << 211) + 17;
@@ -730,6 +923,13 @@ gmp_binary_large_exact_multiples() {
   return true;
 }
 
+/*!
+  \brief Checks exact integer binary multiplication and directed division
+    against independent GMP quotient/remainder values, including
+    alias/history cases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000515
+*/
 bool
 gmp_binary_large_fractional_quotients() {
   const mpz_class magnitude = (mpz_class(1) << 211) + 17;
@@ -745,6 +945,13 @@ gmp_binary_large_fractional_quotients() {
   return true;
 }
 
+/*!
+  \brief Checks exact integer binary multiplication and directed division
+    against independent GMP quotient/remainder values, including
+    alias/history cases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000515
+*/
 bool
 gmp_binary_division_aliases() {
   for (int quotient : {-6, -1, 0, 5})
@@ -755,6 +962,13 @@ gmp_binary_division_aliases() {
   return true;
 }
 
+/*!
+  \brief Checks exact integer binary multiplication and directed division
+    against independent GMP quotient/remainder values, including
+    alias/history cases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000515
+*/
 bool
 gmp_binary_sequential_rounding_history() {
   struct Case {
@@ -803,6 +1017,14 @@ gmp_binary_sequential_rounding_history() {
   return true;
 }
 
+/*!
+  \brief Uses only representable literal products with checking disabled,
+    testing exact values and alias/source preservation.
+  \tparam T Scalar or element type selected for this control.
+  \param signed_values Whether the reference family includes negative values.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000831
+*/
 template <typename T>
 bool
 unchecked_literal_products(bool signed_values) {
@@ -842,6 +1064,12 @@ unchecked_literal_products(bool signed_values) {
   return true;
 }
 
+/*!
+  \brief Uses only representable literal products with checking disabled,
+    testing exact values and alias/source preservation.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000831
+*/
 bool
 unchecked_signed_literal_products() {
   return unchecked_literal_products<signed char>(true)
@@ -851,6 +1079,12 @@ unchecked_signed_literal_products() {
     && unchecked_literal_products<long long>(true);
 }
 
+/*!
+  \brief Uses only representable literal products with checking disabled,
+    testing exact values and alias/source preservation.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000831
+*/
 bool
 unchecked_unsigned_literal_products() {
   return unchecked_literal_products<unsigned char>(false)
@@ -860,6 +1094,14 @@ unchecked_unsigned_literal_products() {
     && unchecked_literal_products<unsigned long long>(false);
 }
 
+/*!
+  \brief Checks unsigned multiplication at native range limits and the
+    documented checked range status.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+*/
 template <typename T>
 bool
 unsigned_product_boundaries() {
@@ -882,6 +1124,13 @@ unsigned_product_boundaries() {
   return true;
 }
 
+/*!
+  \brief Checks unsigned multiplication at native range limits and the
+    documented checked range status.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000831
+  @verifies PPL-SPEC-000834
+*/
 bool
 checked_unsigned_product_boundaries() {
   return unsigned_product_boundaries<unsigned char>()
@@ -891,6 +1140,13 @@ checked_unsigned_product_boundaries() {
     && unsigned_product_boundaries<unsigned long long>();
 }
 
+/*!
+  \brief Exercises admitted exact quotient by minus one without overflowing
+    the native minimum.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+*/
 template <typename T>
 bool
 unchecked_negating_divisor() {
@@ -917,6 +1173,12 @@ unchecked_negating_divisor() {
   return true;
 }
 
+/*!
+  \brief Exercises admitted exact quotient by minus one without overflowing
+    the native minimum.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+*/
 bool
 unchecked_signed_exact_divisor_minus_one() {
   return unchecked_negating_divisor<signed char>()
@@ -926,6 +1188,14 @@ unchecked_signed_exact_divisor_minus_one() {
     && unchecked_negating_divisor<long long>();
 }
 
+/*!
+  \brief Checks the explicit truncation-toward-zero convention for delegated
+    native division.
+  \tparam T Scalar or element type selected for this control.
+  \param signed_values Whether the reference family includes negative values.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000832
+*/
 template <typename T>
 bool
 ignored_quotient_cells(bool signed_values) {
@@ -967,6 +1237,12 @@ ignored_quotient_cells(bool signed_values) {
   return true;
 }
 
+/*!
+  \brief Checks the explicit truncation-toward-zero convention for delegated
+    native division.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000832
+*/
 bool
 signed_native_ignored_quotient_cells() {
   return ignored_quotient_cells<signed char>(true)
@@ -976,6 +1252,12 @@ signed_native_ignored_quotient_cells() {
     && ignored_quotient_cells<long long>(true);
 }
 
+/*!
+  \brief Checks the explicit truncation-toward-zero convention for delegated
+    native division.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000832
+*/
 bool
 unsigned_native_ignored_quotient_cells() {
   return ignored_quotient_cells<unsigned char>(false)
@@ -985,6 +1267,14 @@ unsigned_native_ignored_quotient_cells() {
     && ignored_quotient_cells<unsigned long long>(false);
 }
 
+/*!
+  \brief Checks delegated dyadic integer quotient behavior at both native
+    bounds.
+  \tparam T Scalar or element type selected for this control.
+  \param signed_values Whether the reference family includes negative values.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000838
+*/
 template <typename T>
 bool
 ignored_dyadic_bounds(bool signed_values) {
@@ -1016,6 +1306,12 @@ ignored_dyadic_bounds(bool signed_values) {
   return true;
 }
 
+/*!
+  \brief Checks delegated dyadic integer quotient behavior at both native
+    bounds.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000838
+*/
 bool
 signed_ignored_dyadic_bounds() {
   return ignored_dyadic_bounds<signed char>(true)
@@ -1025,6 +1321,12 @@ signed_ignored_dyadic_bounds() {
     && ignored_dyadic_bounds<long long>(true);
 }
 
+/*!
+  \brief Checks delegated dyadic integer quotient behavior at both native
+    bounds.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000838
+*/
 bool
 unsigned_ignored_dyadic_bounds() {
   return ignored_dyadic_bounds<unsigned char>(false)
@@ -1034,6 +1336,13 @@ unsigned_ignored_dyadic_bounds() {
     && ignored_dyadic_bounds<unsigned long long>(false);
 }
 
+/*!
+  \brief Exercises representable negative power-of-two products with overflow
+    checking disabled.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000837
+*/
 template <typename T>
 bool
 unchecked_negative_binary_products() {
@@ -1056,6 +1365,12 @@ unchecked_negative_binary_products() {
   return true;
 }
 
+/*!
+  \brief Exercises representable negative power-of-two products with overflow
+    checking disabled.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000837
+*/
 bool
 unchecked_negative_binary_scaling() {
   return unchecked_negative_binary_products<signed char>()
@@ -1065,6 +1380,13 @@ unchecked_negative_binary_scaling() {
     && unchecked_negative_binary_products<long long>();
 }
 
+/*!
+  \brief Checks delegated rational-to-integral truncation and result-relation
+    requests.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000164
+*/
 template <typename T>
 bool
 ignored_rational_integral_cells() {
@@ -1088,6 +1410,12 @@ ignored_rational_integral_cells() {
   return true;
 }
 
+/*!
+  \brief Checks delegated rational-to-integral truncation and result-relation
+    requests.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000164
+*/
 bool
 native_ignored_rational_conversion_cells() {
   return ignored_rational_integral_cells<signed char>()
@@ -1097,6 +1425,14 @@ native_ignored_rational_conversion_cells() {
     && ignored_rational_integral_cells<long long>();
 }
 
+/*!
+  \brief Checks unbounded integer to unsigned native endpoint assignment and
+    source preservation.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 template <typename T>
 bool
 unsigned_gmp_assignment_cells() {
@@ -1112,6 +1448,13 @@ unsigned_gmp_assignment_cells() {
   return true;
 }
 
+/*!
+  \brief Checks unbounded integer to unsigned native endpoint assignment and
+    source preservation.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 bool
 unsigned_gmp_native_assignment_endpoints() {
   return unsigned_gmp_assignment_cells<unsigned char>()
@@ -1121,6 +1464,14 @@ unsigned_gmp_native_assignment_endpoints() {
     && unsigned_gmp_assignment_cells<unsigned long long>();
 }
 
+/*!
+  \brief Checks native unsigned-to-signed narrowing at finite endpoint seams.
+  \tparam Signed Signed native integer storage type.
+  \tparam Unsigned Corresponding unsigned native integer storage type.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000165
+*/
 template <typename Signed, typename Unsigned>
 bool
 unsigned_to_signed_narrowing_cells() {
@@ -1143,6 +1494,12 @@ unsigned_to_signed_narrowing_cells() {
   return true;
 }
 
+/*!
+  \brief Checks native unsigned-to-signed narrowing at finite endpoint seams.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000161
+  @verifies PPL-SPEC-000165
+*/
 bool
 unsigned_to_signed_narrowing_endpoints() {
   return unsigned_to_signed_narrowing_cells<signed char, unsigned char>()
@@ -1190,6 +1547,13 @@ checked_native_negative_square_root_causes() {
     && checked_invalid_integer_operation<long long>(true);
 }
 
+/*!
+  \brief Checks rational values half a unit beyond the extended destination
+    finite bounds, including directed infinity outcomes.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000166
+*/
 template <typename T>
 bool
 checked_integer_fractional_limit_rounding() {
@@ -1212,6 +1576,12 @@ checked_integer_fractional_limit_rounding() {
     && infinity_sign(low) == 0 && infinity_sign(high) == 0;
 }
 
+/*!
+  \brief Checks rational values half a unit beyond the extended destination
+    finite bounds, including directed infinity outcomes.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000166
+*/
 bool
 checked_extended_integer_fractional_limits() {
   return checked_integer_fractional_limit_rounding<signed char>()
@@ -1222,6 +1592,13 @@ checked_extended_integer_fractional_limits() {
 }
 
 
+/*!
+  \brief Checks both directed unsigned quotient bounds against exact rational
+    answers.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000832
+*/
 template <typename T>
 bool
 unsigned_directed_quotient_cells() {
@@ -1242,6 +1619,12 @@ unsigned_directed_quotient_cells() {
   return true;
 }
 
+/*!
+  \brief Checks both directed unsigned quotient bounds against exact rational
+    answers.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000832
+*/
 bool
 unsigned_directed_quotient_residues() {
   return unsigned_directed_quotient_cells<unsigned char>()
@@ -1251,6 +1634,13 @@ unsigned_directed_quotient_residues() {
     && unsigned_directed_quotient_cells<unsigned long long>();
 }
 
+/*!
+  \brief Checks both directed unsigned binary quotient bounds against exact
+    rational answers.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000838
+*/
 template <typename T>
 bool
 unsigned_directed_binary_quotients() {
@@ -1272,6 +1662,12 @@ unsigned_directed_binary_quotients() {
   return true;
 }
 
+/*!
+  \brief Checks both directed unsigned binary quotient bounds against exact
+    rational answers.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000838
+*/
 bool
 unsigned_directed_dyadic_residues() {
   return unsigned_directed_binary_quotients<unsigned char>()
@@ -1320,6 +1716,13 @@ unsigned_checked_zero_divisor_causes() {
     && unsigned_zero_divisor_operations<unsigned long long>();
 }
 
+/*!
+  \brief Checks zero truncated remainder for division by minus one, including
+    native minimum input.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+*/
 template <typename T>
 bool
 signed_remainder_negating_divisor() {
@@ -1338,6 +1741,12 @@ signed_remainder_negating_divisor() {
   return true;
 }
 
+/*!
+  \brief Checks zero truncated remainder for division by minus one, including
+    native minimum input.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+*/
 bool
 signed_minimum_remainder_minus_one() {
   return signed_remainder_negating_divisor<signed char>()
@@ -1347,6 +1756,14 @@ signed_minimum_remainder_minus_one() {
     && signed_remainder_negating_divisor<long long>();
 }
 
+/*!
+  \brief Checks finite negative binary products crossing the policy finite
+    lower bound and the directed resulting status.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000837
+  @verifies PPL-SPEC-000834
+*/
 template <typename T>
 bool
 extended_negative_binary_product_limits() {
@@ -1383,6 +1800,13 @@ extended_negative_binary_product_limits() {
   return true;
 }
 
+/*!
+  \brief Checks finite negative binary products crossing the policy finite
+    lower bound and the directed resulting status.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000837
+  @verifies PPL-SPEC-000834
+*/
 bool
 checked_negative_binary_product_limits() {
   return extended_negative_binary_product_limits<signed char>()
@@ -1392,6 +1816,13 @@ checked_negative_binary_product_limits() {
     && extended_negative_binary_product_limits<long long>();
 }
 
+/*!
+  \brief Checks accumulated products against an exact oracle, including the
+    explicitly permitted conservative intermediate-overflow causes.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000842
+*/
 template <typename T>
 bool
 subtractive_accumulator_cancellation_causes() {
@@ -1419,6 +1850,12 @@ subtractive_accumulator_cancellation_causes() {
   return true;
 }
 
+/*!
+  \brief Checks accumulated products against an exact oracle, including the
+    explicitly permitted conservative intermediate-overflow causes.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000842
+*/
 bool
 native_subtractive_cancellation_causes() {
   return subtractive_accumulator_cancellation_causes<signed char>()
@@ -1429,6 +1866,14 @@ native_subtractive_cancellation_causes() {
 }
 
 
+/*!
+  \brief Recognizes the exact finite result class used by the divisor and
+    Bezout independent oracles.
+  \param result Result code returned by the operation under test.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+  @verifies PPL-SPEC-000843
+*/
 bool
 exact_native_number_result(Result result) {
   return result_class(result) == VC_NORMAL
@@ -1436,6 +1881,17 @@ exact_native_number_result(Result result) {
     && (result_relation(result) & VR_EQ) != 0;
 }
 
+/*!
+  \brief Checks finite native gcd/lcm values against independent GMP
+    divisors, with zero, sign and alias cases.
+  \tparam T Scalar or element type selected for this control.
+  \param a First source value in the independent comparison.
+  \param b Second source value in the independent comparison.
+  \param least_multiple Select least common multiple rather than greatest
+    common divisor.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 template<typename T>
 bool
 finite_native_gcd_case(T a, T b, bool least_multiple) {
@@ -1460,6 +1916,15 @@ finite_native_gcd_case(T a, T b, bool least_multiple) {
     && left.raw_value() == a && right.raw_value() == b;
 }
 
+/*!
+  \brief Checks nonnegative gcd and the Bezout identity with nonaliased
+    outputs and admitted finite native inputs.
+  \tparam T Scalar or element type selected for this control.
+  \param a First source value in the independent comparison.
+  \param b Second source value in the independent comparison.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000843
+*/
 template<typename T>
 bool
 finite_native_bezout_case(T a, T b) {
@@ -1486,6 +1951,13 @@ finite_native_bezout_case(T a, T b) {
     && left.raw_value() == a && right.raw_value() == b;
 }
 
+/*!
+  \brief Checks finite native gcd/lcm values against independent GMP
+    divisors, with zero, sign and alias cases.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 template<typename T>
 bool
 small_native_gcd_pairs() {
@@ -1497,6 +1969,13 @@ small_native_gcd_pairs() {
   return true;
 }
 
+/*!
+  \brief Checks finite native gcd/lcm values against independent GMP
+    divisors, with zero, sign and alias cases.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 template<typename T>
 bool
 native_gcd_zero_history() {
@@ -1511,6 +1990,13 @@ native_gcd_zero_history() {
                               zero, false);
 }
 
+/*!
+  \brief Checks finite native gcd/lcm values against independent GMP
+    divisors, with zero, sign and alias cases.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 template<typename T>
 bool
 small_native_lcm_pairs() {
@@ -1522,6 +2008,13 @@ small_native_lcm_pairs() {
   return true;
 }
 
+/*!
+  \brief Checks finite native gcd/lcm values against independent GMP
+    divisors, with zero, sign and alias cases.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 template<typename T>
 bool
 native_lcm_zero_history() {
@@ -1532,6 +2025,13 @@ native_lcm_zero_history() {
     && finite_native_gcd_case(T(0), std::numeric_limits<T>::max(), true);
 }
 
+/*!
+  \brief Checks nonnegative gcd and the Bezout identity with nonaliased
+    outputs and admitted finite native inputs.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000843
+*/
 template<typename T>
 bool
 native_positive_bezout_pairs() {
@@ -1542,6 +2042,13 @@ native_positive_bezout_pairs() {
   return true;
 }
 
+/*!
+  \brief Checks nonnegative gcd and the Bezout identity with nonaliased
+    outputs and admitted finite native inputs.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000843
+*/
 template<typename T>
 bool
 native_mixed_sign_bezout_pairs() {
@@ -1553,6 +2060,13 @@ native_mixed_sign_bezout_pairs() {
   return true;
 }
 
+/*!
+  \brief Checks nonnegative gcd and the Bezout identity with nonaliased
+    outputs and admitted finite native inputs.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000843
+*/
 template<typename T>
 bool
 native_equal_magnitude_bezout_pairs() {
@@ -1565,6 +2079,13 @@ native_equal_magnitude_bezout_pairs() {
   return true;
 }
 
+/*!
+  \brief Checks nonnegative gcd and the Bezout identity with nonaliased
+    outputs and admitted finite native inputs.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000843
+*/
 template<typename T>
 bool
 native_single_zero_bezout_pairs() {
@@ -1575,6 +2096,13 @@ native_single_zero_bezout_pairs() {
   return true;
 }
 
+/*!
+  \brief Checks finite native gcd/lcm values against independent GMP
+    divisors, with zero, sign and alias cases.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 template<typename T>
 bool
 native_minimum_gcd_units() {
@@ -1587,6 +2115,13 @@ native_minimum_gcd_units() {
   return true;
 }
 
+/*!
+  \brief Checks finite native gcd/lcm values against independent GMP
+    divisors, with zero, sign and alias cases.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 template<typename T>
 bool
 native_adjacent_maximum_gcd_pair() {
@@ -1596,6 +2131,13 @@ native_adjacent_maximum_gcd_pair() {
     && finite_native_gcd_case(previous, high, false);
 }
 
+/*!
+  \brief Checks nonnegative gcd and the Bezout identity with nonaliased
+    outputs and admitted finite native inputs.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000843
+*/
 template<typename T>
 bool
 native_fibonacci_bezout_pairs() {
@@ -1609,6 +2151,12 @@ native_fibonacci_bezout_pairs() {
   return true;
 }
 
+/*!
+  \brief Checks finite native gcd/lcm values against independent GMP
+    divisors, with zero, sign and alias cases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool
 plain_char_finite_gcd_lcm() {
   for (int a = 0; a <= 10; ++a)
@@ -1621,6 +2169,12 @@ plain_char_finite_gcd_lcm() {
   return true;
 }
 
+/*!
+  \brief Checks finite native gcd/lcm values against independent GMP
+    divisors, with zero, sign and alias cases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool
 signed_small_gcd_pairs() {
   return small_native_gcd_pairs<signed char>()
@@ -1630,6 +2184,12 @@ signed_small_gcd_pairs() {
     && small_native_gcd_pairs<long long>();
 }
 
+/*!
+  \brief Checks finite native gcd/lcm values against independent GMP
+    divisors, with zero, sign and alias cases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool
 unsigned_small_gcd_pairs() {
   return small_native_gcd_pairs<unsigned char>()
@@ -1639,6 +2199,12 @@ unsigned_small_gcd_pairs() {
     && small_native_gcd_pairs<unsigned long long>();
 }
 
+/*!
+  \brief Checks finite native gcd/lcm values against independent GMP
+    divisors, with zero, sign and alias cases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool
 signed_gcd_zero_histories() {
   return native_gcd_zero_history<signed char>()
@@ -1648,6 +2214,12 @@ signed_gcd_zero_histories() {
     && native_gcd_zero_history<long long>();
 }
 
+/*!
+  \brief Checks finite native gcd/lcm values against independent GMP
+    divisors, with zero, sign and alias cases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool
 unsigned_gcd_zero_histories() {
   return native_gcd_zero_history<unsigned char>()
@@ -1657,6 +2229,12 @@ unsigned_gcd_zero_histories() {
     && native_gcd_zero_history<unsigned long long>();
 }
 
+/*!
+  \brief Checks finite native gcd/lcm values against independent GMP
+    divisors, with zero, sign and alias cases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool
 signed_small_lcm_pairs() {
   return small_native_lcm_pairs<signed char>()
@@ -1666,6 +2244,12 @@ signed_small_lcm_pairs() {
     && small_native_lcm_pairs<long long>();
 }
 
+/*!
+  \brief Checks finite native gcd/lcm values against independent GMP
+    divisors, with zero, sign and alias cases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool
 unsigned_small_lcm_pairs() {
   return small_native_lcm_pairs<unsigned char>()
@@ -1675,6 +2259,12 @@ unsigned_small_lcm_pairs() {
     && small_native_lcm_pairs<unsigned long long>();
 }
 
+/*!
+  \brief Checks finite native gcd/lcm values against independent GMP
+    divisors, with zero, sign and alias cases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool
 signed_lcm_zero_histories() {
   return native_lcm_zero_history<signed char>()
@@ -1684,6 +2274,12 @@ signed_lcm_zero_histories() {
     && native_lcm_zero_history<long long>();
 }
 
+/*!
+  \brief Checks finite native gcd/lcm values against independent GMP
+    divisors, with zero, sign and alias cases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool
 unsigned_lcm_zero_histories() {
   return native_lcm_zero_history<unsigned char>()
@@ -1693,6 +2289,12 @@ unsigned_lcm_zero_histories() {
     && native_lcm_zero_history<unsigned long long>();
 }
 
+/*!
+  \brief Checks nonnegative gcd and the Bezout identity with nonaliased
+    outputs and admitted finite native inputs.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000843
+*/
 bool
 signed_positive_bezout_pairs() {
   return native_positive_bezout_pairs<signed char>()
@@ -1702,6 +2304,12 @@ signed_positive_bezout_pairs() {
     && native_positive_bezout_pairs<long long>();
 }
 
+/*!
+  \brief Checks nonnegative gcd and the Bezout identity with nonaliased
+    outputs and admitted finite native inputs.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000843
+*/
 bool
 signed_mixed_sign_bezout_pairs() {
   return native_mixed_sign_bezout_pairs<signed char>()
@@ -1711,6 +2319,12 @@ signed_mixed_sign_bezout_pairs() {
     && native_mixed_sign_bezout_pairs<long long>();
 }
 
+/*!
+  \brief Checks nonnegative gcd and the Bezout identity with nonaliased
+    outputs and admitted finite native inputs.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000843
+*/
 bool
 signed_equal_magnitude_bezout_pairs() {
   return native_equal_magnitude_bezout_pairs<signed char>()
@@ -1720,6 +2334,12 @@ signed_equal_magnitude_bezout_pairs() {
     && native_equal_magnitude_bezout_pairs<long long>();
 }
 
+/*!
+  \brief Checks nonnegative gcd and the Bezout identity with nonaliased
+    outputs and admitted finite native inputs.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000843
+*/
 bool
 signed_single_zero_bezout_pairs() {
   return native_single_zero_bezout_pairs<signed char>()
@@ -1729,6 +2349,12 @@ signed_single_zero_bezout_pairs() {
     && native_single_zero_bezout_pairs<long long>();
 }
 
+/*!
+  \brief Checks finite native gcd/lcm values against independent GMP
+    divisors, with zero, sign and alias cases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool
 signed_minimum_gcd_units() {
   return native_minimum_gcd_units<signed char>()
@@ -1738,6 +2364,12 @@ signed_minimum_gcd_units() {
     && native_minimum_gcd_units<long long>();
 }
 
+/*!
+  \brief Checks finite native gcd/lcm values against independent GMP
+    divisors, with zero, sign and alias cases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool
 native_adjacent_maximum_gcd_pairs() {
   return native_adjacent_maximum_gcd_pair<signed char>()
@@ -1752,6 +2384,12 @@ native_adjacent_maximum_gcd_pairs() {
     && native_adjacent_maximum_gcd_pair<unsigned long long>();
 }
 
+/*!
+  \brief Checks nonnegative gcd and the Bezout identity with nonaliased
+    outputs and admitted finite native inputs.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000843
+*/
 bool
 signed_fibonacci_bezout_pairs() {
   return native_fibonacci_bezout_pairs<signed char>()
@@ -1762,8 +2400,21 @@ signed_fibonacci_bezout_pairs() {
 }
 
 
-// GMP supplies the exact nonnegative gcd/lcm. Native endpoints are imported
-// as decimal integers, so the oracle never overflows or negates a native min.
+/*!
+  \brief GMP supplies the exact nonnegative gcd/lcm. Native endpoints are
+    imported as decimal integers, so the oracle never overflows or negates a
+    native min.
+  \tparam T Scalar or element type selected for this control.
+  \param output Observed destination whose value and result status are
+    checked.
+  \param a First source value in the independent comparison.
+  \param b Second source value in the independent comparison.
+  \param least_multiple Select least common multiple rather than greatest
+    common divisor.
+  \param dir Rounding request passed to the operation under test.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 template <typename T>
 bool
 directed_native_divisor_case(
@@ -1794,6 +2445,17 @@ directed_native_divisor_case(
   return true;
 }
 
+/*!
+  \brief Checks directed gcd/lcm range outcomes, cancellation, source aliases
+    and reusable destination histories against GMP.
+  \tparam T Scalar or element type selected for this control.
+  \param a First source value in the independent comparison.
+  \param b Second source value in the independent comparison.
+  \param least_multiple Select least common multiple rather than greatest
+    common divisor.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 template <typename T>
 bool
 directed_native_divisor_pair(T a, T b, bool least_multiple) {
@@ -1808,6 +2470,13 @@ directed_native_divisor_pair(T a, T b, bool least_multiple) {
   return true;
 }
 
+/*!
+  \brief Checks directed gcd/lcm range outcomes, cancellation, source aliases
+    and reusable destination histories against GMP.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 template <typename T>
 bool
 native_minimum_gcd_zero_bounds() {
@@ -1815,6 +2484,13 @@ native_minimum_gcd_zero_bounds() {
                                       false);
 }
 
+/*!
+  \brief Checks directed gcd/lcm range outcomes, cancellation, source aliases
+    and reusable destination histories against GMP.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 template <typename T>
 bool
 native_minimum_gcd_equal_bounds() {
@@ -1822,6 +2498,13 @@ native_minimum_gcd_equal_bounds() {
                                       std::numeric_limits<T>::min(), false);
 }
 
+/*!
+  \brief Checks directed gcd/lcm range outcomes, cancellation, source aliases
+    and reusable destination histories against GMP.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 template <typename T>
 bool
 native_minimum_gcd_power_divisors() {
@@ -1837,6 +2520,13 @@ native_minimum_gcd_power_divisors() {
   return true;
 }
 
+/*!
+  \brief Checks directed gcd/lcm range outcomes, cancellation, source aliases
+    and reusable destination histories against GMP.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 template <typename T>
 bool
 unsigned_gcd_large_power_divisors() {
@@ -1849,6 +2539,13 @@ unsigned_gcd_large_power_divisors() {
     && directed_native_divisor_pair(high, high, false);
 }
 
+/*!
+  \brief Checks directed gcd/lcm range outcomes, cancellation, source aliases
+    and reusable destination histories against GMP.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 template <typename T>
 bool
 native_lcm_adjacent_overflow() {
@@ -1856,6 +2553,13 @@ native_lcm_adjacent_overflow() {
   return directed_native_divisor_pair(high, static_cast<T>(high - 1), true);
 }
 
+/*!
+  \brief Checks directed gcd/lcm range outcomes, cancellation, source aliases
+    and reusable destination histories against GMP.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 template <typename T>
 bool
 native_lcm_endpoint_identities() {
@@ -1869,6 +2573,13 @@ native_lcm_endpoint_identities() {
   return true;
 }
 
+/*!
+  \brief Checks directed gcd/lcm range outcomes, cancellation, source aliases
+    and reusable destination histories against GMP.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 template <typename T>
 bool
 native_lcm_shared_factor_overflow() {
@@ -1877,8 +2588,13 @@ native_lcm_shared_factor_overflow() {
                                       static_cast<T>(high - 3), true);
 }
 
-// These lcms fit, although multiplying the operands before dividing by
-// the gcd would exceed the native range.
+/*!
+  \brief These lcms fit, although multiplying the operands before dividing by
+    the gcd would exceed the native range.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 template <typename T>
 bool
 native_lcm_factor_cancellation() {
@@ -1894,6 +2610,13 @@ native_lcm_factor_cancellation() {
   return true;
 }
 
+/*!
+  \brief Checks directed gcd/lcm range outcomes, cancellation, source aliases
+    and reusable destination histories against GMP.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 template <typename T>
 bool
 native_lcm_overflow_recovery_history() {
@@ -1913,9 +2636,19 @@ native_lcm_overflow_recovery_history() {
   return true;
 }
 
-// Reserved sentinel encodings reduce the finite range. Derive the finite
-// endpoints from the policy's documented native representation rather than
-// treating a sentinel payload as an ordinary integer.
+/*!
+  \brief Reserved sentinel encodings reduce the finite range. Derive the
+    finite endpoints from the policy's documented native representation
+    rather than treating a sentinel payload as an ordinary integer.
+  \tparam T Scalar or element type selected for this control.
+  \param a First source value in the independent comparison.
+  \param b Second source value in the independent comparison.
+  \param least_multiple Select least common multiple rather than greatest
+    common divisor.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+  @verifies PPL-SPEC-001660
+*/
 template <typename T>
 bool
 extended_native_divisor_case(T a, T b, bool least_multiple) {
@@ -1956,6 +2689,14 @@ extended_native_divisor_case(T a, T b, bool least_multiple) {
   return true;
 }
 
+/*!
+  \brief Checks finite-input gcd/lcm with source-specific extended policies
+    and directed destination representability.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+  @verifies PPL-SPEC-001660
+*/
 template <typename T>
 bool
 extended_native_lcm_large_overflow() {
@@ -1965,6 +2706,14 @@ extended_native_lcm_large_overflow() {
     && extended_native_divisor_case(static_cast<T>(high - 1), high, true);
 }
 
+/*!
+  \brief Checks finite-input gcd/lcm with source-specific extended policies
+    and directed destination representability.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+  @verifies PPL-SPEC-001660
+*/
 template <typename T>
 bool
 extended_native_gcd_edges() {
@@ -1979,6 +2728,12 @@ extended_native_gcd_edges() {
 }
 
 
+/*!
+  \brief Checks directed gcd/lcm range outcomes, cancellation, source aliases
+    and reusable destination histories against GMP.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool
 signed_gcd_minimum_zero_bounds() {
   return native_minimum_gcd_zero_bounds<signed char>()
@@ -1988,6 +2743,12 @@ signed_gcd_minimum_zero_bounds() {
     && native_minimum_gcd_zero_bounds<long long>();
 }
 
+/*!
+  \brief Checks directed gcd/lcm range outcomes, cancellation, source aliases
+    and reusable destination histories against GMP.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool
 signed_gcd_minimum_equal_bounds() {
   return native_minimum_gcd_equal_bounds<signed char>()
@@ -1997,6 +2758,12 @@ signed_gcd_minimum_equal_bounds() {
     && native_minimum_gcd_equal_bounds<long long>();
 }
 
+/*!
+  \brief Checks directed gcd/lcm range outcomes, cancellation, source aliases
+    and reusable destination histories against GMP.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool
 signed_gcd_minimum_power_divisors() {
   return native_minimum_gcd_power_divisors<signed char>()
@@ -2006,6 +2773,12 @@ signed_gcd_minimum_power_divisors() {
     && native_minimum_gcd_power_divisors<long long>();
 }
 
+/*!
+  \brief Checks directed gcd/lcm range outcomes, cancellation, source aliases
+    and reusable destination histories against GMP.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool
 unsigned_gcd_power_endpoints() {
   return unsigned_gcd_large_power_divisors<unsigned char>()
@@ -2015,6 +2788,12 @@ unsigned_gcd_power_endpoints() {
     && unsigned_gcd_large_power_divisors<unsigned long long>();
 }
 
+/*!
+  \brief Checks directed gcd/lcm range outcomes, cancellation, source aliases
+    and reusable destination histories against GMP.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool
 signed_lcm_adjacent_maximum_overflow() {
   return native_lcm_adjacent_overflow<signed char>()
@@ -2024,6 +2803,12 @@ signed_lcm_adjacent_maximum_overflow() {
     && native_lcm_adjacent_overflow<long long>();
 }
 
+/*!
+  \brief Checks directed gcd/lcm range outcomes, cancellation, source aliases
+    and reusable destination histories against GMP.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool
 unsigned_lcm_adjacent_maximum_overflow() {
   return native_lcm_adjacent_overflow<unsigned char>()
@@ -2033,6 +2818,12 @@ unsigned_lcm_adjacent_maximum_overflow() {
     && native_lcm_adjacent_overflow<unsigned long long>();
 }
 
+/*!
+  \brief Checks directed gcd/lcm range outcomes, cancellation, source aliases
+    and reusable destination histories against GMP.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool
 signed_lcm_endpoint_identities() {
   return native_lcm_endpoint_identities<signed char>()
@@ -2042,6 +2833,12 @@ signed_lcm_endpoint_identities() {
     && native_lcm_endpoint_identities<long long>();
 }
 
+/*!
+  \brief Checks directed gcd/lcm range outcomes, cancellation, source aliases
+    and reusable destination histories against GMP.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool
 unsigned_lcm_endpoint_identities() {
   return native_lcm_endpoint_identities<unsigned char>()
@@ -2051,6 +2848,12 @@ unsigned_lcm_endpoint_identities() {
     && native_lcm_endpoint_identities<unsigned long long>();
 }
 
+/*!
+  \brief Checks directed gcd/lcm range outcomes, cancellation, source aliases
+    and reusable destination histories against GMP.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool
 signed_lcm_shared_factor_overflow() {
   return native_lcm_shared_factor_overflow<signed char>()
@@ -2060,6 +2863,12 @@ signed_lcm_shared_factor_overflow() {
     && native_lcm_shared_factor_overflow<long long>();
 }
 
+/*!
+  \brief Checks directed gcd/lcm range outcomes, cancellation, source aliases
+    and reusable destination histories against GMP.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool
 unsigned_lcm_shared_factor_overflow() {
   return native_lcm_shared_factor_overflow<unsigned char>()
@@ -2069,6 +2878,12 @@ unsigned_lcm_shared_factor_overflow() {
     && native_lcm_shared_factor_overflow<unsigned long long>();
 }
 
+/*!
+  \brief Checks directed gcd/lcm range outcomes, cancellation, source aliases
+    and reusable destination histories against GMP.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool
 signed_lcm_factor_cancellation() {
   return native_lcm_factor_cancellation<signed char>()
@@ -2078,6 +2893,12 @@ signed_lcm_factor_cancellation() {
     && native_lcm_factor_cancellation<long long>();
 }
 
+/*!
+  \brief Checks directed gcd/lcm range outcomes, cancellation, source aliases
+    and reusable destination histories against GMP.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool
 unsigned_lcm_factor_cancellation() {
   return native_lcm_factor_cancellation<unsigned char>()
@@ -2087,6 +2908,12 @@ unsigned_lcm_factor_cancellation() {
     && native_lcm_factor_cancellation<unsigned long long>();
 }
 
+/*!
+  \brief Checks directed gcd/lcm range outcomes, cancellation, source aliases
+    and reusable destination histories against GMP.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool
 signed_lcm_overflow_recovery() {
   return native_lcm_overflow_recovery_history<signed char>()
@@ -2096,6 +2923,12 @@ signed_lcm_overflow_recovery() {
     && native_lcm_overflow_recovery_history<long long>();
 }
 
+/*!
+  \brief Checks directed gcd/lcm range outcomes, cancellation, source aliases
+    and reusable destination histories against GMP.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool
 unsigned_lcm_overflow_recovery() {
   return native_lcm_overflow_recovery_history<unsigned char>()
@@ -2105,6 +2938,13 @@ unsigned_lcm_overflow_recovery() {
     && native_lcm_overflow_recovery_history<unsigned long long>();
 }
 
+/*!
+  \brief Checks finite-input gcd/lcm with source-specific extended policies
+    and directed destination representability.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+  @verifies PPL-SPEC-001660
+*/
 bool
 signed_extended_lcm_overflow() {
   return extended_native_lcm_large_overflow<signed char>()
@@ -2114,6 +2954,13 @@ signed_extended_lcm_overflow() {
     && extended_native_lcm_large_overflow<long long>();
 }
 
+/*!
+  \brief Checks finite-input gcd/lcm with source-specific extended policies
+    and directed destination representability.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+  @verifies PPL-SPEC-001660
+*/
 bool
 unsigned_extended_lcm_overflow() {
   return extended_native_lcm_large_overflow<unsigned char>()
@@ -2123,6 +2970,13 @@ unsigned_extended_lcm_overflow() {
     && extended_native_lcm_large_overflow<unsigned long long>();
 }
 
+/*!
+  \brief Checks finite-input gcd/lcm with source-specific extended policies
+    and directed destination representability.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+  @verifies PPL-SPEC-001660
+*/
 bool
 signed_extended_gcd_endpoints() {
   return extended_native_gcd_edges<signed char>()
@@ -2132,6 +2986,13 @@ signed_extended_gcd_endpoints() {
     && extended_native_gcd_edges<long long>();
 }
 
+/*!
+  \brief Checks finite-input gcd/lcm with source-specific extended policies
+    and directed destination representability.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+  @verifies PPL-SPEC-001660
+*/
 bool
 unsigned_extended_gcd_endpoints() {
   return extended_native_gcd_edges<unsigned char>()
@@ -2141,9 +3002,17 @@ unsigned_extended_gcd_endpoints() {
     && extended_native_gcd_edges<unsigned long long>();
 }
 
-// The signed representative modulo 2^k belongs to [-2^(k-1),2^(k-1)).
-// Models below use only positive k. GMP powers are bounded by native widths;
-// huge exponents are passed only to the native constant-time identity arms.
+/*!
+  \brief The signed representative modulo 2^k belongs to [-2^(k-1),2^(k-1)).
+    Models below use only positive k. GMP powers are bounded by native
+    widths; huge exponents are passed only to the native constant-time
+    identity arms.
+  \tparam T Scalar or element type selected for this control.
+  \param x First source value in the independent comparison.
+  \param k Coordinate or case index selected by the control.
+  \return Exact unbounded integer reference value.
+  @verifies PPL-SPEC-000839
+*/
 template <typename T>
 mpz_class
 balanced_residue_model(const T x, const unsigned k) {
@@ -2155,6 +3024,17 @@ balanced_residue_model(const T x, const unsigned k) {
   return r;
 }
 
+/*!
+  \brief Checks the native centered dyadic residue against GMP-derived
+    representatives, including width, huge exponents, aliases and directed
+    negative residues.
+  \tparam T Scalar or element type selected for this control.
+  \param literal Literal finite source value used by the independent oracle.
+  \param k Coordinate or case index selected by the control.
+  \param expected Independent expected value used for comparison.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 template <typename T>
 bool
 balanced_residue_exact_cell(const T literal, const unsigned k,
@@ -2183,6 +3063,14 @@ balanced_residue_exact_cell(const T literal, const unsigned k,
   return true;
 }
 
+/*!
+  \brief Checks the native centered dyadic residue against GMP-derived
+    representatives, including width, huge exponents, aliases and directed
+    negative residues.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 template <typename T>
 bool
 signed_balanced_residue_cells() {
@@ -2200,6 +3088,14 @@ signed_balanced_residue_cells() {
   return true;
 }
 
+/*!
+  \brief Checks the native centered dyadic residue against GMP-derived
+    representatives, including width, huge exponents, aliases and directed
+    negative residues.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 template <typename T>
 bool
 signed_balanced_width_identity() {
@@ -2213,6 +3109,14 @@ signed_balanced_width_identity() {
   return true;
 }
 
+/*!
+  \brief Checks the native centered dyadic residue against GMP-derived
+    representatives, including width, huge exponents, aliases and directed
+    negative residues.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 template <typename T>
 bool
 native_balanced_large_exponent_identity() {
@@ -2232,6 +3136,14 @@ native_balanced_large_exponent_identity() {
   return true;
 }
 
+/*!
+  \brief Checks the native centered dyadic residue against GMP-derived
+    representatives, including width, huge exponents, aliases and directed
+    negative residues.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 template <typename T>
 bool
 signed_balanced_composition() {
@@ -2257,6 +3169,14 @@ signed_balanced_composition() {
   return true;
 }
 
+/*!
+  \brief Checks the native centered dyadic residue against GMP-derived
+    representatives, including width, huge exponents, aliases and directed
+    negative residues.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 template <typename T>
 bool
 signed_balanced_translated_representatives() {
@@ -2284,6 +3204,14 @@ signed_balanced_translated_representatives() {
   return true;
 }
 
+/*!
+  \brief Checks the native centered dyadic residue against GMP-derived
+    representatives, including width, huge exponents, aliases and directed
+    negative residues.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 template <typename T>
 bool
 unsigned_balanced_representable_cells() {
@@ -2300,6 +3228,14 @@ unsigned_balanced_representable_cells() {
   return true;
 }
 
+/*!
+  \brief Checks the native centered dyadic residue against GMP-derived
+    representatives, including width, huge exponents, aliases and directed
+    negative residues.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 template <typename T>
 bool
 unsigned_balanced_negative_cells() {
@@ -2337,6 +3273,14 @@ unsigned_balanced_negative_cells() {
   return true;
 }
 
+/*!
+  \brief Checks the native centered dyadic residue against GMP-derived
+    representatives, including width, huge exponents, aliases and directed
+    negative residues.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 template <typename T>
 bool
 extended_finite_balanced_cells() {
@@ -2378,6 +3322,13 @@ extended_finite_balanced_cells() {
   return true;
 }
 
+/*!
+  \brief Checks the native centered dyadic residue against GMP-derived
+    representatives, including width, huge exponents, aliases and directed
+    negative residues.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 bool
 signed_balanced_gmp_residue_cells() {
   return signed_balanced_residue_cells<signed char>()
@@ -2387,6 +3338,13 @@ signed_balanced_gmp_residue_cells() {
     && signed_balanced_residue_cells<long long>();
 }
 
+/*!
+  \brief Checks the native centered dyadic residue against GMP-derived
+    representatives, including width, huge exponents, aliases and directed
+    negative residues.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 bool
 signed_balanced_full_width_identity() {
   return signed_balanced_width_identity<signed char>()
@@ -2396,6 +3354,13 @@ signed_balanced_full_width_identity() {
     && signed_balanced_width_identity<long long>();
 }
 
+/*!
+  \brief Checks the native centered dyadic residue against GMP-derived
+    representatives, including width, huge exponents, aliases and directed
+    negative residues.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 bool
 signed_balanced_huge_exponent_identity() {
   return native_balanced_large_exponent_identity<signed char>()
@@ -2405,6 +3370,13 @@ signed_balanced_huge_exponent_identity() {
     && native_balanced_large_exponent_identity<long long>();
 }
 
+/*!
+  \brief Checks the native centered dyadic residue against GMP-derived
+    representatives, including width, huge exponents, aliases and directed
+    negative residues.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 bool
 signed_balanced_nested_moduli() {
   return signed_balanced_composition<signed char>()
@@ -2414,6 +3386,13 @@ signed_balanced_nested_moduli() {
     && signed_balanced_composition<long long>();
 }
 
+/*!
+  \brief Checks the native centered dyadic residue against GMP-derived
+    representatives, including width, huge exponents, aliases and directed
+    negative residues.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 bool
 signed_balanced_translated_modulus_cells() {
   return signed_balanced_translated_representatives<signed char>()
@@ -2423,6 +3402,13 @@ signed_balanced_translated_modulus_cells() {
     && signed_balanced_translated_representatives<long long>();
 }
 
+/*!
+  \brief Checks the native centered dyadic residue against GMP-derived
+    representatives, including width, huge exponents, aliases and directed
+    negative residues.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 bool
 unsigned_balanced_gmp_residue_cells() {
   return unsigned_balanced_representable_cells<unsigned char>()
@@ -2432,6 +3418,13 @@ unsigned_balanced_gmp_residue_cells() {
     && unsigned_balanced_representable_cells<unsigned long long>();
 }
 
+/*!
+  \brief Checks the native centered dyadic residue against GMP-derived
+    representatives, including width, huge exponents, aliases and directed
+    negative residues.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 bool
 unsigned_balanced_negative_residue_bounds() {
   return unsigned_balanced_negative_cells<unsigned char>()
@@ -2441,6 +3434,13 @@ unsigned_balanced_negative_residue_bounds() {
     && unsigned_balanced_negative_cells<unsigned long long>();
 }
 
+/*!
+  \brief Checks the native centered dyadic residue against GMP-derived
+    representatives, including width, huge exponents, aliases and directed
+    negative residues.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 bool
 unsigned_balanced_huge_exponent_identity() {
   return native_balanced_large_exponent_identity<unsigned char>()
@@ -2450,6 +3450,13 @@ unsigned_balanced_huge_exponent_identity() {
     && native_balanced_large_exponent_identity<unsigned long long>();
 }
 
+/*!
+  \brief Checks the native centered dyadic residue against GMP-derived
+    representatives, including width, huge exponents, aliases and directed
+    negative residues.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 bool
 extended_finite_balanced_residue_histories() {
   return extended_finite_balanced_cells<signed char>()
@@ -2464,6 +3471,13 @@ extended_finite_balanced_residue_histories() {
     && extended_finite_balanced_cells<unsigned long long>();
 }
 
+/*!
+  \brief Checks the native centered dyadic residue against GMP-derived
+    representatives, including width, huge exponents, aliases and directed
+    negative residues.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 bool
 plain_char_balanced_residue_signedness() {
   if constexpr (std::numeric_limits<char>::is_signed)
@@ -2474,8 +3488,15 @@ plain_char_balanced_residue_signedness() {
 }
 
 
-// HELD TEST DRAFT: requires an approved natural exponent-zero contract.
-
+/*!
+  \brief HELD TEST DRAFT: requires an approved natural exponent-zero
+    contract.
+  \tparam Type Native integer storage type under test.
+  \tparam N Compile-time input dimension or number of reference coordinates.
+  \param values Independent literal values used to form the expected result.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 template <typename Type, size_t N>
 bool
 smod_zero_exact_values(const std::array<Type, N>& values) {
@@ -2492,6 +3513,13 @@ smod_zero_exact_values(const std::array<Type, N>& values) {
   return true;
 }
 
+/*!
+  \brief Checks exponent-zero native dyadic residue and subsequent
+    alias/recovery histories.
+  \tparam Type Native integer storage type under test.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 template <typename Type>
 bool smod_zero_signed_values() {
   return smod_zero_exact_values(std::array<Type, 5>{{
@@ -2499,6 +3527,13 @@ bool smod_zero_signed_values() {
     Type(0), Type(3), std::numeric_limits<Type>::max()}});
 }
 
+/*!
+  \brief Checks exponent-zero native dyadic residue and subsequent
+    alias/recovery histories.
+  \tparam Type Native integer storage type under test.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 template <typename Type>
 bool smod_zero_unsigned_values() {
   return smod_zero_exact_values(std::array<Type, 5>{{
@@ -2508,6 +3543,12 @@ bool smod_zero_unsigned_values() {
     std::numeric_limits<Type>::max()}});
 }
 
+/*!
+  \brief Checks exponent-zero native dyadic residue and subsequent
+    alias/recovery histories.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 bool smod_zero_finite_signed_integer_endpoints() {
   return smod_zero_signed_values<signed char>()
     && smod_zero_signed_values<short>()
@@ -2516,6 +3557,12 @@ bool smod_zero_finite_signed_integer_endpoints() {
     && smod_zero_signed_values<long long>();
 }
 
+/*!
+  \brief Checks exponent-zero native dyadic residue and subsequent
+    alias/recovery histories.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 bool smod_zero_finite_unsigned_integer_endpoints() {
   return smod_zero_unsigned_values<unsigned char>()
     && smod_zero_unsigned_values<unsigned short>()
@@ -2524,6 +3571,12 @@ bool smod_zero_finite_unsigned_integer_endpoints() {
     && smod_zero_unsigned_values<unsigned long long>();
 }
 
+/*!
+  \brief Checks exponent-zero dyadic residue for the unbounded-integer
+    carrier.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000516
+*/
 bool smod_zero_finite_gmp_integer_values() {
   mpz_class large(1);
   large <<= 130;
@@ -2532,6 +3585,15 @@ bool smod_zero_finite_gmp_integer_values() {
     mpz_class(-large), mpz_class(-3), mpz_class(0), mpz_class(3), large}});
 }
 
+/*!
+  \brief Checks exponent-zero native dyadic residue and subsequent
+    alias/recovery histories.
+  \tparam Type Native integer storage type under test.
+  \tparam N Compile-time input dimension or number of reference coordinates.
+  \param inputs Independent generator inputs to apply to the reference coset.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 template <typename Type, size_t N>
 bool
 smod_zero_alias_recovery_history(const std::array<Type, N>& inputs) {
@@ -2549,6 +3611,12 @@ smod_zero_alias_recovery_history(const std::array<Type, N>& inputs) {
   return true;
 }
 
+/*!
+  \brief Checks exponent-zero native dyadic residue and subsequent
+    alias/recovery histories.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000839
+*/
 bool smod_zero_alias_histories_preserve_positive_neighbor_operations() {
   mpz_class large(1);
   large <<= 130;
@@ -2614,6 +3682,12 @@ gmp_checked_integer_division_zero_divisor_recovery() {
   return gmp_checked_zero_divisor_recovery(2);
 }
 
+/*!
+  \brief Checks nonzero-divisor truncated unbounded integer
+    quotient/remainder with both source aliases and input preservation.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000514
+*/
 bool
 gmp_checked_remainder_operand_ownership() {
   const mpz_class big = (mpz_class(1) << 130) + 17;
@@ -2641,6 +3715,12 @@ gmp_checked_remainder_operand_ownership() {
   return true;
 }
 
+/*!
+  \brief Checks both directed unbounded integer quotient bounds and ownership
+    against an independent Euclidean oracle.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000513
+*/
 bool
 gmp_checked_division_euclidean_bounds() {
   const mpz_class big = (mpz_class(1) << 130) + 17;
@@ -2671,6 +3751,12 @@ gmp_checked_division_euclidean_bounds() {
   return true;
 }
 
+/*!
+  \brief Checks nonzero-divisor truncated unbounded integer
+    quotient/remainder with both source aliases and input preservation.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000514
+*/
 bool
 gmp_checked_integer_division_truncating_ownership() {
   const mpz_class big = (mpz_class(1) << 130) + 17;
@@ -2698,13 +3784,33 @@ gmp_checked_integer_division_truncating_ownership() {
 
 
 
-// Model integer division as the exact truncating quotient, not as a rounded
-// bound on a rational ratio. Native inputs are decoded independently in GMP.
+/*!
+  \brief Model integer division as the exact truncating quotient, not as a
+    rounded bound on a rational ratio. Native inputs are decoded
+    independently in GMP.
+  \tparam Raw Native integer storage type under test.
+  \param value Value supplied to this contract check.
+  \return Exact unbounded integer reference value.
+  @verifies PPL-SPEC-000833
+*/
 template <typename Raw>
 mpz_class idiv_exact_integer(Raw value) {
   return mpz_class(std::to_string(value));
 }
 
+/*!
+  \brief Checks truncated native quotient values, rounding-request
+    independence, range outcomes and alias/recovery behavior; zero-divisor
+    tests are excluded.
+  \tparam Raw Native integer storage type under test.
+  \param actual Observed value produced by the operation under test.
+  \param numerator Exact dividend used by the independent quotient model.
+  \param denominator Nonzero divisor used by the independent quotient model.
+  \param status Result/status value observed after the operation under test.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+  @verifies PPL-SPEC-000834
+*/
 template <typename Raw>
 bool idiv_matches_truncating_model(Raw actual, Raw numerator, Raw denominator,
                                    Result status) {
@@ -2721,6 +3827,16 @@ bool idiv_matches_truncating_model(Raw actual, Raw numerator, Raw denominator,
     && (remainder == 0 || ::sgn(remainder) == ::sgn(n));
 }
 
+/*!
+  \brief Checks truncated native quotient values, rounding-request
+    independence, range outcomes and alias/recovery behavior; zero-divisor
+    tests are excluded.
+  \tparam Raw Native integer storage type under test.
+  \param all_directions Whether to exercise every admitted rounding request.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+  @verifies PPL-SPEC-000834
+*/
 template <typename Raw>
 bool native_idiv_small_cells(bool all_directions) {
   for (int numerator = std::numeric_limits<Raw>::is_signed ? -31 : 0;
@@ -2744,6 +3860,15 @@ bool native_idiv_small_cells(bool all_directions) {
   return true;
 }
 
+/*!
+  \brief Checks truncated native quotient values, rounding-request
+    independence, range outcomes and alias/recovery behavior; zero-divisor
+    tests are excluded.
+  \tparam Raw Native integer storage type under test.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+  @verifies PPL-SPEC-000834
+*/
 template <typename Raw>
 bool native_idiv_endpoint_cells() {
   const Raw least = std::numeric_limits<Raw>::min();
@@ -2767,6 +3892,15 @@ bool native_idiv_endpoint_cells() {
   return idiv_matches_truncating_model(result, greatest, greatest, status);
 }
 
+/*!
+  \brief Checks truncated native quotient values, rounding-request
+    independence, range outcomes and alias/recovery behavior; zero-divisor
+    tests are excluded.
+  \tparam Raw Native integer storage type under test.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+  @verifies PPL-SPEC-000834
+*/
 template <typename Raw>
 bool native_idiv_checked_ownership() {
   using Number = Checked_Number<Raw, Checked_Number_Transparent_Policy<Raw>>;
@@ -2798,6 +3932,15 @@ bool native_idiv_checked_ownership() {
   return true;
 }
 
+/*!
+  \brief Checks truncated native quotient values, rounding-request
+    independence, range outcomes and alias/recovery behavior; zero-divisor
+    tests are excluded.
+  \tparam Raw Native integer storage type under test.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+  @verifies PPL-SPEC-000834
+*/
 template <typename Raw>
 bool native_idiv_positive_overflow_recovery() {
   static_assert(std::numeric_limits<Raw>::is_signed, "Only signed minimum/-1 can overflow.");
@@ -2838,6 +3981,15 @@ bool native_idiv_checked_zero_recovery() {
     && result.raw_value() == 3;
 }
 
+/*!
+  \brief Checks truncated native quotient values, rounding-request
+    independence, range outcomes and alias/recovery behavior; zero-divisor
+    tests are excluded.
+  \tparam Raw Native integer storage type under test.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+  @verifies PPL-SPEC-000834
+*/
 template <typename Raw>
 bool native_idiv_exact_product_histories() {
   for (int a = std::numeric_limits<Raw>::is_signed ? -5 : 0; a <= 5; ++a) {
@@ -2855,6 +4007,16 @@ bool native_idiv_exact_product_histories() {
   return true;
 }
 
+/*!
+  \brief Checks truncated native quotient values, rounding-request
+    independence, range outcomes and alias/recovery behavior; zero-divisor
+    tests are excluded.
+  \tparam Raw Native integer storage type under test.
+  \param family Scalar/operation family selected by this test driver.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+  @verifies PPL-SPEC-000834
+*/
 template <typename Raw>
 bool native_idiv_family(unsigned family) {
   switch (family) {
@@ -2867,12 +4029,30 @@ bool native_idiv_family(unsigned family) {
   }
 }
 
+/*!
+  \brief Checks truncated native quotient values, rounding-request
+    independence, range outcomes and alias/recovery behavior; zero-divisor
+    tests are excluded.
+  \param family Scalar/operation family selected by this test driver.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+  @verifies PPL-SPEC-000834
+*/
 bool signed_idiv_family(unsigned family) {
   return native_idiv_family<signed char>(family)
     && native_idiv_family<short>(family) && native_idiv_family<int>(family)
     && native_idiv_family<long>(family) && native_idiv_family<long long>(family)
     && (!std::numeric_limits<char>::is_signed || native_idiv_family<char>(family));
 }
+/*!
+  \brief Checks truncated native quotient values, rounding-request
+    independence, range outcomes and alias/recovery behavior; zero-divisor
+    tests are excluded.
+  \param family Scalar/operation family selected by this test driver.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+  @verifies PPL-SPEC-000834
+*/
 bool unsigned_idiv_family(unsigned family) {
   return native_idiv_family<unsigned char>(family)
     && native_idiv_family<unsigned short>(family) && native_idiv_family<unsigned int>(family)
@@ -2880,14 +4060,86 @@ bool unsigned_idiv_family(unsigned family) {
     && (std::numeric_limits<char>::is_signed || native_idiv_family<char>(family));
 }
 
+/*!
+  \brief Checks truncated native quotient values, rounding-request
+    independence, range outcomes and alias/recovery behavior; zero-divisor
+    tests are excluded.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+  @verifies PPL-SPEC-000834
+*/
 bool signed_native_truncating_quotient_cells() { return signed_idiv_family(0); }
+/*!
+  \brief Checks truncated native quotient values, rounding-request
+    independence, range outcomes and alias/recovery behavior; zero-divisor
+    tests are excluded.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+  @verifies PPL-SPEC-000834
+*/
 bool unsigned_native_truncating_quotient_cells() { return unsigned_idiv_family(0); }
+/*!
+  \brief Checks truncated native quotient values, rounding-request
+    independence, range outcomes and alias/recovery behavior; zero-divisor
+    tests are excluded.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+  @verifies PPL-SPEC-000834
+*/
 bool signed_native_truncating_quotient_endpoints() { return signed_idiv_family(1); }
+/*!
+  \brief Checks truncated native quotient values, rounding-request
+    independence, range outcomes and alias/recovery behavior; zero-divisor
+    tests are excluded.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+  @verifies PPL-SPEC-000834
+*/
 bool unsigned_native_truncating_quotient_endpoints() { return unsigned_idiv_family(1); }
+/*!
+  \brief Checks truncated native quotient values, rounding-request
+    independence, range outcomes and alias/recovery behavior; zero-divisor
+    tests are excluded.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+  @verifies PPL-SPEC-000834
+*/
 bool signed_native_integer_quotient_rounding_modes() { return signed_idiv_family(2); }
+/*!
+  \brief Checks truncated native quotient values, rounding-request
+    independence, range outcomes and alias/recovery behavior; zero-divisor
+    tests are excluded.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+  @verifies PPL-SPEC-000834
+*/
 bool unsigned_native_integer_quotient_rounding_modes() { return unsigned_idiv_family(2); }
+/*!
+  \brief Checks truncated native quotient values, rounding-request
+    independence, range outcomes and alias/recovery behavior; zero-divisor
+    tests are excluded.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+  @verifies PPL-SPEC-000834
+*/
 bool signed_checked_integer_quotient_ownership() { return signed_idiv_family(3); }
+/*!
+  \brief Checks truncated native quotient values, rounding-request
+    independence, range outcomes and alias/recovery behavior; zero-divisor
+    tests are excluded.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+  @verifies PPL-SPEC-000834
+*/
 bool unsigned_checked_integer_quotient_ownership() { return unsigned_idiv_family(3); }
+/*!
+  \brief Checks truncated native quotient values, rounding-request
+    independence, range outcomes and alias/recovery behavior; zero-divisor
+    tests are excluded.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+  @verifies PPL-SPEC-000834
+*/
 bool signed_native_integer_quotient_overflow_recovery() {
   return native_idiv_positive_overflow_recovery<signed char>()
     && native_idiv_positive_overflow_recovery<short>()
@@ -2898,10 +4150,33 @@ bool signed_native_integer_quotient_overflow_recovery() {
 bool checked_native_integer_quotient_zero_recovery() {
   return signed_idiv_family(4) && unsigned_idiv_family(4);
 }
+/*!
+  \brief Checks truncated native quotient values, rounding-request
+    independence, range outcomes and alias/recovery behavior; zero-divisor
+    tests are excluded.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+  @verifies PPL-SPEC-000834
+*/
 bool signed_native_integer_quotient_inverse_histories() { return signed_idiv_family(5); }
+/*!
+  \brief Checks truncated native quotient values, rounding-request
+    independence, range outcomes and alias/recovery behavior; zero-divisor
+    tests are excluded.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000833
+  @verifies PPL-SPEC-000834
+*/
 bool unsigned_native_integer_quotient_inverse_histories() { return unsigned_idiv_family(5); }
 
 
+/*!
+  \brief Checks native finite Bezout zero-pair results or minimum-input range
+    rejection and subsequent valid reuse.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000843
+*/
 template <typename T>
 bool
 zero_pair_bezout() {
@@ -2922,6 +4197,12 @@ zero_pair_bezout() {
   return gcd.raw_value() == 0 && x.raw_value() == 0 && y.raw_value() == 0;
 }
 
+/*!
+  \brief Checks native finite Bezout zero-pair results or minimum-input range
+    rejection and subsequent valid reuse.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000843
+*/
 bool
 native_zero_pair_overwrites_previous_gcd() {
   return zero_pair_bezout<signed char>() && zero_pair_bezout<short>()
@@ -2930,6 +4211,15 @@ native_zero_pair_overwrites_previous_gcd() {
 }
 
 
+/*!
+  \brief Checks native minimum-source lcm handling, zero shortcuts and
+    checked finite range outcomes.
+  \tparam T Scalar or element type selected for this control.
+  \param minimum_first Place the native minimum in the left rather than right
+    source.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 template <typename T>
 bool one_minimum_lcm(bool minimum_first) {
   using Number = Checked_Number<T, Check_Overflow_Policy<T>>;
@@ -2964,12 +4254,24 @@ bool one_minimum_lcm(bool minimum_first) {
   }
   return ok;
 }
+/*!
+  \brief Checks native minimum-source lcm handling, zero shortcuts and
+    checked finite range outcomes.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool minimum_left_lcm() {
   const bool a=one_minimum_lcm<signed char>(true);
   const bool b=one_minimum_lcm<int>(true);
   const bool c=one_minimum_lcm<long long>(true);
   return a && b && c;
 }
+/*!
+  \brief Checks native minimum-source lcm handling, zero shortcuts and
+    checked finite range outcomes.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+*/
 bool minimum_right_lcm() {
   const bool a=one_minimum_lcm<signed char>(false);
   const bool b=one_minimum_lcm<int>(false);
@@ -2977,6 +4279,12 @@ bool minimum_right_lcm() {
   return a && b && c;
 }
 
+/*!
+  \brief Infinity-only policy for finite divisor range and policy-matrix
+    checks.
+  @verifies PPL-SPEC-000841
+  @verifies PPL-SPEC-001660
+*/
 struct Infinity_Only_Policy : Extended_Number_Policy {
   static constexpr bool has_nan = false;
 };
@@ -2984,6 +4292,16 @@ struct Infinity_Only_Policy : Extended_Number_Policy {
 template <typename P>
 using Small_LCM_Number = Checked_Number<signed char, P>;
 
+/*!
+  \brief Checks finite gcd/lcm under independently selected source and
+    destination policies, including asymmetric reserved endpoints.
+  \tparam PX Policy interpreting the first numerical source.
+  \tparam PY Policy interpreting the second numerical source.
+  \tparam PO Policy interpreting the numerical destination.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+  @verifies PPL-SPEC-001660
+*/
 template <typename PX, typename PY, typename PO>
 bool
 finite_policy_pair_matrix() {
@@ -3015,6 +4333,15 @@ finite_policy_pair_matrix() {
   return true;
 }
 
+/*!
+  \brief Checks finite gcd/lcm under independently selected source and
+    destination policies, including asymmetric reserved endpoints.
+  \tparam PX Policy interpreting the first numerical source.
+  \tparam PY Policy interpreting the second numerical source.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+  @verifies PPL-SPEC-001660
+*/
 template <typename PX, typename PY>
 bool
 three_lcm_destinations() {
@@ -3023,6 +4350,14 @@ three_lcm_destinations() {
     && finite_policy_pair_matrix<PX, PY, Infinity_Only_Policy>();
 }
 
+/*!
+  \brief Checks finite gcd/lcm under independently selected source and
+    destination policies, including asymmetric reserved endpoints.
+  \tparam PX Policy interpreting the first numerical source.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+  @verifies PPL-SPEC-001660
+*/
 template <typename PX>
 bool
 three_lcm_sources() {
@@ -3031,6 +4366,13 @@ three_lcm_sources() {
     && three_lcm_destinations<PX, Infinity_Only_Policy>();
 }
 
+/*!
+  \brief Checks finite gcd/lcm under independently selected source and
+    destination policies, including asymmetric reserved endpoints.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+  @verifies PPL-SPEC-001660
+*/
 bool
 distinct_policy_finite_lcm_matrix() {
   return three_lcm_sources<Check_Overflow_Policy<signed char>>()
@@ -3038,6 +4380,13 @@ distinct_policy_finite_lcm_matrix() {
     && three_lcm_sources<Infinity_Only_Policy>();
 }
 
+/*!
+  \brief Checks finite gcd/lcm under independently selected source and
+    destination policies, including asymmetric reserved endpoints.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000841
+  @verifies PPL-SPEC-001660
+*/
 bool
 source_finite_asymmetric_minimum_is_not_only_abs() {
   const int maximum = std::numeric_limits<signed char>::max();
@@ -3069,6 +4418,15 @@ source_finite_asymmetric_minimum_is_not_only_abs() {
   return true;
 }
 
+/*!
+  \brief Checks native finite Bezout zero-pair results or minimum-input range
+    rejection and subsequent valid reuse.
+  \tparam T Scalar or element type selected for this control.
+  \param minimum_first Place the native minimum in the left rather than right
+    source.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000843
+*/
 template <typename T>
 bool
 native_minimum_bezout_overflow_recovery(bool minimum_first) {
@@ -3133,6 +4491,12 @@ native_minimum_bezout_overflow_recovery(bool minimum_first) {
   return true;
 }
 
+/*!
+  \brief Checks native finite Bezout zero-pair results or minimum-input range
+    rejection and subsequent valid reuse.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000843
+*/
 bool
 signed_minimum_pair_bezout_overflow_recovery() {
   return native_minimum_bezout_overflow_recovery<signed char>(true)
@@ -3142,6 +4506,12 @@ signed_minimum_pair_bezout_overflow_recovery() {
     && native_minimum_bezout_overflow_recovery<long long>(true);
 }
 
+/*!
+  \brief Checks native finite Bezout zero-pair results or minimum-input range
+    rejection and subsequent valid reuse.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000843
+*/
 bool
 signed_zero_minimum_bezout_overflow_recovery() {
   return native_minimum_bezout_overflow_recovery<signed char>(false)

@@ -236,6 +236,11 @@ tail(std::istream& stream) {
   return result;
 }
 
+/*!
+  \brief Rational input policy for exact token and canonicalization checks.
+  @verifies PPL-SPEC-000525
+  @verifies PPL-SPEC-000526
+*/
 struct Rational_Input_Policy {
   static constexpr bool has_nan = false;
   static constexpr bool has_infinity = false;

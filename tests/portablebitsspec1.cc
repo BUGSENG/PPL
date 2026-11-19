@@ -33,6 +33,12 @@ site: https://bugseng.com/ppl . */
 using namespace Parma_Polyhedra_Library;
 
 namespace {
+/*!
+  \brief Check unsigned bit-position primitives against C++20 bit operations.
+  \tparam U Unsigned native storage type.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-001630
+*/
 template <typename U>
 bool
 bit_type() {

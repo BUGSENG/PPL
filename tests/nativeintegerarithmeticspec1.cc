@@ -58,6 +58,10 @@ struct Arithmetic_Policy : Check_Overflow_Policy<I> {
   static constexpr bool has_infinity = Infinity;
   static constexpr bool has_nan = Nan;
 
+  /*!
+    \brief Observe raw integer division values and handler use independently.
+    @verifies PPL-SPEC-000832
+  */
   static void
   handle_result(Result) {
     throw std::runtime_error("unexpected arithmetic handler");
@@ -88,6 +92,13 @@ struct Number_Info {
     return number;
   }
 
+  /*!
+    \brief Observe raw integer division values and handler use independently.
+    \param number Number being compared with the exact reference result.
+    \return Borrowed control value or assigned target, retaining the fixture
+      lifetime.
+    @verifies PPL-SPEC-000832
+  */
   static const I&
   value(const I& number) {
     return number;
@@ -120,6 +131,13 @@ struct Number_Info<Checked_Number<I, Policy>> {
     return number.raw_value();
   }
 
+  /*!
+    \brief Observe raw integer division values and handler use independently.
+    \param number Number being compared with the exact reference result.
+    \return Borrowed control value or assigned target, retaining the fixture
+      lifetime.
+    @verifies PPL-SPEC-000832
+  */
   static const I&
   value(const Checked_Number<I, Policy>& number) {
     return number.raw_value();

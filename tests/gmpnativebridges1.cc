@@ -29,22 +29,63 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Transparent integer carrier for finite unary and rational conversion
+    checks.
+  @verifies PPL-SPEC-000511
+  @verifies PPL-SPEC-000262
+  @verifies PPL-SPEC-000263
+*/
 using Transparent_Integer =
   Checked_Number<mpz_class, Checked_Number_Transparent_Policy<mpz_class>>;
+/*!
+  \brief Unbounded-integer carrier for exact native integral assignment
+    checks.
+  @verifies PPL-SPEC-000261
+*/
 using Debug_Integer =
   Checked_Number<mpz_class, Debug_WRD_Extended_Number_Policy>;
+/*!
+  \brief Finite rational carrier for directed unbounded-integer conversion
+    checks.
+  @verifies PPL-SPEC-000262
+  @verifies PPL-SPEC-000263
+*/
 using Extended_Rational = Checked_Number<mpq_class, Extended_Number_Policy>;
 
 #if PPL_CAN_CONTROL_FPU &&                                                   \
   (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+/*!
+  \brief Unbounded-integer carrier for directed native floating conversion
+    checks.
+  @verifies PPL-SPEC-000264
+*/
 using Integer = Checked_Number<mpz_class, Check_Overflow_Policy<mpz_class>>;
 
+/*!
+  \brief Checks directed finite native floating assignment into unbounded
+    integer storage against independent literal/GMP integer bounds.
+  \param value Value supplied to this contract check.
+  \param expected Independent expected value used for comparison.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000264
+*/
 bool
 finite_integer(const Integer& value, const mpz_class& expected) {
   return value.raw_value() == expected && !is_not_a_number(value) &&
          !is_minus_infinity(value) && !is_plus_infinity(value);
 }
 
+/*!
+  \brief Checks directed finite native floating assignment into unbounded
+    integer storage against independent literal/GMP integer bounds.
+  \tparam Native Supported native floating-point storage type.
+  \param value Value supplied to this contract check.
+  \param floor Independently calculated lower integral bound.
+  \param ceiling Independently calculated upper integral bound.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000264
+*/
 template <typename Native>
 bool
 native_integer_cell(Native value, const mpz_class& floor,
@@ -62,6 +103,13 @@ native_integer_cell(Native value, const mpz_class& floor,
          source.raw_value() == value;
 }
 
+/*!
+  \brief Checks directed finite native floating assignment into unbounded
+    integer storage against independent literal/GMP integer bounds.
+  \tparam Native Supported native floating-point storage type.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000264
+*/
 template <typename Native>
 bool
 native_integer_cells() {
@@ -103,8 +151,11 @@ native_integer_cells() {
 }
 
 #endif // PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
-       // || PPL_SUPPORTED_LONG_DOUBLE)
-
+/*!
+  \brief || PPL_SUPPORTED_LONG_DOUBLE)
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000264
+*/
 bool
 directed_native_dyadics_keep_integer_bounds_beyond_machine_width() {
   bool tested = false;
@@ -128,6 +179,12 @@ directed_native_dyadics_keep_integer_bounds_beyond_machine_width() {
   return ok;
 }
 
+/*!
+  \brief Checks exact finite signed integral assignment into GMP storage with
+    an independent decimal-string oracle.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000261
+*/
 bool
 signed_long_long_limits_convert_without_a_signed_negation_or_narrowing_oracle() {
   // Debug_WRD reserves the raw minimum/minimum+1/maximum for special
@@ -160,11 +217,21 @@ signed_long_long_limits_convert_without_a_signed_negation_or_narrowing_oracle() 
          maximum.raw_value() == mpz_class(std::to_string(raw_maximum), 10);
 }
 
+/*!
+  \brief Literal unsigned word-seam inputs for exact GMP bridge checks.
+  @verifies PPL-SPEC-000261
+  @verifies PPL-SPEC-000091
+*/
 struct Unsigned_GMP_Cell {
   unsigned long long value;
   const char* decimal;
 };
 
+/*!
+  \brief Literal unsigned word-seam inputs for exact GMP bridge checks.
+  @verifies PPL-SPEC-000261
+  @verifies PPL-SPEC-000091
+*/
 const std::array<Unsigned_GMP_Cell, 9> unsigned_gmp_cells = {
   {{0ULL, "0"},
    {1ULL, "1"},
@@ -176,6 +243,11 @@ const std::array<Unsigned_GMP_Cell, 9> unsigned_gmp_cells = {
    {18446744073709551612ULL, "18446744073709551612"},
    {18446744073709551615ULL, "18446744073709551615"}}};
 
+/*!
+  \brief Checks exact large unsigned native values at GMP limb seams.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000261
+*/
 bool
 unsigned_long_long_word_seams_assign_to_gmp_integers() {
   // Decimal parsing is independent of the native cast or GMP import under
@@ -194,6 +266,12 @@ unsigned_long_long_word_seams_assign_to_gmp_integers() {
   return true;
 }
 
+/*!
+  \brief Checks exact assignment replaces both numerator and denominator of a
+    previously fractional rational.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000091
+*/
 bool
 unsigned_long_long_assignment_replaces_fractional_gmp_rationals() {
   for (const Unsigned_GMP_Cell& cell : unsigned_gmp_cells) {
@@ -209,6 +287,13 @@ unsigned_long_long_assignment_replaces_fractional_gmp_rationals() {
   return true;
 }
 
+/*!
+  \brief Checks unsigned native destination policy endpoints, directed range
+    outcomes and reuse against exact GMP values.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 bool
 gmp_integer_word_seams_fit_unsigned_policy_ranges() {
   using Finite = Checked_Number<unsigned long long,
@@ -244,6 +329,14 @@ gmp_integer_word_seams_fit_unsigned_policy_ranges() {
   return true;
 }
 
+/*!
+  \brief Checks unsigned native destination policy endpoints, directed range
+    outcomes and reuse against exact GMP values.
+  \tparam Policy Numerical policy under test.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 template <typename Policy>
 bool
 unsigned_gmp_out_of_range_cells() {
@@ -299,6 +392,13 @@ unsigned_gmp_out_of_range_cells() {
   return true;
 }
 
+/*!
+  \brief Checks unsigned native destination policy endpoints, directed range
+    outcomes and reuse against exact GMP values.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000162
+  @verifies PPL-SPEC-000165
+*/
 bool
 gmp_unsigned_out_of_range_policies_recover_after_directed_conversion() {
   // -1 is below both finite unsigned ranges; ULL_MAX+1 is above both.
@@ -308,6 +408,12 @@ gmp_unsigned_out_of_range_policies_recover_after_directed_conversion() {
          unsigned_gmp_out_of_range_cells<Extended_Number_Policy>();
 }
 
+/*!
+  \brief Checks exact finite unbounded integer absolute values, self-aliasing
+    and independent sources.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000511
+*/
 bool
 finite_transparent_gmp_absolute_values_preserve_owned_sources() {
   const mpz_class huge(
@@ -328,6 +434,14 @@ finite_transparent_gmp_absolute_values_preserve_owned_sources() {
   return true;
 }
 
+/*!
+  \brief Checks finite rational-to-unbounded integral directed/delegated
+    rounding without confusing finite extended policy storage with nonfinite
+    input.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000262
+  @verifies PPL-SPEC-000263
+*/
 bool
 finite_extended_rationals_round_into_unbounded_transparent_integers() {
   const std::array<int, 7> numerators = {{1, -1, 5, -5, 6, -6, 0}};
@@ -353,6 +467,12 @@ finite_extended_rationals_round_into_unbounded_transparent_integers() {
   return true;
 }
 
+/*!
+  \brief Checks exact raw GMP integer/rational output with ordinary
+    signed/base stream formatting.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000529
+*/
 bool
 raw_gmp_public_output_preserves_signed_decimal_and_base_formatting() {
   const mpz_class huge(
@@ -383,8 +503,13 @@ raw_gmp_public_output_preserves_signed_decimal_and_base_formatting() {
          octal.str() == "-52" && negative == saved && minus_forty_two == -42;
 }
 
-// Global GMP swap overloads retain each complete exact value, including its
-// denominator, while subsequent mutation and destruction remain independent.
+/*!
+  \brief Global GMP swap overloads retain each complete exact value,
+    including its denominator, while subsequent mutation and destruction
+    remain independent.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-001633
+*/
 bool
 rational_swap_multilimb_values_and_independent_mutation() {
   mpz_class a = 1, b = 1;
@@ -406,6 +531,12 @@ rational_swap_multilimb_values_and_independent_mutation() {
          second.get_den() == 13;
 }
 
+/*!
+  \brief Checks raw GMP swap exchanges complete independently owned values,
+    including multilimb, zero, self-swap and donor destruction cases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-001633
+*/
 bool
 rational_swap_zero_preserves_signed_fraction_components() {
   mpq_class zero = 0, negative(-23, 29);
@@ -419,6 +550,12 @@ rational_swap_zero_preserves_signed_fraction_components() {
          negative.get_num() == -23 && negative.get_den() == 29;
 }
 
+/*!
+  \brief Checks raw GMP swap exchanges complete independently owned values,
+    including multilimb, zero, self-swap and donor destruction cases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-001633
+*/
 bool
 rational_self_swap_retains_exact_value_and_can_be_reused() {
   for (const mpq_class& expected : {mpq_class(0), mpq_class(-31, 37)}) {
@@ -435,6 +572,12 @@ rational_self_swap_retains_exact_value_and_can_be_reused() {
   return true;
 }
 
+/*!
+  \brief Checks raw GMP swap exchanges complete independently owned values,
+    including multilimb, zero, self-swap and donor destruction cases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-001633
+*/
 bool
 rational_swap_outlives_the_original_owner() {
   mpq_class survivor(-7, 19);
@@ -457,6 +600,12 @@ rational_swap_outlives_the_original_owner() {
   return survivor == expected / 59;
 }
 
+/*!
+  \brief Checks raw GMP swap exchanges complete independently owned values,
+    including multilimb, zero, self-swap and donor destruction cases.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-001633
+*/
 bool
 integer_swap_outlives_the_original_owner() {
   mpz_class expected = 1;
@@ -479,7 +628,12 @@ integer_swap_outlives_the_original_owner() {
   return survivor == -expected;
 }
 
-// Declining hardware-inexact observation must not weaken numeric enclosure.
+/*!
+  \brief Declining hardware-inexact observation must not weaken numeric
+    enclosure.
+  \tparam T Scalar or element type selected for this control.
+  @verifies PPL-SPEC-000917
+*/
 template <typename T>
 struct Deferred_Inexact_Bridge_Policy : Check_Overflow_Policy<T> {
   static constexpr bool check_fpu_inexact = false;
@@ -487,6 +641,14 @@ struct Deferred_Inexact_Bridge_Policy : Check_Overflow_Policy<T> {
 
 #if PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE)
 
+/*!
+  \brief Builds the exact independent rational model of a finite native
+    binary value.
+  \tparam T Scalar or element type selected for this control.
+  \param value Value supplied to this contract check.
+  \return Reference value produced by this independent control.
+  @verifies PPL-SPEC-000092
+*/
 template <typename T>
 mpq_class
 bridge_finite_native_value(T value) {
@@ -496,6 +658,19 @@ bridge_finite_native_value(T value) {
   return mpq_class(static_cast<double>(value));
 }
 
+/*!
+  \brief Checks that directed native results are the adjacent finite bounds
+    of the exact GMP rational source, including subnormal/range cases.
+  \tparam T Scalar or element type selected for this control.
+  \param value Value supplied to this contract check.
+  \param exact Independent exact mathematical result.
+  \param direction Rounding request passed to the operation under test.
+  \param result Result code returned by the operation under test.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000205
+*/
 template <typename T>
 bool
 bridge_native_bounds_are_adjacent(T value, const mpq_class& exact,
@@ -527,6 +702,15 @@ bridge_native_bounds_are_adjacent(T value, const mpq_class& exact,
   return true;
 }
 
+/*!
+  \brief Checks finite native floating-to-integral conversion against an
+    exact rational model while inexact-bit observation is deferred.
+  \tparam T Scalar or element type selected for this control.
+  \tparam To Destination scalar storage type.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000244
+*/
 template <typename T, typename To>
 bool
 bridge_deferred_native_to_integer() {
@@ -570,6 +754,17 @@ bridge_deferred_native_to_integer() {
   return true;
 }
 
+/*!
+  \brief Checks finite rational-to-native conversion bounds and deferred
+    relation requests at supported precision/range seams.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 template <typename T>
 bool
 bridge_deferred_rational_to_native() {
@@ -603,6 +798,16 @@ bridge_deferred_rational_to_native() {
   return true;
 }
 
+/*!
+  \brief Checks multilimb exact integer-to-native conversion and adjacent
+    directed finite bounds.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 template <typename T>
 bool
 bridge_deferred_integer_to_native() {
@@ -634,6 +839,13 @@ bridge_deferred_integer_to_native() {
   return true;
 }
 
+/*!
+  \brief Checks exact finite native dyadic conversion into an independently
+    owned canonical rational.
+  \tparam T Scalar or element type selected for this control.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000092
+*/
 template <typename T>
 bool
 bridge_deferred_native_to_owned_rational() {
@@ -714,21 +926,53 @@ deferred_inexact_bridge_family(unsigned family) {
   return result;
 }
 
+/*!
+  \brief Checks finite native floating-to-integral conversion against an
+    exact rational model while inexact-bit observation is deferred.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000242
+  @verifies PPL-SPEC-000244
+*/
 bool
 deferred_inexact_native_integer_conversion_models() {
   return deferred_inexact_bridge_family(0);
 }
 
+/*!
+  \brief Checks finite rational-to-native conversion bounds and deferred
+    relation requests at supported precision/range seams.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 bool
 deferred_inexact_rational_native_precision_bounds() {
   return deferred_inexact_bridge_family(1);
 }
 
+/*!
+  \brief Checks multilimb exact integer-to-native conversion and adjacent
+    directed finite bounds.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 bool
 deferred_inexact_multilimb_integer_native_precision_bounds() {
   return deferred_inexact_bridge_family(2);
 }
 
+/*!
+  \brief Checks exact finite native dyadic conversion into an independently
+    owned canonical rational.
+  \return Whether the observation satisfies the independent expected result.
+  @verifies PPL-SPEC-000092
+*/
 bool
 deferred_inexact_native_dyadic_rational_ownership() {
   return deferred_inexact_bridge_family(3);

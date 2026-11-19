@@ -549,10 +549,23 @@ strict_rational_truncation_into_unbounded_storage() {
   return true;
 }
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  \brief Record the strict floating conversion result used by checked
+    construction.
+  @verifies PPL-SPEC-000265
+  @verifies PPL-SPEC-000557
+*/
 struct Strict_Construction_Policy : Check_Overflow_Policy<mpz_class> {
   static inline unsigned calls = 0;
   static inline Result last = V_EMPTY;
 
+  /*!
+    \brief Record the strict floating conversion result used by checked
+      construction.
+    \param result Result code returned by the operation under test.
+    @verifies PPL-SPEC-000265
+    @verifies PPL-SPEC-000557
+  */
   static void
   handle_result(Result result) {
     ++calls;
