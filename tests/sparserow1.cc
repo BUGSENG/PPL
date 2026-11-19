@@ -30,6 +30,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check sparse row resizing preserves logical coordinate meaning.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000287
+*/
 bool
 sparse_row_resize_changes_logical_dimension() {
 
@@ -46,6 +51,12 @@ sparse_row_resize_changes_logical_dimension() {
   return true;
 }
 
+/*!
+  \brief Check sparse row traversal visits the stored coefficients in key
+    order.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000290
+*/
 bool
 sparse_row_iterators_visit_stored_coefficients() {
 
@@ -133,6 +144,11 @@ sparse_row_iterators_visit_stored_coefficients() {
   return true;
 }
 
+/*!
+  \brief Check sparse row reset changes only the selected coordinates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000293
+*/
 bool
 sparse_row_reset_single_and_half_open_ranges() {
 
@@ -173,6 +189,12 @@ sparse_row_reset_single_and_half_open_ranges() {
   return true;
 }
 
+/*!
+  \brief Check sparse coefficient swaps preserve stored positions and zero
+    state.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000295
+*/
 bool
 sparse_row_swap_coefficients_transfers_stored_zero_state() {
 
@@ -243,20 +265,42 @@ sparse_row_swap_coefficients_transfers_stored_zero_state() {
   return true;
 }
 
+/*!
+  \brief Check support-aware sparse row combinations against literal values.
+  @verifies PPL-SPEC-000297
+*/
 class combine_sparse_rows_over_first_support_functor {
 public:
 
+  /*!
+    \brief Check support-aware sparse row combinations against literal
+      values.
+    \param x First source entry value in the independent comparison.
+    \param y Second source entry value in the independent comparison.
+    @verifies PPL-SPEC-000297
+  */
   inline void
   operator()(Coefficient& x, const Coefficient& y) const {
     x *= 2 - y;
   }
 
+  /*!
+    \brief Check support-aware sparse row combinations against literal
+      values.
+    \param x First source entry value in the independent comparison.
+    @verifies PPL-SPEC-000297
+  */
   inline void
   operator()(Coefficient& x) const {
     x *= 2;
   }
 };
 
+/*!
+  \brief Check support-aware sparse row combinations against literal values.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000297
+*/
 bool
 combine_sparse_rows_over_first_support() {
 
@@ -321,19 +365,40 @@ combine_sparse_rows_over_first_support() {
   return true;
 }
 
+/*!
+  \brief Check support-aware sparse row combinations against literal values.
+  @verifies PPL-SPEC-000297
+*/
 class combine_sparse_row_with_itself_functor {
 public:
 
+  /*!
+    \brief Check support-aware sparse row combinations against literal
+      values.
+    \param x First source entry value in the independent comparison.
+    \param y Second source entry value in the independent comparison.
+    @verifies PPL-SPEC-000297
+  */
   inline void
   operator()(Coefficient& x, const Coefficient& y) const {
     x += y;
   }
 
+  /*!
+    \brief Check support-aware sparse row combinations against literal
+      values.
+    @verifies PPL-SPEC-000297
+  */
   inline void
   operator()(Coefficient& /* x */) const {
   }
 };
 
+/*!
+  \brief Check support-aware sparse row combinations against literal values.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000297
+*/
 bool
 combine_sparse_row_with_itself() {
 
@@ -360,23 +425,51 @@ combine_sparse_row_with_itself() {
   return true;
 }
 
+/*!
+  \brief Check support-aware sparse row combinations against literal values.
+  @verifies PPL-SPEC-000297
+*/
 class combine_sparse_rows_with_distinct_support_callbacks_functor_1 {
 public:
 
+  /*!
+    \brief Check support-aware sparse row combinations against literal
+      values.
+    \param x First source entry value in the independent comparison.
+    \param y Second source entry value in the independent comparison.
+    @verifies PPL-SPEC-000297
+  */
   inline void
   operator()(Coefficient& x, const Coefficient& y) const {
     x = (x % 2) - (y % 2);
   }
 
+  /*!
+    \brief Check support-aware sparse row combinations against literal
+      values.
+    \param x First source entry value in the independent comparison.
+    @verifies PPL-SPEC-000297
+  */
   inline void
   operator()(Coefficient& x) const {
     x %= 2;
   }
 };
 
+/*!
+  \brief Check support-aware sparse row combinations against literal values.
+  @verifies PPL-SPEC-000297
+*/
 class combine_sparse_rows_with_distinct_support_callbacks_functor_2 {
 public:
 
+  /*!
+    \brief Check support-aware sparse row combinations against literal
+      values.
+    \param x First source entry value in the independent comparison.
+    \param y Second source entry value in the independent comparison.
+    @verifies PPL-SPEC-000297
+  */
   inline void
   operator()(Coefficient& x, const Coefficient& y) const {
     PPL_ASSERT(x == 0);
@@ -384,6 +477,11 @@ public:
   }
 };
 
+/*!
+  \brief Check support-aware sparse row combinations against literal values.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000297
+*/
 bool
 combine_sparse_rows_with_distinct_support_callbacks() {
 
@@ -454,6 +552,12 @@ combine_sparse_rows_with_distinct_support_callbacks() {
   return true;
 }
 
+/*!
+  \brief Check sparse lower bounds retain their meaning across hints and
+    const views.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000291
+*/
 bool
 sparse_row_lower_bounds_with_hinted_and_const_iterators() {
 
@@ -510,6 +614,12 @@ sparse_row_lower_bounds_with_hinted_and_const_iterators() {
   return true;
 }
 
+/*!
+  \brief Check dense/sparse row copying preserves the selected logical
+    vector.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000284
+*/
 bool
 construct_sparse_row_from_dense_zero_and_nonzero_entries() {
   // These test the construction of a Sparse_Row from a Dense_Row.
@@ -597,6 +707,12 @@ construct_sparse_row_from_dense_zero_and_nonzero_entries() {
   return true;
 }
 
+/*!
+  \brief Check dense/sparse row copying preserves the selected logical
+    vector.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000284
+*/
 bool
 construct_larger_dense_row_from_sparse_source() {
   Sparse_Row sparse(2);
@@ -644,6 +760,19 @@ check_sparse_values(const Sparse_Row& row,
   return row.num_stored_elements() == nonzero;
 }
 
+/*!
+  \brief Check mixed row support combinations against exact coefficient
+    vectors.
+  \param x_values Literal first-source coefficient values.
+  \param y_values Literal second-source coefficient values.
+  \param c1 First exact descriptor or coefficient.
+  \param c2 Second exact descriptor or coefficient.
+  \param start Entry value or first position in the reference range.
+  \param end Past-the-end position of the selected reference range.
+  \param ranged Whether to apply the operation to a selected subrange.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000297
+*/
 bool
 check_mixed_combination(const std::vector<Coefficient>& x_values,
                         const std::vector<Coefficient>& y_values,
@@ -693,6 +822,13 @@ check_mixed_combination(const std::vector<Coefficient>& x_values,
   return ok;
 }
 
+/*!
+  \brief Check mixed row support combinations against exact coefficient
+    vectors.
+  \param ranged Whether to apply the operation to a selected subrange.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000297
+*/
 bool
 test_mixed_combinations(bool ranged) {
   const int scalars[] = {1, -1, 2, -3};
@@ -750,11 +886,23 @@ test_mixed_combinations(bool ranged) {
   return true;
 }
 
+/*!
+  \brief Check mixed row support combinations against exact coefficient
+    vectors.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000297
+*/
 bool
 mixed_dense_sparse_combination_without_common_first_entry() {
   return test_mixed_combinations(false);
 }
 
+/*!
+  \brief Check mixed row support combinations against exact coefficient
+    vectors.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000297
+*/
 bool
 mixed_dense_sparse_combination_with_common_first_entry() {
   return test_mixed_combinations(true);
@@ -779,6 +927,11 @@ literal_sparse_row(const std::vector<Coefficient>& values) {
   return row;
 }
 
+/*!
+  \brief Check sparse reset and clear permit independent storage reuse.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000293
+*/
 bool
 row_reset_windows_and_clear() {
   Sparse_Row row = literal_sparse_row({0, 2, 0, -3, 0, 5, 0, 7, 0, -11});
@@ -801,6 +954,11 @@ row_reset_windows_and_clear() {
     && row.begin() == row.end();
 }
 
+/*!
+  \brief Check sparse coordinate insertion and deletion histories.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000294
+*/
 bool
 row_insert_delete_shift_history() {
   Sparse_Row row = literal_sparse_row({0, 2, 0, 0, -5, 0, 7});
@@ -823,6 +981,11 @@ row_insert_delete_shift_history() {
   return check_row_values(row, {0, 2, 0, 0, 0, 7, 0, 0});
 }
 
+/*!
+  \brief Check sparse row searches distinguish stored positions from holes.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000291
+*/
 bool
 row_const_and_hinted_hole_queries() {
   Sparse_Row row = literal_sparse_row({0, 3, 0, 0, -2, 0, 0, 5, 0});
@@ -855,6 +1018,11 @@ row_const_and_hinted_hole_queries() {
   return check_row_values(row, {0, 3, 0, 0, -2, 0, 0, 5, 0});
 }
 
+/*!
+  \brief Check whole-row addition merges independent sparse supports.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000298
+*/
 bool
 row_distinct_addition_merge() {
   const std::vector<std::vector<Coefficient>> lefts = {
@@ -876,6 +1044,12 @@ row_distinct_addition_merge() {
   return true;
 }
 
+/*!
+  \brief Check support-restricted sparse combinations retain the required
+    tails.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000297
+*/
 bool
 row_first_support_filter_and_tails() {
   Sparse_Row x = literal_sparse_row({3, 0, -2, 0, 5, 0, 0, 7});
@@ -894,6 +1068,12 @@ row_first_support_filter_and_tails() {
   return check_row_values(zero, std::vector<Coefficient>(8, Coefficient(0)));
 }
 
+/*!
+  \brief Check support-restricted sparse combinations retain the required
+    tails.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000297
+*/
 bool
 row_second_support_addition_and_tails() {
   Sparse_Row x = literal_sparse_row({3, 0, -2, 0, 5, 0, 0, 7});
@@ -911,6 +1091,11 @@ row_second_support_addition_and_tails() {
   return check_row_values(x, {0, 4, 0, 0, 5, 6, 0, 0});
 }
 
+/*!
+  \brief Check row equality uses the complete logical coefficient vector.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000300
+*/
 bool
 row_explicit_zero_equality_and_dimensions() {
   Sparse_Row plain = literal_sparse_row({0, 0, 0, 3, 0, 0, 0});
@@ -934,6 +1119,12 @@ row_explicit_zero_equality_and_dimensions() {
   return plain != stored && stored != plain;
 }
 
+/*!
+  \brief Check dense/sparse row swaps transfer independently owned
+    coefficients.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000285
+*/
 bool
 row_dense_sparse_swap_history() {
   Sparse_Row sparse = literal_sparse_row({0, 3, 0, -5, 0, 7});
@@ -956,6 +1147,12 @@ row_dense_sparse_swap_history() {
   return check_row_values(sparse, {0, 3, 0, -5, 0, 7});
 }
 
+/*!
+  \brief Check sparse normalization and dimension reuse retain exact values.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000296
+  @verifies PPL-SPEC-000287
+*/
 bool
 row_normalization_resize_and_reuse() {
   Sparse_Row row = literal_sparse_row({-6, 0, 9, 0, -15, 0});
@@ -976,6 +1173,11 @@ row_normalization_resize_and_reuse() {
 }
 
 
+/*!
+  \brief Check sized row copies preserve independent literal prefixes.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000284
+*/
 bool
 sized_dense_sparse_prefixes_and_empty_copies() {
   const std::vector<Coefficient> values = {0, 3, 0, -2, 0, 5};
@@ -1007,6 +1209,11 @@ sized_dense_sparse_prefixes_and_empty_copies() {
 }
 
 
+/*!
+  \brief Check sparse reset ranges at the logical end boundary.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000293
+*/
 bool
 row_reset_singleton_range_to_end() {
   Sparse_Row row = literal_sparse_row({0, 0, 5, 0});
@@ -1015,6 +1222,11 @@ row_reset_singleton_range_to_end() {
     && check_row_values(row, {0, 0, 0, 0});
 }
 
+/*!
+  \brief Check sparse reset ranges at the logical end boundary.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000293
+*/
 bool
 row_reset_full_range_to_end() {
   Sparse_Row row = literal_sparse_row({0, 2, 0, -3, 0, 5, 0, 7, 0, -11});
@@ -1023,6 +1235,11 @@ row_reset_full_range_to_end() {
     && check_row_values(row, {0, 0, 0, 0, 0, 0, 0, 0, 0, 0});
 }
 
+/*!
+  \brief Check sparse reset ranges at the logical end boundary.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000293
+*/
 bool
 row_reset_nonempty_suffix_to_end() {
   Sparse_Row row = literal_sparse_row({0, 2, 0, -3, 0, 5, 0, 7, 0, -11});
@@ -1031,6 +1248,12 @@ row_reset_nonempty_suffix_to_end() {
     && check_row_values(row, {0, 2, 0, -3, 0, 0, 0, 0, 0, 0});
 }
 
+/*!
+  \brief Check whole-row combinations against independent exact support
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000298
+*/
 bool
 row_whole_combination_disjoint_support_and_tails() {
   Sparse_Row x = literal_sparse_row({2, 0, 0, 0, -1, 0});
@@ -1042,6 +1265,12 @@ row_whole_combination_disjoint_support_and_tails() {
     && check_sparse_values(y, {0, 3, 0, -2, 0, 0});
 }
 
+/*!
+  \brief Check whole-row combinations against independent exact support
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000298
+*/
 bool
 row_whole_combination_overlap_and_cancellation() {
   Sparse_Row x = literal_sparse_row({3, 0, 5, 0, -1, 0});
@@ -1053,6 +1282,12 @@ row_whole_combination_overlap_and_cancellation() {
     && check_sparse_values(y, {-2, 7, 0, 0, 1, 0});
 }
 
+/*!
+  \brief Check whole-row combinations against independent exact support
+    models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000298
+*/
 bool
 row_whole_combination_empty_destination() {
   Sparse_Row x = literal_sparse_row({0, 0, 0, 0});
@@ -1220,17 +1455,35 @@ sparse_zero_shift_and_full_delete_at_tree_size_boundaries() {
 }
 
 
+/*!
+  \brief Capture row diagnostics without changing caller stream ownership.
+  @verifies PPL-SPEC-001628
+*/
 class Scoped_Row_Diagnostic {
   std::streambuf* original;
 public:
+  /*!
+    \brief Capture row diagnostics without changing caller stream ownership.
+    \param output Stream receiving the controlled output.
+    @verifies PPL-SPEC-001628
+  */
   explicit Scoped_Row_Diagnostic(std::ostream& output)
     : original(std::cerr.rdbuf(output.rdbuf())) {
   }
+  /*!
+    \brief Capture row diagnostics without changing caller stream ownership.
+    @verifies PPL-SPEC-001628
+  */
   ~Scoped_Row_Diagnostic() {
     std::cerr.rdbuf(original);
   }
 };
 
+/*!
+  \brief Check sparse row diagnostics preserve the logical vector.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001628
+*/
 bool
 sparse_row_default_diagnostics_preserve_coefficients() {
   Sparse_Row row(6);
@@ -1265,6 +1518,11 @@ sparse_row_default_diagnostics_preserve_coefficients() {
 }
 
 
+/*!
+  \brief Check sized sparse copies retain independent coefficient ownership.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000284
+*/
 bool
 sparse_capacity_copy_coefficients_remain_independently_owned() {
   const std::vector<Coefficient> values = {0, 11, 0, -7, 0, 13, 0};
@@ -1285,6 +1543,11 @@ sparse_capacity_copy_coefficients_remain_independently_owned() {
   return check_row_values(donor, values);
 }
 
+/*!
+  \brief Check sized sparse copies retain independent coefficient ownership.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000284
+*/
 bool
 sparse_sized_copies_truncate_at_each_literal_prefix() {
   const std::vector<Coefficient> values = {0, 11, 0, -7, 0, 13, 0};
@@ -1307,6 +1570,11 @@ sparse_sized_copies_truncate_at_each_literal_prefix() {
   return true;
 }
 
+/*!
+  \brief Check sized sparse copies retain independent coefficient ownership.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000284
+*/
 bool
 sparse_sized_copies_extend_with_independent_zero_coordinates() {
   const std::vector<Coefficient> values = {5, 0, -11, 0, 0, 17};
@@ -1330,6 +1598,13 @@ sparse_sized_copies_extend_with_independent_zero_coordinates() {
   return true;
 }
 
+/*!
+  \brief Check sparse row copies and assignments remain independent through
+    reuse.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000284
+  @verifies PPL-SPEC-000285
+*/
 bool
 sparse_empty_copy_capacity_and_dimension_recovery() {
   const Sparse_Row donor;
@@ -1351,6 +1626,13 @@ sparse_empty_copy_capacity_and_dimension_recovery() {
     && check_row_values(donor, {});
 }
 
+/*!
+  \brief Check sparse row copies and assignments remain independent through
+    reuse.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000284
+  @verifies PPL-SPEC-000285
+*/
 bool
 sparse_assignment_replaces_owned_values_and_reuses_empty_donors() {
   const Sparse_Row donor = literal_sparse_row({0, -7, 0, 11, 0, 13});
@@ -1372,6 +1654,11 @@ sparse_assignment_replaces_owned_values_and_reuses_empty_donors() {
     && check_row_values(donor, {0, -7, 0, 11, 0, 13});
 }
 
+/*!
+  \brief Check sparse cursor assignment establishes a live stored position.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000290
+*/
 bool
 sparse_default_mutable_cursor_is_assigned_before_observation() {
   Sparse_Row row = literal_sparse_row({0, 5, 0, -7, 0, 0, 11});
@@ -1399,6 +1686,11 @@ sparse_default_mutable_cursor_is_assigned_before_observation() {
   return *stable == -7 && check_row_values(row, {0, 5, 0, -7, 0, 0, -13});
 }
 
+/*!
+  \brief Check sparse cursor assignment establishes a live stored position.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000290
+*/
 bool
 sparse_default_const_cursor_accepts_live_assignment_and_swap() {
   Sparse_Row row = literal_sparse_row({0, 5, 0, -7, 0, 0, 11});
@@ -1526,6 +1818,11 @@ sparse_general_product_erases_unmatched_right_suffix() {
     && check_row_values(right, {0, -3, 0, 0, -5, 0, 0, 7});
 }
 
+/*!
+  \brief Check disjoint sparse supports have an exact zero scalar product.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000567
+*/
 bool
 sparse_general_product_of_disjoint_supports_is_zero() {
   Sparse_Row left = literal_sparse_row({0, 2, 0, 0, 0, -5, 0, 0});

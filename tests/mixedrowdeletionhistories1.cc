@@ -29,45 +29,120 @@ namespace {
 template <typename Row>
 struct Row_Model;
 
+/*!
+  \brief Compare mixed row deletions with exact survivor and
+    pending-partition models.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 template <>
 struct Row_Model<Constraint> {
+  /*!
+    \brief Compare mixed row deletions with exact survivor and
+      pending-partition models.
+    \param label Diagnostic label identifying the selected control.
+    \param rep Storage representation selected by the control.
+    \return Value or reference-model result used by the selected control.
+    @verifies PPL-SPEC-000412
+    @verifies PPL-SPEC-000413
+  */
   static Constraint
   make(int label, Representation rep) {
     return Constraint(Constraint(Variable(0) >= label), rep);
   }
 
+  /*!
+    \brief Compare mixed row deletions with exact survivor and
+      pending-partition models.
+    \return Borrowed position, value or control object selected by this
+      fixture.
+    @verifies PPL-SPEC-000412
+    @verifies PPL-SPEC-000413
+  */
   static const char*
   name() {
     return "Constraint";
   }
 };
 
+/*!
+  \brief Compare mixed row deletions with exact survivor and
+    pending-partition models.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 template <>
 struct Row_Model<Generator> {
+  /*!
+    \brief Compare mixed row deletions with exact survivor and
+      pending-partition models.
+    \param label Diagnostic label identifying the selected control.
+    \param rep Storage representation selected by the control.
+    \return Value or reference-model result used by the selected control.
+    @verifies PPL-SPEC-000412
+    @verifies PPL-SPEC-000413
+  */
   static Generator
   make(int label, Representation rep) {
     return point(label * Variable(0), 3, rep);
   }
 
+  /*!
+    \brief Compare mixed row deletions with exact survivor and
+      pending-partition models.
+    \return Borrowed position, value or control object selected by this
+      fixture.
+    @verifies PPL-SPEC-000412
+    @verifies PPL-SPEC-000413
+  */
   static const char*
   name() {
     return "Generator";
   }
 };
 
+/*!
+  \brief Compare mixed row deletions with exact survivor and
+    pending-partition models.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 template <>
 struct Row_Model<Grid_Generator> {
+  /*!
+    \brief Compare mixed row deletions with exact survivor and
+      pending-partition models.
+    \param label Diagnostic label identifying the selected control.
+    \param rep Storage representation selected by the control.
+    \return Value or reference-model result used by the selected control.
+    @verifies PPL-SPEC-000412
+    @verifies PPL-SPEC-000413
+  */
   static Grid_Generator
   make(int label, Representation rep) {
     return parameter(label * Variable(0), 3, rep);
   }
 
+  /*!
+    \brief Compare mixed row deletions with exact survivor and
+      pending-partition models.
+    \return Borrowed position, value or control object selected by this
+      fixture.
+    @verifies PPL-SPEC-000412
+    @verifies PPL-SPEC-000413
+  */
   static const char*
   name() {
     return "Grid_Generator";
   }
 };
 
+/*!
+  \brief Compare mixed row deletions with exact survivor and
+    pending-partition models.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 struct Literal_Case {
   const char* name;
   std::vector<int> processed;
@@ -79,8 +154,13 @@ struct Literal_Case {
   bool require_unsorted = false;
 };
 
-// These are literal deletions of original row labels in each status class.
-// No expected permutation is computed from the library's swap sequence.
+/*!
+  \brief These are literal deletions of original row labels in each status
+    class. No expected permutation is computed from the library's swap
+    sequence.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 const Literal_Case cases[] = {
   {"first_processed", {1, 2, 3}, {4, 5}, 0, {2, 3}, {4, 5}},
   {"middle_processed", {1, 2, 3}, {4, 5}, 1, {1, 3}, {4, 5}},
@@ -105,6 +185,18 @@ const Literal_Case cases[] = {
    true,
    true}};
 
+/*!
+  \brief Compare mixed row deletions with exact survivor and
+    pending-partition models.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param rows Literal rows defining the independent matrix or system.
+  \param rep Storage representation selected by the control.
+  \param processed Number or classification of processed rows.
+  \param pending Number or classification of pending rows.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 template <typename Row>
 bool
 matches(const Linear_System<Row>& rows, Representation rep,
@@ -137,6 +229,14 @@ matches(const Linear_System<Row>& rows, Representation rep,
   return true;
 }
 
+/*!
+  \brief Compare mixed row deletions with exact survivor and
+    pending-partition models.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 template <typename Row>
 bool
 row_kind_cases() {
@@ -215,16 +315,37 @@ row_kind_cases() {
   return true;
 }
 
+/*!
+  \brief Compare mixed row deletions with exact survivor and
+    pending-partition models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 bool
 constraint_rows_retain_exact_survivors_and_pending_classification() {
   return row_kind_cases<Constraint>();
 }
 
+/*!
+  \brief Compare mixed row deletions with exact survivor and
+    pending-partition models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 bool
 point_rows_retain_exact_rational_coordinates_and_pending_classification() {
   return row_kind_cases<Generator>();
 }
 
+/*!
+  \brief Compare mixed row deletions with exact survivor and
+    pending-partition models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 bool
 parameter_rows_retain_exact_stored_steps_and_pending_classification() {
   // Parameter rows are compared as literal stored rational steps, without
@@ -232,6 +353,13 @@ parameter_rows_retain_exact_stored_steps_and_pending_classification() {
   return row_kind_cases<Grid_Generator>();
 }
 
+/*!
+  \brief Compare mixed row deletions with exact survivor and
+    pending-partition models.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000412
+  @verifies PPL-SPEC-000413
+*/
 bool
 deleting_an_independent_constraint_changes_the_correct_halfspace() {
   const Variable A(0), B(1), C(2);

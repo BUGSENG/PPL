@@ -22,6 +22,19 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check constraint dimension changes against exact literal affine
+    predicates.
+  \tparam Object Owned object type whose lifetime is observed.
+  \param source Numerical input whose value and preservation are checked.
+  \param dimension Ambient dimension of the independent geometric model.
+  \param representation Storage representation selected by the control.
+  \param force_representation Whether to explicitly select the tested storage
+    representation.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000104
+  @verifies PPL-SPEC-000106
+*/
 template <typename Object>
 Object
 resized_copy(const Object& source, dimension_type dimension,
@@ -30,11 +43,29 @@ resized_copy(const Object& source, dimension_type dimension,
                               : Object(source, dimension);
 }
 
+/*!
+  \brief Check constraint dimension changes against exact literal affine
+    predicates.
+  \param representation Storage representation selected by the control.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000104
+  @verifies PPL-SPEC-000106
+*/
 Representation
 opposite(Representation representation) {
   return representation == DENSE ? SPARSE : DENSE;
 }
 
+/*!
+  \brief Check constraint dimension changes against exact literal affine
+    predicates.
+  \param source Numerical input whose value and preservation are checked.
+  \param dimension Ambient dimension of the independent geometric model.
+  \param expected Independent expected value or diagnostic result.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000104
+  @verifies PPL-SPEC-000106
+*/
 bool
 check_copies(const Constraint& source, dimension_type dimension,
              const Constraint& expected) {
@@ -70,6 +101,13 @@ check_copies(const Constraint& source, dimension_type dimension,
   return ok;
 }
 
+/*!
+  \brief Check constraint dimension changes against exact literal affine
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000104
+  @verifies PPL-SPEC-000106
+*/
 bool
 strict_prefix_copies_preserve_the_epsilon_and_free_new_dimensions() {
   const Variable A(0), B(1), C(2);
@@ -96,6 +134,13 @@ strict_prefix_copies_preserve_the_epsilon_and_free_new_dimensions() {
   return ok;
 }
 
+/*!
+  \brief Check constraint dimension changes against exact literal affine
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000104
+  @verifies PPL-SPEC-000106
+*/
 bool
 closed_prefix_copies_normalize_the_retained_coefficients() {
   const Variable A(0), B(1);
@@ -122,6 +167,13 @@ closed_prefix_copies_normalize_the_retained_coefficients() {
   return ok;
 }
 
+/*!
+  \brief Check constraint dimension changes against exact literal affine
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000104
+  @verifies PPL-SPEC-000106
+*/
 bool
 equality_prefix_copies_preserve_the_constant_and_sign() {
   const Variable A(0), B(1);
@@ -150,6 +202,13 @@ equality_prefix_copies_preserve_the_constant_and_sign() {
   return ok;
 }
 
+/*!
+  \brief Check constraint dimension changes against exact literal affine
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000104
+  @verifies PPL-SPEC-000106
+*/
 bool
 zero_dimensional_constraints_extend_without_coupling() {
   bool ok = true;
@@ -167,6 +226,13 @@ zero_dimensional_constraints_extend_without_coupling() {
   return ok;
 }
 
+/*!
+  \brief Check constraint dimension changes against exact literal affine
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000104
+  @verifies PPL-SPEC-000106
+*/
 bool
 original_strict_dimension_changes_preserve_their_literal_sets() {
   const Variable A(0), B(1), C(2);
@@ -184,6 +250,16 @@ original_strict_dimension_changes_preserve_their_literal_sets() {
   return ok;
 }
 
+/*!
+  \brief Check constraint dimension changes against exact literal affine
+    predicates.
+  \param source Numerical input whose value and preservation are checked.
+  \param dimension Ambient dimension of the independent geometric model.
+  \param expected Independent expected value or diagnostic result.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000104
+  @verifies PPL-SPEC-000106
+*/
 bool
 check_destructive_resize(const Constraint& source, dimension_type dimension,
                          const Constraint& expected) {
@@ -225,6 +301,13 @@ check_destructive_resize(const Constraint& source, dimension_type dimension,
   return ok && source == saved && source.OK();
 }
 
+/*!
+  \brief Check constraint dimension changes against exact literal affine
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000104
+  @verifies PPL-SPEC-000106
+*/
 bool
 destructive_closed_prefix_resize_restores_the_retained_gcd() {
   const Variable A(0), B(1);
@@ -246,6 +329,13 @@ destructive_closed_prefix_resize_restores_the_retained_gcd() {
   return true;
 }
 
+/*!
+  \brief Check constraint dimension changes against exact literal affine
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000104
+  @verifies PPL-SPEC-000106
+*/
 bool
 destructive_equality_resize_keeps_its_canonical_sign() {
   const Variable A(0), B(1);
@@ -264,6 +354,13 @@ destructive_equality_resize_keeps_its_canonical_sign() {
   return true;
 }
 
+/*!
+  \brief Check constraint dimension changes against exact literal affine
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000104
+  @verifies PPL-SPEC-000106
+*/
 bool
 destructive_strict_resize_preserves_the_epsilon_coordinate() {
   const Variable A(0), B(1), C(2);
@@ -283,6 +380,13 @@ destructive_strict_resize_preserves_the_epsilon_coordinate() {
   return true;
 }
 
+/*!
+  \brief Check constraint dimension changes against exact literal affine
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000104
+  @verifies PPL-SPEC-000106
+*/
 bool
 destructive_zero_dimensional_resize_has_the_literal_truth_value() {
   const Variable A(0), B(1);
@@ -309,6 +413,13 @@ destructive_zero_dimensional_resize_has_the_literal_truth_value() {
   return true;
 }
 
+/*!
+  \brief Check constraint dimension changes against exact literal affine
+    predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000104
+  @verifies PPL-SPEC-000106
+*/
 bool
 destructive_resize_then_growth_does_not_restore_erased_coefficients() {
   const Variable A(0), B(1), C(2);

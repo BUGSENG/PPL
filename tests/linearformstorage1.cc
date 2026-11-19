@@ -484,6 +484,10 @@ linear_form_serialization_coefficient_types() {
 }
 
 #if PPL_SUPPORTED_DOUBLE
+/*!
+  \brief Extended interval policy for affine-form serialization controls.
+  @verifies PPL-SPEC-000937
+*/
 struct Extended_Serialized_Interval_Policy
   : Floating_Real_Open_Interval_Info_Policy {
   static constexpr bool may_contain_infinity = true;
@@ -996,6 +1000,13 @@ public:
     }
   }
 
+  /*!
+    \brief Supply controlled oracle values for affine-form enclosure checks.
+    \param dim Ambient dimension of the independent geometric model.
+    \param result Numerical result code produced by the selected operation.
+    \return Observed or independently modeled condition used by this control.
+    @verifies PPL-SPEC-000940
+  */
   bool
   get_interval(dimension_type dim,
                Native_Form_Interval& result) const override {
@@ -1006,18 +1017,33 @@ public:
     return true;
   }
 
+  /*!
+    \brief Supply controlled oracle values for affine-form enclosure checks.
+    \return Observed or independently modeled condition used by this control.
+    @verifies PPL-SPEC-000940
+  */
   bool
   get_fp_constant_value(const Floating_Point_Constant<C_Expr>&,
                         Native_Form_Interval&) const override {
     return false;
   }
 
+  /*!
+    \brief Supply controlled oracle values for affine-form enclosure checks.
+    \return Observed or independently modeled condition used by this control.
+    @verifies PPL-SPEC-000940
+  */
   bool
   get_integer_expr_value(const Concrete_Expression<C_Expr>&,
                          Native_Form_Interval&) const override {
     return false;
   }
 
+  /*!
+    \brief Supply controlled oracle values for affine-form enclosure checks.
+    \return Observed or independently modeled condition used by this control.
+    @verifies PPL-SPEC-000940
+  */
   bool
   get_associated_dimensions(const Approximable_Reference<C_Expr>&,
                             std::set<dimension_type>&) const override {

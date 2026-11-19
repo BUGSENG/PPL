@@ -26,6 +26,14 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check affine backend copies and readable output against literal
+    coefficients.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param values Independent ordered collection of reference values.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-001623
+*/
 template <typename Row>
 Linear_Expression_Impl<Row>
 literal(std::initializer_list<int> values) {
@@ -38,6 +46,15 @@ literal(std::initializer_list<int> values) {
   return result;
 }
 
+/*!
+  \brief Check affine backend copies and readable output against literal
+    coefficients.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param expression Affine expression supplied to the operation or model.
+  \param values Independent ordered collection of reference values.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001623
+*/
 template <typename Row>
 bool
 matches(const Linear_Expression_Impl<Row>& expression,
@@ -54,6 +71,15 @@ matches(const Linear_Expression_Impl<Row>& expression,
   return true;
 }
 
+/*!
+  \brief Check affine backend copies and readable output against literal
+    coefficients.
+  \tparam Source_Row Coefficient-row type used by the exact vector control.
+  \tparam Destination_Row Coefficient-row type used by the exact vector
+    control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001623
+*/
 template <typename Source_Row, typename Destination_Row>
 bool
 mixed_copy_history() {
@@ -77,16 +103,34 @@ mixed_copy_history() {
          matches(source, {-19, -2, 17, 5, 0, 0, -7, 0});
 }
 
+/*!
+  \brief Check affine backend copies and readable output against literal
+    coefficients.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001623
+*/
 bool
 dense_to_sparse_copies_preserve_holes_and_independent_updates() {
   return mixed_copy_history<Dense_Row, Sparse_Row>();
 }
 
+/*!
+  \brief Check affine backend copies and readable output against literal
+    coefficients.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001623
+*/
 bool
 sparse_to_dense_copies_preserve_holes_and_independent_updates() {
   return mixed_copy_history<Sparse_Row, Dense_Row>();
 }
 
+/*!
+  \brief Check affine backend copies and readable output against literal
+    coefficients.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001623
+*/
 bool
 zero_and_constant_copies_keep_the_requested_ambient_dimension() {
   for (dimension_type dimension : {dimension_type(0), dimension_type(6)}) {
@@ -117,6 +161,12 @@ zero_and_constant_copies_keep_the_requested_ambient_dimension() {
   return true;
 }
 
+/*!
+  \brief Check affine backend copies and readable output against literal
+    coefficients.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001623
+*/
 bool
 large_coefficients_are_owned_after_both_representation_changes() {
   const Variable A(0), D(3);
@@ -148,6 +198,15 @@ large_coefficients_are_owned_after_both_representation_changes() {
          dense.coefficient(Variable(4)) == 0;
 }
 
+/*!
+  \brief Check affine backend copies and readable output against literal
+    coefficients.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param values Independent ordered collection of reference values.
+  \param expected Independent expected value or diagnostic result.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001628
+*/
 template <typename Row>
 bool
 formatted(std::initializer_list<int> values, const char* expected) {
@@ -158,6 +217,12 @@ formatted(std::initializer_list<int> values, const char* expected) {
   return output.str() == expected && matches(expression, values);
 }
 
+/*!
+  \brief Check affine backend copies and readable output against literal
+    coefficients.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001628
+*/
 bool
 dense_implementation_streaming_has_literal_signs_and_zero_rules() {
   return formatted<Dense_Row>({11, -7, 0, 1, 0}, "-7*A + C + 11") &&
@@ -166,6 +231,12 @@ dense_implementation_streaming_has_literal_signs_and_zero_rules() {
          formatted<Dense_Row>({-31}, "-31");
 }
 
+/*!
+  \brief Check affine backend copies and readable output against literal
+    coefficients.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001628
+*/
 bool
 sparse_implementation_streaming_has_literal_signs_and_zero_rules() {
   return formatted<Sparse_Row>({11, -7, 0, 1, 0}, "-7*A + C + 11") &&

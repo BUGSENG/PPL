@@ -22,6 +22,19 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check generator resized copies against literal rational coordinates
+    and kinds.
+  \tparam Object Owned object type whose lifetime is observed.
+  \param source Numerical input whose value and preservation are checked.
+  \param dimension Ambient dimension of the independent geometric model.
+  \param representation Storage representation selected by the control.
+  \param force_representation Whether to explicitly select the tested storage
+    representation.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000187
+  @verifies PPL-SPEC-000189
+*/
 template <typename Object>
 Object
 resized_copy(const Object& source, dimension_type dimension,
@@ -30,11 +43,31 @@ resized_copy(const Object& source, dimension_type dimension,
                               : Object(source, dimension);
 }
 
+/*!
+  \brief Check generator resized copies against literal rational coordinates
+    and kinds.
+  \param representation Storage representation selected by the control.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000187
+  @verifies PPL-SPEC-000189
+*/
 Representation
 opposite(Representation representation) {
   return representation == DENSE ? SPARSE : DENSE;
 }
 
+/*!
+  \brief Check generator resized copies against literal rational coordinates
+    and kinds.
+  \param source Numerical input whose value and preservation are checked.
+  \param dimension Ambient dimension of the independent geometric model.
+  \param expected Independent expected value or diagnostic result.
+  \param require_canonical_coefficients Whether to require the literal
+    normalized coefficient representation.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000187
+  @verifies PPL-SPEC-000189
+*/
 bool
 check_copies(const Generator& source, dimension_type dimension,
              const Generator& expected, bool require_canonical_coefficients) {
@@ -70,6 +103,13 @@ check_copies(const Generator& source, dimension_type dimension,
   return ok;
 }
 
+/*!
+  \brief Check generator resized copies against literal rational coordinates
+    and kinds.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000187
+  @verifies PPL-SPEC-000189
+*/
 bool
 closed_point_prefix_copies_normalize_rational_coordinates() {
   const Variable A(0), B(1);
@@ -97,6 +137,14 @@ closed_point_prefix_copies_normalize_rational_coordinates() {
   return ok;
 }
 
+/*!
+  \brief Check generator resized copies against literal rational coordinates
+    and kinds.
+  \param closure Whether to construct a closure rather than included point.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000187
+  @verifies PPL-SPEC-000189
+*/
 bool
 live_nnc_prefix_copies(bool closure) {
   const Variable A(0), B(1), C(2);
@@ -142,16 +190,37 @@ live_nnc_prefix_copies(bool closure) {
   return found && owner.OK() && ok;
 }
 
+/*!
+  \brief Check generator resized copies against literal rational coordinates
+    and kinds.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000187
+  @verifies PPL-SPEC-000189
+*/
 bool
 live_nnc_included_points_preserve_membership_after_resizing() {
   return live_nnc_prefix_copies(false);
 }
 
+/*!
+  \brief Check generator resized copies against literal rational coordinates
+    and kinds.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000187
+  @verifies PPL-SPEC-000189
+*/
 bool
 live_nnc_closure_points_preserve_boundary_kind_after_resizing() {
   return live_nnc_prefix_copies(true);
 }
 
+/*!
+  \brief Check generator resized copies against literal rational coordinates
+    and kinds.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000187
+  @verifies PPL-SPEC-000189
+*/
 bool
 nonzero_ray_and_line_prefix_copies_keep_the_retained_direction() {
   const Variable A(0), B(1);
@@ -177,6 +246,13 @@ nonzero_ray_and_line_prefix_copies_keep_the_retained_direction() {
   return ok;
 }
 
+/*!
+  \brief Check generator resized copies against literal rational coordinates
+    and kinds.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000187
+  @verifies PPL-SPEC-000189
+*/
 bool
 zero_dimensional_point_kinds_extend_at_the_origin() {
   bool ok = true;
@@ -197,6 +273,13 @@ zero_dimensional_point_kinds_extend_at_the_origin() {
   return ok;
 }
 
+/*!
+  \brief Check generator resized copies against literal rational coordinates
+    and kinds.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000187
+  @verifies PPL-SPEC-000189
+*/
 bool
 original_live_nnc_point_extension_preserves_its_kind_and_zero_coordinates() {
   const Variable A(0);

@@ -28,20 +28,57 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check sparse self-combination observes every source coefficient
+    before erasure.
+  @verifies PPL-SPEC-000297
+  @verifies PPL-SPEC-000298
+*/
 struct Zero_Product {
+  /*!
+    \brief Check sparse self-combination observes every source coefficient
+      before erasure.
+    \param x First source entry value in the independent comparison.
+    @verifies PPL-SPEC-000297
+    @verifies PPL-SPEC-000298
+  */
   void
   operator()(Coefficient& x) const {
     x = 0;
   }
 };
 
+/*!
+  \brief Check sparse self-combination observes every source coefficient
+    before erasure.
+  @verifies PPL-SPEC-000297
+  @verifies PPL-SPEC-000298
+*/
 struct Product {
+  /*!
+    \brief Check sparse self-combination observes every source coefficient
+      before erasure.
+    \param x First source entry value in the independent comparison.
+    \param y Second source entry value in the independent comparison.
+    @verifies PPL-SPEC-000297
+    @verifies PPL-SPEC-000298
+  */
   void
   operator()(Coefficient& x, Coefficient_traits::const_reference y) const {
     x *= y;
   }
 };
 
+/*!
+  \brief Check sparse self-combination observes every source coefficient
+    before erasure.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param row Row compared with independently specified coefficient values.
+  \param values Independent ordered collection of reference values.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000297
+  @verifies PPL-SPEC-000298
+*/
 template <typename Row>
 bool
 row_matches(const Row& row, const std::array<int, 7>& values) {
@@ -56,6 +93,14 @@ row_matches(const Row& row, const std::array<int, 7>& values) {
   return true;
 }
 
+/*!
+  \brief Check sparse self-combination observes every source coefficient
+    before erasure.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000297
+  @verifies PPL-SPEC-000298
+*/
 template <typename Row>
 bool
 self_product() {
@@ -86,15 +131,41 @@ self_product() {
          row_matches(saved, input);
 }
 
+/*!
+  \brief Check sparse self-combination observes every source coefficient
+    before erasure.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000297
+  @verifies PPL-SPEC-000298
+*/
 bool
 sparse_self_products_preserve_literal_squares_before_disjoint_cancellation() {
   return self_product<Dense_Row>() && self_product<Sparse_Row>();
 }
 
+/*!
+  \brief Check truncated bound-matrix records and exact fresh replacement.
+  @verifies PPL-SPEC-000762
+*/
 using Number = Checked_Number<mpq_class, Extended_Number_Policy>;
+/*!
+  \brief Check truncated bound-matrix records and exact fresh replacement.
+  @verifies PPL-SPEC-000762
+*/
 using DB = DB_Matrix<Number>;
+/*!
+  \brief Check truncated bound-matrix records and exact fresh replacement.
+  @verifies PPL-SPEC-000762
+*/
 using OR = OR_Matrix<Number>;
 
+/*!
+  \brief Check truncated bound-matrix records and exact fresh replacement.
+  \param x First source entry value in the independent comparison.
+  \param values Independent ordered collection of reference values.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000762
+*/
 bool
 db_matches(const DB& x, const std::vector<std::vector<int>>& values) {
   if (!x.OK() || x.num_rows() != values.size()) {
@@ -113,6 +184,11 @@ db_matches(const DB& x, const std::vector<std::vector<int>>& values) {
   return true;
 }
 
+/*!
+  \brief Check truncated bound-matrix records and exact fresh replacement.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000762
+*/
 bool
 truncated_db_data_is_rejected_before_fresh_owned_replacement() {
   const std::vector<std::vector<int>> values = {{2, -3}, {5, -7}};
@@ -148,8 +224,18 @@ truncated_db_data_is_rejected_before_fresh_owned_replacement() {
          db_matches(source, values) && fresh != source;
 }
 
+/*!
+  \brief Check octagonal discarding resize does not retain stale cell values.
+  @verifies PPL-SPEC-000789
+*/
 using OR_Table = std::vector<std::vector<int>>;
 
+/*!
+  \brief Check octagonal discarding resize does not retain stale cell values.
+  \param x First source entry value in the independent comparison.
+  \param values Independent ordered collection of reference values.
+  @verifies PPL-SPEC-000789
+*/
 void
 fill_or(OR& x, const OR_Table& values) {
   for (dimension_type i = 0; i < values.size(); ++i) {
@@ -160,6 +246,14 @@ fill_or(OR& x, const OR_Table& values) {
   }
 }
 
+/*!
+  \brief Check octagonal discarding resize does not retain stale cell values.
+  \param x First source entry value in the independent comparison.
+  \param dimension Ambient dimension of the independent geometric model.
+  \param values Independent ordered collection of reference values.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000789
+*/
 bool
 or_matches(const OR& x, dimension_type dimension, const OR_Table& values) {
   if (!x.OK() || x.space_dimension() != dimension ||
@@ -180,6 +274,11 @@ or_matches(const OR& x, dimension_type dimension, const OR_Table& values) {
   return true;
 }
 
+/*!
+  \brief Check octagonal discarding resize does not retain stale cell values.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000789
+*/
 bool
 discarded_octagonal_cells_are_refilled_after_shrink_and_regrowth() {
   const OR_Table three = {{2, -3},
@@ -217,8 +316,33 @@ discarded_octagonal_cells_are_refilled_after_shrink_and_regrowth() {
   return or_matches(x, 1, one) && or_matches(saved, 3, three);
 }
 
-const Variable A(0), B(1), C(2);
+/*!
+  \brief Check constraint rows remain paired with their literal saturation
+    columns.
+  @verifies PPL-SPEC-000428
+*/
+const Variable A(0);
+/*!
+  \brief Check constraint rows remain paired with their literal saturation
+    columns.
+  @verifies PPL-SPEC-000428
+*/
+const Variable B(1);
+/*!
+  \brief Check constraint rows remain paired with their literal saturation
+    columns.
+  @verifies PPL-SPEC-000428
+*/
+const Variable C(2);
 
+/*!
+  \brief Check constraint rows remain paired with their literal saturation
+    columns.
+  \param row Row compared with independently specified coefficient values.
+  \param rep Storage representation selected by the control.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000428
+*/
 Constraint
 con(const Constraint& row, Representation rep) {
   Constraint result(row, rep);
@@ -226,6 +350,16 @@ con(const Constraint& row, Representation rep) {
   return result;
 }
 
+/*!
+  \brief Check constraint rows remain paired with their literal saturation
+    columns.
+  \param a First exact input of the independent arithmetic model.
+  \param b Second exact input of the independent arithmetic model.
+  \param denominator Source divisor in the independent quotient comparison.
+  \param rep Storage representation selected by the control.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000428
+*/
 Generator
 pt(int a, int b, int denominator, Representation rep) {
   Linear_Expression e(Coefficient_zero(), rep);
@@ -235,6 +369,16 @@ pt(int a, int b, int denominator, Representation rep) {
   return point(e, denominator, rep);
 }
 
+/*!
+  \brief Check constraint rows remain paired with their literal saturation
+    columns.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param rows Literal rows defining the independent matrix or system.
+  \param processed Number or classification of processed rows.
+  \param pending Number or classification of pending rows.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000428
+*/
 template <typename Row>
 bool
 partition_matches(const Linear_System<Row>& rows, std::vector<Row> processed,
@@ -260,6 +404,14 @@ partition_matches(const Linear_System<Row>& rows, std::vector<Row> processed,
   return processed.empty() && pending.empty();
 }
 
+/*!
+  \brief Check constraint rows remain paired with their literal saturation
+    columns.
+  \param row Row compared with independently specified coefficient values.
+  \param wanted Independently expected result or classification.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000428
+*/
 bool
 bits_equal(const Bit_Row& row, std::initializer_list<bool> wanted) {
   dimension_type i = 0;
@@ -271,6 +423,12 @@ bits_equal(const Bit_Row& row, std::initializer_list<bool> wanted) {
   return true;
 }
 
+/*!
+  \brief Check constraint rows remain paired with their literal saturation
+    columns.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000428
+*/
 bool
 constraints_keep_literal_saturation_columns_and_pending_cuts() {
   for (Representation rep : {DENSE, SPARSE}) {
@@ -319,6 +477,12 @@ constraints_keep_literal_saturation_columns_and_pending_cuts() {
   return true;
 }
 
+/*!
+  \brief Check rational generator rows retain their literal facet-bit
+    associations.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000428
+*/
 bool
 rational_points_keep_literal_facet_bits_and_pending_directions() {
   for (Representation rep : {DENSE, SPARSE}) {

@@ -294,6 +294,14 @@ resize_dense_rows_with_allocation_failure() {
   return test_resizes(false);
 }
 
+/*!
+  \brief Check weighted backend equality against literal coefficient tables.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param expression Affine expression supplied to the operation or model.
+  \param expected Independent expected value or diagnostic result.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001626
+*/
 template <typename Row>
 bool
 has_expression_values(const Linear_Expression_Impl<Row>& expression,
@@ -308,6 +316,13 @@ has_expression_values(const Linear_Expression_Impl<Row>& expression,
   return true;
 }
 
+/*!
+  \brief Check weighted backend equality against literal coefficient tables.
+  \tparam Row1 Coefficient-row type used by the exact vector control.
+  \tparam Row2 Coefficient-row type used by the exact vector control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001626
+*/
 template <typename Row1, typename Row2>
 bool
 scaled_expression_equalities() {
@@ -375,6 +390,11 @@ scaled_expression_equalities() {
   return true;
 }
 
+/*!
+  \brief Check weighted backend equality against literal coefficient tables.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001626
+*/
 bool
 test_proportional_equalities() {
   return scaled_expression_equalities<Dense_Row, Dense_Row>()
@@ -386,6 +406,11 @@ test_proportional_equalities() {
 
 
 
+/*!
+  \brief Check empty sparse-to-dense row copying.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000284
+*/
 bool
 empty_sparse_to_dense_constructor() {
   Sparse_Row source(0);
@@ -414,6 +439,11 @@ dense_empty_copy_with_zero_capacity() {
     && has_values(reserved_source, {}) && has_capacity(reserved_source, 4);
 }
 
+/*!
+  \brief Check dense zero-size capacity copies own independent storage.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000284
+*/
 bool
 dense_copy_with_zero_size_and_capacity() {
   const Dense_Row source;
@@ -431,6 +461,11 @@ dense_copy_with_zero_size_and_capacity() {
     && has_values(nonempty, {2, -3, 5});
 }
 
+/*!
+  \brief Check dense row cursor positions and borrowed coefficient identity.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000289
+*/
 bool
 dense_postfix_cursors_and_storage_owned_views() {
   Dense_Row row(4, 6);
@@ -481,6 +516,11 @@ dense_postfix_cursors_and_storage_owned_views() {
 
 
 
+/*!
+  \brief Check dense row cursor positions and borrowed coefficient identity.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000289
+*/
 bool
 dense_const_standard_distance_and_reverse_iteration() {
   Dense_Row row(3);
@@ -553,6 +593,11 @@ dense_normalization_literal_gcd_cases() {
   return true;
 }
 
+/*!
+  \brief Check dense row reset windows preserve outside coordinates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000293
+*/
 bool
 dense_all_reset_windows_and_storage_reuse() {
   for (dimension_type size = 0; size != 9; ++size) {
@@ -579,6 +624,11 @@ dense_all_reset_windows_and_storage_reuse() {
   return true;
 }
 
+/*!
+  \brief Check dense sized copies preserve independent literal prefixes.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000284
+*/
 bool
 dense_sized_copy_prefixes_and_independence() {
   for (dimension_type source_size = 0; source_size != 9; ++source_size) {
@@ -611,6 +661,12 @@ dense_sized_copy_prefixes_and_independence() {
   return true;
 }
 
+/*!
+  \brief Check dense row records replace owned values and preserve input
+    framing.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001628
+*/
 bool
 dense_ascii_replacement_and_trailing_input() {
   const std::vector<std::vector<Coefficient>> cases = {
@@ -656,8 +712,18 @@ dense_ascii_incomplete_input_and_retry() {
   return true;
 }
 
-// Prefixes include the empty row, isolated zeroes, both signs and cancellation.
-// These are literal coefficientwise results, independent of row iteration.
+/*!
+  \brief Prefixes include the empty row, isolated zeroes, both signs and
+    cancellation. These are literal coefficientwise results, independent of
+    row iteration.
+  \tparam Operation Callable type applying the selected operation or
+    independent check.
+  \param answer Expected answer of the independently modeled query.
+  \param operation Operation index selected by the independent model.
+  \param product Independent Cartesian product model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000297
+*/
 template <typename Operation>
 bool
 dense_combine_literal_prefixes(const std::array<int, 6>& answer,
@@ -692,6 +758,11 @@ dense_combine_literal_prefixes(const std::array<int, 6>& answer,
   return true;
 }
 
+/*!
+  \brief Check dense callback combinations against literal signed vectors.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000297
+*/
 bool
 dense_combine_needs_first_literal_products() {
   // g(x,y)=x*y is zero whenever x is zero; f(x)=g(x,0)=0.
@@ -705,6 +776,11 @@ dense_combine_needs_first_literal_products() {
                                        operation, true);
 }
 
+/*!
+  \brief Check dense callback combinations against literal signed vectors.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000297
+*/
 bool
 dense_combine_needs_second_literal_sums() {
   // g(x,y)=x+3*y leaves x unchanged when y is zero; h(0,y)=3*y.
@@ -719,6 +795,11 @@ dense_combine_needs_second_literal_sums() {
                                        operation, false);
 }
 
+/*!
+  \brief Check dense callback combinations against literal signed vectors.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000297
+*/
 bool
 dense_combine_literal_signed_differences() {
   // g(x,y)=2*x-3*y; f(x)=2*x and h(0,y)=-3*y agree at absent entries.
@@ -737,6 +818,13 @@ dense_combine_literal_signed_differences() {
                                        operation, false);
 }
 
+/*!
+  \brief Check expression-view coefficient subsets and common-variable
+    support ranges.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001568
+*/
 template <typename Row>
 bool
 expression_free_coefficient_index_subsets() {
@@ -767,16 +855,36 @@ expression_free_coefficient_index_subsets() {
   return constant == std::set<dimension_type>{0} && zero.OK();
 }
 
+/*!
+  \brief Check expression-view coefficient subsets and common-variable
+    support ranges.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001568
+*/
 bool
 dense_expression_free_coefficient_index_subsets() {
   return expression_free_coefficient_index_subsets<Dense_Row>();
 }
 
+/*!
+  \brief Check expression-view coefficient subsets and common-variable
+    support ranges.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001568
+*/
 bool
 sparse_expression_free_coefficient_index_subsets() {
   return expression_free_coefficient_index_subsets<Sparse_Row>();
 }
 
+/*!
+  \brief Check expression-view coefficient subsets and common-variable
+    support ranges.
+  \tparam Left_Row Coefficient-row type used by the exact vector control.
+  \tparam Right_Row Coefficient-row type used by the exact vector control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001568
+*/
 template <typename Left_Row, typename Right_Row>
 bool
 expression_common_variable_support_ranges() {
@@ -817,26 +925,58 @@ expression_common_variable_support_ranges() {
   return true;
 }
 
+/*!
+  \brief Check expression-view coefficient subsets and common-variable
+    support ranges.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001568
+*/
 bool
 dense_dense_expression_common_variable_ranges() {
   return expression_common_variable_support_ranges<Dense_Row, Dense_Row>();
 }
 
+/*!
+  \brief Check expression-view coefficient subsets and common-variable
+    support ranges.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001568
+*/
 bool
 dense_sparse_expression_common_variable_ranges() {
   return expression_common_variable_support_ranges<Dense_Row, Sparse_Row>();
 }
 
+/*!
+  \brief Check expression-view coefficient subsets and common-variable
+    support ranges.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001568
+*/
 bool
 sparse_dense_expression_common_variable_ranges() {
   return expression_common_variable_support_ranges<Sparse_Row, Dense_Row>();
 }
 
+/*!
+  \brief Check expression-view coefficient subsets and common-variable
+    support ranges.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001568
+*/
 bool
 sparse_sparse_expression_common_variable_ranges() {
   return expression_common_variable_support_ranges<Sparse_Row, Sparse_Row>();
 }
 
+/*!
+  \brief Check constraint expression views expose the intended affine
+    coefficients.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001566
+  @verifies PPL-SPEC-001567
+  @verifies PPL-SPEC-001568
+*/
 bool
 constraint_expression_adaptor_rows_and_supports() {
   const Variable A(0), B(1), C(2);
@@ -883,14 +1023,22 @@ constraint_expression_adaptor_rows_and_supports() {
   return true;
 }
 
-// Every result below is a literal integer vector; scaling all row values by
-// coefficient()'s common factor preserves these linear identities exactly.
+/*!
+  \brief Every result below is a literal integer vector; scaling all row
+    values by coefficient()'s common factor preserves these linear identities
+    exactly.
+  @verifies PPL-SPEC-000298
+*/
 struct Row_Combination_Case {
   int left_scale;
   int right_scale;
   std::array<int, 5> full;
 };
 
+/*!
+  \brief Check whole dense/sparse row combinations against literal vectors.
+  @verifies PPL-SPEC-000298
+*/
 const std::array<Row_Combination_Case, 6> row_combination_cases = {{
   {1, 1, {{2, 7, 0, 5, -4}}},
   {1, -1, {{2, -7, -6, 5, 4}}},
@@ -923,6 +1071,11 @@ set_literal_row(Row& row, const std::vector<Coefficient>& values) {
   }
 }
 
+/*!
+  \brief Check whole dense/sparse row combinations against literal vectors.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000298
+*/
 bool
 dense_whole_member_combinations_literal_signed_vectors() {
   const std::vector<Coefficient> left = scaled_literal_row({{2, 0, -3, 5, 0}});
@@ -941,6 +1094,11 @@ dense_whole_member_combinations_literal_signed_vectors() {
   return true;
 }
 
+/*!
+  \brief Check whole dense/sparse row combinations against literal vectors.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000298
+*/
 bool
 sparse_whole_free_combinations_literal_signed_vectors() {
   const std::vector<Coefficient> left = scaled_literal_row({{2, 0, -3, 5, 0}});
@@ -959,6 +1117,12 @@ sparse_whole_free_combinations_literal_signed_vectors() {
   return true;
 }
 
+/*!
+  \brief Check range-limited row combinations preserve every outside
+    coordinate.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000299
+*/
 bool
 dense_range_free_combinations_preserve_outside_columns() {
   const std::vector<Coefficient> left = scaled_literal_row({{2, 0, -3, 5, 0}});
@@ -979,6 +1143,12 @@ dense_range_free_combinations_preserve_outside_columns() {
   return true;
 }
 
+/*!
+  \brief Check range-limited row combinations preserve every outside
+    coordinate.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000299
+*/
 bool
 sparse_range_free_combinations_preserve_outside_columns() {
   const std::vector<Coefficient> left = scaled_literal_row({{2, 0, -3, 5, 0}});
@@ -999,6 +1169,12 @@ sparse_range_free_combinations_preserve_outside_columns() {
   return true;
 }
 
+/*!
+  \brief Check range-limited row combinations preserve every outside
+    coordinate.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000299
+*/
 bool
 empty_row_combinations_are_identities() {
   const std::vector<Coefficient> left = scaled_literal_row({{2, 0, -3, 5, 0}});
@@ -1029,6 +1205,13 @@ empty_row_combinations_are_identities() {
     && c1 == -2 && c2 == 3;
 }
 
+/*!
+  \brief Check hinted coefficient access and dense const cursor conversion.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000288
+  @verifies PPL-SPEC-000289
+  @verifies PPL-SPEC-000291
+*/
 bool
 dense_hinted_access_and_const_iterator_conversion() {
   const std::vector<Coefficient> initial = scaled_literal_row({{2, 0, -3, 5, 0}});
@@ -1099,6 +1282,12 @@ dense_known_capacity_memory_lower_bounds_and_size_checks() {
     && row.external_memory_in_bytes(8) >= backing_minimum;
 }
 
+/*!
+  \brief Check row copy capacities and mixed-storage vector equality.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000284
+  @verifies PPL-SPEC-000300
+*/
 bool
 sparse_capacity_compatibility_and_mixed_inequality() {
   const std::vector<Coefficient> initial = scaled_literal_row({{2, 0, -3, 5, 0}});
@@ -1142,6 +1331,11 @@ sparse_capacity_compatibility_and_mixed_inequality() {
   return has_values(row, expected);
 }
 
+/*!
+  \brief Check row iterator swaps preserve independently owned coefficients.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000285
+*/
 bool
 dense_vector_iter_swap_transfers_owned_values_independently() {
   const std::vector<Coefficient> left = scaled_literal_row({{2, 0, -3, 5, 0}});
@@ -1179,6 +1373,11 @@ dense_vector_iter_swap_transfers_owned_values_independently() {
     && has_values(donor, scaled_literal_row({{19, 0, -3, 5, 0}}));
 }
 
+/*!
+  \brief Check dense capacity copies and zero-filled empty regrowth.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000284
+*/
 bool
 dense_capacity_copy_literal_coefficients() {
   for (dimension_type size = 0; size != 7; ++size) {
@@ -1225,6 +1424,11 @@ dense_capacity_copy_outlives_source() {
   return has_values(copied, changed);
 }
 
+/*!
+  \brief Check dense capacity copies and zero-filled empty regrowth.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000284
+*/
 bool
 dense_reserved_empty_capacity_copy_regrows_zeroes() {
   const Dense_Row donor(0, 4);
@@ -1242,6 +1446,11 @@ dense_reserved_empty_capacity_copy_regrows_zeroes() {
     && has_capacity(donor, 4);
 }
 
+/*!
+  \brief Check dense row assignment owns every resulting coefficient.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000285
+*/
 bool
 dense_equal_size_assignment_owns_literal_values() {
   for (dimension_type size = 0; size != 7; ++size) {
@@ -1269,6 +1478,11 @@ dense_equal_size_assignment_owns_literal_values() {
   return true;
 }
 
+/*!
+  \brief Check dense row assignment owns every resulting coefficient.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000285
+*/
 bool
 dense_different_size_assignment_replaces_all_values() {
   const std::array<std::array<dimension_type, 2>, 4> sizes
@@ -1292,6 +1506,11 @@ dense_different_size_assignment_replaces_all_values() {
   return true;
 }
 
+/*!
+  \brief Check dense row assignment owns every resulting coefficient.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000285
+*/
 bool
 dense_self_assignment_retains_owned_coefficients() {
   for (dimension_type size = 0; size != 7; ++size) {
@@ -1310,6 +1529,11 @@ dense_self_assignment_retains_owned_coefficients() {
   return true;
 }
 
+/*!
+  \brief Check dense row assignment owns every resulting coefficient.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000285
+*/
 bool
 dense_empty_assignment_then_regrowth_has_no_stale_values() {
   for (dimension_type capacity : {dimension_type(0), dimension_type(5)}) {
@@ -1330,6 +1554,11 @@ dense_empty_assignment_then_regrowth_has_no_stale_values() {
   return true;
 }
 
+/*!
+  \brief Check dense row assignment owns every resulting coefficient.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000285
+*/
 bool
 dense_chained_assignments_preserve_independent_owners() {
   Dense_Row first(3), second(1), third(5, 8);
@@ -1348,6 +1577,11 @@ dense_chained_assignments_preserve_independent_owners() {
     && has_values(third, scaled_literal_row({{2, 0, -3, 5, 17}}));
 }
 
+/*!
+  \brief Check dense row assignment owns every resulting coefficient.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000285
+*/
 bool
 dense_vector_assignment_keeps_sibling_coefficients_owned() {
   std::vector<Dense_Row> rows;
@@ -1367,6 +1601,12 @@ dense_vector_assignment_keeps_sibling_coefficients_owned() {
     && has_values(rows[2], original);
 }
 
+/*!
+  \brief Check dense cursor assignment binds otherwise unobserved default
+    slots.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000289
+*/
 bool
 dense_default_mutable_iterator_slots_bind_before_use() {
   Dense_Row row(5);
@@ -1386,6 +1626,12 @@ dense_default_mutable_iterator_slots_bind_before_use() {
     && has_values(row, scaled_literal_row({{2, 0, 31, 5, -7}}));
 }
 
+/*!
+  \brief Check dense cursor assignment binds otherwise unobserved default
+    slots.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000289
+*/
 bool
 dense_default_const_iterator_slots_bind_before_use() {
   Dense_Row row(5);

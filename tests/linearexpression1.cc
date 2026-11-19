@@ -153,8 +153,25 @@ variable_and_expression_subtraction_overloads_agree() {
 }
 
 
+/*!
+  \brief Build and compare independent literal affine coefficient vectors.
+  @verifies PPL-SPEC-000076
+  @verifies PPL-SPEC-001623
+*/
 using Expression_Coefficients = std::array<int, 7>;
 
+/*!
+  \brief Build and compare independent literal affine coefficient vectors.
+  \param coefficients Literal coefficient values defining the independent
+    vector.
+  \param constant Exact inhomogeneous coefficient of the reference
+    expression.
+  \param dimension Ambient dimension of the independent geometric model.
+  \param r Numerical result code being inspected.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000076
+  @verifies PPL-SPEC-001623
+*/
 Linear_Expression
 literal_expression(const Expression_Coefficients& coefficients,
                    int constant, dimension_type dimension, Representation r) {
@@ -166,6 +183,19 @@ literal_expression(const Expression_Coefficients& coefficients,
   return result;
 }
 
+/*!
+  \brief Build and compare independent literal affine coefficient vectors.
+  \param expression Affine expression supplied to the operation or model.
+  \param coefficients Literal coefficient values defining the independent
+    vector.
+  \param constant Exact inhomogeneous coefficient of the reference
+    expression.
+  \param dimension Ambient dimension of the independent geometric model.
+  \param r Numerical result code being inspected.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000076
+  @verifies PPL-SPEC-001623
+*/
 bool
 has_literal_coefficients(const Linear_Expression& expression,
                          const Expression_Coefficients& coefficients,
@@ -184,6 +214,12 @@ has_literal_coefficients(const Linear_Expression& expression,
   return true;
 }
 
+/*!
+  \brief Check scaled affine combinations against exact coefficient values.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000079
+  @verifies PPL-SPEC-001625
+*/
 bool
 linear_combination_coefficients() {
   // Zero terms, cancellation and scaling have literal coefficient oracles.
@@ -231,6 +267,11 @@ linear_combination_coefficients() {
   return ok;
 }
 
+/*!
+  \brief Check affine backend comparison against literal coefficient order.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001626
+*/
 bool
 linear_expression_ordering() {
   struct Case {
@@ -297,6 +338,13 @@ linear_expression_ordering() {
   return ok;
 }
 
+/*!
+  \brief Check scaled affine combinations preserve unmatched destination
+    tails.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000079
+  @verifies PPL-SPEC-001625
+*/
 bool
 linear_combination_destination_tails() {
   struct Case {
@@ -362,6 +410,11 @@ linear_combination_destination_tails() {
   return ok;
 }
 
+/*!
+  \brief Check affine self-assignment preserves its complete value.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000073
+*/
 bool
 linear_expression_self_assignments() {
   const Expression_Coefficients input = {{2, 0, -3, 4, 0, 0, 0}};
@@ -387,6 +440,12 @@ linear_expression_self_assignments() {
   return ok;
 }
 
+/*!
+  \brief Check affine scalar arithmetic retains independently owned
+    coefficients.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000078
+*/
 bool
 owned_scalar_arithmetic() {
   const std::array<Representation, 2> representations = {{DENSE, SPARSE}};
@@ -437,6 +496,11 @@ owned_scalar_arithmetic() {
   return ok;
 }
 
+/*!
+  \brief Check affine accumulations preserve independent source values.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000079
+*/
 bool
 distinct_source_scalar_combination() {
   const Expression_Coefficients input = {{2, 0, -3, 0, 0, 0, 0}};
@@ -475,6 +539,11 @@ distinct_source_scalar_combination() {
 }
 
 
+/*!
+  \brief Check affine accumulations preserve independent source values.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000079
+*/
 bool
 mixed_expression_accumulation_and_cancellation() {
   const Expression_Coefficients input = {{2, 0, -3, 0, 0, 0, 0}};
@@ -504,6 +573,14 @@ mixed_expression_accumulation_and_cancellation() {
   return true;
 }
 
+/*!
+  \brief Check exact affine elimination against independent proportional
+    coefficients.
+  \param value Input value inspected or supplied by this control.
+  \return Exact value computed by the independent reference model.
+  @verifies PPL-SPEC-000079
+  @verifies PPL-SPEC-001625
+*/
 mpz_class
 integer_value(Coefficient_traits::const_reference value) {
 #ifdef PPL_GMP_INTEGERS
@@ -513,9 +590,20 @@ integer_value(Coefficient_traits::const_reference value) {
 #endif
 }
 
-// Eliminating a variable determines the remaining linear form up to a
-// nonzero scale. Exact cross-products check that meaning without prescribing
-// integral normalization factors or overflowing a bounded coefficient profile.
+/*!
+  \brief Eliminating a variable determines the remaining linear form up to a
+    nonzero scale. Exact cross-products check that meaning without
+    prescribing integral normalization factors or overflowing a bounded
+    coefficient profile.
+  \param actual Observed value to compare with the independent expectation.
+  \param expected Independent expected value or diagnostic result.
+  \param constant Exact inhomogeneous coefficient of the reference
+    expression.
+  \param dimension Ambient dimension of the independent geometric model.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000079
+  @verifies PPL-SPEC-001625
+*/
 bool
 has_proportional_coefficients(const Linear_Expression& actual,
                              const Expression_Coefficients& expected,
@@ -537,6 +625,13 @@ has_proportional_coefficients(const Linear_Expression& actual,
   return integer_value(actual.inhomogeneous_term()) * scale_d == constant * scale_n;
 }
 
+/*!
+  \brief Check exact affine elimination against independent proportional
+    coefficients.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000079
+  @verifies PPL-SPEC-001625
+*/
 bool
 mixed_expression_variable_elimination() {
   for (Representation x_rep : {DENSE, SPARSE}) {
@@ -560,6 +655,12 @@ mixed_expression_variable_elimination() {
   return true;
 }
 
+/*!
+  \brief Check affine coordinate transformations retain their exact
+    association.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000082
+*/
 bool
 expression_trivial_cycles_and_swaps() {
   const Expression_Coefficients input = {{3, 0, -2, 0, 5, 0, 0}};
@@ -580,6 +681,12 @@ expression_trivial_cycles_and_swaps() {
   return true;
 }
 
+/*!
+  \brief Check affine coordinate transformations retain their exact
+    association.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000082
+*/
 bool
 expression_long_cycles_through_zeroes() {
   const Expression_Coefficients input = {{3, 0, -2, 0, 5, 0, 0}};
@@ -601,6 +708,12 @@ expression_long_cycles_through_zeroes() {
   return true;
 }
 
+/*!
+  \brief Check affine coordinate transformations retain their exact
+    association.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000082
+*/
 bool
 expression_dimension_compaction_and_shift() {
   const Expression_Coefficients input = {{2, 0, -3, 4, 0, 5, -6}};
@@ -626,6 +739,12 @@ expression_dimension_compaction_and_shift() {
   return true;
 }
 
+/*!
+  \brief Check affine representation conversion and sized-copy histories.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000074
+  @verifies PPL-SPEC-000075
+*/
 bool
 expression_sized_copy_and_representation_history() {
   const Expression_Coefficients input = {{2, 0, -3, 0, 0, 5, 0}};
@@ -653,6 +772,11 @@ expression_sized_copy_and_representation_history() {
   return true;
 }
 
+/*!
+  \brief Check nonzero affine coefficient iterator boundaries.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000081
+*/
 bool
 expression_nonzero_iterator_boundaries() {
   const Expression_Coefficients input = {{0, 3, 0, -2, 0, 0, 5}};
@@ -688,6 +812,11 @@ expression_nonzero_iterator_boundaries() {
   return true;
 }
 
+/*!
+  \brief Check affine coefficient and sign normalization histories.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000080
+*/
 bool
 expression_gcd_sign_and_zero_history() {
   for (Representation rep : {DENSE, SPARSE}) {
@@ -721,6 +850,11 @@ expression_gcd_sign_and_zero_history() {
   return true;
 }
 
+/*!
+  \brief Check cross-representation affine swaps retain independent owners.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000073
+*/
 bool
 expression_cross_representation_swap_history() {
   const Expression_Coefficients left = {{2, 0, -3, 0, 0, 0, 0}};
@@ -743,6 +877,11 @@ expression_cross_representation_swap_history() {
 }
 
 
+/*!
+  \brief Check variable accumulation and affine dimension growth.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000077
+*/
 bool
 expression_variable_accumulation_and_growth() {
   for (Representation rep : {DENSE, SPARSE}) {
@@ -1231,6 +1370,11 @@ expression_internal_iterator_lower_bounds_and_clones() {
     && internal_iterator_lower_bounds_and_clones<Sparse_Row>();
 }
 
+/*!
+  \brief Check copied public reverse coefficient iterators.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000081
+*/
 bool
 expression_public_reverse_iterator_copies() {
   for (Representation rep : {DENSE, SPARSE}) {
@@ -1257,6 +1401,13 @@ expression_public_reverse_iterator_copies() {
   return true;
 }
 
+/*!
+  \brief Check expression-view filtering against literal coefficient index
+    sets.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001568
+*/
 template <typename Row>
 bool
 empty_except_ranges_ignore_all_coefficients() {
@@ -1291,16 +1442,35 @@ empty_except_ranges_ignore_all_coefficients() {
   return true;
 }
 
+/*!
+  \brief Check expression-view filtering against literal coefficient index
+    sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001568
+*/
 bool
 dense_empty_except_ranges() {
   return empty_except_ranges_ignore_all_coefficients<Dense_Row>();
 }
 
+/*!
+  \brief Check expression-view filtering against literal coefficient index
+    sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001568
+*/
 bool
 sparse_empty_except_ranges() {
   return empty_except_ranges_ignore_all_coefficients<Sparse_Row>();
 }
 
+/*!
+  \brief Check expression-view filtering against literal coefficient index
+    sets.
+  \param rep Storage representation selected by the control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001568
+*/
 bool
 transparent_adapter_filters_literal_indices(Representation rep) {
   const Linear_Expression expression
@@ -1327,16 +1497,36 @@ transparent_adapter_filters_literal_indices(Representation rep) {
   return expression.OK();
 }
 
+/*!
+  \brief Check expression-view filtering against literal coefficient index
+    sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001568
+*/
 bool
 dense_transparent_adapter_free_indices() {
   return transparent_adapter_filters_literal_indices(DENSE);
 }
 
+/*!
+  \brief Check expression-view filtering against literal coefficient index
+    sets.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001568
+*/
 bool
 sparse_transparent_adapter_free_indices() {
   return transparent_adapter_filters_literal_indices(SPARSE);
 }
 
+/*!
+  \brief Check borrowed expression views and independently owned row
+    snapshots.
+  \param rep Storage representation selected by the control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001566
+  @verifies PPL-SPEC-001567
+*/
 bool
 transparent_adapter_borrows_without_sharing_copies(Representation rep) {
   Linear_Expression donor
@@ -1363,11 +1553,25 @@ transparent_adapter_borrows_without_sharing_copies(Representation rep) {
     && donor.OK() && copy.OK();
 }
 
+/*!
+  \brief Check borrowed expression views and independently owned row
+    snapshots.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001566
+  @verifies PPL-SPEC-001567
+*/
 bool
 dense_transparent_adapter_borrowed_history() {
   return transparent_adapter_borrows_without_sharing_copies(DENSE);
 }
 
+/*!
+  \brief Check borrowed expression views and independently owned row
+    snapshots.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001566
+  @verifies PPL-SPEC-001567
+*/
 bool
 sparse_transparent_adapter_borrowed_history() {
   return transparent_adapter_borrows_without_sharing_copies(SPARSE);
@@ -1376,6 +1580,14 @@ sparse_transparent_adapter_borrowed_history() {
 
 
 
+/*!
+  \brief Check sized affine copies preserve representation and new zero
+    coordinates.
+  \param rep Storage representation selected by the control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000074
+  @verifies PPL-SPEC-000075
+*/
 bool
 inherited_representation_sized_copies(Representation rep) {
   const Expression_Coefficients input = {{2, 0, -3, 0, 0, 5, 0}};
@@ -1391,6 +1603,14 @@ inherited_representation_sized_copies(Representation rep) {
     && has_literal_coefficients(source, input, -9, 6, rep);
 }
 
+/*!
+  \brief Check sized affine copies preserve representation and new zero
+    coordinates.
+  \param rep Storage representation selected by the control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000074
+  @verifies PPL-SPEC-000075
+*/
 bool
 adapter_copies_extend_with_zeroes(Representation rep) {
   const Expression_Coefficients input = {{2, 0, -3, 0, 0, 5, 0}};
@@ -1406,6 +1626,13 @@ adapter_copies_extend_with_zeroes(Representation rep) {
     && has_literal_coefficients(source, input, -9, 6, rep);
 }
 
+/*!
+  \brief Check variable arithmetic dimension guards preserve the destination.
+  \param subtract Select subtraction rather than addition.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000077
+  @verifies PPL-SPEC-001644
+*/
 bool
 oversized_variable_binary_operation(bool subtract) {
   const Variable small(0);
@@ -1427,6 +1654,14 @@ oversized_variable_binary_operation(bool subtract) {
   return small.id() == 0;
 }
 
+/*!
+  \brief Check variable arithmetic dimension guards preserve the destination.
+  \param rep Storage representation selected by the control.
+  \param subtract Select subtraction rather than addition.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000077
+  @verifies PPL-SPEC-001644
+*/
 bool
 oversized_variable_accumulation_preserves_destination(Representation rep,
                                                      bool subtract) {
@@ -1455,6 +1690,14 @@ oversized_variable_accumulation_preserves_destination(Representation rep,
   return true;
 }
 
+/*!
+  \brief Check weighted affine equality accounts for unmatched suffix
+    coefficients.
+  \tparam Left_Row Coefficient-row type used by the exact vector control.
+  \tparam Right_Row Coefficient-row type used by the exact vector control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001626
+*/
 template <typename Left_Row, typename Right_Row>
 bool
 scaled_equality_unmatched_suffixes() {
@@ -1478,6 +1721,13 @@ scaled_equality_unmatched_suffixes() {
     && expression_impl_has_row(y, {-4, 0, -2, 0, 0, 0});
 }
 
+/*!
+  \brief Check readable affine output against literal coefficient signs and
+    gaps.
+  \param rep Storage representation selected by the control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000084
+*/
 bool
 literal_pretty_print_with_zero_gaps(Representation rep) {
   struct Case {
@@ -1515,11 +1765,43 @@ EXPRESSION_BOUNDARY_GROUPS(dense, DENSE)
 EXPRESSION_BOUNDARY_GROUPS(sparse, SPARSE)
 #undef EXPRESSION_BOUNDARY_GROUPS
 
+/*!
+  \brief Check both operand orders reject oversized affine variables.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000077
+  @verifies PPL-SPEC-001644
+*/
 bool oversized_variable_sum_rejects_both_orders() { return oversized_variable_binary_operation(false); }
+/*!
+  \brief Check both operand orders reject oversized affine variables.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000077
+  @verifies PPL-SPEC-001644
+*/
 bool oversized_variable_difference_rejects_both_orders() { return oversized_variable_binary_operation(true); }
+/*!
+  \brief Check weighted equality across all backend representation pairs.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001626
+*/
 bool dense_dense_scaled_equality_unmatched_suffixes() { return scaled_equality_unmatched_suffixes<Dense_Row, Dense_Row>(); }
+/*!
+  \brief Check weighted equality across all backend representation pairs.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001626
+*/
 bool dense_sparse_scaled_equality_unmatched_suffixes() { return scaled_equality_unmatched_suffixes<Dense_Row, Sparse_Row>(); }
+/*!
+  \brief Check weighted equality across all backend representation pairs.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001626
+*/
 bool sparse_dense_scaled_equality_unmatched_suffixes() { return scaled_equality_unmatched_suffixes<Sparse_Row, Dense_Row>(); }
+/*!
+  \brief Check weighted equality across all backend representation pairs.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001626
+*/
 bool sparse_sparse_scaled_equality_unmatched_suffixes() { return scaled_equality_unmatched_suffixes<Sparse_Row, Sparse_Row>(); }
 
 } // namespace

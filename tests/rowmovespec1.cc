@@ -40,19 +40,71 @@ struct GMP_Allocations {
   static inline void (*deallocate)(void*, size_t);
   static inline volatile unsigned long calls = 0;
 
+  /*!
+    \brief Count GMP ownership operations during row and tree value-copy
+      histories.
+    \param n Independent integer input or reference-case size.
+    \return Borrowed position, value or control object selected by this
+      fixture.
+    @verifies PPL-SPEC-000284
+    @verifies PPL-SPEC-000285
+    @verifies PPL-SPEC-000603
+    @verifies PPL-SPEC-000609
+  */
   static void* alloc(size_t n) {
     calls = calls + 1;
     return allocate(n);
   }
+  /*!
+    \brief Count GMP ownership operations during row and tree value-copy
+      histories.
+    \param p Borrowed address of the observed allocation or placement
+      storage.
+    \param old_size Entry logical size retained for comparison.
+    \param new_size Requested logical size after the operation.
+    \return Borrowed position, value or control object selected by this
+      fixture.
+    @verifies PPL-SPEC-000284
+    @verifies PPL-SPEC-000285
+    @verifies PPL-SPEC-000603
+    @verifies PPL-SPEC-000609
+  */
   static void* realloc(void* p, size_t old_size, size_t new_size) {
     calls = calls + 1;
     return reallocate(p, old_size, new_size);
   }
+  /*!
+    \brief Count GMP ownership operations during row and tree value-copy
+      histories.
+    \param p Borrowed address of the observed allocation or placement
+      storage.
+    \param n Independent integer input or reference-case size.
+    @verifies PPL-SPEC-000284
+    @verifies PPL-SPEC-000285
+    @verifies PPL-SPEC-000603
+    @verifies PPL-SPEC-000609
+  */
   static void free(void* p, size_t n) { deallocate(p, n); }
+  /*!
+    \brief Count GMP ownership operations during row and tree value-copy
+      histories.
+    @verifies PPL-SPEC-000284
+    @verifies PPL-SPEC-000285
+    @verifies PPL-SPEC-000603
+    @verifies PPL-SPEC-000609
+  */
   GMP_Allocations() {
     mp_get_memory_functions(&allocate, &reallocate, &deallocate);
     mp_set_memory_functions(&alloc, &realloc, &free);
   }
+  /*!
+    \brief Count GMP ownership operations during row and tree value-copy
+      histories.
+    @verifies PPL-SPEC-000284
+    @verifies PPL-SPEC-000285
+    @verifies PPL-SPEC-000603
+    @verifies PPL-SPEC-000609
+  */
   ~GMP_Allocations() {
     mp_set_memory_functions(allocate, reallocate, deallocate);
   }

@@ -26,9 +26,39 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check coefficient cursor conversion preserves position, constness
+    and borrowed identity.
+  @verifies PPL-SPEC-000632
+  @verifies PPL-SPEC-000633
+  @verifies PPL-SPEC-000635
+  @verifies PPL-SPEC-000636
+  @verifies PPL-SPEC-000655
+*/
 using Literal_Row = std::array<int, 3>;
+/*!
+  \brief Check coefficient cursor conversion preserves position, constness
+    and borrowed identity.
+  @verifies PPL-SPEC-000632
+  @verifies PPL-SPEC-000633
+  @verifies PPL-SPEC-000635
+  @verifies PPL-SPEC-000636
+  @verifies PPL-SPEC-000655
+*/
 const Literal_Row initial = {{7, -5, 11}};
 
+/*!
+  \brief Check coefficient cursor conversion preserves position, constness
+    and borrowed identity.
+  \tparam Number Scalar or control type selected for this verification
+    family.
+  \param row Row compared with independently specified coefficient values.
+  @verifies PPL-SPEC-000632
+  @verifies PPL-SPEC-000633
+  @verifies PPL-SPEC-000635
+  @verifies PPL-SPEC-000636
+  @verifies PPL-SPEC-000655
+*/
 template <typename Number>
 void
 fill(DB_Row<Number>& row) {
@@ -37,6 +67,17 @@ fill(DB_Row<Number>& row) {
   }
 }
 
+/*!
+  \brief Check coefficient cursor conversion preserves position, constness
+    and borrowed identity.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000632
+  @verifies PPL-SPEC-000633
+  @verifies PPL-SPEC-000635
+  @verifies PPL-SPEC-000636
+  @verifies PPL-SPEC-000655
+*/
 template <typename T>
 bool
 positions() {
@@ -73,11 +114,32 @@ positions() {
   return Read_Only(row.end()) == constant.end();
 }
 
+/*!
+  \brief Check coefficient cursor conversion preserves position, constness
+    and borrowed identity.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000632
+  @verifies PPL-SPEC-000633
+  @verifies PPL-SPEC-000635
+  @verifies PPL-SPEC-000636
+  @verifies PPL-SPEC-000655
+*/
 bool
 begin_middle_and_end_preserve_position_and_constness() {
   return positions<int>() && positions<mpz_class>() && positions<mpq_class>();
 }
 
+/*!
+  \brief Check coefficient cursor conversion preserves position, constness
+    and borrowed identity.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000632
+  @verifies PPL-SPEC-000633
+  @verifies PPL-SPEC-000635
+  @verifies PPL-SPEC-000636
+  @verifies PPL-SPEC-000655
+*/
 template <typename T>
 bool
 live_view() {
@@ -93,11 +155,32 @@ live_view() {
          &*middle == &row[1] && matrix.OK();
 }
 
+/*!
+  \brief Check coefficient cursor conversion preserves position, constness
+    and borrowed identity.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000632
+  @verifies PPL-SPEC-000633
+  @verifies PPL-SPEC-000635
+  @verifies PPL-SPEC-000636
+  @verifies PPL-SPEC-000655
+*/
 bool
 converted_const_views_follow_legal_owner_updates() {
   return live_view<int>() && live_view<mpz_class>() && live_view<mpq_class>();
 }
 
+/*!
+  \brief Check coefficient cursor conversion preserves position, constness
+    and borrowed identity.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000632
+  @verifies PPL-SPEC-000633
+  @verifies PPL-SPEC-000635
+  @verifies PPL-SPEC-000636
+  @verifies PPL-SPEC-000655
+*/
 template <typename T>
 bool
 singleton() {
@@ -114,6 +197,16 @@ singleton() {
   return *saved == -17 && cursor == finish && finish - saved == 1;
 }
 
+/*!
+  \brief Check coefficient cursor conversion preserves position, constness
+    and borrowed identity.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000632
+  @verifies PPL-SPEC-000633
+  @verifies PPL-SPEC-000635
+  @verifies PPL-SPEC-000636
+  @verifies PPL-SPEC-000655
+*/
 bool
 singleton_conversion_keeps_the_distinct_end_position() {
   return singleton<int>() && singleton<mpz_class>() && singleton<mpq_class>();

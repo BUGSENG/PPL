@@ -202,6 +202,11 @@ debug_no_alias_contract() {
 #endif // !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))
 }
 
+/*!
+  \brief Check affine combination aliases retain exact entry-value semantics.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000079
+*/
 bool
 bounded_different_dimensions() {
   // The unchanged implementation rejected this valid interval because
@@ -235,6 +240,11 @@ bounded_different_dimensions() {
   return true;
 }
 
+/*!
+  \brief Check affine combination aliases retain exact entry-value semantics.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000079
+*/
 bool
 bounded_sparse_intervals() {
   // A bounded merge can finish at the interval's upper bound before either
@@ -283,6 +293,16 @@ diagnostic_probe_abort(int) {
   _exit(78);
 }
 
+/*!
+  \brief Check fatal unreachable and assertion diagnostics in isolated child
+    processes.
+  \tparam Action Callable type applying the selected operation or independent
+    check.
+  \param action Callable whose result or exception is observed.
+  \param expected Independent expected value or diagnostic result.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001590
+*/
 template <typename Action>
 bool
 check_fatal_diagnostic(const Action& action, const std::string& expected) {
@@ -341,6 +361,12 @@ check_fatal_diagnostic(const Action& action, const std::string& expected) {
 
 #endif // defined(__unix__) || defined(__APPLE__)
 
+/*!
+  \brief Check fatal unreachable and assertion diagnostics in isolated child
+    processes.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001590
+*/
 bool
 unreachable_helper_terminates_without_diagnostic() {
 #if defined(__unix__) || defined(__APPLE__)
@@ -355,6 +381,12 @@ unreachable_helper_terminates_without_diagnostic() {
 #endif // defined(__unix__) || defined(__APPLE__)
 }
 
+/*!
+  \brief Check fatal unreachable and assertion diagnostics in isolated child
+    processes.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001590
+*/
 bool
 unreachable_message_preserves_source_context() {
 #if defined(__unix__) || defined(__APPLE__)
@@ -371,6 +403,12 @@ unreachable_message_preserves_source_context() {
 #endif // defined(__unix__) || defined(__APPLE__)
 }
 
+/*!
+  \brief Check fatal unreachable and assertion diagnostics in isolated child
+    processes.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-001590
+*/
 bool
 assertion_helper_preserves_expression_and_context() {
 #if defined(__unix__) || defined(__APPLE__)

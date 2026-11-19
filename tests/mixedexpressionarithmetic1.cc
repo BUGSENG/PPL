@@ -26,8 +26,20 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Build independent literal affine vectors for mixed arithmetic
+    controls.
+  @verifies PPL-SPEC-000077
+*/
 using Values = std::vector<Coefficient>;
 
+/*!
+  \brief Build independent literal affine vectors for mixed arithmetic
+    controls.
+  \param input Source value or stream supplying the controlled record.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000077
+*/
 Values
 small_values(std::initializer_list<int> input) {
   Values result;
@@ -37,6 +49,14 @@ small_values(std::initializer_list<int> input) {
   return result;
 }
 
+/*!
+  \brief Build independent literal affine vectors for mixed arithmetic
+    controls.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param values Independent ordered collection of reference values.
+  \return Value or reference-model result used by the selected control.
+  @verifies PPL-SPEC-000077
+*/
 template <typename Row>
 Linear_Expression_Impl<Row>
 literal(const Values& values) {
@@ -49,6 +69,15 @@ literal(const Values& values) {
   return result;
 }
 
+/*!
+  \brief Build independent literal affine vectors for mixed arithmetic
+    controls.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \param expression Affine expression supplied to the operation or model.
+  \param values Independent ordered collection of reference values.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000077
+*/
 template <typename Row>
 bool
 matches(const Linear_Expression_Impl<Row>& expression, const Values& values) {
@@ -64,6 +93,18 @@ matches(const Linear_Expression_Impl<Row>& expression, const Values& values) {
   return true;
 }
 
+/*!
+  \brief Check mixed affine sums and differences against exact literal
+    coefficients.
+  \tparam Destination_Row Coefficient-row type used by the exact vector
+    control.
+  \tparam Source_Row Coefficient-row type used by the exact vector control.
+  \param left Left source or independent reference value.
+  \param right Right source or independent reference value.
+  \param expected Independent expected value or diagnostic result.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000077
+*/
 template <typename Destination_Row, typename Source_Row>
 bool
 addition_case(const Values& left, const Values& right,
@@ -75,6 +116,18 @@ addition_case(const Values& left, const Values& right,
          matches(source, right);
 }
 
+/*!
+  \brief Check mixed affine sums and differences against exact literal
+    coefficients.
+  \tparam Destination_Row Coefficient-row type used by the exact vector
+    control.
+  \tparam Source_Row Coefficient-row type used by the exact vector control.
+  \param left Left source or independent reference value.
+  \param right Right source or independent reference value.
+  \param expected Independent expected value or diagnostic result.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000077
+*/
 template <typename Destination_Row, typename Source_Row>
 bool
 subtraction_case(const Values& left, const Values& right,
@@ -86,6 +139,12 @@ subtraction_case(const Values& left, const Values& right,
          matches(source, right);
 }
 
+/*!
+  \brief Check mixed affine sums and differences against exact literal
+    coefficients.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000077
+*/
 bool
 sparse_addition_merges_dense_holes_signs_and_cancellation() {
   return addition_case<Sparse_Row, Dense_Row>(
@@ -93,6 +152,12 @@ sparse_addition_merges_dense_holes_signs_and_cancellation() {
     small_values({3, 0, -3, 7, 0}));
 }
 
+/*!
+  \brief Check mixed affine sums and differences against exact literal
+    coefficients.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000077
+*/
 bool
 dense_subtraction_merges_sparse_holes_signs_and_cancellation() {
   return subtraction_case<Dense_Row, Sparse_Row>(
@@ -100,6 +165,12 @@ dense_subtraction_merges_sparse_holes_signs_and_cancellation() {
     small_values({5, 4, -3, -7, 10}));
 }
 
+/*!
+  \brief Check mixed affine sums and differences against exact literal
+    coefficients.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000077
+*/
 bool
 longer_sources_extend_the_result_without_losing_zero_columns() {
   const Values left = small_values({3, 2});
@@ -110,6 +181,12 @@ longer_sources_extend_the_result_without_losing_zero_columns() {
            left, right, small_values({7, 4, 0, -7, 0, 11, 0}));
 }
 
+/*!
+  \brief Check mixed affine sums and differences against exact literal
+    coefficients.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000077
+*/
 bool
 shorter_sources_preserve_all_destination_tail_coefficients() {
   const Values left = small_values({8, -5, 0, 13, 0, -17, 0});
@@ -120,6 +197,12 @@ shorter_sources_preserve_all_destination_tail_coefficients() {
            left, right, small_values({11, -10, 0, 13, 0, -17, 0}));
 }
 
+/*!
+  \brief Check mixed affine sums and differences against exact literal
+    coefficients.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000077
+*/
 bool
 scalar_and_zero_operands_keep_the_maximum_ambient_dimension() {
   return addition_case<Sparse_Row, Dense_Row>(
@@ -134,6 +217,12 @@ scalar_and_zero_operands_keep_the_maximum_ambient_dimension() {
            small_values({23, 0, 0, 0, 0}));
 }
 
+/*!
+  \brief Check mixed affine sums and differences against exact literal
+    coefficients.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000077
+*/
 bool
 complete_cancellation_retains_the_requested_ambient_dimension() {
   const Values values = small_values({17, -2, 0, 5, 0, -7, 0});
@@ -143,6 +232,15 @@ complete_cancellation_retains_the_requested_ambient_dimension() {
          subtraction_case<Dense_Row, Sparse_Row>(values, values, zero);
 }
 
+/*!
+  \brief Check mixed affine sums and differences against exact literal
+    coefficients.
+  \tparam Destination_Row Coefficient-row type used by the exact vector
+    control.
+  \tparam Source_Row Coefficient-row type used by the exact vector control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000077
+*/
 template <typename Destination_Row, typename Source_Row>
 bool
 alternating_history() {
@@ -169,12 +267,24 @@ alternating_history() {
          matches(second, second_values);
 }
 
+/*!
+  \brief Check mixed affine sums and differences against exact literal
+    coefficients.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000077
+*/
 bool
 alternating_updates_restore_values_and_leave_both_sources_unchanged() {
   return alternating_history<Sparse_Row, Dense_Row>() &&
          alternating_history<Dense_Row, Sparse_Row>();
 }
 
+/*!
+  \brief Check mixed affine sums and differences against exact literal
+    coefficients.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000077
+*/
 bool
 large_coefficients_are_exact_and_owned_after_sources_are_replaced() {
   Coefficient large(1);
@@ -211,6 +321,16 @@ large_coefficients_are_exact_and_owned_after_sources_are_replaced() {
 
 namespace {
 
+/*!
+  \brief Check weighted affine ranges preserve exact selected and outside
+    coefficients.
+  \tparam Destination_Row Coefficient-row type used by the exact vector
+    control.
+  \tparam Source_Row Coefficient-row type used by the exact vector control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000079
+  @verifies PPL-SPEC-001625
+*/
 template <typename Destination_Row, typename Source_Row>
 bool
 zero_weighted_subranges_match_literal_coefficients() {
@@ -237,6 +357,13 @@ zero_weighted_subranges_match_literal_coefficients() {
   return true;
 }
 
+/*!
+  \brief Check weighted affine ranges preserve exact selected and outside
+    coefficients.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000079
+  @verifies PPL-SPEC-001625
+*/
 bool
 zero_weighted_ranges_clear_only_the_selected_literal_slots() {
   return zero_weighted_subranges_match_literal_coefficients<Dense_Row,
@@ -249,6 +376,16 @@ zero_weighted_ranges_clear_only_the_selected_literal_slots() {
                                                             Sparse_Row>();
 }
 
+/*!
+  \brief Check weighted affine ranges preserve exact selected and outside
+    coefficients.
+  \tparam Destination_Row Coefficient-row type used by the exact vector
+    control.
+  \tparam Source_Row Coefficient-row type used by the exact vector control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000079
+  @verifies PPL-SPEC-001625
+*/
 template <typename Destination_Row, typename Source_Row>
 bool
 unit_weighted_short_sources_preserve_literal_tails() {
@@ -277,6 +414,13 @@ unit_weighted_short_sources_preserve_literal_tails() {
   return true;
 }
 
+/*!
+  \brief Check weighted affine ranges preserve exact selected and outside
+    coefficients.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000079
+  @verifies PPL-SPEC-001625
+*/
 bool
 unit_left_weight_preserves_every_unmatched_destination_coefficient() {
   return unit_weighted_short_sources_preserve_literal_tails<Dense_Row,
@@ -289,6 +433,13 @@ unit_left_weight_preserves_every_unmatched_destination_coefficient() {
                                                             Sparse_Row>();
 }
 
+/*!
+  \brief Check empty affine coordinate deletion preserves the complete
+    expression.
+  \tparam Row Coefficient-row type used by the exact vector control.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000082
+*/
 template <typename Row>
 bool
 empty_dimension_removal_preserves_literal_expression() {
@@ -310,6 +461,12 @@ empty_dimension_removal_preserves_literal_expression() {
   return true;
 }
 
+/*!
+  \brief Check empty affine coordinate deletion preserves the complete
+    expression.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000082
+*/
 bool
 removing_no_variables_preserves_scalar_zero_and_nonscalar_expressions() {
   return empty_dimension_removal_preserves_literal_expression<Dense_Row>() &&

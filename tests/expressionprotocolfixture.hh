@@ -61,17 +61,33 @@ public:
     : expression_type(type), expression_kind(kind) {
   }
 
+  /*!
+    \brief Expose the independently selected expression classification tags.
+    \return Value or reference-model result used by the selected control.
+    @verifies PPL-SPEC-000984
+  */
   Concrete_Expression_Type
   type() const {
     return expression_type;
   }
 
+  /*!
+    \brief Expose the independently selected expression classification tags.
+    \return Value or reference-model result used by the selected control.
+    @verifies PPL-SPEC-000984
+  */
   Concrete_Expression_Kind
   kind() const {
     return expression_kind;
   }
 };
 
+/*!
+  \brief Binary concrete-expression protocol fixture with independent
+    operator tags.
+  @verifies PPL-SPEC-000984
+  @verifies PPL-SPEC-000985
+*/
 template <>
 class Binary_Operator<PPL_Test_Expression::Target>
   : public Concrete_Expression<PPL_Test_Expression::Target>,
@@ -81,6 +97,12 @@ class Binary_Operator<PPL_Test_Expression::Target>
   const Concrete_Expression* right;
 
 public:
+  /*!
+    \brief Binary concrete-expression protocol fixture with independent
+      operator tags.
+    @verifies PPL-SPEC-000984
+    @verifies PPL-SPEC-000985
+  */
   enum {
     KIND = 11,
     ADD = 17,
@@ -95,27 +117,66 @@ public:
     RSHIFT = 101
   };
 
+  /*!
+    \brief Binary concrete-expression protocol fixture with independent
+      operator tags.
+    \param type Selected expression, scalar or protocol classification.
+    \param op Selected arithmetic or structural operation.
+    \param a First exact input of the independent arithmetic model.
+    \param b Second exact input of the independent arithmetic model.
+    @verifies PPL-SPEC-000984
+    @verifies PPL-SPEC-000985
+  */
   Binary_Operator(Concrete_Expression_Type type, Concrete_Expression_BOP op,
                   const Concrete_Expression* a, const Concrete_Expression* b)
     : Concrete_Expression(type, KIND), operation(op), left(a), right(b) {
   }
 
+  /*!
+    \brief Binary concrete-expression protocol fixture with independent
+      operator tags.
+    \return Value or reference-model result used by the selected control.
+    @verifies PPL-SPEC-000984
+    @verifies PPL-SPEC-000985
+  */
   Concrete_Expression_BOP
   binary_operator() const {
     return operation;
   }
 
+  /*!
+    \brief Binary concrete-expression protocol fixture with independent
+      operator tags.
+    \return Borrowed position, value or control object selected by this
+      fixture.
+    @verifies PPL-SPEC-000984
+    @verifies PPL-SPEC-000985
+  */
   const Concrete_Expression*
   left_hand_side() const {
     return left;
   }
 
+  /*!
+    \brief Binary concrete-expression protocol fixture with independent
+      operator tags.
+    \return Borrowed position, value or control object selected by this
+      fixture.
+    @verifies PPL-SPEC-000984
+    @verifies PPL-SPEC-000985
+  */
   const Concrete_Expression*
   right_hand_side() const {
     return right;
   }
 };
 
+/*!
+  \brief Unary concrete-expression protocol fixture with explicit operand
+    identity.
+  @verifies PPL-SPEC-000984
+  @verifies PPL-SPEC-000985
+*/
 template <>
 class Unary_Operator<PPL_Test_Expression::Target>
   : public Concrete_Expression<PPL_Test_Expression::Target>,
@@ -124,6 +185,12 @@ class Unary_Operator<PPL_Test_Expression::Target>
   const Concrete_Expression* operand;
 
 public:
+  /*!
+    \brief Unary concrete-expression protocol fixture with explicit operand
+      identity.
+    @verifies PPL-SPEC-000984
+    @verifies PPL-SPEC-000985
+  */
   enum {
     KIND = 23,
     UPLUS = 5,
@@ -131,22 +198,51 @@ public:
     BNOT = 27
   };
 
+  /*!
+    \brief Unary concrete-expression protocol fixture with explicit operand
+      identity.
+    \param type Selected expression, scalar or protocol classification.
+    \param op Selected arithmetic or structural operation.
+    \param value Input value inspected or supplied by this control.
+    @verifies PPL-SPEC-000984
+    @verifies PPL-SPEC-000985
+  */
   Unary_Operator(Concrete_Expression_Type type, Concrete_Expression_UOP op,
                  const Concrete_Expression* value)
     : Concrete_Expression(type, KIND), operation(op), operand(value) {
   }
 
+  /*!
+    \brief Unary concrete-expression protocol fixture with explicit operand
+      identity.
+    \return Value or reference-model result used by the selected control.
+    @verifies PPL-SPEC-000984
+    @verifies PPL-SPEC-000985
+  */
   Concrete_Expression_UOP
   unary_operator() const {
     return operation;
   }
 
+  /*!
+    \brief Unary concrete-expression protocol fixture with explicit operand
+      identity.
+    \return Borrowed position, value or control object selected by this
+      fixture.
+    @verifies PPL-SPEC-000984
+    @verifies PPL-SPEC-000985
+  */
   const Concrete_Expression*
   argument() const {
     return operand;
   }
 };
 
+/*!
+  \brief Cast-expression protocol fixture with an explicit borrowed argument.
+  @verifies PPL-SPEC-000984
+  @verifies PPL-SPEC-000985
+*/
 template <>
 class Cast_Operator<PPL_Test_Expression::Target>
   : public Concrete_Expression<PPL_Test_Expression::Target>,
@@ -154,15 +250,37 @@ class Cast_Operator<PPL_Test_Expression::Target>
   const Concrete_Expression* operand;
 
 public:
+  /*!
+    \brief Cast-expression protocol fixture with an explicit borrowed
+      argument.
+    @verifies PPL-SPEC-000984
+    @verifies PPL-SPEC-000985
+  */
   enum {
     KIND = 37
   };
 
+  /*!
+    \brief Cast-expression protocol fixture with an explicit borrowed
+      argument.
+    \param type Selected expression, scalar or protocol classification.
+    \param value Input value inspected or supplied by this control.
+    @verifies PPL-SPEC-000984
+    @verifies PPL-SPEC-000985
+  */
   Cast_Operator(Concrete_Expression_Type type,
                 const Concrete_Expression* value)
     : Concrete_Expression(type, KIND), operand(value) {
   }
 
+  /*!
+    \brief Cast-expression protocol fixture with an explicit borrowed
+      argument.
+    \return Borrowed position, value or control object selected by this
+      fixture.
+    @verifies PPL-SPEC-000984
+    @verifies PPL-SPEC-000985
+  */
   const Concrete_Expression*
   argument() const {
     return operand;
@@ -177,6 +295,10 @@ class Integer_Constant<PPL_Test_Expression::Target>
   : public Concrete_Expression<PPL_Test_Expression::Target>,
     public Integer_Constant_Common<PPL_Test_Expression::Target> {
 public:
+  /*!
+    \brief Constant-expression kind tags used by oracle value controls.
+    @verifies PPL-SPEC-000986
+  */
   enum {
     KIND = 41
   };
@@ -207,6 +329,10 @@ class Floating_Point_Constant<PPL_Test_Expression::Target>
   : public Concrete_Expression<PPL_Test_Expression::Target>,
     public Floating_Point_Constant_Common<PPL_Test_Expression::Target> {
 public:
+  /*!
+    \brief Constant-expression kind tags used by oracle value controls.
+    @verifies PPL-SPEC-000986
+  */
   enum {
     KIND = 53
   };
@@ -238,6 +364,11 @@ class Approximable_Reference<PPL_Test_Expression::Target>
   : public Concrete_Expression<PPL_Test_Expression::Target>,
     public Approximable_Reference_Common<PPL_Test_Expression::Target> {
 public:
+  /*!
+    \brief Reference-expression tag for oracle coordinate association
+      controls.
+    @verifies PPL-SPEC-000987
+  */
   enum {
     KIND = 67
   };

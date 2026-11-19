@@ -22,6 +22,15 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check constraint cropping restores normalized exact predicates.
+  \param label Diagnostic label identifying the selected control.
+  \param actual Observed value to compare with the independent expectation.
+  \param removed Coordinates or rows selected for removal.
+  \param expected Independent expected value or diagnostic result.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000106
+*/
 bool
 cropped_constraint_check(const char* label, Constraint actual,
                          const Variables_Set& removed,
@@ -39,6 +48,11 @@ cropped_constraint_check(const char* label, Constraint actual,
   return before && returned && after && equivalent && saved.OK();
 }
 
+/*!
+  \brief Check constraint cropping restores normalized exact predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000106
+*/
 bool
 crop_to_constant_keeps_constraint_invariant() {
   const Variable x(0), y(1);
@@ -69,6 +83,11 @@ crop_to_constant_keeps_constraint_invariant() {
   return ok;
 }
 
+/*!
+  \brief Check constraint cropping restores normalized exact predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000106
+*/
 bool
 crop_equality_restores_first_coefficient_sign() {
   const Variable x(0), y(1);
@@ -82,6 +101,11 @@ crop_equality_restores_first_coefficient_sign() {
   return ok;
 }
 
+/*!
+  \brief Check constraint cropping restores normalized exact predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000106
+*/
 bool
 nonempty_crop_restores_coefficient_gcd() {
   const Variable x(0), y(1);
@@ -95,6 +119,11 @@ nonempty_crop_restores_coefficient_gcd() {
   return ok;
 }
 
+/*!
+  \brief Check constraint cropping restores normalized exact predicates.
+  \return Observed or independently modeled condition used by this control.
+  @verifies PPL-SPEC-000106
+*/
 bool
 noop_and_strict_crop_controls() {
   const Variable x(0), y(1);

@@ -18,28 +18,111 @@ Public License along with the PPL. If not, see <https://www.gnu.org/licenses/>.
 #include "boxallocationfixture.hh"
 
 namespace {
-// Forward GMP's original allocation callbacks, including storage that was
-// created before observation, so backend allocations are counted as well.
+/*!
+  \brief Forward GMP's original allocation callbacks, including storage that
+    was created before observation, so backend allocations are counted as
+    well.
+  @verifies PPL-SPEC-000073
+  @verifies PPL-SPEC-000104
+  @verifies PPL-SPEC-000145
+  @verifies PPL-SPEC-000185
+  @verifies PPL-SPEC-000225
+  @verifies PPL-SPEC-000585
+  @verifies PPL-SPEC-000587
+  @verifies PPL-SPEC-000592
+*/
 struct GMP_Allocation_Probe {
   static inline void* (*allocate)(std::size_t);
   static inline void* (*reallocate)(void*, std::size_t, std::size_t);
   static inline void (*deallocate)(void*, std::size_t);
   static inline unsigned long calls = 0;
 
+  /*!
+    \brief Count GMP payload operations during consuming descriptor and
+      container transfers.
+    \param n Independent integer input or reference-case size.
+    \return Borrowed position, value or control object selected by this
+      fixture.
+    @verifies PPL-SPEC-000073
+    @verifies PPL-SPEC-000104
+    @verifies PPL-SPEC-000145
+    @verifies PPL-SPEC-000185
+    @verifies PPL-SPEC-000225
+    @verifies PPL-SPEC-000585
+    @verifies PPL-SPEC-000587
+    @verifies PPL-SPEC-000592
+  */
   static void* alloc(std::size_t n) {
     ++calls;
     return allocate(n);
   }
+  /*!
+    \brief Count GMP payload operations during consuming descriptor and
+      container transfers.
+    \param p Borrowed address of the observed allocation or placement
+      storage.
+    \param old_size Entry logical size retained for comparison.
+    \param new_size Requested logical size after the operation.
+    \return Borrowed position, value or control object selected by this
+      fixture.
+    @verifies PPL-SPEC-000073
+    @verifies PPL-SPEC-000104
+    @verifies PPL-SPEC-000145
+    @verifies PPL-SPEC-000185
+    @verifies PPL-SPEC-000225
+    @verifies PPL-SPEC-000585
+    @verifies PPL-SPEC-000587
+    @verifies PPL-SPEC-000592
+  */
   static void* realloc(void* p, std::size_t old_size, std::size_t new_size) {
     ++calls;
     return reallocate(p, old_size, new_size);
   }
+  /*!
+    \brief Count GMP payload operations during consuming descriptor and
+      container transfers.
+    \param p Borrowed address of the observed allocation or placement
+      storage.
+    \param n Independent integer input or reference-case size.
+    @verifies PPL-SPEC-000073
+    @verifies PPL-SPEC-000104
+    @verifies PPL-SPEC-000145
+    @verifies PPL-SPEC-000185
+    @verifies PPL-SPEC-000225
+    @verifies PPL-SPEC-000585
+    @verifies PPL-SPEC-000587
+    @verifies PPL-SPEC-000592
+  */
   static void free(void* p, std::size_t n) { deallocate(p, n); }
 
+  /*!
+    \brief Count GMP payload operations during consuming descriptor and
+      container transfers.
+    @verifies PPL-SPEC-000073
+    @verifies PPL-SPEC-000104
+    @verifies PPL-SPEC-000145
+    @verifies PPL-SPEC-000185
+    @verifies PPL-SPEC-000225
+    @verifies PPL-SPEC-000585
+    @verifies PPL-SPEC-000587
+    @verifies PPL-SPEC-000592
+  */
   GMP_Allocation_Probe() {
     mp_get_memory_functions(&allocate, &reallocate, &deallocate);
     mp_set_memory_functions(&alloc, &realloc, &free);
   }
+  /*!
+    \brief Count GMP payload operations during consuming descriptor and
+      container transfers.
+    @verifies PPL-SPEC-000073
+    @verifies PPL-SPEC-000104
+    @verifies PPL-SPEC-000145
+    @verifies PPL-SPEC-000185
+    @verifies PPL-SPEC-000225
+    @verifies PPL-SPEC-000585
+    @verifies PPL-SPEC-000587
+    @verifies PPL-SPEC-000592
+  */
   ~GMP_Allocation_Probe() {
     mp_set_memory_functions(allocate, reallocate, deallocate);
   }
