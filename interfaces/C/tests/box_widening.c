@@ -105,6 +105,7 @@ ascending_history(void) {
 }
 #endif
 
+/* @verifies PPL-SPEC-001560 */
 int
 main(void) {
 #if defined(PPL_TEST_Pointset_Powerset_Rational_Box)

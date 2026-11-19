@@ -51,12 +51,16 @@ DECLARE_PRINT_TO_BUFFER(Constraint)
 
 DECLARE_PRINT_TO_BUFFER(Constraint_System)
 
+/* @verifies PPL-SPEC-001520
+   @verifies PPL-SPEC-001538 */
 DECLARE_PRINT_TO_BUFFER(Constraint_System_const_iterator)
 
 DECLARE_PRINT_TO_BUFFER(Generator)
 
 DECLARE_PRINT_TO_BUFFER(Generator_System)
 
+/* @verifies PPL-SPEC-001520
+   @verifies PPL-SPEC-001538 */
 DECLARE_PRINT_TO_BUFFER(Generator_System_const_iterator)
 
 DECLARE_PRINT_TO_BUFFER(Congruence)

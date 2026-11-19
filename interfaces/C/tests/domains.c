@@ -31,8 +31,17 @@ site: https://bugseng.com/ppl . */
   || defined(PPL_TEST_Double_Box) || defined(PPL_TEST_BD_Shape_double) \
   || defined(PPL_TEST_Octagonal_Shape_double)
 
+/* @verifies PPL-SPEC-001554
+   @verifies PPL-SPEC-001555
+   @verifies PPL-SPEC-001557 */
 static const char* test_name;
+/* @verifies PPL-SPEC-001554
+   @verifies PPL-SPEC-001555
+   @verifies PPL-SPEC-001557 */
 static int error_code;
+/* @verifies PPL-SPEC-001554
+   @verifies PPL-SPEC-001555
+   @verifies PPL-SPEC-001557 */
 static unsigned error_count;
 
 #define CHECK(condition)                                                \
@@ -54,6 +63,9 @@ static unsigned error_count;
     CHECK(error_code == PPL_ERROR_INVALID_ARGUMENT && error_count == 1); \
   } while (0)
 
+/* @verifies PPL-SPEC-001554
+   @verifies PPL-SPEC-001555
+   @verifies PPL-SPEC-001557 */
 static void
 record_error(enum ppl_enum_error_code code, const char* description) {
   CHECK(description != 0 && description[0] != '\0');
@@ -62,6 +74,7 @@ record_error(enum ppl_enum_error_code code, const char* description) {
 }
 
 /* All ordinary fixtures have two dimensions, even if y does not occur. */
+/* @verifies PPL-SPEC-001524 */
 static ppl_Linear_Expression_t
 expression(long x, long y, long constant) {
   ppl_Linear_Expression_t result;
@@ -82,6 +95,7 @@ expression(long x, long y, long constant) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001526 */
 static ppl_Constraint_t
 constraint(long x, long y, long constant,
            enum ppl_enum_Constraint_Type relation) {
@@ -93,6 +107,7 @@ constraint(long x, long y, long constant,
   return result;
 }
 
+/* @verifies PPL-SPEC-001530 */
 static ppl_Congruence_t
 congruence(long constant) {
   ppl_Linear_Expression_t expr;
@@ -109,10 +124,30 @@ congruence(long constant) {
   return result;
 }
 
-static ppl_Constraint_t x_ge_zero, x_le_four, x_ge_two, x_le_one;
-static ppl_Constraint_t y_ge_zero, y_le_four, y_ge_x, sum_le_four;
-static ppl_Constraint_t x_eq_zero, invalid_dimension;
-static ppl_Congruence_t even_x, odd_x;
+/* @verifies PPL-SPEC-001526 */
+static ppl_Constraint_t x_ge_zero;
+/* @verifies PPL-SPEC-001526 */
+static ppl_Constraint_t x_le_four;
+/* @verifies PPL-SPEC-001526 */
+static ppl_Constraint_t x_ge_two;
+/* @verifies PPL-SPEC-001526 */
+static ppl_Constraint_t x_le_one;
+/* @verifies PPL-SPEC-001526 */
+static ppl_Constraint_t y_ge_zero;
+/* @verifies PPL-SPEC-001526 */
+static ppl_Constraint_t y_le_four;
+/* @verifies PPL-SPEC-001526 */
+static ppl_Constraint_t y_ge_x;
+/* @verifies PPL-SPEC-001526 */
+static ppl_Constraint_t sum_le_four;
+/* @verifies PPL-SPEC-001526 */
+static ppl_Constraint_t x_eq_zero;
+/* @verifies PPL-SPEC-001526 */
+static ppl_Constraint_t invalid_dimension;
+/* @verifies PPL-SPEC-001530 */
+static ppl_Congruence_t even_x;
+/* @verifies PPL-SPEC-001530 */
+static ppl_Congruence_t odd_x;
 
 #ifdef PPL_TEST_Grid
 /*! @verifies PPL-SPEC-001554
@@ -166,6 +201,7 @@ test_grid(void) {
   OK(ppl_delete_Grid(empty));
 }
 
+/* @verifies PPL-SPEC-001532 */
 static ppl_Grid_Generator_t
 grid_generator(long x, long y, enum ppl_enum_Grid_Generator_Type type,
                long denominator) {
@@ -182,6 +218,8 @@ grid_generator(long x, long y, enum ppl_enum_Grid_Generator_Type type,
   return result;
 }
 
+/* @verifies PPL-SPEC-001556
+   @verifies PPL-SPEC-001557 */
 static void
 warm_grid(ppl_Grid_t grid, unsigned cache) {
   if (cache == 1) {
@@ -789,6 +827,14 @@ test_product(void) {
 }
 #endif
 
+/* @verifies PPL-SPEC-001524
+   @verifies PPL-SPEC-001526
+   @verifies PPL-SPEC-001530
+   @verifies PPL-SPEC-001532
+   @verifies PPL-SPEC-001554
+   @verifies PPL-SPEC-001555
+   @verifies PPL-SPEC-001556
+   @verifies PPL-SPEC-001557 */
 int
 main(void) {
   ppl_Linear_Expression_t expr;

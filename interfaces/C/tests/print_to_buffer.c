@@ -41,26 +41,38 @@ char*                                                                   \
   return ret;                                                           \
 }
 
+/* @verifies PPL-SPEC-001520 */
 DEFINE_PRINT_TO_BUFFER(Coefficient)
 
+/* @verifies PPL-SPEC-001520 */
 DEFINE_PRINT_TO_BUFFER(Linear_Expression)
 
+/* @verifies PPL-SPEC-001520 */
 DEFINE_PRINT_TO_BUFFER(Constraint)
 
+/* @verifies PPL-SPEC-001520 */
 DEFINE_PRINT_TO_BUFFER(Constraint_System)
 
+/* @verifies PPL-SPEC-001520 */
 DEFINE_PRINT_TO_BUFFER(Generator)
 
+/* @verifies PPL-SPEC-001520 */
 DEFINE_PRINT_TO_BUFFER(Generator_System)
 
+/* @verifies PPL-SPEC-001520 */
 DEFINE_PRINT_TO_BUFFER(Congruence)
 
+/* @verifies PPL-SPEC-001520 */
 DEFINE_PRINT_TO_BUFFER(Congruence_System)
 
+/* @verifies PPL-SPEC-001520 */
 DEFINE_PRINT_TO_BUFFER(Grid_Generator)
 
+/* @verifies PPL-SPEC-001520 */
 DEFINE_PRINT_TO_BUFFER(Grid_Generator_System)
 
+/* @verifies PPL-SPEC-001520 */
 DEFINE_PRINT_TO_BUFFER(MIP_Problem)
 
+/* @verifies PPL-SPEC-001520 */
 DEFINE_PRINT_TO_BUFFER(PIP_Problem)

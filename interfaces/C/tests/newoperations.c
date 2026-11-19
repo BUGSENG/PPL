@@ -9,6 +9,7 @@
 } } while (0)
 #define OK(c) CHECK((c) == 0)
 
+/* @verifies PPL-SPEC-001524 */
 static ppl_Linear_Expression_t
 expression(unsigned dimension, const long coefficients[], long constant) {
   ppl_Linear_Expression_t e;
@@ -31,6 +32,7 @@ expression(unsigned dimension, const long coefficients[], long constant) {
   return e;
 }
 
+/* @verifies PPL-SPEC-001526 */
 static void
 row(ppl_Constraint_System_t cs, unsigned dimension, const long coefficients[],
     long constant, int relation) {
@@ -69,6 +71,7 @@ strict_feasibility(void) {
 }
 
 #ifdef PPL_TEST_Polyhedron
+/* @verifies PPL-SPEC-001554 */
 static ppl_Polyhedron_t
 polyhedron(ppl_Constraint_System_t cs, int nnc) {
   ppl_Polyhedron_t p;
@@ -76,11 +79,14 @@ polyhedron(ppl_Constraint_System_t cs, int nnc) {
   else OK(ppl_new_C_Polyhedron_from_Constraint_System(&p, cs));
   return p;
 }
+/* @verifies PPL-SPEC-001554
+   @verifies PPL-SPEC-001557 */
 static void
 same(ppl_const_Polyhedron_t p, ppl_const_Polyhedron_t q) {
   CHECK(ppl_Polyhedron_equals_Polyhedron(p,q) == 1);
   CHECK(ppl_Polyhedron_OK(p) == 1);
 }
+/* @verifies PPL-SPEC-001554 */
 static ppl_Constraint_System_t
 interval(long lower, long upper, int open) {
   const long x[] = {1}, minus_x[] = {-1};
@@ -157,6 +163,8 @@ selected_integer_points(void) {
   CHECK(ppl_Polyhedron_contains_integer_point_in_dimensions(p,bad,1)<0); same(p,saved);
   OK(ppl_delete_Polyhedron(p)); OK(ppl_delete_Polyhedron(saved)); OK(ppl_delete_Constraint_System(cs));
 }
+/* @verifies PPL-SPEC-001528
+   @verifies PPL-SPEC-001557 */
 static void
 generator_rates(void) {
   const long x[] = {1,0}, y[] = {0,1}, rate[] = {1,0};
@@ -190,6 +198,13 @@ generator_rates(void) {
   }
 }
 #endif
+/* @verifies PPL-SPEC-001524
+   @verifies PPL-SPEC-001526
+   @verifies PPL-SPEC-001528
+   @verifies PPL-SPEC-001542
+   @verifies PPL-SPEC-001554
+   @verifies PPL-SPEC-001555
+   @verifies PPL-SPEC-001557 */
 int main(void) {
   OK(ppl_initialize());
   strict_feasibility();

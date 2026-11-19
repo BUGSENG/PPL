@@ -28,6 +28,7 @@ site: https://bugseng.com/ppl . */
       || defined(PPL_TEST_Pointset_Powerset_NNC_Polyhedron))
 #define HAVE_POWERSET_TESTS 1
 
+/* @verifies PPL-SPEC-001561 */
 static void
 check_result(int actual, int expected, const char* expression, int line) {
   if (actual != expected) {
@@ -40,6 +41,7 @@ check_result(int actual, int expected, const char* expression, int line) {
 #define CHECK(call) check_result((call), 0, #call, __LINE__)
 #define EXPECT(call, value) check_result((call), (value), #call, __LINE__)
 
+/* @verifies PPL-SPEC-001523 */
 static ppl_Coefficient_t
 coefficient(long value) {
   mpz_t z;
@@ -50,6 +52,7 @@ coefficient(long value) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001526 */
 static ppl_Constraint_t
 bound(long a, long b, enum ppl_enum_Constraint_Type relation) {
   ppl_Linear_Expression_t expression;
@@ -67,6 +70,7 @@ bound(long a, long b, enum ppl_enum_Constraint_Type relation) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001561 */
 static ppl_Polyhedron_t
 interval(long lower, long upper, int open) {
   ppl_Polyhedron_t result;
@@ -87,6 +91,7 @@ interval(long lower, long upper, int open) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001528 */
 static ppl_Generator_t
 point(long numerator, long denominator) {
   ppl_Linear_Expression_t expression;
@@ -104,6 +109,7 @@ point(long numerator, long denominator) {
 }
 
 #if defined(PPL_TEST_Pointset_Powerset_C_Polyhedron)
+/* @verifies PPL-SPEC-001554 */
 static void
 closed_member(ppl_const_Pointset_Powerset_C_Polyhedron_t ps,
               long numerator, long denominator, int expected) {
@@ -116,6 +122,7 @@ closed_member(ppl_const_Pointset_Powerset_C_Polyhedron_t ps,
 #endif
 
 #if defined(PPL_TEST_Pointset_Powerset_NNC_Polyhedron)
+/* @verifies PPL-SPEC-001554 */
 static void
 open_member(ppl_const_Pointset_Powerset_NNC_Polyhedron_t ps,
             long numerator, long denominator, int expected) {
@@ -488,6 +495,12 @@ test_open(void) {
 #endif
 #endif /* HAVE_POWERSET_TESTS */
 
+/* @verifies PPL-SPEC-001523
+   @verifies PPL-SPEC-001526
+   @verifies PPL-SPEC-001528
+   @verifies PPL-SPEC-001554
+   @verifies PPL-SPEC-001557
+   @verifies PPL-SPEC-001561 */
 int
 main(void) {
 #if defined(HAVE_POWERSET_TESTS)

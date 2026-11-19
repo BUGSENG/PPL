@@ -25,8 +25,18 @@ site: https://bugseng.com/ppl . */
 #include <stdarg.h>
 #include <string.h>
 
+/* @verifies PPL-SPEC-001544
+   @verifies PPL-SPEC-001547
+   @verifies PPL-SPEC-001549
+   @verifies PPL-SPEC-001550
+   @verifies PPL-SPEC-001551 */
 static const char* program_name = 0;
 
+/* @verifies PPL-SPEC-001544
+   @verifies PPL-SPEC-001547
+   @verifies PPL-SPEC-001549
+   @verifies PPL-SPEC-001550
+   @verifies PPL-SPEC-001551 */
 static void
 my_exit(int status) {
   (void) ppl_finalize();
@@ -34,6 +44,11 @@ my_exit(int status) {
 }
 
 #if defined(__GNUC__)
+/* @verifies PPL-SPEC-001544
+   @verifies PPL-SPEC-001547
+   @verifies PPL-SPEC-001549
+   @verifies PPL-SPEC-001550
+   @verifies PPL-SPEC-001551 */
 static void fatal(const char* format, ...)
   __attribute__((__format__(__printf__, 1, 2)));
 #endif
@@ -49,12 +64,22 @@ fatal(const char* format, ...) {
   my_exit(1);
 }
 
+/* @verifies PPL-SPEC-001544
+   @verifies PPL-SPEC-001547
+   @verifies PPL-SPEC-001549
+   @verifies PPL-SPEC-001550
+   @verifies PPL-SPEC-001551 */
 static void
 error_handler(enum ppl_enum_error_code code,
               const char* description) {
   fatal("PPL error code %d: %s", code, description);
 }
 
+/* @verifies PPL-SPEC-001544
+   @verifies PPL-SPEC-001547
+   @verifies PPL-SPEC-001549
+   @verifies PPL-SPEC-001550
+   @verifies PPL-SPEC-001551 */
 static void
 display_solution_i(ppl_const_PIP_Tree_Node_t node,
                    ppl_dimension_type n_vars,
@@ -151,6 +176,11 @@ display_solution_i(ppl_const_PIP_Tree_Node_t node,
   }
 }
 
+/* @verifies PPL-SPEC-001544
+   @verifies PPL-SPEC-001547
+   @verifies PPL-SPEC-001549
+   @verifies PPL-SPEC-001550
+   @verifies PPL-SPEC-001551 */
 static void
 display_solution(ppl_const_PIP_Tree_Node_t node,
                  ppl_dimension_type n_vars,
@@ -179,6 +209,11 @@ display_solution(ppl_const_PIP_Tree_Node_t node,
 #define N_PARAMETERS 2
 #define N_CONSTRAINTS 4
 
+/* @verifies PPL-SPEC-001544
+   @verifies PPL-SPEC-001547
+   @verifies PPL-SPEC-001549
+   @verifies PPL-SPEC-001550
+   @verifies PPL-SPEC-001551 */
 int
 main(int argc, char **argv) {
   ppl_PIP_Problem_t pip;

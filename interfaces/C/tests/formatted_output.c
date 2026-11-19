@@ -27,6 +27,8 @@ site: https://bugseng.com/ppl . */
 
 #define DIMENSION 100
 
+/* @verifies PPL-SPEC-001519
+   @verifies PPL-SPEC-001520 */
 int
 main(void) {
   int i;

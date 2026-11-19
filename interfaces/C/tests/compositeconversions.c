@@ -39,6 +39,7 @@ site: https://bugseng.com/ppl . */
 #define OK(call) CHECK((call) == 0)
 
 /* Literal point (2,4), independent of every conversion being tested. */
+/* @verifies PPL-SPEC-001534 */
 static ppl_Constraint_System_t
 point_constraints(void) {
   ppl_Constraint_System_t cs;
@@ -104,6 +105,8 @@ point_constraints(void) {
   } \
 } while (0)
 
+/* @verifies PPL-SPEC-001534
+   @verifies PPL-SPEC-001554 */
 int
 main(void) {
   ppl_Constraint_System_t cs;

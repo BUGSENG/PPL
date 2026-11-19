@@ -31,6 +31,7 @@ site: https://bugseng.com/ppl . */
   } while (0)
 #define OK(call) CHECK((call) == 0)
 
+/* @verifies PPL-SPEC-001532 */
 static void
 check_conversion(enum ppl_enum_Grid_Generator_Type type) {
   ppl_Linear_Expression_t input, output;
@@ -89,6 +90,7 @@ check_conversion(enum ppl_enum_Grid_Generator_Type type) {
   mpz_clear(value);
 }
 
+/* @verifies PPL-SPEC-001532 */
 static void
 check_zero_dim_point(void) {
   ppl_Grid_Generator_t generator;
@@ -104,6 +106,7 @@ check_zero_dim_point(void) {
   OK(ppl_delete_Linear_Expression(output));
 }
 
+/* @verifies PPL-SPEC-001532 */
 int
 main(void) {
   OK(ppl_initialize());

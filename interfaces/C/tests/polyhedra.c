@@ -33,10 +33,22 @@ site: https://bugseng.com/ppl . */
     } \
   } while (0)
 
+/* @verifies PPL-SPEC-001554
+   @verifies PPL-SPEC-001557
+   @verifies PPL-SPEC-001559 */
 static int error_count;
+/* @verifies PPL-SPEC-001554
+   @verifies PPL-SPEC-001557
+   @verifies PPL-SPEC-001559 */
 static int error_code;
+/* @verifies PPL-SPEC-001554
+   @verifies PPL-SPEC-001557
+   @verifies PPL-SPEC-001559 */
 static int error_has_description;
 
+/* @verifies PPL-SPEC-001554
+   @verifies PPL-SPEC-001557
+   @verifies PPL-SPEC-001559 */
 static void
 error_handler(enum ppl_enum_error_code code, const char* description) {
   ++error_count;
@@ -45,6 +57,7 @@ error_handler(enum ppl_enum_error_code code, const char* description) {
 }
 
 /* Construct a*x + b without assuming anything about coefficient storage. */
+/* @verifies PPL-SPEC-001524 */
 static ppl_Linear_Expression_t
 expression(long a, long b) {
   ppl_Linear_Expression_t result;
@@ -62,6 +75,7 @@ expression(long a, long b) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001526 */
 static ppl_Constraint_t
 constraint(long a, long b, enum ppl_enum_Constraint_Type relation) {
   ppl_Linear_Expression_t le = expression(a, b);
@@ -71,6 +85,9 @@ constraint(long a, long b, enum ppl_enum_Constraint_Type relation) {
   return result;
 }
 
+/* @verifies PPL-SPEC-001554
+   @verifies PPL-SPEC-001557
+   @verifies PPL-SPEC-001559 */
 static void
 add_constraint(ppl_Polyhedron_t ph, long a, long b,
                enum ppl_enum_Constraint_Type relation) {
@@ -79,6 +96,9 @@ add_constraint(ppl_Polyhedron_t ph, long a, long b,
   CHECK(ppl_delete_Constraint(c) == 0);
 }
 
+/* @verifies PPL-SPEC-001554
+   @verifies PPL-SPEC-001557
+   @verifies PPL-SPEC-001559 */
 static void
 check_bound(ppl_const_Polyhedron_t ph, int upper, long numerator,
             unsigned long denominator, int attained) {
@@ -195,6 +215,9 @@ closed_geometry(void) {
   CHECK(ppl_delete_Polyhedron(ph) == 0);
 }
 
+/* @verifies PPL-SPEC-001554
+   @verifies PPL-SPEC-001557
+   @verifies PPL-SPEC-001559 */
 static void
 check_mapping(ppl_const_Polyhedron_t original, ppl_dimension_type* map,
               size_t map_size, ppl_dimension_type dimension,
@@ -280,6 +303,9 @@ dimension_mappings(void) {
   CHECK(ppl_delete_Polyhedron(original) == 0);
 }
 
+/* @verifies PPL-SPEC-001554
+   @verifies PPL-SPEC-001557
+   @verifies PPL-SPEC-001559 */
 static void
 check_complexity(ppl_const_Polyhedron_t closed, ppl_const_Polyhedron_t open,
                  int complexity) {
@@ -345,6 +371,14 @@ open_geometry_and_errors(void) {
   CHECK(ppl_delete_Polyhedron(open) == 0);
 }
 
+/* @verifies PPL-SPEC-001516
+   @verifies PPL-SPEC-001524
+   @verifies PPL-SPEC-001526
+   @verifies PPL-SPEC-001554
+   @verifies PPL-SPEC-001555
+   @verifies PPL-SPEC-001557
+   @verifies PPL-SPEC-001558
+   @verifies PPL-SPEC-001559 */
 int
 main(void) {
   CHECK(ppl_initialize() == 0);
