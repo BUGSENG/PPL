@@ -274,6 +274,7 @@ struct Checked_Number_Construct {
     \return The selected raw backend status after one public result check.
 
     The scalar backend's lifetime, conversion and resource prerequisites apply.
+  @satisfies PPL-SPEC-001636
   */
   template <typename From>
   static Result apply(To& to, const From& x, Rounding_Dir dir) {

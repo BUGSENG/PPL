@@ -76,6 +76,7 @@ fpu_save_rounding_direction(fpu_rounding_direction_type dir);
   The rounding direction and associated checking flags.
   \return
   The restoration token for the previous FPU rounding direction.
+@satisfies PPL-SPEC-001638
 */
 fpu_rounding_control_word_type
 fpu_save_rounding_direction_reset_inexact(fpu_rounding_direction_type dir);

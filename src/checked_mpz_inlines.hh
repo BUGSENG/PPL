@@ -92,6 +92,7 @@ round_gt_mpz(mpz_class& to, Rounding_Dir dir) {
 }
 
 //! Type of the _mp_size field of GMP's __mpz_struct.
+/* @satisfies PPL-SPEC-000845 */
 typedef decltype(__mpz_struct()._mp_size) mp_size_field_t;
 
 /*!

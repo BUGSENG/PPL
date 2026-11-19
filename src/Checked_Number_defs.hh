@@ -152,6 +152,18 @@ struct Native_Checked_To_Wrapper;
 template <Native_Number T>
 struct Native_Checked_To_Wrapper<T> {
   typedef Check_Overflow_Policy<T> Policy;
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Borrows a native destination through its checked
+      overflow-conversion policy without changing the underlying scalar.
+    \param v Raw scalar whose mutable storage is exposed.
+    \return Reference to the raw scalar supplied by the caller.
+    @satisfies PPL-SPEC-000161
+    @satisfies PPL-SPEC-000165
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000161
+     @satisfies PPL-SPEC-000165 */
   static T& raw_value(T& v) {
     return v;
   }
@@ -228,6 +240,15 @@ template <typename T, typename Policy>
 class Checked_Number {
   // Conversion permission is a compile-time property. Keep this decision
   // in the checked class so a policy can grant it access to a private flag.
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Determines value-conversion availability from the selected policy
+      compile-time permission flag.
+    \return True exactly when the specified predicate holds.
+    @satisfies PPL-SPEC-000558
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000558 */
   static consteval bool implicit_conversion_enabled() {
     if constexpr (requires {
       typename std::bool_constant<static_cast<bool>(Policy::convertible)>;
@@ -727,6 +748,7 @@ public:
 
     \return
     True without validating the underlying payload.
+  @satisfies PPL-SPEC-001633
   */
   bool OK() const;
 
@@ -1129,6 +1151,8 @@ assign_r(To& to, const From& x, Rounding_Dir dir);
   \return
   The result flags describing the numeric relation, value class and any
   exceptional arithmetic outcome.
+@satisfies PPL-SPEC-000525
+  @satisfies PPL-SPEC-000526
 */
 template <Native_Or_Checked_Number To>
 Result
@@ -1145,6 +1169,8 @@ assign_r(To& to, const char* x, Rounding_Dir dir);
   \return
   The result flags describing the numeric relation, value class and any
   exceptional arithmetic outcome.
+@satisfies PPL-SPEC-000525
+  @satisfies PPL-SPEC-000526
 */
 template <Native_Or_Checked_Number To, typename To_Policy>
 Result

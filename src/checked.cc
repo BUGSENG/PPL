@@ -38,6 +38,12 @@ namespace Checked {
     rational precision parameter. */
 PPL_TLS constinit unsigned irrational_precision;
 
+/*!
+  \brief Stores parsed mantissa/exponent state and the
+    decimal/hexadecimal/radix constants needed by exact numeric-token input.
+  @satisfies PPL-SPEC-000525
+  @satisfies PPL-SPEC-000526
+*/
 struct number_struct {
   unsigned int base{};
   bool neg_mantissa = false;
@@ -51,13 +57,21 @@ namespace {
 
 // Text accepts decimal digits and the 26 case-insensitive Latin letters.
 //! Radix of decimal text.
+/* @satisfies PPL-SPEC-000525
+   @satisfies PPL-SPEC-000526 */
 constexpr unsigned int decimal_radix = 10;
 //! Radix of hexadecimal text.
+/* @satisfies PPL-SPEC-000525
+   @satisfies PPL-SPEC-000526 */
 constexpr unsigned int hexadecimal_radix = 16;
 //! Radix supported by decimal digits and 26 Latin letters.
+/* @satisfies PPL-SPEC-000525
+   @satisfies PPL-SPEC-000526 */
 constexpr unsigned int maximum_text_radix = 36;
 // One hexadecimal digit encodes four binary digits.
 //! Binary digits encoded by one hexadecimal digit.
+/* @satisfies PPL-SPEC-000525
+   @satisfies PPL-SPEC-000526 */
 constexpr unsigned int bits_per_hex_digit = 4;
 
 /*! \brief

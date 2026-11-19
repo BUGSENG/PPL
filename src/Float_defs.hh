@@ -755,6 +755,14 @@ public:
 #error "Invalid value for PPL_CXX_FLOAT_BINARY_FORMAT"
 #endif
   // Reserve the complete native extent and alignment; only binary is active.
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Overlays the native storage and raw binary fields used by the
+      supported floating-format descriptors.
+    @satisfies PPL-SPEC-001584
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001584 */
   union {
     float native_storage;
     Binary binary;
@@ -784,6 +792,14 @@ public:
 #error "Invalid value for PPL_CXX_DOUBLE_BINARY_FORMAT"
 #endif
   // Reserve the complete native extent and alignment; only binary is active.
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Overlays the native storage and raw binary fields used by the
+      supported floating-format descriptors.
+    @satisfies PPL-SPEC-001584
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001584 */
   union {
     double native_storage;
     Binary binary;
@@ -813,12 +829,39 @@ public:
 #error "Invalid value for PPL_CXX_LONG_DOUBLE_BINARY_FORMAT"
 #endif
   // Reserve the complete native extent and alignment; only binary is active.
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Overlays the native storage and raw binary fields used by the
+      supported floating-format descriptors.
+    @satisfies PPL-SPEC-001584
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001584 */
   union {
     long double native_storage;
     Binary binary;
   } u;
+  /* @satisfies PPL-SPEC-001637 */
   Float();
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Wraps, returns or initializes native floating storage without
+      changing its admitted value representation.
+    \param v Native floating-point value to encode in the format storage.
+    @satisfies PPL-SPEC-001637
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001637 */
   Float(long double v);
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Wraps, returns or initializes native floating storage without
+      changing its admitted value representation.
+    \return Value of the specified query or construction.
+    @satisfies PPL-SPEC-001637
+  */
+  #endif
+  /* @satisfies PPL-SPEC-001637 */
   long double value();
 };
 #endif
@@ -944,6 +987,14 @@ public:
 
 protected:
   // Only concrete implementations own and destroy oracle objects.
+  #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+  /*!
+    \brief Restricts destruction of the borrowed oracle to its live concrete
+      type under the oracle lifetime protocol.
+    @satisfies PPL-SPEC-000986
+  */
+  #endif
+  /* @satisfies PPL-SPEC-000986 */
   ~FP_Oracle() = default;
 };
 

@@ -1618,6 +1618,17 @@ abs_float(Type& to, const Type from, Rounding_Dir) {
 // Keep the native operation at the requested floating-point observation
 // point and use PowerPC's declared square-root facility. FreeBSD's binary64
 // math-library entry can ignore rounding and inexact status.
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Selects the supported native finite square-root kernel for
+    directed/delegated square-root assignment.
+  \tparam Type Admitted Type type used by the selected operation.
+  \param value Native floating-point operand of the square root.
+  \return Native square root under the active floating-point environment.
+  @satisfies PPL-SPEC-000501
+*/
+#endif
+/* @satisfies PPL-SPEC-000501 */
 template <typename Type>
 inline Type
 native_sqrt(const Type value) {

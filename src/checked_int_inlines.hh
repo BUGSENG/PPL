@@ -2973,6 +2973,24 @@ enum class Integer_Operation { Add, Subtract, Multiply };
 
 // The caller selects a signed checked type without reserved values or a wider carrier.
 // Reserved-value policies retain their existing arithmetic kernels below.
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Dispatches native signed arithmetic through the selected checked
+    overflow primitive.
+  \tparam Operation Compile-time value selecting this operation or
+    representation.
+  \tparam Policy Admitted Policy type used by the selected operation.
+  \tparam Type Admitted Type type used by the selected operation.
+  \param to Receives the same-storage integer arithmetic result.
+  \param x Left operand of the comparison or arithmetic operation.
+  \param y Right operand of the comparison or arithmetic operation.
+  \param dir Rounding direction for the numerical result.
+  \return Numerical status flags produced by the selected arithmetic
+    operation.
+  @satisfies PPL-SPEC-001663
+*/
+#endif
+/* @satisfies PPL-SPEC-001663 */
 template <Integer_Operation Operation, typename Policy, typename Type>
 inline Result
 builtin_signed_arithmetic(Type& to, Type x, Type y, Rounding_Dir dir) {

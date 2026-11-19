@@ -27,6 +27,7 @@ namespace Parma_Polyhedra_Library {
   GMP_Integer is an alias for the <CODE>mpz_class</CODE> type
   defined in the C++ interface of the GMP library.
   For more information, see <CODE>http://gmplib.org/</CODE>
+@satisfies PPL-SPEC-000091
 */
 typedef mpz_class GMP_Integer;
 

@@ -600,6 +600,7 @@ struct PPL_FUNCTION_CLASS(construct_special) {
     to must designate unconstructed To storage. Default construction
     precedes special-value assignment; r selects the requested value class,
     and the policy determines whether its representation is supported.
+  @satisfies PPL-SPEC-001636
   */
   static inline Result function(To& to, Result_Class r, Rounding_Dir dir) {
     new(&to) To();

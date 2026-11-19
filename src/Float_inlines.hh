@@ -41,9 +41,29 @@ namespace Float_Impl {
 constexpr std::size_t extended_exponent_offset
   = offsetof(float_intel_double_extended, msp) + sizeof(uint16_t);
 #else
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Locates native extended-format fields and copies their raw storage
+    with the specified representation interpretation.
+  @satisfies PPL-SPEC-001584
+  @satisfies PPL-SPEC-001637
+*/
+#endif
+/* @satisfies PPL-SPEC-001584
+   @satisfies PPL-SPEC-001637 */
 constexpr std::size_t extended_exponent_offset
   = offsetof(float_intel_double_extended, msp);
 #endif
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Locates native extended-format fields and copies their raw storage
+    with the specified representation interpretation.
+  @satisfies PPL-SPEC-001584
+  @satisfies PPL-SPEC-001637
+*/
+#endif
+/* @satisfies PPL-SPEC-001584
+   @satisfies PPL-SPEC-001637 */
 constexpr std::size_t extended_significand_offset
   = offsetof(float_intel_double_extended, lsp);
 
@@ -53,6 +73,20 @@ concept Word_sized_representation = requires(Binary b) {
   requires sizeof(decltype(b.word)) == sizeof(Native);
 };
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Locates native extended-format fields and copies their raw storage
+    with the specified representation interpretation.
+  \tparam Storage Admitted Storage type used by the selected operation.
+  \tparam Native Admitted Native type used by the selected operation.
+  \param storage Receives the native value bytes.
+  \param value Native value whose object representation is copied.
+  @satisfies PPL-SPEC-001584
+  @satisfies PPL-SPEC-001637
+*/
+#endif
+/* @satisfies PPL-SPEC-001584
+   @satisfies PPL-SPEC-001637 */
 template <typename Storage, typename Native>
 inline void
 store_native(Storage& storage, const Native& value) {
@@ -78,6 +112,20 @@ store_native(Storage& storage, const Native& value) {
   }
 }
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Locates native extended-format fields and copies their raw storage
+    with the specified representation interpretation.
+  \tparam Native Admitted Native type used by the selected operation.
+  \tparam Storage Admitted Storage type used by the selected operation.
+  \param storage Stored bytes of the native value to reconstruct.
+  \return Value of the specified query or construction.
+  @satisfies PPL-SPEC-001584
+  @satisfies PPL-SPEC-001637
+*/
+#endif
+/* @satisfies PPL-SPEC-001584
+   @satisfies PPL-SPEC-001637 */
 template <typename Native, typename Storage>
 inline Native
 load_native(const Storage& storage) {

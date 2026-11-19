@@ -111,6 +111,18 @@ PPL_CC_FLUSH(const T& x) {
   PPL_U(type) name
 #endif
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Converts native object-byte sizes to the storage-bit widths used by
+    native bit scans and checked power-of-two guards.
+  \param size Object size in C++ bytes.
+  \return Value of the specified query or construction.
+  @satisfies PPL-SPEC-001630
+  @satisfies PPL-SPEC-000837
+*/
+#endif
+/* @satisfies PPL-SPEC-001630
+   @satisfies PPL-SPEC-000837 */
 constexpr std::size_t
 sizeof_to_bits(const std::size_t size) noexcept {
   return size * static_cast<std::size_t>(CHAR_BIT);

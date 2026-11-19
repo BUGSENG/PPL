@@ -40,12 +40,36 @@ namespace Integer_Overflow {
 /*! @satisfies PPL-SPEC-001663 */
 template <typename T> using Unsigned = std::make_unsigned_t<T>;
 // Avoid signed int promotion of uint16_t multiplication.
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Implements the portable or selected builtin native integer overflow
+    primitives without evaluating undefined signed arithmetic.
+  \tparam T Admitted T type used by the selected operation.
+  @satisfies PPL-SPEC-001663
+*/
+#endif
+/* @satisfies PPL-SPEC-001663 */
 template <typename T>
 using Carrier = std::conditional_t<(sizeof(Unsigned<T>) < sizeof(unsigned)),
                                    unsigned, Unsigned<T>>;
 
 // Same-storage integer primitives. Always write the result modulo 2^N,
 // including on overflow. C++20's signed conversion preserves those low bits.
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Implements the portable or selected builtin native integer overflow
+    primitives without evaluating undefined signed arithmetic.
+  \tparam T Admitted T type used by the selected operation.
+  \param x Left operand of the comparison or arithmetic operation.
+  \param y Right operand of the comparison or arithmetic operation.
+  \param out Receives the low bits of the mathematical result, also on
+    overflow.
+  \return True if the mathematical result is outside the native integer
+    range.
+  @satisfies PPL-SPEC-001663
+*/
+#endif
+/* @satisfies PPL-SPEC-001663 */
 template <typename T>
 constexpr bool
 portable_add(T x, T y, T &out) noexcept {
@@ -62,6 +86,21 @@ portable_add(T x, T y, T &out) noexcept {
   }
 }
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Implements the portable or selected builtin native integer overflow
+    primitives without evaluating undefined signed arithmetic.
+  \tparam T Admitted T type used by the selected operation.
+  \param x Left operand of the comparison or arithmetic operation.
+  \param y Right operand of the comparison or arithmetic operation.
+  \param out Receives the low bits of the mathematical result, also on
+    overflow.
+  \return True if the mathematical result is outside the native integer
+    range.
+  @satisfies PPL-SPEC-001663
+*/
+#endif
+/* @satisfies PPL-SPEC-001663 */
 template <typename T>
 constexpr bool
 portable_sub(T x, T y, T &out) noexcept {
@@ -78,6 +117,21 @@ portable_sub(T x, T y, T &out) noexcept {
   }
 }
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Implements the portable or selected builtin native integer overflow
+    primitives without evaluating undefined signed arithmetic.
+  \tparam T Admitted T type used by the selected operation.
+  \param x Left operand of the comparison or arithmetic operation.
+  \param y Right operand of the comparison or arithmetic operation.
+  \param out Receives the low bits of the mathematical result, also on
+    overflow.
+  \return True if the mathematical result is outside the native integer
+    range.
+  @satisfies PPL-SPEC-001663
+*/
+#endif
+/* @satisfies PPL-SPEC-001663 */
 template <typename T>
 constexpr bool
 portable_mul(T x, T y, T &out) noexcept {
@@ -97,6 +151,21 @@ portable_mul(T x, T y, T &out) noexcept {
   }
 }
 
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Implements the portable or selected builtin native integer overflow
+    primitives without evaluating undefined signed arithmetic.
+  \tparam T Admitted T type used by the selected operation.
+  \param x Left operand of the comparison or arithmetic operation.
+  \param y Right operand of the comparison or arithmetic operation.
+  \param out Receives the low bits of the mathematical result, also on
+    overflow.
+  \return True if the mathematical result is outside the native integer
+    range.
+  @satisfies PPL-SPEC-001663
+*/
+#endif
+/* @satisfies PPL-SPEC-001663 */
 template <typename T>
 constexpr bool
 add(T x, T y, T &out) noexcept {
@@ -106,6 +175,21 @@ add(T x, T y, T &out) noexcept {
   return portable_add(x, y, out);
 #endif
 }
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Implements the portable or selected builtin native integer overflow
+    primitives without evaluating undefined signed arithmetic.
+  \tparam T Admitted T type used by the selected operation.
+  \param x Left operand of the comparison or arithmetic operation.
+  \param y Right operand of the comparison or arithmetic operation.
+  \param out Receives the low bits of the mathematical result, also on
+    overflow.
+  \return True if the mathematical result is outside the native integer
+    range.
+  @satisfies PPL-SPEC-001663
+*/
+#endif
+/* @satisfies PPL-SPEC-001663 */
 template <typename T>
 constexpr bool
 sub(T x, T y, T &out) noexcept {
@@ -115,6 +199,21 @@ sub(T x, T y, T &out) noexcept {
   return portable_sub(x, y, out);
 #endif
 }
+#ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
+/*!
+  \brief Implements the portable or selected builtin native integer overflow
+    primitives without evaluating undefined signed arithmetic.
+  \tparam T Admitted T type used by the selected operation.
+  \param x Left operand of the comparison or arithmetic operation.
+  \param y Right operand of the comparison or arithmetic operation.
+  \param out Receives the low bits of the mathematical result, also on
+    overflow.
+  \return True if the mathematical result is outside the native integer
+    range.
+  @satisfies PPL-SPEC-001663
+*/
+#endif
+/* @satisfies PPL-SPEC-001663 */
 template <typename T>
 constexpr bool
 mul(T x, T y, T &out) noexcept {
