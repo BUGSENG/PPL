@@ -802,6 +802,16 @@ Interval<To_Boundary, To_Info>::neg_assign(const From& x) {
   return combine(rl, ru);
 }
 
+/*!
+  \brief Enclose defined extended interval sums.
+
+  @satisfies PPL-SPEC-000730
+  @satisfies PPL-SPEC-001716
+
+  \param x The first interval operand, interpreted on entry.
+  \param y The second interval operand, interpreted on entry.
+  \return Established interval shape and arithmetic status claims.
+*/
 template <typename To_Boundary, typename To_Info>
 template <Interval_Source From1, Interval_Source From2>
 inline I_Result
@@ -844,6 +854,16 @@ Interval<To_Boundary, To_Info>::add_assign(const From1& x, const From2& y) {
   return combine(rl, ru);
 }
 
+/*!
+  \brief Enclose defined extended interval differences.
+
+  @satisfies PPL-SPEC-000730
+  @satisfies PPL-SPEC-001716
+
+  \param x The first interval operand, interpreted on entry.
+  \param y The second interval operand, interpreted on entry.
+  \return Established interval shape and arithmetic status claims.
+*/
 template <typename To_Boundary, typename To_Info>
 template <Interval_Source From1, Interval_Source From2>
 inline I_Result
@@ -911,6 +931,16 @@ Interval<To_Boundary, To_Info>::sub_assign(const From1& x, const From2& y) {
   \return
   The interval-operation flags describing the resulting endpoints and
   exceptional outcomes.
+*/
+/*!
+  \brief Enclose defined extended interval products.
+
+  @satisfies PPL-SPEC-000731
+  @satisfies PPL-SPEC-001717
+
+  \param x The first interval operand, interpreted on entry.
+  \param y The second interval operand, interpreted on entry.
+  \return Established interval shape and arithmetic status claims.
 */
 template <typename To_Boundary, typename To_Info>
 template <Interval_Source From1, Interval_Source From2>
@@ -1100,6 +1130,16 @@ Interval<To_Boundary, To_Info>::mul_assign(const From1& x, const From2& y) {
 +-----------+-----------+-----------+
 |   xl>=0   |xu/yu,xl/yl|xl/yu,xu/yl|
 +-----------+-----------+-----------+
+*/
+/*!
+  \brief Enclose defined extended interval quotients.
+
+  @satisfies PPL-SPEC-000732
+  @satisfies PPL-SPEC-001717
+
+  \param x The first interval operand, interpreted on entry.
+  \param y The second interval operand, interpreted on entry.
+  \return Established interval shape and arithmetic status claims.
 */
 template <typename To_Boundary, typename To_Info>
 template <Interval_Source From1, Interval_Source From2>

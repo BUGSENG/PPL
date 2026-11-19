@@ -25,25 +25,61 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
-// This supported policy includes actual infinity points, as distinct from
-// unbounded intervals whose infinity endpoints are excluded.
+/*!
+  \brief This supported policy includes actual infinity points, as distinct
+    from unbounded intervals whose infinity endpoints are excluded.
+  @verifies PPL-SPEC-001716
+  @verifies PPL-SPEC-001717
+  @verifies PPL-SPEC-000703
+*/
 struct Extended_Point_Info_Policy : Rational_Interval_Info_Policy {
   static constexpr bool store_special = false;
   static constexpr bool may_contain_infinity = true;
 };
 
+/*!
+  \brief Build literal extended interval operands with explicit infinity
+    membership.
+  @verifies PPL-SPEC-001716
+  @verifies PPL-SPEC-001717
+  @verifies PPL-SPEC-000703
+*/
 struct Extended_Point_Number_Policy
   : Checked_Number_Transparent_Policy<mpq_class> {
   static constexpr bool has_infinity = true;
   static constexpr bool has_nan = true;
 };
 
+/*!
+  \brief Build literal extended interval operands with explicit infinity
+    membership.
+  @verifies PPL-SPEC-001716
+  @verifies PPL-SPEC-001717
+  @verifies PPL-SPEC-000703
+*/
 using Extended_Boundary =
   Checked_Number<mpq_class, Extended_Point_Number_Policy>;
+/*!
+  \brief Build literal extended interval operands with explicit infinity
+    membership.
+  @verifies PPL-SPEC-001716
+  @verifies PPL-SPEC-001717
+  @verifies PPL-SPEC-000703
+*/
 using Extended_Interval =
   Interval<Extended_Boundary,
            Interval_Info_Bitset<unsigned, Extended_Point_Info_Policy>>;
 
+/*!
+  \brief Build literal extended interval operands with explicit infinity
+    membership.
+  \param sign Selected mathematical sign of the input or expected result.
+  \return Independently constructed expected interval or endpoint
+    description.
+  @verifies PPL-SPEC-001716
+  @verifies PPL-SPEC-001717
+  @verifies PPL-SPEC-000703
+*/
 Extended_Interval
 infinity_point(int sign) {
   Extended_Interval result(EMPTY);
@@ -55,6 +91,17 @@ infinity_point(int sign) {
   return result;
 }
 
+/*!
+  \brief Build literal extended interval operands with explicit infinity
+    membership.
+  \param lower_open Whether the lower endpoint is excluded.
+  \param upper_open Whether the upper endpoint is excluded.
+  \return Independently constructed expected interval or endpoint
+    description.
+  @verifies PPL-SPEC-001716
+  @verifies PPL-SPEC-001717
+  @verifies PPL-SPEC-000703
+*/
 Extended_Interval
 finite_interval(bool lower_open, bool upper_open) {
   Extended_Interval result(EMPTY);
@@ -63,12 +110,28 @@ finite_interval(bool lower_open, bool upper_open) {
   return result;
 }
 
+/*!
+  \brief Build literal extended interval operands with explicit infinity
+    membership.
+  \param value Input value inspected or supplied by this control.
+  \param sign Selected mathematical sign of the input or expected result.
+  \return Whether the interval is exactly the selected signed infinity point.
+  @verifies PPL-SPEC-001716
+  @verifies PPL-SPEC-001717
+  @verifies PPL-SPEC-000703
+*/
 bool
 is_infinity_point(const Extended_Interval& value, int sign) {
   return value.OK() && !value.is_empty() && value.is_singleton() &&
          infinity_sign(value) == sign;
 }
 
+/*!
+  \brief Check sums and differences involving included infinity points.
+  \param operation Operation index selected by the independent model.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001716
+*/
 bool
 finite_infinity_arithmetic(unsigned operation) {
   for (bool lower_open : {false, true}) {
@@ -103,29 +166,55 @@ finite_infinity_arithmetic(unsigned operation) {
   return true;
 }
 
+/*!
+  \brief Check sums and differences involving included infinity points.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001716
+*/
 bool
 finite_plus_infinity_has_the_infinity_sign() {
   return finite_infinity_arithmetic(0);
 }
 
+/*!
+  \brief Check sums and differences involving included infinity points.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001716
+*/
 bool
 infinity_plus_finite_has_the_infinity_sign() {
   return finite_infinity_arithmetic(1);
 }
 
+/*!
+  \brief Check sums and differences involving included infinity points.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001716
+*/
 bool
 finite_minus_infinity_reverses_the_infinity_sign() {
   return finite_infinity_arithmetic(2);
 }
 
+/*!
+  \brief Check sums and differences involving included infinity points.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001716
+*/
 bool
 infinity_minus_finite_retains_the_infinity_sign() {
   return finite_infinity_arithmetic(3);
 }
 
-// The range includes the results of defined extended-real pairs. Opposite
-// infinities have no sum; equal infinities have no difference, so the range
-// of each such singleton pair is empty.
+/*!
+  \brief The range includes the results of defined extended-real pairs.
+    Opposite infinities have no sum; equal infinities have no difference, so
+    the range of each such singleton pair is empty.
+  \param subtract Select subtraction rather than addition.
+  \param same_sign Whether both infinity operands have the same sign.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001716
+*/
 bool
 infinity_pair_arithmetic(bool subtract, bool same_sign) {
   for (int sign : {-1, 1}) {
@@ -148,29 +237,53 @@ infinity_pair_arithmetic(bool subtract, bool same_sign) {
   return true;
 }
 
+/*!
+  \brief Check sums and differences involving included infinity points.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001716
+*/
 bool
 equal_sign_infinity_sums_are_singletons() {
   return infinity_pair_arithmetic(false, true);
 }
 
+/*!
+  \brief Check sums and differences involving included infinity points.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001716
+*/
 bool
 opposite_infinity_sums_have_empty_defined_range() {
   return infinity_pair_arithmetic(false, false);
 }
 
+/*!
+  \brief Check sums and differences involving included infinity points.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001716
+*/
 bool
 equal_infinity_differences_have_empty_defined_range() {
   return infinity_pair_arithmetic(true, true);
 }
 
+/*!
+  \brief Check sums and differences involving included infinity points.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001716
+*/
 bool
 opposite_infinity_differences_retain_the_left_sign() {
   return infinity_pair_arithmetic(true, false);
 }
 
-// I_Constraint_Rel accepts normalized checked-result descriptors. V_NAN is
-// an inconsistent bound; neither a finite second bound nor order can repair
-// it.
+/*!
+  \brief I_Constraint_Rel accepts normalized checked-result descriptors.
+    V_NAN is an inconsistent bound; neither a finite second bound nor order
+    can repair it.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000718
+*/
 bool
 inconsistent_first_bound_makes_interval_build_empty() {
   Rational_Interval value(UNIVERSE);
@@ -178,6 +291,11 @@ inconsistent_first_bound_makes_interval_build_empty() {
   return value.OK() && value.is_empty();
 }
 
+/*!
+  \brief Check inconsistent interval construction yields an empty set.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000718
+*/
 bool
 inconsistent_second_bound_makes_interval_build_empty() {
   Rational_Interval value(UNIVERSE);
@@ -185,9 +303,17 @@ inconsistent_second_bound_makes_interval_build_empty() {
   return value.OK() && value.is_empty();
 }
 
-// These policies represent both exact infinity points and the empty interval.
-// The parser must distinguish the literal from an infinity caused by
-// rounding.
+/*!
+  \brief These policies represent both exact infinity points and the empty
+    interval. The parser must distinguish the literal from an infinity caused
+    by rounding.
+  \tparam Test_Interval Scalar or control type selected for this verification
+    family.
+  \param sign Selected mathematical sign of the input or expected result.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000726
+  @verifies PPL-SPEC-000703
+*/
 template <typename Test_Interval>
 bool
 same_infinity_brackets_have_their_literal_set(int sign) {
@@ -248,17 +374,40 @@ same_infinity_brackets_have_their_literal_set(int sign) {
   return ok;
 }
 
+/*!
+  \brief Check interval text preserves the distinction between limits and
+    infinity points.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000726
+  @verifies PPL-SPEC-000703
+*/
 bool
 positive_same_infinity_brackets_preserve_the_literal_set() {
   return same_infinity_brackets_have_their_literal_set<Extended_Interval>(1);
 }
 
+/*!
+  \brief Check interval text preserves the distinction between limits and
+    infinity points.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000726
+  @verifies PPL-SPEC-000703
+*/
 bool
 negative_same_infinity_brackets_preserve_the_literal_set() {
   return same_infinity_brackets_have_their_literal_set<Extended_Interval>(-1);
 }
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  \brief Check interval text preserves the distinction between limits and
+    infinity points.
+  \tparam Boundary Scalar or control type selected for this verification
+    family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000726
+  @verifies PPL-SPEC-000703
+*/
 template <typename Boundary>
 bool
 native_same_infinity_brackets() {
@@ -272,26 +421,55 @@ native_same_infinity_brackets() {
        // PPL_SUPPORTED_LONG_DOUBLE
 
 #if PPL_SUPPORTED_FLOAT
+/*!
+  \brief Check interval text preserves the distinction between limits and
+    infinity points.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000726
+  @verifies PPL-SPEC-000703
+*/
 bool
 float_same_infinity_brackets() {
   return native_same_infinity_brackets<float>();
 }
 #endif // PPL_SUPPORTED_FLOAT
 #if PPL_SUPPORTED_DOUBLE
+/*!
+  \brief Check interval text preserves the distinction between limits and
+    infinity points.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000726
+  @verifies PPL-SPEC-000703
+*/
 bool
 double_same_infinity_brackets() {
   return native_same_infinity_brackets<double>();
 }
 #endif // PPL_SUPPORTED_DOUBLE
 #if PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  \brief Check interval text preserves the distinction between limits and
+    infinity points.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000726
+  @verifies PPL-SPEC-000703
+*/
 bool
 long_double_same_infinity_brackets() {
   return native_same_infinity_brackets<long double>();
 }
 #endif // PPL_SUPPORTED_LONG_DOUBLE
 
-// These policies enable the new infinity dispatch. Finite input and unequal
-// infinite endpoints must still follow their ordinary literal-set paths.
+/*!
+  \brief These policies enable the new infinity dispatch. Finite input and
+    unequal infinite endpoints must still follow their ordinary literal-set
+    paths.
+  \tparam Test_Interval Scalar or control type selected for this verification
+    family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000726
+  @verifies PPL-SPEC-000703
+*/
 template <typename Test_Interval>
 bool
 finite_and_mixed_text_in_point_domain() {
@@ -331,11 +509,25 @@ finite_and_mixed_text_in_point_domain() {
   return check("[-inf,+inf]", expected);
 }
 
+/*!
+  \brief Check interval text preserves the distinction between limits and
+    infinity points.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000726
+  @verifies PPL-SPEC-000703
+*/
 bool
 rational_point_domain_finite_and_mixed_text() {
   return finite_and_mixed_text_in_point_domain<Extended_Interval>();
 }
 #if PPL_SUPPORTED_FLOAT
+/*!
+  \brief Check interval text preserves the distinction between limits and
+    infinity points.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000726
+  @verifies PPL-SPEC-000703
+*/
 bool
 float_point_domain_finite_and_mixed_text() {
   using I =
@@ -345,6 +537,13 @@ float_point_domain_finite_and_mixed_text() {
 }
 #endif // PPL_SUPPORTED_FLOAT
 #if PPL_SUPPORTED_DOUBLE
+/*!
+  \brief Check interval text preserves the distinction between limits and
+    infinity points.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000726
+  @verifies PPL-SPEC-000703
+*/
 bool
 double_point_domain_finite_and_mixed_text() {
   using I =
@@ -354,6 +553,13 @@ double_point_domain_finite_and_mixed_text() {
 }
 #endif // PPL_SUPPORTED_DOUBLE
 #if PPL_SUPPORTED_LONG_DOUBLE
+/*!
+  \brief Check interval text preserves the distinction between limits and
+    infinity points.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000726
+  @verifies PPL-SPEC-000703
+*/
 bool
 long_double_point_domain_finite_and_mixed_text() {
   using I =
@@ -363,9 +569,18 @@ long_double_point_domain_finite_and_mixed_text() {
 }
 #endif // PPL_SUPPORTED_LONG_DOUBLE
 
-// Rays have finite members, so they reach endpoint addition rather than the
-// singleton-infinity shortcut. Interval constraints are used only during
-// build.
+/*!
+  \brief Rays have finite members, so they reach endpoint addition rather
+    than the singleton-infinity shortcut. Interval constraints are used only
+    during build.
+  \param sign Selected mathematical sign of the input or expected result.
+  \param cutoff Exact cutoff supplied to the interval constraint.
+  \param finite_open Whether the finite ray endpoint is excluded.
+  \param infinite_open Whether the infinite endpoint is excluded.
+  \return Independently constructed expected interval or endpoint
+    description.
+  @verifies PPL-SPEC-001716
+*/
 Extended_Interval
 infinite_ray(int sign, int cutoff, bool finite_open, bool infinite_open) {
   Extended_Interval result(EMPTY);
@@ -398,6 +613,16 @@ infinite_ray(int sign, int cutoff, bool finite_open, bool infinite_open) {
   return result;
 }
 
+/*!
+  \brief Check extended interval ray sums and endpoint attainment.
+  \param lower Lower endpoint of the reference interval.
+  \param upper Upper endpoint of the reference interval.
+  \param lower_open Whether the lower endpoint is excluded.
+  \param upper_open Whether the upper endpoint is excluded.
+  \return Independently constructed expected interval or endpoint
+    description.
+  @verifies PPL-SPEC-001716
+*/
 Extended_Interval
 extended_bounded_interval(int lower, int upper, bool lower_open,
                           bool upper_open) {
@@ -408,6 +633,14 @@ extended_bounded_interval(int lower, int upper, bool lower_open,
   return result;
 }
 
+/*!
+  \brief Check extended interval ray sums and endpoint attainment.
+  \param lower_open Whether the lower endpoint is excluded.
+  \param upper_open Whether the upper endpoint is excluded.
+  \return Independently constructed expected interval or endpoint
+    description.
+  @verifies PPL-SPEC-001716
+*/
 Extended_Interval
 two_infinite_ends(bool lower_open, bool upper_open) {
   Extended_Interval result(UNIVERSE);
@@ -428,6 +661,15 @@ two_infinite_ends(bool lower_open, bool upper_open) {
   return result;
 }
 
+/*!
+  \brief Check extended interval ray sums and endpoint attainment.
+  \param left Left source or independent reference value.
+  \param right Right source or independent reference value.
+  \param expected Independent expected value or diagnostic result.
+  \param alias Selected output/source alias case.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001716
+*/
 bool
 ray_sum_case(const Extended_Interval& left, const Extended_Interval& right,
              const Extended_Interval& expected, unsigned alias = 0) {
@@ -451,6 +693,15 @@ ray_sum_case(const Extended_Interval& left, const Extended_Interval& right,
   return good;
 }
 
+/*!
+  \brief Check extended interval ray sums and endpoint attainment.
+  \param left Left source or independent reference value.
+  \param right Right source or independent reference value.
+  \param expected Independent expected value or diagnostic result.
+  \param alias Selected output/source alias case.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001716
+*/
 bool
 ray_sum_both_orders(const Extended_Interval& left,
                     const Extended_Interval& right,
@@ -459,6 +710,12 @@ ray_sum_both_orders(const Extended_Interval& left,
   return ray_sum_case(right, left, expected, alias) && forward;
 }
 
+/*!
+  \brief Check extended interval ray sums and endpoint attainment.
+  \param sign Selected mathematical sign of the input or expected result.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001716
+*/
 bool
 infinite_ray_plus_finite_interval(int sign) {
   for (bool finite_open : {false, true}) {
@@ -485,16 +742,32 @@ infinite_ray_plus_finite_interval(int sign) {
   return true;
 }
 
+/*!
+  \brief Check extended interval ray sums and endpoint attainment.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001716
+*/
 bool
 positive_infinite_ray_sums_preserve_finite_endpoint_attainment() {
   return infinite_ray_plus_finite_interval(1);
 }
 
+/*!
+  \brief Check extended interval ray sums and endpoint attainment.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001716
+*/
 bool
 negative_infinite_ray_sums_preserve_finite_endpoint_attainment() {
   return infinite_ray_plus_finite_interval(-1);
 }
 
+/*!
+  \brief Check extended interval ray sums and endpoint attainment.
+  \param sign Selected mathematical sign of the input or expected result.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001716
+*/
 bool
 equal_sign_infinite_ray_sums(int sign) {
   for (bool first_finite_open : {false, true}) {
@@ -520,16 +793,31 @@ equal_sign_infinite_ray_sums(int sign) {
   return true;
 }
 
+/*!
+  \brief Check extended interval ray sums and endpoint attainment.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001716
+*/
 bool
 positive_ray_pair_sums_include_infinity_if_either_input_does() {
   return equal_sign_infinite_ray_sums(1);
 }
 
+/*!
+  \brief Check extended interval ray sums and endpoint attainment.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001716
+*/
 bool
 negative_ray_pair_sums_include_infinity_if_either_input_does() {
   return equal_sign_infinite_ray_sums(-1);
 }
 
+/*!
+  \brief Check extended interval ray sums and endpoint attainment.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001716
+*/
 bool
 opposite_infinite_rays_have_every_finite_sum() {
   for (bool negative_finite_open : {false, true}) {
@@ -555,6 +843,11 @@ opposite_infinite_rays_have_every_finite_sum() {
   return true;
 }
 
+/*!
+  \brief Check extended interval ray sums and endpoint attainment.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001716
+*/
 bool
 infinite_ray_sums_allow_either_input_to_own_the_result() {
   for (int sign : {-1, 1}) {
@@ -577,8 +870,17 @@ infinite_ray_sums_allow_either_input_to_own_the_result() {
   return true;
 }
 
-// Build literal rational expected endpoints independently of interval
-// arithmetic.
+/*!
+  \brief Build literal rational expected endpoints independently of interval
+    arithmetic.
+  \param sign Selected mathematical sign of the input or expected result.
+  \param cutoff Exact cutoff supplied to the interval constraint.
+  \param finite_open Whether the finite ray endpoint is excluded.
+  \param infinite_open Whether the infinite endpoint is excluded.
+  \return Independently constructed expected interval or endpoint
+    description.
+  @verifies PPL-SPEC-001717
+*/
 Extended_Interval
 rational_ray(int sign, const mpq_class& cutoff, bool finite_open,
              bool infinite_open) {
@@ -607,6 +909,16 @@ rational_ray(int sign, const mpq_class& cutoff, bool finite_open,
   return result;
 }
 
+/*!
+  \brief Build independent exact sets for sign-stable extended arithmetic.
+  \param lower Lower endpoint of the reference interval.
+  \param upper Upper endpoint of the reference interval.
+  \param lower_open Whether the lower endpoint is excluded.
+  \param upper_open Whether the upper endpoint is excluded.
+  \return Independently constructed expected interval or endpoint
+    description.
+  @verifies PPL-SPEC-001717
+*/
 Extended_Interval
 rational_bounded(const mpq_class& lower, const mpq_class& upper,
                  bool lower_open, bool upper_open) {
@@ -624,6 +936,15 @@ rational_bounded(const mpq_class& lower, const mpq_class& upper,
   return result;
 }
 
+/*!
+  \brief Build independent exact sets for sign-stable extended arithmetic.
+  \param operation Operation index selected by the independent model.
+  \param left Left source or independent reference value.
+  \param right Right source or independent reference value.
+  \param expected Independent expected value or diagnostic result.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001717
+*/
 bool
 extended_arithmetic_case(unsigned operation, const Extended_Interval& left,
                          const Extended_Interval& right,
@@ -655,6 +976,14 @@ extended_arithmetic_case(unsigned operation, const Extended_Interval& left,
   return true;
 }
 
+/*!
+  \brief Check sign-stable extended products and quotient endpoint
+    attainment.
+  \param first_sign Independent sign of the first source.
+  \param second_sign Independent sign of the second source.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001717
+*/
 bool
 signed_ray_product_matrix(int first_sign, int second_sign) {
   for (bool first_finite_open : {false, true}) {
@@ -683,21 +1012,45 @@ signed_ray_product_matrix(int first_sign, int second_sign) {
   return true;
 }
 
+/*!
+  \brief Check sign-stable extended products and quotient endpoint
+    attainment.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001717
+*/
 bool
 positive_ray_products_track_finite_and_infinite_attainment() {
   return signed_ray_product_matrix(1, 1);
 }
 
+/*!
+  \brief Check sign-stable extended products and quotient endpoint
+    attainment.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001717
+*/
 bool
 negative_ray_products_have_positive_exact_ranges() {
   return signed_ray_product_matrix(-1, -1);
 }
 
+/*!
+  \brief Check sign-stable extended products and quotient endpoint
+    attainment.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001717
+*/
 bool
 opposite_sign_ray_products_have_negative_exact_ranges() {
   return signed_ray_product_matrix(1, -1) && signed_ray_product_matrix(-1, 1);
 }
 
+/*!
+  \brief Check sign-stable extended products and quotient endpoint
+    attainment.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001717
+*/
 bool
 nonzero_bounded_factors_preserve_ray_infinity_inclusion() {
   for (int ray_sign : {-1, 1}) {
@@ -728,6 +1081,12 @@ nonzero_bounded_factors_preserve_ray_infinity_inclusion() {
   return true;
 }
 
+/*!
+  \brief Check sign-stable extended products and quotient endpoint
+    attainment.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001717
+*/
 bool
 bounded_numerators_over_rays_attain_zero_only_at_infinity() {
   for (int numerator_sign : {-1, 1}) {
@@ -766,6 +1125,12 @@ bounded_numerators_over_rays_attain_zero_only_at_infinity() {
   return true;
 }
 
+/*!
+  \brief Check sign-stable extended products and quotient endpoint
+    attainment.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001717
+*/
 bool
 ray_numerators_over_bounded_sets_preserve_infinity_inclusion() {
   for (int numerator_sign : {-1, 1}) {
@@ -798,6 +1163,12 @@ ray_numerators_over_bounded_sets_preserve_infinity_inclusion() {
   return true;
 }
 
+/*!
+  \brief Check sign-stable extended products and quotient endpoint
+    attainment.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001717
+*/
 bool
 ray_quotients_include_zero_and_infinity_independently() {
   for (int numerator_sign : {-1, 1}) {
@@ -831,6 +1202,11 @@ ray_quotients_include_zero_and_infinity_independently() {
   return true;
 }
 
+/*!
+  \brief Check extended ray differences against exact endpoint sets.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001716
+*/
 bool
 opposite_ray_differences_preserve_endpoint_attainment() {
   for (int sign : {-1, 1}) {
@@ -856,6 +1232,11 @@ opposite_ray_differences_preserve_endpoint_attainment() {
   return true;
 }
 
+/*!
+  \brief Check extended ray differences against exact endpoint sets.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001716
+*/
 bool
 equal_sign_ray_differences_have_every_finite_value() {
   for (int sign : {-1, 1}) {

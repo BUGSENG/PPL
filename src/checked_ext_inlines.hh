@@ -119,6 +119,8 @@ sgn_ext(const Type& x) {
 
   @satisfies PPL-SPEC-001636
 
+  @satisfies PPL-SPEC-001710
+
   \endif
 
   \param to
@@ -165,6 +167,8 @@ construct_ext(To& to, const From& x, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000844
   @satisfies PPL-SPEC-000845
 
+  @satisfies PPL-SPEC-001710
+
   \endif
 
   \param to
@@ -207,6 +211,8 @@ assign_ext(To& to, const From& x, Rounding_Dir dir) {
   the selected negation implementation.
 
   @satisfies PPL-SPEC-000836
+
+  @satisfies PPL-SPEC-001711
 
   \endif
 
@@ -251,6 +257,8 @@ neg_ext(To& to, const From& x, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000835
 
+  @satisfies PPL-SPEC-001711
+
   \endif
 
   \param to
@@ -293,6 +301,8 @@ floor_ext(To& to, const From& x, Rounding_Dir dir) {
   function itself.
 
   @satisfies PPL-SPEC-000835
+
+  @satisfies PPL-SPEC-001711
 
   \endif
 
@@ -337,6 +347,8 @@ ceil_ext(To& to, const From& x, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000835
 
+  @satisfies PPL-SPEC-001711
+
   \endif
 
   \param to
@@ -378,6 +390,8 @@ trunc_ext(To& to, const From& x, Rounding_Dir dir) {
   destination policy. Delegate other values to abs().
 
   @satisfies PPL-SPEC-000836
+
+  @satisfies PPL-SPEC-001711
 
   \endif
 
@@ -421,6 +435,8 @@ abs_ext(To& to, const From& x, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000831
   @satisfies PPL-SPEC-000834
+
+  @satisfies PPL-SPEC-001712
 
   \endif
 
@@ -491,6 +507,8 @@ add_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000831
   @satisfies PPL-SPEC-000834
 
+  @satisfies PPL-SPEC-001712
+
   \endif
 
   \param to
@@ -558,6 +576,8 @@ sub_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000831
   @satisfies PPL-SPEC-000834
+
+  @satisfies PPL-SPEC-001712
 
   \endif
 
@@ -647,6 +667,8 @@ mul_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   destination policy; otherwise delegate to add_mul().
 
   @satisfies PPL-SPEC-000842
+
+  @satisfies PPL-SPEC-001714
 
   \endif
 
@@ -755,6 +777,8 @@ add_mul_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   require their diagnostic capabilities. Otherwise delegate to sub_mul().
 
   @satisfies PPL-SPEC-000842
+
+  @satisfies PPL-SPEC-001714
 
   \endif
 
@@ -865,6 +889,8 @@ sub_mul_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000832
   @satisfies PPL-SPEC-000834
 
+  @satisfies PPL-SPEC-001712
+
   \endif
 
   \param to
@@ -947,6 +973,8 @@ div_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000833
   @satisfies PPL-SPEC-000834
 
+  @satisfies PPL-SPEC-001712
+
   \endif
 
   \param to
@@ -1020,7 +1048,9 @@ idiv_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
 
 /*!
   @satisfies PPL-SPEC-000833 Dispatches exact native truncated quotient or remainder.
-  @satisfies PPL-SPEC-001654 Classifies an infinite divisor by its own policy. */
+  @satisfies PPL-SPEC-001654 Classifies an infinite divisor by its own policy.
+  @satisfies PPL-SPEC-001713
+*/
 template <typename To_Policy, typename From1_Policy, typename From2_Policy,
           typename To, typename From1, typename From2>
 inline Result
@@ -1057,6 +1087,8 @@ rem_ext(To& to, const From1& x, const From2& y, Rounding_Dir dir) {
   requirements.
 
   @satisfies PPL-SPEC-000837
+
+  @satisfies PPL-SPEC-001711
 
   \endif
 
@@ -1104,6 +1136,8 @@ add_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000837
 
+  @satisfies PPL-SPEC-001711
+
   \endif
 
   \param to
@@ -1149,6 +1183,8 @@ sub_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   requirements.
 
   @satisfies PPL-SPEC-000837
+
+  @satisfies PPL-SPEC-001711
 
   \endif
 
@@ -1196,6 +1232,8 @@ mul_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000838
 
+  @satisfies PPL-SPEC-001711
+
   \endif
 
   \param to
@@ -1241,6 +1279,8 @@ div_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000839
 
+  @satisfies PPL-SPEC-001713
+
   \endif
 
   \param to
@@ -1284,6 +1324,8 @@ smod_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000839
 
+  @satisfies PPL-SPEC-001713
+
   \endif
 
   \param to
@@ -1326,6 +1368,8 @@ umod_2exp_ext(To& to, const From& x, unsigned int exp, Rounding_Dir dir) {
   sqrt() implementation and its domain, precision and rounding requirements.
 
   @satisfies PPL-SPEC-000840
+
+  @satisfies PPL-SPEC-001715
 
   \endif
 

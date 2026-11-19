@@ -156,6 +156,8 @@ specifications/cpp/linear-forms.sdoc \
 specifications/cpp/box-values.sdoc \
 specifications/cpp/checked-named-functions.sdoc \
 specifications/cpp/checked-divisor-specials.sdoc \
+specifications/cpp/checked-extended-arithmetic.sdoc \
+specifications/cpp/extended-interval-arithmetic.sdoc \
 specifications/cpp/scalar-utilities.sdoc \
 specifications/cpp/box-coordinates.sdoc \
 specifications/cpp/concrete-expressions.sdoc \

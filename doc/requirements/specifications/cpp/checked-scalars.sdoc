@@ -274,9 +274,11 @@ LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
 For live ``Checked_Number<T, Policy>`` objects with the same scalar type and
-policy and finite admitted values, ``swap(x, y)`` shall exchange their stored values, including native
-floating zero signs. Policies shall remain the template policies of their
-respective objects. Same-object swap shall preserve the value. Existing raw
+policy and admitted finite or special values, ``swap(x, y)`` shall exchange
+their stored values, including native floating zero signs and admitted
+infinity signs. An admitted NaN shall remain NaN; ordered equality shall not
+be required to compare it with its former value. Policies shall remain the
+template policies of their respective objects. Same-object swap shall preserve the value. Existing raw
 references shall continue to refer to their original owned storage objects
 and shall observe the exchanged values.
 

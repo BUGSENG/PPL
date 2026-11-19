@@ -99,6 +99,12 @@ the following ``Result``, applying these rules in order:
 - Otherwise it shall return lazy ``V_LGE``. This shall include a NaN when
   neither NaN nor sign classification was requested.
 
+The same requested-field rules shall apply to a custom policy providing
+the selected classification capabilities. A source shall not contain NaN
+when its policy has ``has_nan == false``, nor infinity when it has
+``has_infinity == false``. Finite-only custom policies shall therefore
+admit every request mask on their valid finite sources.
+
 Omitting arguments shall request all three classifications. A normal
 ``V_LT`` or ``V_GT`` shall characterize the value's sign relative to zero;
 it shall not describe an arithmetic rounding error. The class and relation

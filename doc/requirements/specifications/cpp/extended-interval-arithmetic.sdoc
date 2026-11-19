@@ -1,0 +1,166 @@
+[DOCUMENT]
+TITLE: C++ interval arithmetic with included infinity points
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001716
+TITLE: Addition and subtraction of intervals admitting infinity points
+STATUS: APPROVED
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For extended-real entry sets ``X`` and ``Y``, ``add_assign(x,y)`` and
+``sub_assign(x,y)`` shall enclose the hull of all their defined extended-real
+sums and differences. Opposite infinities shall have no sum and equal
+infinities no difference; these undefined pairs shall contribute no value.
+With exact endpoint operations and supported membership the enclosure shall
+be exact. If there is no defined pair, the result shall be empty.
+
+A finite nonempty interval combined with an included infinity singleton
+shall give the corresponding signed infinity, reversing the right infinity
+for subtraction. Equal-sign infinity singleton sums and opposite-sign
+singleton differences shall retain the defined infinity. For rays, a finite
+extremum shall be attained exactly when its required source extrema are
+attained; a same-sign infinite sum shall be included if either operand can
+attain that infinity. Opposite outward rays shall retain every defined
+finite sum, independently of whether their infinite endpoints are included.
+
+Intervals shall be initialized and valid over a common extended-real carrier
+whose numerical and information policies admit both actual infinity points
+and their exclusion. An excluded infinite endpoint shall denote an unbounded
+finite extent, not an included point. NaN shall not be an interval element.
+The receiving policy shall admit empty results and the required endpoint
+membership. Scalar kernels and every finite intermediate shall meet their
+range, policy, resource, canonical-rational, synchronization, temporary-storage
+and caller-owned FPU prerequisites. An inexact endpoint operation or an
+unsupported membership distinction may enlarge an image but shall not
+exclude defined results.
+
+The receiver may alias either interval operand, using both entry sets;
+distinct operands shall remain unchanged. Failures shall retain the scalar
+operation's guarantees without a universal rollback promise. Returned
+``I_Result`` claims shall retain [LINK: PPL-SPEC-000681]. Ordinary-real
+intervals shall retain [LINK: PPL-SPEC-000730], [LINK: PPL-SPEC-000731] and
+[LINK: PPL-SPEC-000732].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; ``Interval::add_assign`` and
+``Interval::sub_assign`` for compatible extended-real interval operands.
+<<<
+RATIONALE: >>>
+Included infinity points affect defined arithmetic pairs and endpoint
+attainment differently from excluded unbounded finite limits.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check finite/infinity singleton permutations, same/opposite infinity pairs,
+both open/closed finite ray endpoints, included/excluded infinite endpoints,
+opposite rays and each output alias. Derive expected sets from explicit
+extended-real pairs rather than applying ordinary-real contracts to infinity.
+<<<
+SOURCE: >>>
+``src/Interval_templates.hh``; ``src/Interval_inlines.hh``; ``tests/intervalinfinityarithmetic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000023
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001717
+TITLE: Sign-stable extended interval products and quotients
+STATUS: APPROVED
+COMPONENT: INTERVALS_BOXES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+For two nonempty extended-real intervals each wholly strictly positive or
+wholly strictly negative, ``mul_assign(x,y)`` and ``div_assign(x,y)`` shall
+enclose the interval hull of all defined extended-real products or
+quotients. A zero endpoint may be approached but shall not be included under
+this sign-stable contract. Infinity divided by infinity shall be undefined
+and contribute no value; finite values divided by an included infinity
+shall contribute zero. With exact admitted endpoint operations and supported
+membership, the resulting enclosure shall be exact for these sign-stable
+operands.
+
+The signs shall select the mathematical orientation of the result.
+An infinite product shall be included when an applicable infinite factor
+is included and a nonzero partner exists. A quotient's zero endpoint shall
+be included when a finite numerator can be divided by an included infinity;
+an infinite quotient shall be included when an included infinite numerator
+has a finite nonzero denominator. Endpoint limits alone shall not establish
+attainment. These rules shall allow zero and infinity inclusion to vary
+independently in a ray quotient.
+
+Intervals shall be initialized and valid over a common extended-real carrier
+whose numerical and information policies admit both actual infinity points
+and their exclusion. An excluded infinite endpoint shall denote an unbounded
+finite extent, not an included point. NaN shall not be an interval element.
+The receiving policy shall admit empty results and the required endpoint
+membership. Scalar kernels and every finite intermediate shall meet their
+range, policy, resource, canonical-rational, synchronization, temporary-storage
+and caller-owned FPU prerequisites. An inexact endpoint operation or an
+unsupported membership distinction may enlarge an image but shall not
+exclude defined results.
+
+The receiver may alias either interval operand, using both entry sets;
+distinct operands shall remain unchanged. Failures shall retain the scalar
+operation's guarantees without a universal rollback promise. Returned
+``I_Result`` claims shall retain [LINK: PPL-SPEC-000681]. Ordinary-real
+intervals shall retain [LINK: PPL-SPEC-000730], [LINK: PPL-SPEC-000731] and
+[LINK: PPL-SPEC-000732].
+<<<
+INTERFACE: >>>
+Public header: ``<ppl.hh>``; ``Interval::mul_assign`` and
+``Interval::div_assign`` for compatible, strictly one-sign extended intervals.
+<<<
+RATIONALE: >>>
+Included infinity points affect defined arithmetic pairs and endpoint
+attainment differently from excluded unbounded finite limits.
+<<<
+VERIFICATION_CRITERIA: >>>
+Cross positive/negative rays with bounded nonzero intervals and other rays.
+Vary finite endpoint openness and infinite endpoint inclusion independently.
+Compare literal expected sign-oriented sets, zero/infinity attainment and
+unchanged separate inputs. Exercise exact rational endpoints and admitted
+receiver aliases; retain zero-crossing divisor tests under their separate
+ordinary-interval abstraction contract.
+<<<
+SOURCE: >>>
+``src/Interval_templates.hh``; ``src/Interval_inlines.hh``; ``tests/intervalinfinityarithmetic1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000021
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000023
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000442
+  ROLE: Specifies

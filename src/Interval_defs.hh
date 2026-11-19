@@ -1544,6 +1544,7 @@ public:
     ranges and caller-owned FPU state must admit the calculation.
 
     @satisfies PPL-SPEC-000730
+  @satisfies PPL-SPEC-001716
 
     \param x
     The first input value.
@@ -1569,6 +1570,7 @@ public:
     calculation.
 
     @satisfies PPL-SPEC-000730
+  @satisfies PPL-SPEC-001716
 
     \param x
     The first input value.
@@ -1593,6 +1595,7 @@ public:
     and caller-owned FPU state must admit the calculation.
 
     @satisfies PPL-SPEC-000731
+  @satisfies PPL-SPEC-001717
   */
   template <Interval_Source From1, Interval_Source From2>
   I_Result
@@ -1612,6 +1615,7 @@ public:
     ranges and caller-owned FPU state.
 
     @satisfies PPL-SPEC-000732
+  @satisfies PPL-SPEC-001717
 
     \param x
     The first input value.

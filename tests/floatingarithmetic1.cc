@@ -512,6 +512,13 @@ extended_rational(int numerator, unsigned denominator = 1) {
                            ROUND_NOT_NEEDED);
 }
 
+/*!
+  \brief Build explicit rational special operands for arithmetic controls.
+  \param sign Selected mathematical sign of the input or expected result.
+  \return Reference value or control result for the selected verification
+    case.
+  @verifies PPL-SPEC-001710
+*/
 Extended_Rational
 extended_infinity(int sign) {
   Extended_Rational result;
@@ -523,6 +530,12 @@ extended_infinity(int sign) {
   return result;
 }
 
+/*!
+  \brief Build explicit rational special operands for arithmetic controls.
+  \return Reference value or control result for the selected verification
+    case.
+  @verifies PPL-SPEC-001710
+*/
 Extended_Rational
 extended_nan() {
   Extended_Rational result;
@@ -530,6 +543,17 @@ extended_nan() {
   return result;
 }
 
+/*!
+  \brief Compare unary and binary extended arithmetic with literal expected
+    classes.
+  \param actual Observed value to compare with the independent expectation.
+  \param result Numerical result code produced by the selected operation.
+  \param expected Independent expected value or diagnostic result.
+  \param cause Expected operation-specific diagnostic cause.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001711
+  @verifies PPL-SPEC-001712
+*/
 bool
 extended_result(const Extended_Rational& actual, Result result,
                 const Extended_Rational& expected, Result cause = V_EQ) {
@@ -556,6 +580,20 @@ extended_result(const Extended_Rational& actual, Result result,
   return ok;
 }
 
+/*!
+  \brief Compare unary and binary extended arithmetic with literal expected
+    classes.
+  \tparam Operation Callable type applying the selected operation or
+    independent check.
+  \param operation Operation index selected by the independent model.
+  \param a First exact input of the independent arithmetic model.
+  \param b Second exact input of the independent arithmetic model.
+  \param expected Independent expected value or diagnostic result.
+  \param cause Expected operation-specific diagnostic cause.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001711
+  @verifies PPL-SPEC-001712
+*/
 template <typename Operation>
 bool
 extended_binary(Operation operation, const Extended_Rational& a,
@@ -571,6 +609,19 @@ extended_binary(Operation operation, const Extended_Rational& a,
   return true;
 }
 
+/*!
+  \brief Compare unary and binary extended arithmetic with literal expected
+    classes.
+  \tparam Operation Callable type applying the selected operation or
+    independent check.
+  \param operation Operation index selected by the independent model.
+  \param value Input value inspected or supplied by this control.
+  \param expected Independent expected value or diagnostic result.
+  \param cause Expected operation-specific diagnostic cause.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001711
+  @verifies PPL-SPEC-001712
+*/
 template <typename Operation>
 bool
 extended_unary(Operation operation, const Extended_Rational& value,
@@ -585,6 +636,11 @@ extended_unary(Operation operation, const Extended_Rational& value,
   return true;
 }
 
+/*!
+  \brief Check rational extended ordering and unordered NaN operands.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+*/
 bool
 rational_extended_order() {
   const auto negative = extended_rational(-7, 3);
@@ -623,6 +679,11 @@ rational_extended_order() {
          is_plus_infinity(plus) && infinity_sign(zero) == 0;
 }
 
+/*!
+  \brief Check rational special reflection and absolute-value results.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001711
+*/
 bool
 rational_extended_reflections() {
   const auto negate = [](auto& out, const auto& x, Rounding_Dir dir) {
@@ -646,6 +707,12 @@ rational_extended_reflections() {
          extended_unary(absolute, extended_nan(), extended_nan(), V_NAN);
 }
 
+/*!
+  \brief Check rational integral rounding and admitted special propagation.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001711
+  @verifies PPL-SPEC-000094
+*/
 bool
 rational_extended_integral_rounding() {
   const auto floor_op = [](auto& out, const auto& x, Rounding_Dir dir) {
@@ -684,6 +751,11 @@ rational_extended_integral_rounding() {
          extended_unary(trunc_op, extended_nan(), extended_nan(), V_NAN);
 }
 
+/*!
+  \brief Check extended rational addition and subtraction class tables.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+*/
 bool
 rational_extended_addition() {
   const auto add = [](auto& out, const auto& x, const auto& y,
@@ -708,6 +780,11 @@ rational_extended_addition() {
          extended_binary(add, finite, extended_nan(), extended_nan(), V_NAN);
 }
 
+/*!
+  \brief Check extended rational addition and subtraction class tables.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+*/
 bool
 rational_extended_subtraction() {
   const auto subtract = [](auto& out, const auto& x, const auto& y,
@@ -735,6 +812,12 @@ rational_extended_subtraction() {
                          V_NAN);
 }
 
+/*!
+  \brief Check extended rational products and quotient class/value tables.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-000095
+*/
 bool
 rational_extended_products() {
   const auto multiply = [](auto& out, const auto& x, const auto& y,
@@ -769,6 +852,12 @@ rational_extended_products() {
                          extended_nan(), V_NAN);
 }
 
+/*!
+  \brief Check extended rational products and quotient class/value tables.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-000095
+*/
 bool
 rational_extended_quotients() {
   const auto divide = [](auto& out, const auto& x, const auto& y,
@@ -790,6 +879,12 @@ rational_extended_quotients() {
                          extended_rational(3, 2), extended_rational(-10, 21));
 }
 
+/*!
+  \brief Check extended rational products and quotient class/value tables.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-000095
+*/
 bool
 rational_extended_quotient_causes() {
   const auto divide = [](auto& out, const auto& x, const auto& y,
@@ -817,6 +912,12 @@ rational_extended_quotient_causes() {
                          extended_nan(), V_NAN);
 }
 
+/*!
+  \brief Check extended rational products and quotient class/value tables.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-000095
+*/
 bool
 rational_extended_integer_quotients() {
   const auto divide = [](auto& out, const auto& x, const auto& y,
@@ -852,6 +953,12 @@ rational_extended_integer_quotients() {
                          extended_nan(), V_NAN);
 }
 
+/*!
+  \brief Check rational accumulated products and nonfinite fault causes.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001714
+  @verifies PPL-SPEC-000097
+*/
 bool
 rational_extended_accumulations() {
   for (bool subtract : {false, true}) {
@@ -928,6 +1035,12 @@ rational_extended_accumulations() {
   return true;
 }
 
+/*!
+  \brief Check exact rational binary scales and admitted special propagation.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001711
+  @verifies PPL-SPEC-000096
+*/
 bool
 rational_extended_binary_scaling() {
   for (unsigned power : {0U, 3U, 65U}) {
@@ -983,6 +1096,13 @@ rational_extended_binary_scaling() {
   return true;
 }
 
+/*!
+  \brief Check rational square-root special classes and negative-input
+    causes.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001715
+  @verifies PPL-SPEC-000502
+*/
 bool
 rational_extended_square_roots() {
   // Requested strict directions determine the relation exactly; ROUND_IGNORE
@@ -1015,8 +1135,18 @@ rational_extended_square_roots() {
          extended_unary(square_root, extended_nan(), extended_nan(), V_NAN);
 }
 
-// These are IEEE binary128 fields, checked independently of native long
-// double support and of mpq/native conversion in the BD-shape consumers.
+/*!
+  \brief These are IEEE binary128 fields, checked independently of native
+    long double support and of mpq/native conversion in the BD-shape
+    consumers.
+  \param mantissa Exact integer significand supplied to the binary-field
+    assembler.
+  \param exponent Exponent of the exact power of two.
+  \param expected_lower Independent exact lower bound.
+  \param expected_upper Independent exact upper bound.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001589
+*/
 bool
 check_quad_mantissa(const mpz_class& mantissa, int exponent,
                     uint64_t expected_lower, uint64_t expected_upper) {
@@ -1038,6 +1168,13 @@ check_quad_mantissa(const mpz_class& mantissa, int exponent,
   return true;
 }
 
+/*!
+  \brief Check binary floating field assembly against independent integer
+    words.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001589
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 check_smallest_native_dyadics() {
@@ -1075,6 +1212,12 @@ check_smallest_native_dyadics() {
   }
 }
 
+/*!
+  \brief Check binary floating field assembly against independent integer
+    words.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001589
+*/
 bool
 quad_short_mantissas() {
   const uint64_t lower_max = std::numeric_limits<uint64_t>::max();
@@ -1115,19 +1258,61 @@ quad_short_mantissas() {
   return ok;
 }
 
-// Undefined remainder operations are requested only with their checks active.
-// In particular, Extended_Number_Policy alone does not check infinite
-// modulus.
+/*!
+  \brief Undefined remainder operations are requested only with their checks
+    active. In particular, Extended_Number_Policy alone does not check
+    infinite modulus.
+  @verifies PPL-SPEC-001713
+*/
 struct Extended_Modulo_Policy : Extended_Arithmetic_Policy {
   static constexpr bool check_inf_mod = true;
 };
 
+/*!
+  \brief Scalar carriers for special conversion and arithmetic-cause
+    controls.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+*/
 using Modulo_Rational = Checked_Number<mpq_class, Extended_Modulo_Policy>;
+/*!
+  \brief Scalar carriers for special conversion and arithmetic-cause
+    controls.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+*/
 using Extended_Integer = Checked_Number<mpz_class, Extended_Modulo_Policy>;
+/*!
+  \brief Scalar carriers for special conversion and arithmetic-cause
+    controls.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+*/
 using Finite_Integer =
   Checked_Number<mpz_class, Check_Overflow_Policy<mpz_class>>;
+/*!
+  \brief Scalar carriers for special conversion and arithmetic-cause
+    controls.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+*/
 using Bounded_Integer = Checked_Number<int, Check_Overflow_Policy<int>>;
 
+/*!
+  \brief Check numerical result classes against independently expected
+    causes.
+  \param result Numerical result code produced by the selected operation.
+  \param expected Independent expected value or diagnostic result.
+  \return Whether the result has the expected cause and NaN class.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+  @verifies PPL-SPEC-001715
+  @verifies PPL-SPEC-000121
+*/
 bool
 special_cause(Result result, Result expected) {
   // Backends may additionally mark a NaN as unrepresentable. Neither case
@@ -1140,6 +1325,17 @@ special_cause(Result result, Result expected) {
   return ok;
 }
 
+/*!
+  \brief Check numerical result classes against independently expected
+    causes.
+  \param result Numerical result code produced by the selected operation.
+  \param strict Whether an exact relation classification is required.
+  \return Whether the result admits the required exact finite payload.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+  @verifies PPL-SPEC-001715
+  @verifies PPL-SPEC-000121
+*/
 bool
 finite_exact_payload_result(Result result, bool strict = false) {
   // ROUND_IGNORE may report a conservative relation even when the payload
@@ -1150,6 +1346,18 @@ finite_exact_payload_result(Result result, bool strict = false) {
                  : (result_relation(result) & VR_EQ) != 0);
 }
 
+/*!
+  \brief Check numerical result classes against independently expected
+    causes.
+  \param actual Observed value to compare with the independent expectation.
+  \param result Numerical result code produced by the selected operation.
+  \param expected Independent expected value or diagnostic result.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+  @verifies PPL-SPEC-001715
+  @verifies PPL-SPEC-000121
+*/
 bool
 modulo_result(const Modulo_Rational& actual, Result result,
               const mpq_class& expected) {
@@ -1163,6 +1371,19 @@ modulo_result(const Modulo_Rational& actual, Result result,
   return ok;
 }
 
+/*!
+  \brief Check numerical result classes against independently expected
+    causes.
+  \param actual Observed value to compare with the independent expectation.
+  \param result Numerical result code produced by the selected operation.
+  \param expected Independent expected value or diagnostic result.
+  \param strict Whether an exact relation classification is required.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+  @verifies PPL-SPEC-001715
+  @verifies PPL-SPEC-000121
+*/
 bool
 integer_result(const Extended_Integer& actual, Result result,
                const mpz_class& expected, bool strict = false) {
@@ -1176,6 +1397,20 @@ integer_result(const Extended_Integer& actual, Result result,
   return ok;
 }
 
+/*!
+  \brief Check numerical result classes against independently expected
+    causes.
+  \tparam Number Scalar or control type selected for this verification
+    family.
+  \param actual Observed value to compare with the independent expectation.
+  \param result Numerical result code produced by the selected operation.
+  \param sign Selected mathematical sign of the input or expected result.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+  @verifies PPL-SPEC-001715
+  @verifies PPL-SPEC-000121
+*/
 template <typename Number>
 bool
 special_infinity_result(const Number& actual, Result result, int sign) {
@@ -1183,6 +1418,11 @@ special_infinity_result(const Number& actual, Result result, int sign) {
   return result == expected && infinity_sign(actual) == sign;
 }
 
+/*!
+  \brief Check exact rational remainders and source/output aliases.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000095
+*/
 bool
 rational_checked_remainder_signs() {
   // x - trunc(x/y)*y: changing the divisor's sign leaves the remainder alone.
@@ -1202,6 +1442,11 @@ rational_checked_remainder_signs() {
   return true;
 }
 
+/*!
+  \brief Check exact rational remainders and source/output aliases.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000095
+*/
 bool
 rational_checked_remainder_aliases() {
   for (int sign : {-1, 1}) {
@@ -1228,6 +1473,11 @@ rational_checked_remainder_aliases() {
   return true;
 }
 
+/*!
+  \brief Check finite rational remainder by admitted infinite divisors.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001654
+*/
 bool
 rational_checked_remainder_infinite_divisors() {
   for (int sx : {-1, 1}) {
@@ -1246,6 +1496,11 @@ rational_checked_remainder_infinite_divisors() {
   return true;
 }
 
+/*!
+  \brief Check diagnosed rational remainder special and zero-divisor cases.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001713
+*/
 bool
 rational_checked_remainder_infinite_dividends() {
   for (int sign : {-1, 1}) {
@@ -1263,6 +1518,11 @@ rational_checked_remainder_infinite_dividends() {
   return true;
 }
 
+/*!
+  \brief Check diagnosed rational remainder special and zero-divisor cases.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001713
+*/
 bool
 rational_checked_remainder_nan_operands() {
   const auto nan = extended_nan();
@@ -1278,6 +1538,11 @@ rational_checked_remainder_nan_operands() {
   return true;
 }
 
+/*!
+  \brief Check diagnosed rational remainder special and zero-divisor cases.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001713
+*/
 bool
 rational_checked_remainder_zero_divisors() {
   for (const auto& value : {extended_rational(-7, 3), extended_rational(0),
@@ -1292,6 +1557,12 @@ rational_checked_remainder_zero_divisors() {
   return true;
 }
 
+/*!
+  \brief Check exact fractional residues in centered and nonnegative binary
+    cells.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000096
+*/
 bool
 rational_signed_modulus_cells() {
   // The signed period-four cell is [-2,2), including fractional residues.
@@ -1309,6 +1580,12 @@ rational_signed_modulus_cells() {
   return true;
 }
 
+/*!
+  \brief Check exact fractional residues in centered and nonnegative binary
+    cells.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000096
+*/
 bool
 rational_unsigned_modulus_cells() {
   // The unsigned period-four cell is [0,4); negative fractions wrap upward.
@@ -1326,6 +1603,12 @@ rational_unsigned_modulus_cells() {
   return true;
 }
 
+/*!
+  \brief Check exact fractional residues in centered and nonnegative binary
+    cells.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000096
+*/
 bool
 rational_signed_modulus_boundaries() {
   for (int value : {-6, -2, 2, 6}) {
@@ -1350,6 +1633,11 @@ rational_signed_modulus_boundaries() {
   return true;
 }
 
+/*!
+  \brief Check diagnosed rational dyadic modulus special values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001713
+*/
 bool
 rational_signed_modulus_specials() {
   Modulo_Rational out;
@@ -1364,6 +1652,11 @@ rational_signed_modulus_specials() {
     smod_2exp_assign_r(out, extended_nan(), 0, ROUND_IGNORE), V_NAN);
 }
 
+/*!
+  \brief Check diagnosed rational dyadic modulus special values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001713
+*/
 bool
 rational_unsigned_modulus_specials() {
   Modulo_Rational out;
@@ -1378,6 +1671,11 @@ rational_unsigned_modulus_specials() {
     umod_2exp_assign_r(out, extended_nan(), 2, ROUND_IGNORE), V_NAN);
 }
 
+/*!
+  \brief Check GMP special conversion across integer and rational storage.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+*/
 bool
 extended_gmp_assignment_specials() {
   for (int sign : {-1, 1}) {
@@ -1402,6 +1700,12 @@ extended_gmp_assignment_specials() {
   return special_cause(assign_r(rational, integer, ROUND_IGNORE), V_NAN);
 }
 
+/*!
+  \brief Check directed rational conversion against literal integer bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000262
+  @verifies PPL-SPEC-000263
+*/
 bool
 extended_gmp_assignment_rounding() {
   // Only strict directed requests promise the exact relation flag.
@@ -1431,6 +1735,13 @@ extended_gmp_assignment_rounding() {
   return true;
 }
 
+/*!
+  \brief Check finite and special GMP construction roundtrips.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000091
+  @verifies PPL-SPEC-000261
+*/
 bool
 extended_gmp_construction_roundtrips() {
   const mpz_class magnitude = (mpz_class(1) << 257) + 19;
@@ -1455,6 +1766,14 @@ extended_gmp_construction_roundtrips() {
   return true;
 }
 
+/*!
+  \brief Check special conversion and destination-policy representability.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000844
+  @verifies PPL-SPEC-000845
+  @verifies PPL-SPEC-000324
+*/
 bool
 extended_bounded_integer_saturation() {
   Bounded_Integer lower, upper;
@@ -1465,6 +1784,14 @@ extended_bounded_integer_saturation() {
          upper.raw_value() == std::numeric_limits<int>::min();
 }
 
+/*!
+  \brief Check special conversion and destination-policy representability.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000844
+  @verifies PPL-SPEC-000845
+  @verifies PPL-SPEC-000324
+*/
 bool
 extended_bounded_integer_unrepresentable() {
   for (int sign : {-1, 1}) {
@@ -1488,6 +1815,14 @@ extended_bounded_integer_unrepresentable() {
   return true;
 }
 
+/*!
+  \brief Check special conversion and destination-policy representability.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000844
+  @verifies PPL-SPEC-000845
+  @verifies PPL-SPEC-000324
+*/
 bool
 extended_finite_destinations_nan() {
   Bounded_Integer bounded;
@@ -1497,6 +1832,15 @@ extended_finite_destinations_nan() {
          special_cause(assign_r(unbounded, source, ROUND_IGNORE), V_NAN);
 }
 
+/*!
+  \brief Check special conversion and destination-policy representability.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000844
+  @verifies PPL-SPEC-000845
+  @verifies PPL-SPEC-000324
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 check_extended_native_fp_assignments() {
@@ -1520,6 +1864,13 @@ check_extended_native_fp_assignments() {
   return special_cause(assign_r(out, extended_nan(), ROUND_IGNORE), V_NAN);
 }
 
+/*!
+  \brief Build and check admitted integer and native floating special values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000845
+  @verifies PPL-SPEC-000324
+*/
 bool
 extended_native_fp_assignments() {
   bool ok = true;
@@ -1535,11 +1886,28 @@ extended_native_fp_assignments() {
   return ok;
 }
 
+/*!
+  \brief Build and check admitted integer and native floating special values.
+  \param value Input value inspected or supplied by this control.
+  \return Reference value or control result for the selected verification
+    case.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000845
+  @verifies PPL-SPEC-000324
+*/
 Extended_Integer
 extended_integer(int value) {
   return Extended_Integer(mpz_class(value), ROUND_NOT_NEEDED);
 }
 
+/*!
+  \brief Build and check admitted integer and native floating special values.
+  \return Reference value or control result for the selected verification
+    case.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000845
+  @verifies PPL-SPEC-000324
+*/
 Extended_Integer
 extended_integer_nan() {
   Extended_Integer result;
@@ -1547,6 +1915,13 @@ extended_integer_nan() {
   return result;
 }
 
+/*!
+  \brief Check GMP divisor values, zero conventions and nonfinite source
+    precedence.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001660
+  @verifies PPL-SPEC-000517
+*/
 bool
 extended_integer_gcd_signs_and_zero() {
   for (int sx : {-1, 1}) {
@@ -1575,6 +1950,13 @@ extended_integer_gcd_signs_and_zero() {
                         mpz_class(0));
 }
 
+/*!
+  \brief Check GMP divisor values, zero conventions and nonfinite source
+    precedence.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001660
+  @verifies PPL-SPEC-000517
+*/
 bool
 extended_integer_gcd_nan_operands() {
   const auto nan = extended_integer_nan();
@@ -1589,6 +1971,13 @@ extended_integer_gcd_nan_operands() {
   return true;
 }
 
+/*!
+  \brief Check GMP divisor values, zero conventions and nonfinite source
+    precedence.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001660
+  @verifies PPL-SPEC-000517
+*/
 bool
 extended_integer_lcm_signs_and_zero() {
   for (int sx : {-1, 1}) {
@@ -1614,6 +2003,13 @@ extended_integer_lcm_signs_and_zero() {
   return true;
 }
 
+/*!
+  \brief Check GMP divisor values, zero conventions and nonfinite source
+    precedence.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001660
+  @verifies PPL-SPEC-000517
+*/
 bool
 extended_integer_lcm_nan_operands() {
   const auto nan = extended_integer_nan();
@@ -1628,6 +2024,12 @@ extended_integer_lcm_nan_operands() {
   return true;
 }
 
+/*!
+  \brief Check GMP Bezout identities and nonfinite input rejection.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000518
+  @verifies PPL-SPEC-001662
+*/
 bool
 extended_integer_bezout_identities() {
   // Coefficients are deliberately not compared: Bezout representations
@@ -1658,6 +2060,12 @@ extended_integer_bezout_identities() {
   return true;
 }
 
+/*!
+  \brief Check GMP Bezout identities and nonfinite input rejection.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000518
+  @verifies PPL-SPEC-001662
+*/
 bool
 extended_integer_bezout_nan_operands() {
   const auto nan = extended_integer_nan();
@@ -1701,8 +2109,18 @@ private:
   const unsigned saved;
 };
 
-// For nonnegative outputs, comparing squares determines the exact relation
-// with sqrt(q). No native floating-point approximation is used as an oracle.
+/*!
+  \brief For nonnegative outputs, comparing squares determines the exact
+    relation with sqrt(q). No native floating-point approximation is used as
+    an oracle.
+  \param q Exact rational source or expected quotient.
+  \param check_relation Whether to compare the returned relation with the
+    independent truth.
+  \param exact_root Optional independently known exact square root.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000502
+  @verifies PPL-SPEC-000503
+*/
 bool
 check_rational_sqrt_bounds(const mpq_class& q, bool check_relation,
                            const mpq_class* exact_root = nullptr) {
@@ -1742,6 +2160,13 @@ check_rational_sqrt_bounds(const mpq_class& q, bool check_relation,
   return true;
 }
 
+/*!
+  \brief Check rational square-root enclosures with independent squared
+    bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000502
+  @verifies PPL-SPEC-000503
+*/
 bool
 rational_sqrt_exact_reciprocal_roots() {
   const unsigned saved = irrational_precision();
@@ -1759,6 +2184,13 @@ rational_sqrt_exact_reciprocal_roots() {
   return irrational_precision() == saved;
 }
 
+/*!
+  \brief Check rational square-root enclosures with independent squared
+    bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000502
+  @verifies PPL-SPEC-000503
+*/
 bool
 rational_sqrt_reciprocal_irrational_bounds() {
   const unsigned saved = irrational_precision();
@@ -1776,6 +2208,13 @@ rational_sqrt_reciprocal_irrational_bounds() {
   return irrational_precision() == saved;
 }
 
+/*!
+  \brief Check rational square-root enclosures with independent squared
+    bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000502
+  @verifies PPL-SPEC-000503
+*/
 bool
 rational_sqrt_direct_irrational_bounds_and_relations() {
   const unsigned saved = irrational_precision();
@@ -1791,6 +2230,13 @@ rational_sqrt_direct_irrational_bounds_and_relations() {
   return irrational_precision() == saved;
 }
 
+/*!
+  \brief Check rational square-root enclosures with independent squared
+    bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000502
+  @verifies PPL-SPEC-000503
+*/
 bool
 rational_sqrt_precision_refines_enclosures() {
   const unsigned saved = irrational_precision();
@@ -1826,6 +2272,13 @@ rational_sqrt_precision_refines_enclosures() {
   return irrational_precision() == saved;
 }
 
+/*!
+  \brief Check rational square-root enclosures with independent squared
+    bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000502
+  @verifies PPL-SPEC-000503
+*/
 bool
 rational_sqrt_zero_and_unit_precisions() {
   const unsigned saved = irrational_precision();
@@ -1840,6 +2293,13 @@ rational_sqrt_zero_and_unit_precisions() {
   return irrational_precision() == saved;
 }
 
+/*!
+  \brief Check rational square-root enclosures with independent squared
+    bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000502
+  @verifies PPL-SPEC-000503
+*/
 bool
 rational_sqrt_large_exact_scaling() {
   mpz_class large(1);
@@ -1858,8 +2318,19 @@ rational_sqrt_large_exact_scaling() {
   return irrational_precision() == saved;
 }
 
-// The supplied floor/ceiling are literal integers. Exact rational comparison
-// independently checks each quotient and the public rounding relation.
+/*!
+  \brief The supplied floor/ceiling are literal integers. Exact rational
+    comparison independently checks each quotient and the public rounding
+    relation.
+  \param numerator Exact source numerator or dividend.
+  \param denominator Source divisor in the independent quotient comparison.
+  \param floor_value Independent literal floor of the exact quotient.
+  \param ceiling_value Independent literal ceiling of the exact quotient.
+  \param exercise_aliases Whether to check distinct output and each supported
+    operand alias.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000513
+*/
 bool
 check_directed_gmp_quotients(const mpz_class& numerator,
                              const mpz_class& denominator,
@@ -1916,6 +2387,12 @@ check_directed_gmp_quotients(const mpz_class& numerator,
   return true;
 }
 
+/*!
+  \brief Check directed GMP quotients against independently proved integer
+    bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000513
+*/
 bool
 extended_integer_exact_directed_quotients() {
   for (int numerator_sign : {-1, 1}) {
@@ -1934,6 +2411,12 @@ extended_integer_exact_directed_quotients() {
   return true;
 }
 
+/*!
+  \brief Check directed GMP quotients against independently proved integer
+    bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000513
+*/
 bool
 extended_integer_inexact_directed_quotients() {
   struct Case {
@@ -1957,6 +2440,12 @@ extended_integer_inexact_directed_quotients() {
   return true;
 }
 
+/*!
+  \brief Check GMP quotient zero values and diagnosed nonfinite causes.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000513
+  @verifies PPL-SPEC-001712
+*/
 bool
 extended_integer_zero_dividends_and_zero_divisors() {
   for (int denominator : {-7, 7}) {
@@ -1983,6 +2472,14 @@ extended_integer_zero_dividends_and_zero_divisors() {
   return true;
 }
 
+/*!
+  \brief Check GMP quotient zero values and diagnosed nonfinite causes.
+  \param sign Selected mathematical sign of the input or expected result.
+  \return Reference value or control result for the selected verification
+    case.
+  @verifies PPL-SPEC-000513
+  @verifies PPL-SPEC-001712
+*/
 Extended_Integer
 selective_integer_infinity(int sign) {
   Extended_Integer result;
@@ -1994,6 +2491,12 @@ selective_integer_infinity(int sign) {
   return result;
 }
 
+/*!
+  \brief Check GMP quotient zero values and diagnosed nonfinite causes.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000513
+  @verifies PPL-SPEC-001712
+*/
 bool
 extended_integer_division_special_operands() {
   const Extended_Integer nan = extended_integer_nan();
@@ -2033,6 +2536,11 @@ extended_integer_division_special_operands() {
   return true;
 }
 
+/*!
+  \brief Check directed GMP quotient aliases and large exact input values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000513
+*/
 bool
 extended_integer_directed_quotient_aliases() {
   for (int numerator_sign : {-1, 1}) {
@@ -2053,6 +2561,11 @@ extended_integer_directed_quotient_aliases() {
   return true;
 }
 
+/*!
+  \brief Check directed GMP quotient aliases and large exact input values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000513
+*/
 bool
 extended_integer_large_directed_quotients() {
   mpz_class scale(1);
@@ -2078,8 +2591,16 @@ extended_integer_large_directed_quotients() {
   return true;
 }
 
-// Only requested classification fields are tested. Unrequested sign bits
-// are not constrained; classification must leave the input unchanged.
+/*!
+  \brief Only requested classification fields are tested. Unrequested sign
+    bits are not constrained; classification must leave the input unchanged.
+  \tparam Number Scalar or control type selected for this verification
+    family.
+  \param value Input value inspected or supplied by this control.
+  \param sign Selected mathematical sign of the input or expected result.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 template <typename Number>
 bool
 check_selective_finite_classification(const Number& value, int sign) {
@@ -2102,6 +2623,11 @@ check_selective_finite_classification(const Number& value, int sign) {
   return value.raw_value() == saved;
 }
 
+/*!
+  \brief Check selective GMP finite and special classification requests.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 bool
 rational_selective_finite_classification() {
   return check_selective_finite_classification(extended_rational(-7, 3),
@@ -2110,6 +2636,11 @@ rational_selective_finite_classification() {
          check_selective_finite_classification(extended_rational(7, 3), 1);
 }
 
+/*!
+  \brief Check selective GMP finite and special classification requests.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 bool
 integer_selective_finite_classification() {
   return check_selective_finite_classification(extended_integer(-7), -1) &&
@@ -2117,6 +2648,15 @@ integer_selective_finite_classification() {
          check_selective_finite_classification(extended_integer(7), 1);
 }
 
+/*!
+  \brief Check selective GMP finite and special classification requests.
+  \tparam Number Scalar or control type selected for this verification
+    family.
+  \param infinity Independent infinity classification or sign.
+  \param sign Selected mathematical sign of the input or expected result.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 template <typename Number>
 bool
 check_selective_infinity_classification(const Number& infinity, int sign) {
@@ -2142,6 +2682,14 @@ check_selective_infinity_classification(const Number& infinity, int sign) {
   return infinity.classify() == saved;
 }
 
+/*!
+  \brief Check selective GMP finite and special classification requests.
+  \tparam Number Scalar or control type selected for this verification
+    family.
+  \param nan Whether NaN is expected or its classification is requested.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 template <typename Number>
 bool
 check_selective_nan_classification(const Number& nan) {
@@ -2156,6 +2704,11 @@ check_selective_nan_classification(const Number& nan) {
   return result_class(saved) == VC_NAN && nan.classify() == saved;
 }
 
+/*!
+  \brief Check selective GMP finite and special classification requests.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 bool
 rational_selective_special_classification() {
   return check_selective_infinity_classification(extended_infinity(-1), -1) &&
@@ -2163,6 +2716,11 @@ rational_selective_special_classification() {
          check_selective_nan_classification(extended_nan());
 }
 
+/*!
+  \brief Check selective GMP finite and special classification requests.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000847
+*/
 bool
 integer_selective_special_classification() {
   return check_selective_infinity_classification(
@@ -2172,8 +2730,12 @@ integer_selective_special_classification() {
          check_selective_nan_classification(extended_integer_nan());
 }
 
-// Zero is deliberately the left factor. Infinity*zero in the existing
-// accumulation cases takes a different extended-arithmetic sign dispatch.
+/*!
+  \brief Zero is deliberately the left factor. Infinity*zero in the existing
+    accumulation cases takes a different extended-arithmetic sign dispatch.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001714
+*/
 bool
 rational_zero_left_add_accumulation_causes() {
   static_assert(Extended_Arithmetic_Policy::check_inf_mul_zero,
@@ -2199,8 +2761,12 @@ rational_zero_left_add_accumulation_causes() {
   return true;
 }
 
-// Zero is deliberately the left factor. Infinity*zero in the existing
-// accumulation cases takes a different extended-arithmetic sign dispatch.
+/*!
+  \brief Zero is deliberately the left factor. Infinity*zero in the existing
+    accumulation cases takes a different extended-arithmetic sign dispatch.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001714
+*/
 bool
 rational_zero_left_sub_accumulation_causes() {
   static_assert(Extended_Arithmetic_Policy::check_inf_mul_zero,
@@ -2263,12 +2829,21 @@ check_rational_sqrt_literal_relation(const mpq_class& q, Rounding_Dir dir,
   return true;
 }
 
+/*!
+  \brief Check rational root bounds and truthful strict relation outcomes.
+  @verifies PPL-SPEC-000502
+*/
 struct Rational_Sqrt_Literal_Bounds {
   mpq_class input;
   mpq_class lower;
   mpq_class upper;
 };
 
+/*!
+  \brief Check rational root bounds and truthful strict relation outcomes.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000502
+*/
 bool
 rational_sqrt_reciprocal_strict_exact_division() {
   const unsigned saved = irrational_precision();
@@ -2291,6 +2866,11 @@ rational_sqrt_reciprocal_strict_exact_division() {
   return irrational_precision() == saved;
 }
 
+/*!
+  \brief Check rational root bounds and truthful strict relation outcomes.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000502
+*/
 bool
 rational_sqrt_reciprocal_strict_inexact_division() {
   const unsigned saved = irrational_precision();
@@ -2314,6 +2894,11 @@ rational_sqrt_reciprocal_strict_inexact_division() {
   return irrational_precision() == saved;
 }
 
+/*!
+  \brief Check rational root bounds and truthful strict relation outcomes.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000502
+*/
 bool
 rational_sqrt_reciprocal_nonstrict_exact_division() {
   const unsigned saved = irrational_precision();
@@ -2334,6 +2919,11 @@ rational_sqrt_reciprocal_nonstrict_exact_division() {
   return irrational_precision() == saved;
 }
 
+/*!
+  \brief Check rational root bounds and truthful strict relation outcomes.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000502
+*/
 bool
 rational_sqrt_reciprocal_nonstrict_inexact_division() {
   const unsigned saved = irrational_precision();
@@ -2354,6 +2944,11 @@ rational_sqrt_reciprocal_nonstrict_inexact_division() {
   return irrational_precision() == saved;
 }
 
+/*!
+  \brief Check rational root bounds and truthful strict relation outcomes.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000502
+*/
 bool
 rational_sqrt_reciprocal_exact_relation_controls() {
   const unsigned saved = irrational_precision();
@@ -2383,6 +2978,11 @@ rational_sqrt_reciprocal_exact_relation_controls() {
   return irrational_precision() == saved;
 }
 
+/*!
+  \brief Check rational root bounds and truthful strict relation outcomes.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000502
+*/
 bool
 rational_sqrt_zero_relation_controls() {
   const unsigned saved = irrational_precision();
@@ -2400,6 +3000,11 @@ rational_sqrt_zero_relation_controls() {
   return irrational_precision() == saved;
 }
 
+/*!
+  \brief Check rational root bounds and truthful strict relation outcomes.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000502
+*/
 bool
 rational_sqrt_direct_relation_controls() {
   const unsigned saved = irrational_precision();
@@ -2456,17 +3061,39 @@ rational_sqrt_ignore_relation_controls() {
   return irrational_precision() == saved;
 }
 
-// Restore both the caller's rounding mode and exception flags after each
-// lane.
+/*!
+  \brief Restore both the caller's rounding mode and exception flags after
+    each lane.
+  @verifies PPL-SPEC-000484
+  @verifies PPL-SPEC-000501
+  @verifies PPL-SPEC-000505
+  @verifies PPL-SPEC-001712
+*/
 struct Scalar_Environment {
   std::fenv_t saved;
   const bool valid;
 
   PPL_TEST_UNUSED_WITHOUT_NATIVE_FP
+  /*!
+    \brief Preserve caller floating state and build exact native arithmetic
+      controls.
+    @verifies PPL-SPEC-000484
+    @verifies PPL-SPEC-000501
+    @verifies PPL-SPEC-000505
+    @verifies PPL-SPEC-001712
+  */
   Scalar_Environment()
     : valid(std::fegetenv(&saved) == 0) {
   }
 
+  /*!
+    \brief Preserve caller floating state and build exact native arithmetic
+      controls.
+    @verifies PPL-SPEC-000484
+    @verifies PPL-SPEC-000501
+    @verifies PPL-SPEC-000505
+    @verifies PPL-SPEC-001712
+  */
   PPL_TEST_UNUSED_WITHOUT_NATIVE_FP ~Scalar_Environment() {
     if (valid) {
       std::fesetenv(&saved);
@@ -2474,6 +3101,16 @@ struct Scalar_Environment {
   }
 };
 
+/*!
+  \brief Preserve caller floating state and build exact native arithmetic
+    controls.
+  \param exponent Exponent of the exact power of two.
+  \return Exact reference value computed without the operation under test.
+  @verifies PPL-SPEC-000484
+  @verifies PPL-SPEC-000501
+  @verifies PPL-SPEC-000505
+  @verifies PPL-SPEC-001712
+*/
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP mpq_class
 scalar_dyadic(int exponent) {
   mpq_class value(1);
@@ -2486,6 +3123,16 @@ scalar_dyadic(int exponent) {
   return value;
 }
 
+/*!
+  \brief Preserve caller floating state and build exact native arithmetic
+    controls.
+  \return Reference value or control result for the selected verification
+    case.
+  @verifies PPL-SPEC-000484
+  @verifies PPL-SPEC-000501
+  @verifies PPL-SPEC-000505
+  @verifies PPL-SPEC-001712
+*/
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP std::vector<Rounding_Dir>
 scalar_directions() {
   return {
@@ -2499,6 +3146,22 @@ scalar_directions() {
   };
 }
 
+/*!
+  \brief Compare finite native numerical results with exact rational
+    expectations.
+  \tparam T Scalar or control type selected for this verification family.
+  \tparam Policy Scalar or control type selected for this verification
+    family.
+  \param value Input value inspected or supplied by this control.
+  \param status Observed numerical result/status code.
+  \param exact Exact rational or integer reference value.
+  \param dir Rounding request passed to the numerical operation.
+  \param literal Exact literal value used to construct this control.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000484
+  @verifies PPL-SPEC-000501
+  @verifies PPL-SPEC-000505
+*/
 template <typename T, typename Policy>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 scalar_finite_result(const Checked_Number<T, Policy>& value, Result status,
@@ -2533,11 +3196,32 @@ scalar_finite_result(const Checked_Number<T, Policy>& value, Result status,
   return ok;
 }
 
+/*!
+  \brief Policy enabling explicit native arithmetic fault-cause checks.
+  \tparam T Scalar or control type selected for this verification family.
+  @verifies PPL-SPEC-001712
+*/
 template <typename T>
 struct Scalar_Special_Policy : Arithmetic_Policy<T, true, true> {
   static constexpr bool check_inf_mod = true;
 };
 
+/*!
+  \brief Check native arithmetic against exact finite models and explicit
+    special causes.
+  \tparam T Scalar or control type selected for this verification family.
+  \param family Operation or scalar family selected by the driver.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+  @verifies PPL-SPEC-000501
+  @verifies PPL-SPEC-000505
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-000326
+  @verifies PPL-SPEC-001712
+*/
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 scalar_arithmetic_family(unsigned family) {
@@ -2833,6 +3517,18 @@ scalar_arithmetic_family(unsigned family) {
   return true;
 }
 
+/*!
+  \brief Check native floating narrowing at independently known precision
+    seams.
+  \tparam Source Scalar or control type selected for this verification
+    family.
+  \tparam Destination Scalar or control type selected for this verification
+    family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 template <typename Source, typename Destination>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 scalar_narrowing_pair() {
@@ -2895,6 +3591,20 @@ scalar_narrowing_pair() {
   return true;
 }
 
+/*!
+  \brief Run independent native arithmetic families for configured formats.
+  \param family Operation or scalar family selected by the driver.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+  @verifies PPL-SPEC-000501
+  @verifies PPL-SPEC-000505
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-000326
+  @verifies PPL-SPEC-001712
+*/
 bool
 scalar_supported_family(PPL_TEST_UNUSED_WITHOUT_NATIVE_FP unsigned family) {
   bool ok = true;
@@ -2910,31 +3620,67 @@ scalar_supported_family(PPL_TEST_UNUSED_WITHOUT_NATIVE_FP unsigned family) {
   return ok;
 }
 
+/*!
+  \brief Check native addition and subtraction at exact cancellation and tie
+    cells.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000484
+*/
 bool
 direct_scalar_add_sub_tie_and_cancellation() {
   return scalar_supported_family(0);
 }
 
+/*!
+  \brief Check native products near one against exact rational values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000484
+*/
 bool
 direct_scalar_product_near_one() {
   return scalar_supported_family(1);
 }
 
+/*!
+  \brief Check native division at the subnormal half-way cell.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 bool
 division_at_subnormal_halfway() {
   return scalar_supported_family(2);
 }
 
+/*!
+  \brief Check native root brackets against exact squared inequalities.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000501
+*/
 bool
 direct_native_square_root_brackets() {
   return scalar_supported_family(3);
 }
 
+/*!
+  \brief Check finite native binary scaling at exact boundaries.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000505
+*/
 bool
 finite_power_of_two_scaling_boundaries() {
   return scalar_supported_family(4);
 }
 
+/*!
+  \brief Check native narrowing at exact half-way precision cells.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000344
+  @verifies PPL-SPEC-000345
+  @verifies PPL-SPEC-000346
+*/
 bool
 supported_native_narrowing_halfway() {
   bool ok = true;
@@ -2950,16 +3696,36 @@ supported_native_narrowing_halfway() {
   return ok;
 }
 
+/*!
+  \brief Check enabled native arithmetic causes and defined infinity results.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+*/
 bool
 direct_scalar_nonfinite_causes() {
   return scalar_supported_family(6);
 }
 
+/*!
+  \brief Check native unary signed-zero and rounding histories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000325
+  @verifies PPL-SPEC-000326
+*/
 bool
 signed_zero_rounding_and_unary_histories() {
   return scalar_supported_family(7);
 }
 
+/*!
+  \brief Check exact finite integrality across native and GMP integer
+    carriers.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+  @verifies PPL-SPEC-000847
+*/
 template <typename T>
 bool
 finite_native_integer_integrality() {
@@ -2974,6 +3740,13 @@ finite_native_integer_integrality() {
   return true;
 }
 
+/*!
+  \brief Check exact finite integrality across native and GMP integer
+    carriers.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+  @verifies PPL-SPEC-000847
+*/
 bool
 checked_native_finite_integer_classification() {
   return finite_native_integer_integrality<signed char>() &&
@@ -2982,6 +3755,13 @@ checked_native_finite_integer_classification() {
          finite_native_integer_integrality<long long>();
 }
 
+/*!
+  \brief Check exact finite integrality across native and GMP integer
+    carriers.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+  @verifies PPL-SPEC-000847
+*/
 bool
 checked_gmp_finite_integer_classification() {
   using Number = Checked_Number<mpz_class, Debug_WRD_Extended_Number_Policy>;
@@ -2999,6 +3779,13 @@ checked_gmp_finite_integer_classification() {
   return true;
 }
 
+/*!
+  \brief Check NaN integrality rejection and finite classification recovery.
+  \tparam T Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+  @verifies PPL-SPEC-000847
+*/
 template <typename T>
 bool
 policy_nan_is_not_integer() {
@@ -3016,6 +3803,12 @@ policy_nan_is_not_integer() {
          !is_not_a_number(value) && value.raw_value() == -3;
 }
 
+/*!
+  \brief Check NaN integrality rejection and finite classification recovery.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000846
+  @verifies PPL-SPEC-000847
+*/
 bool
 checked_integer_nan_classification_and_restore() {
   return policy_nan_is_not_integer<signed char>() &&
@@ -3025,6 +3818,12 @@ checked_integer_nan_classification_and_restore() {
          policy_nan_is_not_integer<mpz_class>();
 }
 
+/*!
+  \brief Check exact GMP absolute values for zero, signs and large
+    magnitudes.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000511
+*/
 bool
 extended_integer_absolute_zero_and_signs() {
   for (int literal : {-7, 0, 7}) {
@@ -3042,6 +3841,12 @@ extended_integer_absolute_zero_and_signs() {
   return true;
 }
 
+/*!
+  \brief Check exact GMP absolute values for zero, signs and large
+    magnitudes.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000511
+*/
 bool
 extended_integer_absolute_multiple_limbs() {
   mpz_class magnitude = 1;
@@ -3066,8 +3871,17 @@ extended_integer_absolute_multiple_limbs() {
   return true;
 }
 
-// Exercise constructor result handling through real number objects. These
-// policies deliberately require callers to supply a rounding direction.
+/*!
+  \brief Exercise constructor result handling through real number objects.
+    These policies deliberately require callers to supply a rounding
+    direction.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \tparam Policy Scalar or control type selected for this verification
+    family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000551
+*/
 template <typename Raw, typename Policy>
 bool
 policy_literal_rounding_contracts() {
@@ -3103,6 +3917,15 @@ policy_literal_rounding_contracts() {
   return true;
 }
 
+/*!
+  \brief Check special scalar construction and destination result handlers.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \tparam Policy Scalar or control type selected for this verification
+    family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000551
+*/
 template <typename Raw, typename Policy>
 bool
 policy_nonfinite_constructor_contracts() {
@@ -3139,6 +3962,16 @@ policy_nonfinite_constructor_contracts() {
   return is_plus_infinity(positive) && is_minus_infinity(negative);
 }
 
+/*!
+  \brief Check cross-policy finite and special construction histories.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \tparam Policy Scalar or control type selected for this verification
+    family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000551
+*/
 template <typename Raw, typename Policy>
 bool
 policy_cross_constructor_histories() {
@@ -3176,6 +4009,15 @@ policy_cross_constructor_histories() {
          snapshot.raw_value() == -17;
 }
 
+/*!
+  \brief Check explicit result handling and finite destination restoration.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \tparam Policy Scalar or control type selected for this verification
+    family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000551
+  @verifies PPL-SPEC-000554
+*/
 template <typename Raw, typename Policy>
 bool
 policy_explicit_result_restoration() {
@@ -3200,42 +4042,86 @@ policy_explicit_result_restoration() {
          actual.raw_value() == 23 && !is_minus_infinity(actual);
 }
 
+/*!
+  \brief Check production finite literal construction and policy defaults.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000551
+*/
 bool
 production_rational_literal_construction() {
   return policy_literal_rounding_contracts<mpq_class,
                                            WRD_Extended_Number_Policy>();
 }
 
+/*!
+  \brief Check production finite literal construction and policy defaults.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000551
+*/
 bool
 production_integer_literal_construction() {
   return policy_literal_rounding_contracts<mpz_class,
                                            WRD_Extended_Number_Policy>();
 }
 
+/*!
+  \brief Check production special construction and result handling.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000551
+*/
 bool
 production_rational_nonfinite_construction() {
   return policy_nonfinite_constructor_contracts<mpq_class,
                                                 WRD_Extended_Number_Policy>();
 }
 
+/*!
+  \brief Check production special construction and result handling.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000551
+*/
 bool
 production_integer_nonfinite_construction() {
   return policy_nonfinite_constructor_contracts<mpz_class,
                                                 WRD_Extended_Number_Policy>();
 }
 
+/*!
+  \brief Check production cross-policy construction histories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000551
+*/
 bool
 production_rational_cross_policy_construction() {
   return policy_cross_constructor_histories<mpq_class,
                                             WRD_Extended_Number_Policy>();
 }
 
+/*!
+  \brief Check production cross-policy construction histories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000551
+*/
 bool
 production_integer_cross_policy_construction() {
   return policy_cross_constructor_histories<mpz_class,
                                             WRD_Extended_Number_Policy>();
 }
 
+/*!
+  \brief Check production result handling and finite restoration.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000551
+  @verifies PPL-SPEC-000554
+*/
 bool
 production_explicit_result_restoration() {
   return policy_explicit_result_restoration<mpq_class,
@@ -3244,42 +4130,86 @@ production_explicit_result_restoration() {
                                             WRD_Extended_Number_Policy>();
 }
 
+/*!
+  \brief Check debug finite literal construction and policy defaults.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000551
+*/
 bool
 debug_rational_literal_construction() {
   return policy_literal_rounding_contracts<
     mpq_class, Debug_WRD_Extended_Number_Policy>();
 }
 
+/*!
+  \brief Check debug finite literal construction and policy defaults.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-000551
+*/
 bool
 debug_integer_literal_construction() {
   return policy_literal_rounding_contracts<
     mpz_class, Debug_WRD_Extended_Number_Policy>();
 }
 
+/*!
+  \brief Check debug special construction and result handling.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000551
+*/
 bool
 debug_rational_nonfinite_construction() {
   return policy_nonfinite_constructor_contracts<
     mpq_class, Debug_WRD_Extended_Number_Policy>();
 }
 
+/*!
+  \brief Check debug special construction and result handling.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000551
+*/
 bool
 debug_integer_nonfinite_construction() {
   return policy_nonfinite_constructor_contracts<
     mpz_class, Debug_WRD_Extended_Number_Policy>();
 }
 
+/*!
+  \brief Check debug cross-policy construction histories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000551
+*/
 bool
 debug_rational_cross_policy_construction() {
   return policy_cross_constructor_histories<
     mpq_class, Debug_WRD_Extended_Number_Policy>();
 }
 
+/*!
+  \brief Check debug cross-policy construction histories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000557
+  @verifies PPL-SPEC-001710
+  @verifies PPL-SPEC-000551
+*/
 bool
 debug_integer_cross_policy_construction() {
   return policy_cross_constructor_histories<
     mpz_class, Debug_WRD_Extended_Number_Policy>();
 }
 
+/*!
+  \brief Check debug result handling and finite restoration.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000551
+  @verifies PPL-SPEC-000554
+*/
 bool
 debug_explicit_result_restoration() {
   return policy_explicit_result_restoration<
@@ -3288,6 +4218,16 @@ debug_explicit_result_restoration() {
            mpz_class, Debug_WRD_Extended_Number_Policy>();
 }
 
+/*!
+  \brief Check extended scalar order with independently arranged value
+    classes.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \tparam Policy Scalar or control type selected for this verification
+    family.
+  \param values Independent ordered collection of reference values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+*/
 template <typename Raw, typename Policy>
 bool
 ordered_policy_values(std::array<Checked_Number<Raw, Policy>, 5>& values) {
@@ -3327,6 +4267,19 @@ ordered_policy_values(std::array<Checked_Number<Raw, Policy>, 5>& values) {
   return true;
 }
 
+/*!
+  \brief Check extended scalar order with independently arranged value
+    classes.
+  \tparam X Scalar or control type selected for this verification family.
+  \tparam Y Scalar or control type selected for this verification family.
+  \param x First source entry value in the independent comparison.
+  \param y Second source entry value in the independent comparison.
+  \param expected Independent expected value or diagnostic result.
+  \param check_greater_predicates Also check the reversed greater-than
+    predicates.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+*/
 template <typename X, typename Y>
 bool
 extended_comparison_matches(const X& x, const Y& y, int expected,
@@ -3345,6 +4298,15 @@ extended_comparison_matches(const X& x, const Y& y, int expected,
            greater_or_equal(x, y) == (expected >= 0)));
 }
 
+/*!
+  \brief Check extended scalar order with independently arranged value
+    classes.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \tparam Policy Scalar or control type selected for this verification
+    family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+*/
 template <typename Raw, typename Policy>
 bool
 extended_total_order_for_type() {
@@ -3370,6 +4332,13 @@ extended_total_order_for_type() {
   return true;
 }
 
+/*!
+  \brief Check extended scalar order with independently arranged value
+    classes.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+*/
 template <typename Raw>
 bool
 plain_native_sentinel_order() {
@@ -3393,6 +4362,13 @@ plain_native_sentinel_order() {
   return true;
 }
 
+/*!
+  \brief Check extended scalar order with independently arranged value
+    classes.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+*/
 template <typename Raw>
 bool
 plain_native_nan_payload_unordered() {
@@ -3411,6 +4387,13 @@ plain_native_nan_payload_unordered() {
          !equal(plain, nan) && not_equal(nan, plain) && not_equal(plain, nan);
 }
 
+/*!
+  \brief Check extended scalar order with independently arranged value
+    classes.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+*/
 template <typename Raw>
 bool
 production_debug_extended_order() {
@@ -3433,6 +4416,16 @@ production_debug_extended_order() {
   return true;
 }
 
+/*!
+  \brief Check owned checked scalar swap across finite and special values.
+  \tparam Number Scalar or control type selected for this verification
+    family.
+  \param x First source entry value in the independent comparison.
+  \param expected Independent expected value or diagnostic result.
+  \return Whether the values have the same admitted finite or special
+    meaning.
+  @verifies PPL-SPEC-000559
+*/
 template <typename Number>
 bool
 same_extended_value(const Number& x, const Number& expected) {
@@ -3442,6 +4435,12 @@ same_extended_value(const Number& x, const Number& expected) {
   return !is_not_a_number(x) && x == expected;
 }
 
+/*!
+  \brief Check owned checked scalar swap across finite and special values.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000559
+*/
 template <typename Raw>
 bool
 checked_extended_owned_swap_for_type() {
@@ -3476,6 +4475,14 @@ checked_extended_owned_swap_for_type() {
   return first.raw_value() == Raw(2);
 }
 
+/*!
+  \brief Run independent extended-order and owned-swap controls.
+  \tparam T Scalar or control type selected for this verification family.
+  \param family Operation or scalar family selected by the driver.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+  @verifies PPL-SPEC-000559
+*/
 template <typename T>
 bool
 native_extended_order_family(unsigned family) {
@@ -3492,6 +4499,13 @@ native_extended_order_family(unsigned family) {
   return false;
 }
 
+/*!
+  \brief Run independent extended-order and owned-swap controls.
+  \param family Operation or scalar family selected by the driver.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+  @verifies PPL-SPEC-000559
+*/
 bool
 signed_native_extended_order_family(unsigned family) {
   return native_extended_order_family<signed char>(family) &&
@@ -3501,6 +4515,13 @@ signed_native_extended_order_family(unsigned family) {
          native_extended_order_family<long long>(family);
 }
 
+/*!
+  \brief Run independent extended-order and owned-swap controls.
+  \param family Operation or scalar family selected by the driver.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+  @verifies PPL-SPEC-000559
+*/
 bool
 unsigned_native_extended_order_family(unsigned family) {
   return native_extended_order_family<unsigned char>(family) &&
@@ -3510,76 +4531,153 @@ unsigned_native_extended_order_family(unsigned family) {
          native_extended_order_family<unsigned long long>(family);
 }
 
+/*!
+  \brief Check extended scalar ordering and unordered NaN policy cases.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+*/
 bool
 signed_checked_extended_total_order() {
   return signed_native_extended_order_family(0);
 }
 
+/*!
+  \brief Check extended scalar ordering and unordered NaN policy cases.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+*/
 bool
 unsigned_checked_extended_total_order() {
   return unsigned_native_extended_order_family(0);
 }
 
+/*!
+  \brief Check extended scalar ordering and unordered NaN policy cases.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+*/
 bool
 gmp_integer_checked_extended_total_order() {
   return extended_total_order_for_type<mpz_class, Extended_Number_Policy>();
 }
 
+/*!
+  \brief Check extended scalar ordering and unordered NaN policy cases.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+*/
 bool
 gmp_rational_checked_extended_total_order() {
   return extended_total_order_for_type<mpq_class, Extended_Number_Policy>();
 }
 
+/*!
+  \brief Check extended scalar ordering and unordered NaN policy cases.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+*/
 bool
 signed_native_sentinel_less_equal_and_cmp() {
   return signed_native_extended_order_family(1);
 }
 
+/*!
+  \brief Check extended scalar ordering and unordered NaN policy cases.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+*/
 bool
 unsigned_native_sentinel_less_equal_and_cmp() {
   return unsigned_native_extended_order_family(1);
 }
 
+/*!
+  \brief Check extended scalar ordering and unordered NaN policy cases.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+*/
 bool
 signed_nan_payload_is_unordered() {
   return signed_native_extended_order_family(2);
 }
 
+/*!
+  \brief Check extended scalar ordering and unordered NaN policy cases.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+*/
 bool
 unsigned_nan_payload_is_unordered() {
   return unsigned_native_extended_order_family(2);
 }
 
+/*!
+  \brief Check extended scalar ordering and unordered NaN policy cases.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+*/
 bool
 production_debug_integer_order_consistency() {
   return production_debug_extended_order<mpz_class>();
 }
 
+/*!
+  \brief Check extended scalar ordering and unordered NaN policy cases.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+*/
 bool
 production_debug_rational_order_consistency() {
   return production_debug_extended_order<mpq_class>();
 }
 
+/*!
+  \brief Check owned native and GMP scalar swaps.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000559
+*/
 bool
 signed_native_owned_extended_swaps() {
   return signed_native_extended_order_family(3);
 }
 
+/*!
+  \brief Check owned native and GMP scalar swaps.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000559
+*/
 bool
 unsigned_native_owned_extended_swaps() {
   return unsigned_native_extended_order_family(3);
 }
 
+/*!
+  \brief Check owned native and GMP scalar swaps.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000559
+*/
 bool
 gmp_integer_owned_extended_swaps() {
   return checked_extended_owned_swap_for_type<mpz_class>();
 }
 
+/*!
+  \brief Check owned native and GMP scalar swaps.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000559
+*/
 bool
 gmp_rational_owned_extended_swaps() {
   return checked_extended_owned_swap_for_type<mpq_class>();
 }
 
+/*!
+  \brief Run native floating extended-order and owned-swap controls.
+  \param family Operation or scalar family selected by the driver.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+  @verifies PPL-SPEC-000559
+*/
 bool
 supported_fp_extended_observers(unsigned family) {
   (void)family;
@@ -3606,18 +4704,37 @@ supported_fp_extended_observers(unsigned family) {
   return ok;
 }
 
+/*!
+  \brief Check native floating extended scalar order.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000920
+*/
 bool
 supported_fp_checked_extended_total_order() {
   return supported_fp_extended_observers(0);
 }
 
+/*!
+  \brief Check native floating owned scalar swaps.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000559
+*/
 bool
 supported_fp_owned_extended_swaps() {
   return supported_fp_extended_observers(1);
 }
 
-// Squared inequalities certify each square-root bound without using GMP sqrt
-// as the oracle. Literal square neighbors supply the expected integer root.
+/*!
+  \brief Squared inequalities certify each square-root bound without using
+    GMP sqrt as the oracle. Literal square neighbors supply the expected
+    integer root.
+  \param n Independent integer input or reference-case size.
+  \param floor_root Independent greatest integer whose square does not exceed
+    the input.
+  \param dir Rounding request passed to the numerical operation.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000519
+*/
 bool
 gmp_root_cell(const mpz_class& n, const mpz_class& floor_root,
               Rounding_Dir dir) {
@@ -3652,6 +4769,12 @@ gmp_root_cell(const mpz_class& n, const mpz_class& floor_root,
   return true;
 }
 
+/*!
+  \brief Check unbounded integer roots against exact squared inequalities.
+  \param root Independent exact or floor square-root value.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000519
+*/
 bool
 gmp_square_neighbors(const mpz_class& root) {
   const mpz_class square = root * root;
@@ -3670,6 +4793,11 @@ gmp_square_neighbors(const mpz_class& root) {
   return true;
 }
 
+/*!
+  \brief Check unbounded integer roots against exact squared inequalities.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000519
+*/
 bool
 integer_sqrt_literal_square_neighbors() {
   for (int root : {0, 1, 2, 3, 7, 17, 255}) {
@@ -3680,6 +4808,11 @@ integer_sqrt_literal_square_neighbors() {
   return true;
 }
 
+/*!
+  \brief Check unbounded integer roots against exact squared inequalities.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000519
+*/
 bool
 integer_sqrt_large_square_neighbors() {
   const mpz_class root = (mpz_class(1) << 129) + 37;
@@ -3687,6 +4820,11 @@ integer_sqrt_large_square_neighbors() {
          gmp_square_neighbors(mpz_class(root + 1));
 }
 
+/*!
+  \brief Check unbounded integer roots against exact squared inequalities.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000519
+*/
 bool
 integer_sqrt_ignored_floor_brackets() {
   for (int root : {0, 1, 2, 7, 31}) {
@@ -3700,6 +4838,11 @@ integer_sqrt_ignored_floor_brackets() {
   return true;
 }
 
+/*!
+  \brief Check unbounded integer roots against exact squared inequalities.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000519
+*/
 bool
 integer_sqrt_exact_unneeded_cells() {
   const mpz_class large = (mpz_class(1) << 131) + 19;
@@ -3712,6 +4855,13 @@ integer_sqrt_exact_unneeded_cells() {
   return true;
 }
 
+/*!
+  \brief Check GMP root faults, special classes and subsequent finite
+    recovery.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001715
+  @verifies PPL-SPEC-000519
+*/
 bool
 integer_sqrt_negative_nan_recovery() {
   for (const mpz_class& literal :
@@ -3732,6 +4882,13 @@ integer_sqrt_negative_nan_recovery() {
   return true;
 }
 
+/*!
+  \brief Check GMP root faults, special classes and subsequent finite
+    recovery.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001715
+  @verifies PPL-SPEC-000519
+*/
 bool
 integer_sqrt_infinite_nan_operands() {
   for (Rounding_Dir dir : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
@@ -3756,6 +4913,11 @@ integer_sqrt_infinite_nan_operands() {
   return true;
 }
 
+/*!
+  \brief Check unbounded integer floor, ceiling and truncation identities.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000511
+*/
 bool
 integer_integral_rounding_large_identities() {
   const mpz_class huge = (mpz_class(1) << 257) + 31;
@@ -3779,6 +4941,11 @@ integer_integral_rounding_large_identities() {
   return true;
 }
 
+/*!
+  \brief Check unbounded integer special integral-rounding results.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001711
+*/
 bool
 integer_integral_rounding_specials() {
   for (int sign : {-1, 1}) {
@@ -3807,8 +4974,15 @@ integer_integral_rounding_specials() {
          special_cause(trunc_assign_r(output, nan, ROUND_IGNORE), V_NAN);
 }
 
-// q=k+r/d, 0<=r<d: floor(q)=k, ceil(q)=k+[r!=0], truncation
-// chooses the integer toward zero. The expected answers are literal cells.
+/*!
+  \brief q=k+r/d, 0<=r<d: floor(q)=k, ceil(q)=k+[r!=0], truncation chooses
+    the integer toward zero. The expected answers are literal cells.
+  \param k Selected exact reference-case index.
+  \param remainder Independent exact truncating or modular residue.
+  \param d Denominator or exponent selected for this exact reference value.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000094
+*/
 bool
 gmp_rational_integral_cell(const mpz_class& k, unsigned remainder,
                            unsigned d) {
@@ -3837,6 +5011,11 @@ gmp_rational_integral_cell(const mpz_class& k, unsigned remainder,
   return true;
 }
 
+/*!
+  \brief Check rational integral rounding against independent literal bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000094
+*/
 bool
 rational_integral_rounding_literal_cells() {
   for (int k = -4; k <= 4; ++k) {
@@ -3851,6 +5030,11 @@ rational_integral_rounding_literal_cells() {
   return true;
 }
 
+/*!
+  \brief Check rational integral rounding against independent literal bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000094
+*/
 bool
 rational_integral_rounding_large_cells() {
   const mpz_class huge = (mpz_class(1) << 233) + 19;
@@ -3864,6 +5048,11 @@ rational_integral_rounding_large_cells() {
   return true;
 }
 
+/*!
+  \brief Check rational integral rounding against independent literal bounds.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000094
+*/
 bool
 rational_truncation_near_zero_histories() {
   Extended_Rational output = extended_nan();
@@ -3884,6 +5073,12 @@ rational_truncation_near_zero_histories() {
   return true;
 }
 
+/*!
+  \brief Check large rational integer quotients against exact truncation
+    values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000095
+*/
 bool
 rational_integer_quotients_large_scales() {
   const mpz_class quotient = (mpz_class(1) << 151) + 23;
@@ -3910,6 +5105,12 @@ rational_integer_quotients_large_scales() {
   return true;
 }
 
+/*!
+  \brief Check rational integer quotient faults and finite recovery.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-000095
+*/
 bool
 rational_integer_quotient_zero_recovery() {
   const Extended_Rational zero = extended_rational(0);
@@ -3927,6 +5128,11 @@ rational_integer_quotient_zero_recovery() {
          right.raw_value() == mpq_class(2, 3);
 }
 
+/*!
+  \brief Check exact large GMP integer quotient values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000514
+*/
 bool
 integer_exact_large_factor_quotients() {
   const mpz_class q = (mpz_class(1) << 149) + 27;
@@ -3949,6 +5155,11 @@ integer_exact_large_factor_quotients() {
   return true;
 }
 
+/*!
+  \brief Check irrational precision ownership and rejected-setting recovery.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000503
+*/
 bool
 irrational_precision_api_extrema() {
   const unsigned saved = irrational_precision();
@@ -3970,6 +5181,11 @@ irrational_precision_api_extrema() {
   return irrational_precision() == saved;
 }
 
+/*!
+  \brief Check irrational precision ownership and rejected-setting recovery.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000503
+*/
 bool
 irrational_precision_rejection_and_scope_histories() {
   const unsigned saved = irrational_precision();
@@ -4008,6 +5224,11 @@ irrational_precision_rejection_and_scope_histories() {
   return irrational_precision() == saved;
 }
 
+/*!
+  \brief Compute independent exact interval models for owned arithmetic
+    results.
+  @verifies PPL-SPEC-000733
+*/
 enum class Owned_Interval_Operation {
   ADD,
   SUBTRACT,
@@ -4015,6 +5236,13 @@ enum class Owned_Interval_Operation {
   DIVIDE
 };
 
+/*!
+  \brief Compute independent exact interval models for owned arithmetic
+    results.
+  \param text Independent expected or supplied scalar text.
+  \return Exact reference value computed without the operation under test.
+  @verifies PPL-SPEC-000733
+*/
 mpq_class
 owned_interval_literal(const char* text) {
   mpq_class result(text);
@@ -4022,6 +5250,17 @@ owned_interval_literal(const char* text) {
   return result;
 }
 
+/*!
+  \brief Compute independent exact interval models for owned arithmetic
+    results.
+  \param actual Observed value to compare with the independent expectation.
+  \param lower Lower endpoint of the reference interval.
+  \param upper Upper endpoint of the reference interval.
+  \param lower_open Whether the lower endpoint is excluded.
+  \param upper_open Whether the upper endpoint is excluded.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000733
+*/
 bool
 owned_interval_matches(const rt_r_oc& actual, const mpq_class& lower,
                        const mpq_class& upper, bool lower_open,
@@ -4032,6 +5271,17 @@ owned_interval_matches(const rt_r_oc& actual, const mpq_class& lower,
          actual.upper_is_open() == upper_open;
 }
 
+/*!
+  \brief Compute independent exact interval models for owned arithmetic
+    results.
+  \param value Input value inspected or supplied by this control.
+  \param lower Lower endpoint of the reference interval.
+  \param upper Upper endpoint of the reference interval.
+  \param lower_open Whether the lower endpoint is excluded.
+  \param upper_open Whether the upper endpoint is excluded.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000733
+*/
 bool
 owned_interval_from_literal(rt_r_oc& value, const mpq_class& lower,
                             const mpq_class& upper, bool lower_open,
@@ -4042,6 +5292,15 @@ owned_interval_from_literal(rt_r_oc& value, const mpq_class& lower,
   return owned_interval_matches(value, lower, upper, lower_open, upper_open);
 }
 
+/*!
+  \brief Compute independent exact interval models for owned arithmetic
+    results.
+  \tparam Check Callable type applying the selected operation or independent
+    check.
+  \param check Callable implementing the selected independent check.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000733
+*/
 template <typename Check>
 bool
 owned_interval_cases(Check check) {
@@ -4069,6 +5328,15 @@ owned_interval_cases(Check check) {
   return true;
 }
 
+/*!
+  \brief Compute independent exact interval models for owned arithmetic
+    results.
+  \param x First source entry value in the independent comparison.
+  \param y Second source entry value in the independent comparison.
+  \param operation Operation index selected by the independent model.
+  \return Exact reference value computed without the operation under test.
+  @verifies PPL-SPEC-000733
+*/
 mpq_class
 owned_interval_evaluate(const mpq_class& x, const mpq_class& y,
                         Owned_Interval_Operation operation) {
@@ -4085,6 +5353,22 @@ owned_interval_evaluate(const mpq_class& x, const mpq_class& y,
   return 0;
 }
 
+/*!
+  \brief Compute independent exact interval models for owned arithmetic
+    results.
+  \param actual Observed value to compare with the independent expectation.
+  \param xl First interval lower endpoint.
+  \param xu First interval upper endpoint.
+  \param xlo Whether the first lower endpoint is open.
+  \param xuo Whether the first upper endpoint is open.
+  \param yl Second interval lower endpoint.
+  \param yu Second interval upper endpoint.
+  \param ylo Whether the second lower endpoint is open.
+  \param yuo Whether the second upper endpoint is open.
+  \param operation Operation index selected by the independent model.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000733
+*/
 bool
 owned_interval_corner_model(const rt_r_oc& actual, const mpq_class& xl,
                             const mpq_class& xu, bool xlo, bool xuo,
@@ -4124,6 +5408,17 @@ owned_interval_corner_model(const rt_r_oc& actual, const mpq_class& xl,
                                 !upper_attained);
 }
 
+/*!
+  \brief Compute independent exact interval models for owned arithmetic
+    results.
+  \tparam Evaluate Callable type applying the selected operation or
+    independent check.
+  \param operation Operation index selected by the independent model.
+  \param scalar_first Place the scalar in the left operand position.
+  \param evaluate Callable applying the selected operation under test.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000733
+*/
 template <typename Evaluate>
 bool
 owned_interval_scalar_model(Owned_Interval_Operation operation,
@@ -4155,6 +5450,16 @@ owned_interval_scalar_model(Owned_Interval_Operation operation,
   });
 }
 
+/*!
+  \brief Compute independent exact interval models for owned arithmetic
+    results.
+  \tparam Evaluate Callable type applying the selected operation or
+    independent check.
+  \param operation Operation index selected by the independent model.
+  \param evaluate Callable applying the selected operation under test.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000733
+*/
 template <typename Evaluate>
 bool
 owned_interval_binary_model(Owned_Interval_Operation operation,
@@ -4181,6 +5486,12 @@ owned_interval_binary_model(Owned_Interval_Operation operation,
     });
 }
 
+/*!
+  \brief Check owned interval arithmetic values and independent source
+    histories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000733
+*/
 bool
 rational_interval_plus_scalar_owned_result() {
   return owned_interval_scalar_model(
@@ -4190,6 +5501,12 @@ rational_interval_plus_scalar_owned_result() {
     });
 }
 
+/*!
+  \brief Check owned interval arithmetic values and independent source
+    histories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000733
+*/
 bool
 rational_scalar_plus_interval_owned_result() {
   return owned_interval_scalar_model(
@@ -4199,6 +5516,12 @@ rational_scalar_plus_interval_owned_result() {
     });
 }
 
+/*!
+  \brief Check owned interval arithmetic values and independent source
+    histories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000733
+*/
 bool
 rational_interval_plus_interval_owned_result() {
   return owned_interval_binary_model(Owned_Interval_Operation::ADD,
@@ -4207,6 +5530,12 @@ rational_interval_plus_interval_owned_result() {
                                      });
 }
 
+/*!
+  \brief Check owned interval arithmetic values and independent source
+    histories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000733
+*/
 bool
 rational_interval_minus_scalar_owned_result() {
   return owned_interval_scalar_model(
@@ -4216,6 +5545,12 @@ rational_interval_minus_scalar_owned_result() {
     });
 }
 
+/*!
+  \brief Check owned interval arithmetic values and independent source
+    histories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000733
+*/
 bool
 rational_scalar_minus_interval_owned_result() {
   return owned_interval_scalar_model(
@@ -4225,6 +5560,12 @@ rational_scalar_minus_interval_owned_result() {
     });
 }
 
+/*!
+  \brief Check owned interval arithmetic values and independent source
+    histories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000733
+*/
 bool
 rational_interval_minus_interval_owned_result() {
   return owned_interval_binary_model(Owned_Interval_Operation::SUBTRACT,
@@ -4233,6 +5574,12 @@ rational_interval_minus_interval_owned_result() {
                                      });
 }
 
+/*!
+  \brief Check owned interval arithmetic values and independent source
+    histories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000733
+*/
 bool
 rational_interval_times_scalar_owned_result() {
   return owned_interval_scalar_model(
@@ -4242,6 +5589,12 @@ rational_interval_times_scalar_owned_result() {
     });
 }
 
+/*!
+  \brief Check owned interval arithmetic values and independent source
+    histories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000733
+*/
 bool
 rational_scalar_times_interval_owned_result() {
   return owned_interval_scalar_model(
@@ -4251,6 +5604,12 @@ rational_scalar_times_interval_owned_result() {
     });
 }
 
+/*!
+  \brief Check owned interval arithmetic values and independent source
+    histories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000733
+*/
 bool
 rational_interval_times_interval_owned_result() {
   return owned_interval_binary_model(Owned_Interval_Operation::MULTIPLY,
@@ -4259,6 +5618,12 @@ rational_interval_times_interval_owned_result() {
                                      });
 }
 
+/*!
+  \brief Check owned interval arithmetic values and independent source
+    histories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000733
+*/
 bool
 rational_interval_over_scalar_owned_result() {
   return owned_interval_scalar_model(
@@ -4268,6 +5633,12 @@ rational_interval_over_scalar_owned_result() {
     });
 }
 
+/*!
+  \brief Check owned interval arithmetic values and independent source
+    histories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000733
+*/
 bool
 rational_scalar_over_interval_owned_result() {
   return owned_interval_scalar_model(
@@ -4277,6 +5648,12 @@ rational_scalar_over_interval_owned_result() {
     });
 }
 
+/*!
+  \brief Check owned interval arithmetic values and independent source
+    histories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000733
+*/
 bool
 rational_interval_over_interval_owned_result() {
   return owned_interval_binary_model(Owned_Interval_Operation::DIVIDE,
@@ -4285,6 +5662,12 @@ rational_interval_over_interval_owned_result() {
                                      });
 }
 
+/*!
+  \brief Check owned interval arithmetic values and independent source
+    histories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000733
+*/
 bool
 rational_interval_compound_result_identity() {
   return owned_interval_cases([&](const mpq_class& lower,
@@ -4328,6 +5711,12 @@ rational_interval_compound_result_identity() {
   });
 }
 
+/*!
+  \brief Check owned interval arithmetic values and independent source
+    histories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000733
+*/
 bool
 rational_interval_owned_results_survive_source_mutation() {
   const mpq_class lower(1, 2), upper(7, 3);
@@ -4371,6 +5760,12 @@ rational_interval_owned_results_survive_source_mutation() {
   return true;
 }
 
+/*!
+  \brief Check owned interval arithmetic values and independent source
+    histories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000733
+*/
 bool
 rational_interval_empty_return_value_propagation() {
   const rt_r_oc empty(EMPTY);
@@ -4395,6 +5790,12 @@ rational_interval_empty_return_value_propagation() {
                                 false, true);
 }
 
+/*!
+  \brief Check owned interval arithmetic values and independent source
+    histories.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000733
+*/
 bool
 rational_interval_return_value_translation_histories() {
   return owned_interval_cases(
@@ -4419,9 +5820,17 @@ rational_interval_return_value_translation_histories() {
     });
 }
 
-// Public void functions obtain their rounding direction from the client
-// policy. Retain Extended_Number_Policy's NaN-throwing result handler and
-// enable the checks used by the explicit error/recovery histories below.
+/*!
+  \brief Public void functions obtain their rounding direction from the
+    client policy. Retain Extended_Number_Policy's NaN-throwing result
+    handler and enable the checks used by the explicit error/recovery
+    histories below.
+  \tparam Direction Compile-time rounding direction selected by the control.
+  @verifies PPL-SPEC-000551
+  @verifies PPL-SPEC-000907
+  @verifies PPL-SPEC-000910
+  @verifies PPL-SPEC-000911
+*/
 template <Rounding_Dir Direction>
 struct Default_Function_Policy : Extended_Number_Policy {
   static constexpr Rounding_Dir ROUND_DEFAULT_FUNCTION = Direction;
@@ -4430,6 +5839,13 @@ struct Default_Function_Policy : Extended_Number_Policy {
   static const bool check_inf_mod = true;
 };
 
+/*!
+  \brief Check named unary functions against exact finite literal models.
+  \param numerator Exact source numerator or dividend.
+  \param denominator Source divisor in the independent quotient comparison.
+  \return Exact reference value computed without the operation under test.
+  @verifies PPL-SPEC-000907
+*/
 mpq_class
 default_function_literal(int numerator, unsigned denominator) {
   mpq_class result(numerator, denominator);
@@ -4437,6 +5853,15 @@ default_function_literal(int numerator, unsigned denominator) {
   return result;
 }
 
+/*!
+  \brief Check named unary functions against exact finite literal models.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \tparam Direction Compile-time rounding direction selected by the control.
+  \tparam Operation Callable type applying the selected operation or
+    independent check.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000907
+*/
 template <typename Raw, Rounding_Dir Direction, unsigned Operation>
 bool
 default_unary_function_models() {
@@ -4510,6 +5935,14 @@ default_unary_function_models() {
   return true;
 }
 
+/*!
+  \brief Check named finite unary functions under each function default.
+  \tparam Raw Scalar or control type selected for this verification family.
+  \tparam Operation Callable type applying the selected operation or
+    independent check.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000907
+*/
 template <typename Raw, unsigned Operation>
 bool
 default_unary_function_both_directions() {
@@ -4517,41 +5950,82 @@ default_unary_function_both_directions() {
          default_unary_function_models<Raw, ROUND_UP, Operation>();
 }
 
+/*!
+  \brief Check named finite unary functions under each function default.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000907
+*/
 bool
 default_rational_floor_assignment_histories() {
   return default_unary_function_both_directions<mpq_class, 0>();
 }
 
+/*!
+  \brief Check named finite unary functions under each function default.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000907
+*/
 bool
 default_rational_ceiling_assignment_histories() {
   return default_unary_function_both_directions<mpq_class, 1>();
 }
 
+/*!
+  \brief Check named finite unary functions under each function default.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000907
+*/
 bool
 default_rational_truncation_assignment_histories() {
   return default_unary_function_both_directions<mpq_class, 2>();
 }
 
+/*!
+  \brief Check named finite unary functions under each function default.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000907
+*/
 bool
 default_integer_absolute_assignment_owns_values() {
   return default_unary_function_both_directions<mpz_class, 3>();
 }
 
+/*!
+  \brief Check named finite unary functions under each function default.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000907
+*/
 bool
 default_rational_absolute_assignment_owns_values() {
   return default_unary_function_both_directions<mpq_class, 3>();
 }
 
+/*!
+  \brief Check named finite unary functions under each function default.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000907
+*/
 bool
 default_integer_negation_assignment_histories() {
   return default_unary_function_both_directions<mpz_class, 4>();
 }
 
+/*!
+  \brief Check named finite unary functions under each function default.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000907
+*/
 bool
 default_rational_negation_assignment_histories() {
   return default_unary_function_both_directions<mpq_class, 4>();
 }
 
+/*!
+  \brief Check named rational accumulation against literal exact products.
+  \tparam Direction Compile-time rounding direction selected by the control.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000910
+*/
 template <Rounding_Dir Direction>
 bool
 default_rational_accumulation_models() {
@@ -4587,12 +6061,23 @@ default_rational_accumulation_models() {
   return true;
 }
 
+/*!
+  \brief Check named rational accumulation against literal exact products.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000910
+*/
 bool
 default_rational_accumulation_assignment_histories() {
   return default_rational_accumulation_models<ROUND_DOWN>() &&
          default_rational_accumulation_models<ROUND_UP>();
 }
 
+/*!
+  \brief Check named finite remainders against literal truncation values.
+  \tparam Direction Compile-time rounding direction selected by the control.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000908
+*/
 template <Rounding_Dir Direction>
 bool
 default_integer_remainder_models() {
@@ -4628,12 +6113,23 @@ default_integer_remainder_models() {
   return true;
 }
 
+/*!
+  \brief Check named finite remainders against literal truncation values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000908
+*/
 bool
 default_integer_remainder_assignment_models() {
   return default_integer_remainder_models<ROUND_DOWN>() &&
          default_integer_remainder_models<ROUND_UP>();
 }
 
+/*!
+  \brief Check named divisor functions against exact finite identities.
+  \tparam Direction Compile-time rounding direction selected by the control.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000909
+*/
 template <Rounding_Dir Direction>
 bool
 default_integer_gcd_lcm_bezout_models() {
@@ -4667,12 +6163,23 @@ default_integer_gcd_lcm_bezout_models() {
   return true;
 }
 
+/*!
+  \brief Check named divisor functions against exact finite identities.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000909
+*/
 bool
 default_integer_gcd_lcm_bezout_assignment_models() {
   return default_integer_gcd_lcm_bezout_models<ROUND_DOWN>() &&
          default_integer_gcd_lcm_bezout_models<ROUND_UP>();
 }
 
+/*!
+  \brief Check named binary-scale functions against exact rational values.
+  \tparam Direction Compile-time rounding direction selected by the control.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000911
+*/
 template <Rounding_Dir Direction>
 bool
 default_rational_binary_scaling_models() {
@@ -4702,12 +6209,26 @@ default_rational_binary_scaling_models() {
   return true;
 }
 
+/*!
+  \brief Check named binary-scale functions against exact rational values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000911
+*/
 bool
 default_rational_power_of_two_assignment_histories() {
   return default_rational_binary_scaling_models<ROUND_DOWN>() &&
          default_rational_binary_scaling_models<ROUND_UP>();
 }
 
+/*!
+  \brief Check named numerical function faults and reusable destination
+    state.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000551
+  @verifies PPL-SPEC-001712
+  @verifies PPL-SPEC-001713
+  @verifies PPL-SPEC-001715
+*/
 bool
 default_checked_function_errors_and_recovery() {
   using Number =
@@ -4747,8 +6268,16 @@ default_checked_function_errors_and_recovery() {
   return true;
 }
 
-// This policy retains the same finite rounding semantics while declining
-// the optional hardware-inexact observation used to sharpen Result relations.
+/*!
+  \brief This policy retains the same finite rounding semantics while
+    declining the optional hardware-inexact observation used to sharpen
+    Result relations.
+  \tparam T Scalar or control type selected for this verification family.
+  \tparam Observe_Inexact Whether the selected policy observes native inexact
+    status.
+  @verifies PPL-SPEC-000484
+  @verifies PPL-SPEC-000523
+*/
 template <typename T, bool Observe_Inexact>
 struct Relation_Observation_Policy : Arithmetic_Policy<T, true, true> {
   static constexpr bool check_fpu_inexact = Observe_Inexact;
@@ -4756,6 +6285,19 @@ struct Relation_Observation_Policy : Arithmetic_Policy<T, true, true> {
 
 #if PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE)
 
+/*!
+  \brief Compare native payloads and result relations with exact finite
+    bounds.
+  \tparam T Scalar or control type selected for this verification family.
+  \param value Input value inspected or supplied by this control.
+  \param exact Exact rational or integer reference value.
+  \param dir Rounding request passed to the numerical operation.
+  \param result Numerical result code produced by the selected operation.
+  \param nearest Independent nearest native representable value.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000484
+  @verifies PPL-SPEC-000523
+*/
 template <typename T>
 bool
 finite_policy_bound(T value, const mpq_class& exact, Rounding_Dir dir,
@@ -4785,6 +6327,21 @@ finite_policy_bound(T value, const mpq_class& exact, Rounding_Dir dir,
   return true;
 }
 
+/*!
+  \brief Compare native payloads and result relations with exact finite
+    bounds.
+  \tparam T Scalar or control type selected for this verification family.
+  \tparam Observe_Inexact Whether the selected policy observes native inexact
+    status.
+  \param operation Operation index selected by the independent model.
+  \param x First source entry value in the independent comparison.
+  \param y Second source entry value in the independent comparison.
+  \param exact Exact rational or integer reference value.
+  \param aliases Whether to exercise the supported output/source aliases.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000484
+  @verifies PPL-SPEC-000523
+*/
 template <typename T, bool Observe_Inexact>
 bool
 finite_policy_binary_cell(unsigned operation, T x, T y,
@@ -4822,6 +6379,17 @@ finite_policy_binary_cell(unsigned operation, T x, T y,
   return true;
 }
 
+/*!
+  \brief Check finite native binary bounds under each inexact-observation
+    policy.
+  \tparam T Scalar or control type selected for this verification family.
+  \param family Operation or scalar family selected by the driver.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 template <typename T>
 bool
 finite_policy_binary_family(unsigned family) {
@@ -4902,6 +6470,14 @@ finite_policy_binary_family(unsigned family) {
   return true;
 }
 
+/*!
+  \brief Check finite native root bounds and observation-dependent relations.
+  \tparam T Scalar or control type selected for this verification family.
+  \tparam Observe_Inexact Whether the selected policy observes native inexact
+    status.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000501
+*/
 template <typename T, bool Observe_Inexact>
 bool
 finite_policy_sqrt_family() {
@@ -4935,6 +6511,17 @@ finite_policy_sqrt_family() {
   return true;
 }
 
+/*!
+  \brief Check native finite accumulation with exact rational product models.
+  \tparam T Scalar or control type selected for this verification family.
+  \tparam Observe_Inexact Whether the selected policy observes native inexact
+    status.
+  \param subtract Select subtraction rather than addition.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 template <typename T, bool Observe_Inexact>
 bool
 finite_policy_accumulation_family(bool subtract) {
@@ -4971,6 +6558,19 @@ finite_policy_accumulation_family(bool subtract) {
 
 #endif // PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE)
 
+/*!
+  \brief Run finite numerical families under each inexact-observation policy.
+  \param family Operation or scalar family selected by the driver.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+  @verifies PPL-SPEC-000501
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 bool
 finite_observation_policy_family(unsigned family) {
   (void)family;
@@ -5002,51 +6602,114 @@ finite_observation_policy_family(unsigned family) {
   return result;
 }
 
+/*!
+  \brief Check native sum and difference bounds at exact rounding seams.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000484
+*/
 bool
 inexact_observation_policy_addition_halfway() {
   return finite_observation_policy_family(0);
 }
 
+/*!
+  \brief Check native sum and difference bounds at exact rounding seams.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000484
+*/
 bool
 inexact_observation_policy_addition_integer_seams() {
   return finite_observation_policy_family(1);
 }
 
+/*!
+  \brief Check native sum and difference bounds at exact rounding seams.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000484
+*/
 bool
 inexact_observation_policy_subtraction_cancellation() {
   return finite_observation_policy_family(2);
 }
 
+/*!
+  \brief Check native sum and difference bounds at exact rounding seams.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000484
+*/
 bool
 inexact_observation_policy_subtraction_binade_edges() {
   return finite_observation_policy_family(3);
 }
 
+/*!
+  \brief Check native products against exact quadratic residuals.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000484
+*/
 bool
 inexact_observation_policy_multiplication_quadratic_residuals() {
   return finite_observation_policy_family(4);
 }
 
+/*!
+  \brief Check native division against exact nondyadic rational values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 bool
 inexact_observation_policy_division_nondyadic_bounds() {
   return finite_observation_policy_family(5);
 }
 
+/*!
+  \brief Check finite native binary operations at supported output aliases.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 bool
 inexact_observation_policy_binary_destination_aliases() {
   return finite_observation_policy_family(6);
 }
 
+/*!
+  \brief Check native root bounds using independent squared values.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000501
+*/
 bool
 inexact_observation_policy_square_root_squared_oracles() {
   return finite_observation_policy_family(7);
 }
 
+/*!
+  \brief Check native finite accumulated products and result relations.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 bool
 inexact_observation_policy_accumulated_finite_products() {
   return finite_observation_policy_family(8);
 }
 
+/*!
+  \brief Check native finite accumulated products and result relations.
+  \return Whether the observations agree with the independent expectations.
+  @verifies PPL-SPEC-000521
+  @verifies PPL-SPEC-000522
+  @verifies PPL-SPEC-000523
+*/
 bool
 inexact_observation_policy_subtracted_finite_products() {
   return finite_observation_policy_family(9);

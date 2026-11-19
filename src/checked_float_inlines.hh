@@ -887,6 +887,8 @@ neg_float(Type& to, const Type from, Rounding_Dir) {
   @satisfies PPL-SPEC-000481
   @satisfies PPL-SPEC-000484
 
+  @satisfies PPL-SPEC-001712
+
   \endif
 
   \param to
@@ -946,6 +948,8 @@ add_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000481
   @satisfies PPL-SPEC-000484
 
+  @satisfies PPL-SPEC-001712
+
   \endif
 
   \param to
@@ -1003,6 +1007,8 @@ sub_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000482
   @satisfies PPL-SPEC-000484
+
+  @satisfies PPL-SPEC-001712
 
   \endif
 
@@ -1064,6 +1070,8 @@ mul_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000483
   @satisfies PPL-SPEC-000484
+
+  @satisfies PPL-SPEC-001712
 
   \endif
 
@@ -1230,6 +1238,8 @@ idiv_float_integral(Type& to, const Type x, const Type y, Type temp,
 
   @satisfies PPL-SPEC-000506
 
+  @satisfies PPL-SPEC-001712
+
   \endif
 
   \param to
@@ -1296,6 +1306,8 @@ idiv_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
   @satisfies PPL-SPEC-000507
   @satisfies PPL-SPEC-000508
   @satisfies PPL-SPEC-000509
+
+  @satisfies PPL-SPEC-001713
 
   \endif
 
@@ -1502,6 +1514,8 @@ div_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000508
 
+  @satisfies PPL-SPEC-001713
+
   \endif
 
   \param to
@@ -1554,6 +1568,8 @@ smod_2exp_float(Type& to, const Type x, unsigned int exp, Rounding_Dir) {
   addition requires the native rounding protocol.
 
   @satisfies PPL-SPEC-000509
+
+  @satisfies PPL-SPEC-001713
 
   \endif
 
@@ -1637,6 +1653,8 @@ native_sqrt(const Type value) {
   on available inexact information.
 
   @satisfies PPL-SPEC-000501
+
+  @satisfies PPL-SPEC-001715
 
   \endif
 
@@ -2129,6 +2147,8 @@ infinite_product_sign_float(const Type x, const Type y) {
   @satisfies PPL-SPEC-000521
   @satisfies PPL-SPEC-000523
 
+  @satisfies PPL-SPEC-001714
+
   \endif
 
   \param to
@@ -2206,6 +2226,8 @@ add_mul_float(Type& to, const Type x, const Type y, Rounding_Dir dir) {
 
   @satisfies PPL-SPEC-000522
   @satisfies PPL-SPEC-000523
+
+  @satisfies PPL-SPEC-001714
 
   \endif
 
