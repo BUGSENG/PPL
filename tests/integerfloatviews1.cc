@@ -32,19 +32,35 @@ namespace {
 #if PPL_CAN_CONTROL_FPU &&                                                   \
   (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
 
+/* @verifies PPL-SPEC-000328
+   @verifies PPL-SPEC-000341
+   @verifies PPL-SPEC-000342
+   @verifies PPL-SPEC-000576 */
 class Upward_Mode {
   fpu_rounding_direction_type saved;
 
 public:
+  /* @verifies PPL-SPEC-000328
+     @verifies PPL-SPEC-000341
+     @verifies PPL-SPEC-000342
+     @verifies PPL-SPEC-000576 */
   Upward_Mode() : saved(fpu_get_rounding_direction()) {
     fpu_set_rounding_direction(round_fpu_dir(ROUND_UP));
   }
 
+  /* @verifies PPL-SPEC-000328
+     @verifies PPL-SPEC-000341
+     @verifies PPL-SPEC-000342
+     @verifies PPL-SPEC-000576 */
   ~Upward_Mode() {
     fpu_set_rounding_direction(saved);
   }
 };
 
+/* @verifies PPL-SPEC-000328
+   @verifies PPL-SPEC-000341
+   @verifies PPL-SPEC-000342
+   @verifies PPL-SPEC-000576 */
 template <typename T>
 mpq_class
 literal_native_rational(T value) {
@@ -83,6 +99,8 @@ literal_native_rational(T value) {
 // At magnitude bit length b, binary precision p has quantum 2^(b-p).
 // This computes the two enclosing representable integers without converting
 // the source or either endpoint to a native floating-point type.
+/* @verifies PPL-SPEC-000341
+   @verifies PPL-SPEC-000342 */
 void
 integer_bracket(const mpz_class& integer, unsigned int precision,
                 mpz_class& lower, mpz_class& upper) {
@@ -108,6 +126,8 @@ integer_bracket(const mpz_class& integer, unsigned int precision,
   }
 }
 
+/* @verifies PPL-SPEC-000341
+   @verifies PPL-SPEC-000342 */
 template <typename To, typename From>
 bool
 conversion_cell(From value) {
@@ -155,6 +175,8 @@ conversion_cell(From value) {
   return true;
 }
 
+/* @verifies PPL-SPEC-000341
+   @verifies PPL-SPEC-000342 */
 template <typename To>
 bool
 conversion_family(unsigned int which) {
@@ -226,6 +248,8 @@ conversion_family(unsigned int which) {
 #endif // PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
        // || PPL_SUPPORTED_LONG_DOUBLE)
 
+/* @verifies PPL-SPEC-000341
+   @verifies PPL-SPEC-000342 */
 bool
 supported_conversion_family(unsigned int which) {
   bool ok = true;
@@ -246,31 +270,62 @@ supported_conversion_family(unsigned int which) {
   return ok;
 }
 
+/*!
+  \brief Check signed exact native integer conversions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+*/
 bool
 signed_exact_native_integer_conversions() {
   return supported_conversion_family(0);
 }
 
+/*!
+  \brief Check signed first inexact native integer conversions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+*/
 bool
 signed_first_inexact_native_integer_conversions() {
   return supported_conversion_family(1);
 }
 
+/*!
+  \brief Check unsigned first inexact native integer conversions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+*/
 bool
 unsigned_first_inexact_native_integer_conversions() {
   return supported_conversion_family(2);
 }
 
+/*!
+  \brief Check signed full width native integer conversions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+*/
 bool
 signed_full_width_native_integer_conversions() {
   return supported_conversion_family(3);
 }
 
+/*!
+  \brief Check unsigned full width native integer conversions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000341
+  @verifies PPL-SPEC-000342
+*/
 bool
 unsigned_full_width_native_integer_conversions() {
   return supported_conversion_family(4);
 }
 
+/* @verifies PPL-SPEC-000558 */
 template <typename T>
 bool
 checked_reference_history() {
@@ -307,6 +362,11 @@ checked_reference_history() {
          other.raw_value() == -9 && snapshot.raw_value() == 17;
 }
 
+/*!
+  \brief Check free checked raw views stay bound to their live owner.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000558
+*/
 bool
 free_checked_raw_views_stay_bound_to_their_live_owner() {
   return checked_reference_history<int>() &&
@@ -314,6 +374,13 @@ free_checked_raw_views_stay_bound_to_their_live_owner() {
          checked_reference_history<mpq_class>();
 }
 
+/*!
+  \brief Check raw double low word carry and restore has literal signed
+  encodings.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001586
+  @verifies PPL-SPEC-001587
+*/
 bool
 raw_double_low_word_carry_and_restore_has_literal_signed_encodings() {
   struct Boundary {
@@ -355,6 +422,7 @@ raw_double_low_word_carry_and_restore_has_literal_signed_encodings() {
 // operands, not a comparison between two rounded copies.
 #if PPL_CAN_CONTROL_FPU &&                                                   \
   (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
+/* @verifies PPL-SPEC-000576 */
 template <typename Raw>
 mpq_class
 seam_exact_value(const Raw& value) {
@@ -368,6 +436,7 @@ seam_exact_value(const Raw& value) {
   }
 }
 
+/* @verifies PPL-SPEC-000576 */
 template <typename Left, typename Right>
 bool
 precision_seam_comparison_cell(const Left& left, const Right& right) {
@@ -395,6 +464,7 @@ precision_seam_comparison_cell(const Left& left, const Right& right) {
   return true;
 }
 
+/* @verifies PPL-SPEC-000576 */
 template <typename Native, typename Integer>
 bool
 native_integer_precision_seams() {
@@ -428,6 +498,7 @@ native_integer_precision_seams() {
   }
 }
 
+/* @verifies PPL-SPEC-000576 */
 template <typename Native>
 bool
 gmp_integer_precision_seams() {
@@ -460,6 +531,7 @@ gmp_integer_precision_seams() {
   }
 }
 
+/* @verifies PPL-SPEC-000576 */
 template <typename Native>
 bool
 rational_floating_precision_seams() {
@@ -489,6 +561,7 @@ rational_floating_precision_seams() {
   }
 }
 
+/* @verifies PPL-SPEC-000328 */
 template <typename Narrow, typename Wide>
 bool
 native_cross_precision_seams() {
@@ -520,6 +593,12 @@ native_cross_precision_seams() {
 #endif // PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE
        // || PPL_SUPPORTED_LONG_DOUBLE)
 
+/*!
+  \brief Check signed integer and native float comparisons at precision
+  seams.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000576
+*/
 bool
 signed_integer_and_native_float_comparisons_at_precision_seams() {
   bool good = true;
@@ -532,6 +611,12 @@ signed_integer_and_native_float_comparisons_at_precision_seams() {
   return good;
 }
 
+/*!
+  \brief Check unsigned integer and native float comparisons at precision
+  seams.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000576
+*/
 bool
 unsigned_integer_and_native_float_comparisons_at_precision_seams() {
   bool good = true;
@@ -544,6 +629,11 @@ unsigned_integer_and_native_float_comparisons_at_precision_seams() {
   return good;
 }
 
+/*!
+  \brief Check gmp integer and native float comparisons at precision seams.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000576
+*/
 bool
 gmp_integer_and_native_float_comparisons_at_precision_seams() {
   bool good = true;
@@ -559,6 +649,11 @@ gmp_integer_and_native_float_comparisons_at_precision_seams() {
   return good;
 }
 
+/*!
+  \brief Check rational and native float comparisons at precision seams.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000576
+*/
 bool
 rational_and_native_float_comparisons_at_precision_seams() {
   bool good = true;
@@ -574,6 +669,11 @@ rational_and_native_float_comparisons_at_precision_seams() {
   return good;
 }
 
+/*!
+  \brief Check native cross precision comparisons at representable neighbors.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000328
+*/
 bool
 native_cross_precision_comparisons_at_representable_neighbors() {
   bool good = true;

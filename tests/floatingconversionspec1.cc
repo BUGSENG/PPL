@@ -46,6 +46,11 @@ public:
   Rounding_State() : previous(std::fegetround()) {
   }
 
+  /* @verifies PPL-SPEC-000201
+     @verifies PPL-SPEC-000202
+     @verifies PPL-SPEC-000203
+     @verifies PPL-SPEC-000204
+     @verifies PPL-SPEC-000205 */
   ~Rounding_State() {
     if (previous != -1) {
       std::fesetround(previous);

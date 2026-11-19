@@ -84,6 +84,7 @@ private:
   fpu_rounding_direction_type original;
 };
 
+/* @verifies PPL-SPEC-001638 */
 template <typename T>
 bool
 native_division_respects_both_rounding_directions() {
@@ -103,6 +104,11 @@ native_division_respects_both_rounding_directions() {
     && -negative_down == positive_up && -negative_up == positive_down;
 }
 
+/*!
+  \brief Check supported native divisions respect both rounding directions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001638
+*/
 bool
 supported_native_divisions_respect_both_rounding_directions() {
   bool correct = true;

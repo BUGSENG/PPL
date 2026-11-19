@@ -60,6 +60,7 @@ struct Scalar<Checked_Number<R, P>> {
   static constexpr bool checked = true;
 };
 
+/* @verifies PPL-SPEC-000919 */
 template <typename T>
 typename Scalar<T>::Raw&
 storage(T& value) {

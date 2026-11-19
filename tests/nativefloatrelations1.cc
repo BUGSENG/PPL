@@ -29,8 +29,30 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-000201
+   @verifies PPL-SPEC-000202
+   @verifies PPL-SPEC-000203
+   @verifies PPL-SPEC-000204
+   @verifies PPL-SPEC-000205
+   @verifies PPL-SPEC-000481
+   @verifies PPL-SPEC-000482
+   @verifies PPL-SPEC-000483
+   @verifies PPL-SPEC-000484
+   @verifies PPL-SPEC-000501
+   @verifies PPL-SPEC-000505 */
 using Rational = Checked_Number<mpq_class, Extended_Number_Policy>;
 
+/* @verifies PPL-SPEC-000201
+   @verifies PPL-SPEC-000202
+   @verifies PPL-SPEC-000203
+   @verifies PPL-SPEC-000204
+   @verifies PPL-SPEC-000205
+   @verifies PPL-SPEC-000481
+   @verifies PPL-SPEC-000482
+   @verifies PPL-SPEC-000483
+   @verifies PPL-SPEC-000484
+   @verifies PPL-SPEC-000501
+   @verifies PPL-SPEC-000505 */
 mpq_class
 dyadic(int power) {
   mpq_class result(1);
@@ -44,6 +66,17 @@ dyadic(int power) {
 
 // Independent bit-at-a-time extraction: no PPL numeric conversion and no
 // intermediate double, even when the source has a 113-bit significand.
+/* @verifies PPL-SPEC-000201
+   @verifies PPL-SPEC-000202
+   @verifies PPL-SPEC-000203
+   @verifies PPL-SPEC-000204
+   @verifies PPL-SPEC-000205
+   @verifies PPL-SPEC-000481
+   @verifies PPL-SPEC-000482
+   @verifies PPL-SPEC-000483
+   @verifies PPL-SPEC-000484
+   @verifies PPL-SPEC-000501
+   @verifies PPL-SPEC-000505 */
 template <typename T>
 mpq_class
 literal_native_value(T value) {
@@ -70,6 +103,17 @@ literal_native_value(T value) {
 
 // Check the shared oracle against exact dyadics, without PPL conversion or
 // another nextafter call supplying the expected boundary.
+/* @verifies PPL-SPEC-000201
+   @verifies PPL-SPEC-000202
+   @verifies PPL-SPEC-000203
+   @verifies PPL-SPEC-000204
+   @verifies PPL-SPEC-000205
+   @verifies PPL-SPEC-000481
+   @verifies PPL-SPEC-000482
+   @verifies PPL-SPEC-000483
+   @verifies PPL-SPEC-000484
+   @verifies PPL-SPEC-000501
+   @verifies PPL-SPEC-000505 */
 template <typename T>
 bool
 analytic_boundary_neighbors() {
@@ -109,6 +153,21 @@ analytic_boundary_neighbors() {
            mpq_class(1) - dyadic(-precision);
 }
 
+/*!
+  \brief Check analytic boundary neighbors are rounding independent.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+  @verifies PPL-SPEC-000501
+  @verifies PPL-SPEC-000505
+*/
 bool
 analytic_boundary_neighbors_are_rounding_independent() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
@@ -141,12 +200,22 @@ analytic_boundary_neighbors_are_rounding_independent() {
        // PPL_SUPPORTED_LONG_DOUBLE
 }
 
+/* @verifies PPL-SPEC-000201
+   @verifies PPL-SPEC-000202
+   @verifies PPL-SPEC-000203
+   @verifies PPL-SPEC-000204
+   @verifies PPL-SPEC-000205 */
 template <typename T>
 struct Literal_Case {
   T value;
   mpq_class expected;
 };
 
+/* @verifies PPL-SPEC-000201
+   @verifies PPL-SPEC-000202
+   @verifies PPL-SPEC-000203
+   @verifies PPL-SPEC-000204
+   @verifies PPL-SPEC-000205 */
 template <typename T>
 void
 append_signed(std::vector<Literal_Case<T>>& cases, T value,
@@ -155,6 +224,11 @@ append_signed(std::vector<Literal_Case<T>>& cases, T value,
   cases.push_back({-value, -expected});
 }
 
+/* @verifies PPL-SPEC-000201
+   @verifies PPL-SPEC-000202
+   @verifies PPL-SPEC-000203
+   @verifies PPL-SPEC-000204
+   @verifies PPL-SPEC-000205 */
 template <typename T>
 std::vector<Literal_Case<T>>
 conversion_cases(unsigned family) {
@@ -201,6 +275,11 @@ conversion_cases(unsigned family) {
   return cases;
 }
 
+/* @verifies PPL-SPEC-000201
+   @verifies PPL-SPEC-000202
+   @verifies PPL-SPEC-000203
+   @verifies PPL-SPEC-000204
+   @verifies PPL-SPEC-000205 */
 template <typename T>
 bool
 convert_literal_family(unsigned family) {
@@ -226,6 +305,11 @@ convert_literal_family(unsigned family) {
   return ok;
 }
 
+/* @verifies PPL-SPEC-000201
+   @verifies PPL-SPEC-000202
+   @verifies PPL-SPEC-000203
+   @verifies PPL-SPEC-000204
+   @verifies PPL-SPEC-000205 */
 template <typename T>
 bool
 exact_rational_roundtrip() {
@@ -250,6 +334,11 @@ exact_rational_roundtrip() {
 // An unspecified native rounding direction still has a defined result
 // relation. When inexact status is available, a strict request can report
 // inequality without knowing which of its two possible signs holds.
+/* @verifies PPL-SPEC-000481
+   @verifies PPL-SPEC-000482
+   @verifies PPL-SPEC-000483
+   @verifies PPL-SPEC-000484
+   @verifies PPL-SPEC-000505 */
 template <typename T>
 bool
 check_strict_binary(unsigned family, T x_value, T y_value,
@@ -318,6 +407,12 @@ check_strict_binary(unsigned family, T x_value, T y_value,
   return x == x_value && y == y_value;
 }
 
+/* @verifies PPL-SPEC-000481
+   @verifies PPL-SPEC-000482
+   @verifies PPL-SPEC-000483
+   @verifies PPL-SPEC-000484
+   @verifies PPL-SPEC-000501
+   @verifies PPL-SPEC-000505 */
 template <typename T>
 bool
 delegated_strict_family(unsigned family) {
@@ -397,6 +492,17 @@ delegated_strict_family(unsigned family) {
   return ok;
 }
 
+/* @verifies PPL-SPEC-000201
+   @verifies PPL-SPEC-000202
+   @verifies PPL-SPEC-000203
+   @verifies PPL-SPEC-000204
+   @verifies PPL-SPEC-000205
+   @verifies PPL-SPEC-000481
+   @verifies PPL-SPEC-000482
+   @verifies PPL-SPEC-000483
+   @verifies PPL-SPEC-000484
+   @verifies PPL-SPEC-000501
+   @verifies PPL-SPEC-000505 */
 template <typename T>
 bool
 run_family(unsigned family) {
@@ -405,6 +511,17 @@ run_family(unsigned family) {
                        : delegated_strict_family<T>(family);
 }
 
+/* @verifies PPL-SPEC-000201
+   @verifies PPL-SPEC-000202
+   @verifies PPL-SPEC-000203
+   @verifies PPL-SPEC-000204
+   @verifies PPL-SPEC-000205
+   @verifies PPL-SPEC-000481
+   @verifies PPL-SPEC-000482
+   @verifies PPL-SPEC-000483
+   @verifies PPL-SPEC-000484
+   @verifies PPL-SPEC-000501
+   @verifies PPL-SPEC-000505 */
 bool
 all_enabled_formats(unsigned family) {
   bool ok = true;
@@ -420,61 +537,149 @@ all_enabled_formats(unsigned family) {
   return ok;
 }
 
+/*!
+  \brief Check native zero and power rationals.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 bool
 native_zero_and_power_rationals() {
   return all_enabled_formats(1);
 }
 
+/*!
+  \brief Check native sparse significand rationals.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 bool
 native_sparse_significand_rationals() {
   return all_enabled_formats(2);
 }
 
+/*!
+  \brief Check native dense significand rationals.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 bool
 native_dense_significand_rationals() {
   return all_enabled_formats(3);
 }
 
+/*!
+  \brief Check native small exponent rationals.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 bool
 native_small_exponent_rationals() {
   return all_enabled_formats(4);
 }
 
+/*!
+  \brief Check native large exponent rationals.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 bool
 native_large_exponent_rationals() {
   return all_enabled_formats(5);
 }
 
+/*!
+  \brief Check native exact rational roundtrips.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000201
+  @verifies PPL-SPEC-000202
+  @verifies PPL-SPEC-000203
+  @verifies PPL-SPEC-000204
+  @verifies PPL-SPEC-000205
+*/
 bool
 native_exact_rational_roundtrips() {
   return all_enabled_formats(6);
 }
 
+/*!
+  \brief Check delegated strict addition.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000484
+*/
 bool
 delegated_strict_addition() {
   return all_enabled_formats(7);
 }
 
+/*!
+  \brief Check delegated strict subtraction.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000481
+  @verifies PPL-SPEC-000484
+*/
 bool
 delegated_strict_subtraction() {
   return all_enabled_formats(8);
 }
 
+/*!
+  \brief Check delegated strict multiplication.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000482
+  @verifies PPL-SPEC-000484
+*/
 bool
 delegated_strict_multiplication() {
   return all_enabled_formats(9);
 }
 
+/*!
+  \brief Check delegated strict division.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000483
+  @verifies PPL-SPEC-000484
+*/
 bool
 delegated_strict_division() {
   return all_enabled_formats(10);
 }
 
+/*!
+  \brief Check delegated strict square root.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000501
+*/
 bool
 delegated_strict_square_root() {
   return all_enabled_formats(11);
 }
 
+/*!
+  \brief Check delegated strict subnormal scaling.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000505
+*/
 bool
 delegated_strict_subnormal_scaling() {
   return all_enabled_formats(12);

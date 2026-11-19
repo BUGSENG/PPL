@@ -41,6 +41,7 @@ public:
     }
   }
 
+  /* @verifies PPL-SPEC-000687 */
   bool
   valid() const {
     return held;
@@ -50,6 +51,7 @@ public:
 // Recover the exact rational value independently of the library's raw-format
 // codecs. Each binary scaling/subtraction below is exact, including
 // subnormals.
+/* @verifies PPL-SPEC-000687 */
 template <typename T>
 mpq_class
 exact_binary_value(T value) {
@@ -85,6 +87,7 @@ exact_binary_value(T value) {
   return result;
 }
 
+/* @verifies PPL-SPEC-000687 */
 template <typename To, typename From>
 bool
 equality_bracket(const From& source, const mpq_class& exact,
@@ -129,6 +132,7 @@ equality_bracket(const From& source, const mpq_class& exact,
           (!precise_relation && upper_relation == V_LE));
 }
 
+/* @verifies PPL-SPEC-000687 */
 template <typename To>
 bool
 rational_cells(unsigned scenario) {
@@ -171,6 +175,7 @@ rational_cells(unsigned scenario) {
          equality_bracket<To>(mpq_class(-exact), mpq_class(-exact), true);
 }
 
+/* @verifies PPL-SPEC-000687 */
 bool
 all_rational_cells(unsigned scenario) {
   bool ok = true;
@@ -186,6 +191,7 @@ all_rational_cells(unsigned scenario) {
   return ok;
 }
 
+/* @verifies PPL-SPEC-000687 */
 template <typename To, typename From>
 bool
 native_cells(unsigned scenario) {
@@ -214,6 +220,7 @@ native_cells(unsigned scenario) {
   return equality_bracket<To>(value, exact_binary_value(value), false);
 }
 
+/* @verifies PPL-SPEC-000687 */
 template <typename From>
 bool
 native_destinations(unsigned scenario) {
@@ -230,6 +237,7 @@ native_destinations(unsigned scenario) {
   return ok;
 }
 
+/* @verifies PPL-SPEC-000687 */
 bool
 all_native_cells(unsigned scenario) {
   bool ok = true;
@@ -247,6 +255,11 @@ all_native_cells(unsigned scenario) {
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
        // PPL_SUPPORTED_LONG_DOUBLE
 
+/*!
+  \brief Check exact rational equalities use one active output.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000687
+*/
 bool
 exact_rational_equalities_use_one_active_output() {
   // This nonnative control runs even when no native format is supported.
@@ -269,6 +282,11 @@ exact_rational_equalities_use_one_active_output() {
        // PPL_SUPPORTED_LONG_DOUBLE
 }
 
+/*!
+  \brief Check positive rational equalities have adjacent outward bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000687
+*/
 bool
 positive_rational_equalities_have_adjacent_outward_bounds() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
@@ -280,6 +298,11 @@ positive_rational_equalities_have_adjacent_outward_bounds() {
        // PPL_SUPPORTED_LONG_DOUBLE
 }
 
+/*!
+  \brief Check negative rational equalities have adjacent outward bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000687
+*/
 bool
 negative_rational_equalities_have_adjacent_outward_bounds() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
@@ -291,6 +314,11 @@ negative_rational_equalities_have_adjacent_outward_bounds() {
        // PPL_SUPPORTED_LONG_DOUBLE
 }
 
+/*!
+  \brief Check subnormal rational equalities have adjacent outward bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000687
+*/
 bool
 subnormal_rational_equalities_have_adjacent_outward_bounds() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
@@ -302,6 +330,11 @@ subnormal_rational_equalities_have_adjacent_outward_bounds() {
        // PPL_SUPPORTED_LONG_DOUBLE
 }
 
+/*!
+  \brief Check overflowing rational equalities have extreme outward bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000687
+*/
 bool
 overflowing_rational_equalities_have_extreme_outward_bounds() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
@@ -313,6 +346,11 @@ overflowing_rational_equalities_have_extreme_outward_bounds() {
        // PPL_SUPPORTED_LONG_DOUBLE
 }
 
+/*!
+  \brief Check exact native equalities collapse coincident bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000687
+*/
 bool
 exact_native_equalities_collapse_coincident_bounds() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
@@ -324,6 +362,11 @@ exact_native_equalities_collapse_coincident_bounds() {
        // PPL_SUPPORTED_LONG_DOUBLE
 }
 
+/*!
+  \brief Check positive native midpoints have adjacent outward bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000687
+*/
 bool
 positive_native_midpoints_have_adjacent_outward_bounds() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
@@ -335,6 +378,11 @@ positive_native_midpoints_have_adjacent_outward_bounds() {
        // PPL_SUPPORTED_LONG_DOUBLE
 }
 
+/*!
+  \brief Check negative native midpoints have adjacent outward bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000687
+*/
 bool
 negative_native_midpoints_have_adjacent_outward_bounds() {
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE

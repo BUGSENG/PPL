@@ -62,6 +62,9 @@ struct Limit_Policy : Check_Overflow_Policy<T> {
   }
 };
 
+/* @verifies PPL-SPEC-000577
+   @verifies PPL-SPEC-000578
+   @verifies PPL-SPEC-000579 */
 template <typename T>
 const T&
 stored(const T& source) {

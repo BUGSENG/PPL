@@ -28,6 +28,7 @@ namespace {
 
 // Test result translation independently of any particular arithmetic backend.
 // The optional representability bit must not change the mathematical cause.
+/* @verifies PPL-SPEC-000128 */
 template <typename Exception>
 bool
 throws_exact_exception_class(Result cause) {
@@ -48,6 +49,11 @@ throws_exact_exception_class(Result cause) {
   return true;
 }
 
+/*!
+  \brief Check finite relation reports are logic errors.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000128
+*/
 bool
 finite_relation_reports_are_logic_errors() {
   // These relations describe a computable numerical result. Throwing one is
@@ -60,11 +66,21 @@ finite_relation_reports_are_logic_errors() {
   return true;
 }
 
+/*!
+  \brief Check an empty result relation is a domain error.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000128
+*/
 bool
 an_empty_result_relation_is_a_domain_error() {
   return throws_exact_exception_class<std::domain_error>(V_EMPTY);
 }
 
+/*!
+  \brief Check both exact infinities are overflow errors.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000128
+*/
 bool
 both_exact_infinities_are_overflow_errors() {
   return throws_exact_exception_class<std::overflow_error>(
@@ -73,6 +89,11 @@ both_exact_infinities_are_overflow_errors() {
            V_EQ_PLUS_INFINITY);
 }
 
+/*!
+  \brief Check both directions of finite range overflow are range errors.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000128
+*/
 bool
 both_directions_of_finite_range_overflow_are_range_errors() {
   for (Result cause :
@@ -84,6 +105,11 @@ both_directions_of_finite_range_overflow_are_range_errors() {
   return true;
 }
 
+/*!
+  \brief Check intermediate overflow remains a range error.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000128
+*/
 bool
 intermediate_overflow_remains_a_range_error() {
   // The final value may be unknown, but the recorded cause is an intermediate
@@ -94,12 +120,22 @@ intermediate_overflow_remains_a_range_error() {
            V_UNKNOWN_POS_OVERFLOW);
 }
 
+/*!
+  \brief Check invalid numeric inputs are domain errors.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000128
+*/
 bool
 invalid_numeric_inputs_are_domain_errors() {
   return throws_exact_exception_class<std::domain_error>(V_NAN) &&
          throws_exact_exception_class<std::domain_error>(V_CVT_STR_UNK);
 }
 
+/*!
+  \brief Check undefined arithmetic operations are domain errors.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000128
+*/
 bool
 undefined_arithmetic_operations_are_domain_errors() {
   for (Result cause :
@@ -112,6 +148,11 @@ undefined_arithmetic_operations_are_domain_errors() {
   return true;
 }
 
+/*!
+  \brief Check the extended policy preserves representable result classes.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000554
+*/
 bool
 the_extended_policy_preserves_representable_result_classes() {
   // Extended numbers admit infinities. Their normal/infinite result classes
@@ -144,6 +185,12 @@ the_extended_policy_preserves_representable_result_classes() {
   return true;
 }
 
+/*!
+  \brief Check named result classes distinguish signed overflow from domain
+  causes.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000123
+*/
 bool
 named_result_classes_distinguish_signed_overflow_from_domain_causes() {
   struct Cell {
@@ -185,6 +232,11 @@ named_result_classes_distinguish_signed_overflow_from_domain_causes() {
 
 // Obtain the causes from public finite-input operations, retain the NaN
 // class, and reset the failed destination before observing or reusing it.
+/*!
+  \brief Check produced domain causes have no signed overshoot direction.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000123
+*/
 bool
 produced_domain_causes_have_no_signed_overshoot_direction() {
   using Number = Checked_Number<mpz_class, Debug_WRD_Extended_Number_Policy>;

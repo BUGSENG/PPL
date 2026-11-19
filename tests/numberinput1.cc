@@ -50,6 +50,7 @@ struct Test_Extended_Number_Policy {
   static constexpr bool has_infinity = true;
   [[maybe_unused]] static constexpr bool check_fpu_inexact = false;
   [[maybe_unused]] static constexpr bool check_fpu_nan_result = true;
+  /* @verifies PPL-SPEC-000527 */
   static void handle_result(Result r);
 };
 
@@ -981,6 +982,12 @@ gmp_large_integer_directed_fraction_input() {
   return true;
 }
 
+/*!
+  \brief Check gmp integer special token history.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000527
+  @verifies PPL-SPEC-000847
+*/
 bool
 gmp_integer_special_token_history() {
   using Number = Checked_Number<mpz_class, Test_Extended_Number_Policy>;

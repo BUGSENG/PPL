@@ -29,8 +29,11 @@ site: https://bugseng.com/ppl . */
 #include <type_traits>
 #include <vector>
 namespace O = Parma_Polyhedra_Library::Checked::Integer_Overflow;
+/* @verifies PPL-SPEC-001663 */
 static std::uint64_t checks = 0;
+/* @verifies PPL-SPEC-001663 */
 static std::uint64_t random_value = 0x87295b4e6d123ac9ULL;
+/* @verifies PPL-SPEC-001663 */
 static std::uint64_t
 next() {
   random_value ^= random_value << 13;
@@ -110,6 +113,7 @@ pair(T x, T y) {
   }
   return true;
 }
+/* @verifies PPL-SPEC-001663 */
 template <typename T>
 bool
 type() {
@@ -145,6 +149,12 @@ type() {
       return false;
   return true;
 }
+/*!
+  \brief Supplies deterministic native pairs and exact wider/integer controls
+  for the overflow primitive truth value and wrapped destination bits.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001663
+*/
 constexpr bool
 constants() {
   signed char out{};

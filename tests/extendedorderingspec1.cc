@@ -53,6 +53,7 @@ struct No_Handler : Check_Overflow_Policy<R> {
                         has_nan = Nan;
 };
 
+/* @verifies PPL-SPEC-000920 */
 template <typename R>
 using Extended = Checked_Number<R, No_Handler<R>>;
 
@@ -179,6 +180,11 @@ bytes(T& x, Kind kind) {
   return result;
 }
 
+/*!
+  \brief Check x87 snapshots preserve value bits and ignore padding.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001637
+*/
 bool
 x87_snapshots_preserve_value_bits_and_ignore_padding() {
 #if PPL_CXX_LONG_DOUBLE_BINARY_FORMAT == PPL_FLOAT_INTEL_DOUBLE_EXTENDED &&  \

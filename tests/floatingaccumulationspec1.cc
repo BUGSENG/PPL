@@ -467,6 +467,9 @@ model_staged(const mpq_class& accumulator, bool accumulator_negative,
                      mode);
 }
 
+/* @verifies PPL-SPEC-000521
+   @verifies PPL-SPEC-000522
+   @verifies PPL-SPEC-000523 */
 template <typename F>
 [[maybe_unused]] Model_Format
 model_storage_format() {
@@ -475,6 +478,9 @@ model_storage_format() {
           std::numeric_limits<F>::max_exponent};
 }
 
+/* @verifies PPL-SPEC-000521
+   @verifies PPL-SPEC-000522
+   @verifies PPL-SPEC-000523 */
 template <typename F>
 [[maybe_unused]] bool
 model_matches(F value, const Model_Value& expected) {

@@ -152,6 +152,7 @@ bounds() {
   return endpoints;
 }
 
+/* @verifies PPL-SPEC-000843 */
 template <typename I>
 bool
 equals_integer(I actual, const mpz_class& expected) {

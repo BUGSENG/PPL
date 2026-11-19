@@ -120,6 +120,7 @@ struct Number_Info<Checked_Number<I, Policy>> {
   }
 };
 
+/* @verifies PPL-SPEC-000846 */
 template <typename I>
 mpz_class
 integer(I source) {
@@ -137,6 +138,7 @@ integer(I source) {
   return negative ? mpz_class(-value) : value;
 }
 
+/* @verifies PPL-SPEC-000846 */
 template <typename Number>
 const std::pair<mpz_class, mpz_class>&
 bounds() {
@@ -156,6 +158,7 @@ bounds() {
   return endpoints;
 }
 
+/* @verifies PPL-SPEC-000846 */
 template <typename I>
 bool
 equals_integer(I actual, const mpz_class& expected) {

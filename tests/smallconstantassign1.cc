@@ -35,6 +35,8 @@ struct Observed_Policy : Check_Overflow_Policy<T> {
   static constexpr bool has_infinity = std::is_same_v<T, mpz_class>
     || std::is_same_v<T, mpq_class> || Check_Overflow_Policy<T>::has_infinity;
   static inline unsigned calls = 0;
+  /* @verifies PPL-SPEC-000341
+     @verifies PPL-SPEC-000342 */
   static void handle_result(Result) { ++calls; }
 };
 
@@ -130,9 +132,15 @@ small_gmp_constants_replace_extended_values_exactly() {
 }
 
 #if PPL_CAN_CONTROL_FPU && defined(PPL_HAVE_FENV_H)
+/* @verifies PPL-SPEC-000341
+   @verifies PPL-SPEC-000342 */
 class Environment_Guard {
 public:
+  /* @verifies PPL-SPEC-000341
+     @verifies PPL-SPEC-000342 */
   Environment_Guard() : valid_(std::feholdexcept(&saved_) == 0) {}
+  /* @verifies PPL-SPEC-000341
+     @verifies PPL-SPEC-000342 */
   ~Environment_Guard() { if (valid_) { std::fesetenv(&saved_); } }
   /*!
     @verifies PPL-SPEC-000341

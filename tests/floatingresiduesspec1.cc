@@ -63,6 +63,10 @@ public:
   Environment_Guard() : held(std::feholdexcept(&saved) == 0) {
   }
 
+  /* @verifies PPL-SPEC-000506
+     @verifies PPL-SPEC-000507
+     @verifies PPL-SPEC-000508
+     @verifies PPL-SPEC-000509 */
   ~Environment_Guard() {
     if (held) {
       std::fesetenv(&saved);

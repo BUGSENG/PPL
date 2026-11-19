@@ -30,6 +30,7 @@ site: https://bugseng.com/ppl . */
 namespace PPL = Parma_Polyhedra_Library;
 
 namespace {
+/* @verifies PPL-SPEC-000525 */
 struct Case {
   std::string token;
   PPL::Result expected;

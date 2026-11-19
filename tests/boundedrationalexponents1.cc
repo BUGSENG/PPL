@@ -26,8 +26,12 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-000525
+   @verifies PPL-SPEC-000526 */
 using Rational = Checked_Number<mpq_class, Extended_Number_Policy>;
 
+/* @verifies PPL-SPEC-000525
+   @verifies PPL-SPEC-000526 */
 bool
 parse_exact_with_suffix(const std::string& text, const mpq_class& expected) {
   const mpq_class initial(17, 19);
@@ -45,6 +49,12 @@ parse_exact_with_suffix(const std::string& text, const mpq_class& expected) {
   return remaining == ";tail";
 }
 
+/*!
+  \brief Check zero numerators do not expand uncombined enormous exponents.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000525
+  @verifies PPL-SPEC-000526
+*/
 bool
 zero_numerators_do_not_expand_uncombined_enormous_exponents() {
   const std::string limit = std::to_string(std::numeric_limits<long>::max());
@@ -71,6 +81,13 @@ zero_numerators_do_not_expand_uncombined_enormous_exponents() {
   return parse_exact_with_suffix("7/9", mpq_class(7, 9));
 }
 
+/*!
+  \brief Check nonzero equal exponents cancel before rational
+  materialization.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000525
+  @verifies PPL-SPEC-000526
+*/
 bool
 nonzero_equal_exponents_cancel_before_rational_materialization() {
   const std::string limit = std::to_string(std::numeric_limits<long>::max());

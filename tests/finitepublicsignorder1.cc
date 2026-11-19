@@ -25,15 +25,18 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-000575 */
 template <typename Raw>
 using Number = Checked_Number<Raw, Check_Overflow_Policy<Raw>>;
 
+/* @verifies PPL-SPEC-000575 */
 bool
 has_expected_order(int result, std::size_t left, std::size_t right) {
   return left < right ? result < 0
                       : (left == right ? result == 0 : result > 0);
 }
 
+/* @verifies PPL-SPEC-000575 */
 template <typename Raw, std::size_t N>
 bool
 finite_ordered_cases(const std::array<Raw, N>& values,
@@ -86,6 +89,7 @@ finite_ordered_cases(const std::array<Raw, N>& values,
          Parma_Polyhedra_Library::sgn(snapshots[0]) == signs[0];
 }
 
+/* @verifies PPL-SPEC-000575 */
 template <typename Raw>
 bool
 native_cases() {
@@ -110,29 +114,55 @@ native_cases() {
   }
 }
 
+/*!
+  \brief Check signed narrow and plain char queries respect finite limits.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000575
+*/
 bool
 signed_narrow_and_plain_char_queries_respect_finite_limits() {
   return native_cases<char>() && native_cases<signed char>() &&
          native_cases<short>();
 }
 
+/*!
+  \brief Check signed wide queries do not negate the minimum.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000575
+*/
 bool
 signed_wide_queries_do_not_negate_the_minimum() {
   return native_cases<int>() && native_cases<long>() &&
          native_cases<long long>();
 }
 
+/*!
+  \brief Check unsigned narrow queries include the full finite maximum.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000575
+*/
 bool
 unsigned_narrow_queries_include_the_full_finite_maximum() {
   return native_cases<unsigned char>() && native_cases<unsigned short>();
 }
 
+/*!
+  \brief Check unsigned wide queries distinguish zero from every positive
+  entry.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000575
+*/
 bool
 unsigned_wide_queries_distinguish_zero_from_every_positive_entry() {
   return native_cases<unsigned int>() && native_cases<unsigned long>() &&
          native_cases<unsigned long long>();
 }
 
+/*!
+  \brief Check unbounded integer queries keep exact huge signed owners.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000575
+*/
 bool
 unbounded_integer_queries_keep_exact_huge_signed_owners() {
   const std::array<mpz_class, 5> values = {
@@ -147,6 +177,7 @@ unbounded_integer_queries_keep_exact_huge_signed_owners() {
   return finite_ordered_cases(values, signs);
 }
 
+/* @verifies PPL-SPEC-000575 */
 mpq_class
 fraction(const char* numerator, const char* denominator) {
   mpq_class value;
@@ -156,6 +187,11 @@ fraction(const char* numerator, const char* denominator) {
   return value;
 }
 
+/*!
+  \brief Check rational queries order tiny and huge canonical fractions.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000575
+*/
 bool
 rational_queries_order_tiny_and_huge_canonical_fractions() {
   // H=2^257+37 >13: -H/13 < -1/2 < -1/H <0<1/H<1/2<H/13.

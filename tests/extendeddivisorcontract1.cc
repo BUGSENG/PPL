@@ -283,12 +283,16 @@ bezout_rejection_without_nan_storage_preserves_coefficients() {
 }
 
 //! Records the single named-operation decision and optionally throws.
+/* @verifies PPL-SPEC-000909
+   @verifies PPL-SPEC-001662 */
 struct Recording_Policy : Extended_Number_Policy {
   static constexpr Rounding_Dir ROUND_DEFAULT_FUNCTION = ROUND_IGNORE;
   static inline unsigned calls = 0;
   static inline Result outcome = V_EQ;
   static inline bool throw_on_nan = false;
 
+  /* @verifies PPL-SPEC-000909
+     @verifies PPL-SPEC-001662 */
   static void handle_result(const Result result) {
     ++calls;
     outcome = result;

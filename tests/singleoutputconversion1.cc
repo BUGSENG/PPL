@@ -27,6 +27,11 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  \brief Check exact rational point constraints preserve their cutoff.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000686
+*/
 bool
 exact_rational_point_constraints_preserve_their_cutoff() {
   for (const mpq_class& cutoff :
@@ -45,20 +50,24 @@ exact_rational_point_constraints_preserve_their_cutoff() {
 
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
+/* @verifies PPL-SPEC-000686 */
 class Environment_Guard {
   std::fenv_t saved;
   bool held;
 
 public:
+  /* @verifies PPL-SPEC-000686 */
   Environment_Guard() : held(std::feholdexcept(&saved) == 0) {
   }
 
+  /* @verifies PPL-SPEC-000686 */
   ~Environment_Guard() {
     if (held) {
       std::fesetenv(&saved);
     }
   }
 
+  /* @verifies PPL-SPEC-000686 */
   bool
   valid() const {
     return held;
@@ -66,6 +75,7 @@ public:
 };
 
 // Exact binary decomposition is independent of PPL's float/GMP codecs.
+/* @verifies PPL-SPEC-000686 */
 template <typename T>
 mpq_class
 exact_native_value(T value) {
@@ -101,6 +111,7 @@ exact_native_value(T value) {
   return result;
 }
 
+/* @verifies PPL-SPEC-000686 */
 template <typename T>
 bool
 native_exact_point(T value) {
@@ -115,6 +126,7 @@ native_exact_point(T value) {
   return true;
 }
 
+/* @verifies PPL-SPEC-000686 */
 template <typename T>
 bool
 inactive_disequality_result(const mpq_class& cutoff) {
@@ -126,6 +138,7 @@ inactive_disequality_result(const mpq_class& cutoff) {
   return constraint.convert_real(inactive_output) == V_LGE;
 }
 
+/* @verifies PPL-SPEC-000686 */
 template <typename T>
 bool
 strict_lower_bracket(const mpq_class& cutoff) {
@@ -159,6 +172,7 @@ strict_lower_bracket(const mpq_class& cutoff) {
   return true;
 }
 
+/* @verifies PPL-SPEC-000686 */
 template <typename T>
 bool
 native_point_cells(unsigned scenario) {
@@ -197,6 +211,7 @@ native_point_cells(unsigned scenario) {
 #endif // PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE ||
        // PPL_SUPPORTED_LONG_DOUBLE
 
+/* @verifies PPL-SPEC-000686 */
 bool
 all_native_point_cells(unsigned scenario) {
   PPL_USED(scenario);
@@ -213,21 +228,41 @@ all_native_point_cells(unsigned scenario) {
   return ok;
 }
 
+/*!
+  \brief Check native dyadic equalities and disequalities keep their cutoff.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000686
+*/
 bool
 native_dyadic_equalities_and_disequalities_keep_their_cutoff() {
   return all_native_point_cells(0);
 }
 
+/*!
+  \brief Check overflowed rational disequalities have no active bound.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000686
+*/
 bool
 overflowed_rational_disequalities_have_no_active_bound() {
   return all_native_point_cells(4);
 }
 
+/*!
+  \brief Check both overflowed lower cutoffs have adjacent extended bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000686
+*/
 bool
 both_overflowed_lower_cutoffs_have_adjacent_extended_bounds() {
   return all_native_point_cells(5);
 }
 
+/*!
+  \brief Check both subnormal lower cutoffs have adjacent finite bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000686
+*/
 bool
 both_subnormal_lower_cutoffs_have_adjacent_finite_bounds() {
   return all_native_point_cells(6);
@@ -236,6 +271,8 @@ both_subnormal_lower_cutoffs_have_adjacent_finite_bounds() {
 // A conversion describes a half-space over the destination lattice. For a
 // nonrepresentable cutoff, an outward adjacent bound must become strict.
 // The integer form additionally removes the fractional part of the cutoff.
+/* @verifies PPL-SPEC-000686
+   @verifies PPL-SPEC-000688 */
 template <typename T>
 mpq_class
 constraint_payload(const T& value) {
@@ -252,6 +289,8 @@ constraint_payload(const T& value) {
        // PPL_SUPPORTED_LONG_DOUBLE
 }
 
+/* @verifies PPL-SPEC-000686
+   @verifies PPL-SPEC-000688 */
 template <typename T>
 bool
 cutoff_is_representable(const mpq_class& cutoff) {
@@ -266,6 +305,8 @@ cutoff_is_representable(const mpq_class& cutoff) {
   }
 }
 
+/* @verifies PPL-SPEC-000686
+   @verifies PPL-SPEC-000688 */
 template <typename T>
 bool
 converted_bound_is_adjacent(const T& output, const mpq_class& cutoff,
@@ -291,6 +332,8 @@ converted_bound_is_adjacent(const T& output, const mpq_class& cutoff,
        // PPL_SUPPORTED_LONG_DOUBLE
 }
 
+/* @verifies PPL-SPEC-000686
+   @verifies PPL-SPEC-000688 */
 bool
 constraint_witness_holds(Result relation, const mpq_class& bound,
                          const mpq_class& witness) {
@@ -316,6 +359,8 @@ constraint_witness_holds(Result relation, const mpq_class& bound,
   }
 }
 
+/* @verifies PPL-SPEC-000686
+   @verifies PPL-SPEC-000688 */
 template <typename T>
 bool
 finite_constraint_conversion_matrix(unsigned family, bool integer) {
@@ -403,6 +448,8 @@ finite_constraint_conversion_matrix(unsigned family, bool integer) {
   return true;
 }
 
+/* @verifies PPL-SPEC-000686
+   @verifies PPL-SPEC-000688 */
 bool
 supported_constraint_conversion_matrix(unsigned family, bool integer) {
   bool good =
@@ -428,46 +475,92 @@ supported_constraint_conversion_matrix(unsigned family, bool integer) {
   return good;
 }
 
+/*!
+  \brief Check real upper constraint matrix uses adjacent strict bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000686
+*/
 bool
 real_upper_constraint_matrix_uses_adjacent_strict_bounds() {
   return supported_constraint_conversion_matrix(0, false);
 }
 
+/*!
+  \brief Check real lower constraint matrix uses adjacent strict bounds.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000686
+*/
 bool
 real_lower_constraint_matrix_uses_adjacent_strict_bounds() {
   return supported_constraint_conversion_matrix(1, false);
 }
 
+/*!
+  \brief Check real disequalities and exact equalities match the destination
+  lattice.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000686
+*/
 bool
 real_disequalities_and_exact_equalities_match_the_destination_lattice() {
   return supported_constraint_conversion_matrix(2, false);
 }
 
+/*!
+  \brief Check real constant constraint matrix has no active output.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000686
+*/
 bool
 real_constant_constraint_matrix_has_no_active_output() {
   return supported_constraint_conversion_matrix(3, false);
 }
 
+/*!
+  \brief Check integer upper constraint matrix matches literal floor sets.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000688
+*/
 bool
 integer_upper_constraint_matrix_matches_literal_floor_sets() {
   return supported_constraint_conversion_matrix(0, true);
 }
 
+/*!
+  \brief Check integer lower constraint matrix matches literal ceiling sets.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000688
+*/
 bool
 integer_lower_constraint_matrix_matches_literal_ceiling_sets() {
   return supported_constraint_conversion_matrix(1, true);
 }
 
+/*!
+  \brief Check integer disequalities and exact equalities match literal sets.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000688
+*/
 bool
 integer_disequalities_and_exact_equalities_match_literal_sets() {
   return supported_constraint_conversion_matrix(2, true);
 }
 
+/*!
+  \brief Check integer constant constraint matrix has no active output.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000688
+*/
 bool
 integer_constant_constraint_matrix_has_no_active_output() {
   return supported_constraint_conversion_matrix(3, true);
 }
 
+/*!
+  \brief Check precise fractional equalities have no integer output payload.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000688
+*/
 bool
 precise_fractional_equalities_have_no_integer_output_payload() {
   const mpq_class cutoffs[] = {mpq_class(-13, 4), mpq_class(-1, 3),
@@ -491,6 +584,12 @@ precise_fractional_equalities_have_no_integer_output_payload() {
   return true;
 }
 
+/*!
+  \brief Check exact large integer equalities keep the confirmed finite
+  cutoff.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-000688
+*/
 bool
 exact_large_integer_equalities_keep_the_confirmed_finite_cutoff() {
   mpz_class magnitude(1);

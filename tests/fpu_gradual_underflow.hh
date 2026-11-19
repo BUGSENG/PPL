@@ -36,6 +36,7 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/* @verifies PPL-SPEC-001638 */
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 check_gradual_underflow(const char* type) {
@@ -69,6 +70,11 @@ check_gradual_underflow(const char* type) {
   return true;
 }
 
+/*!
+  \brief Check check supported gradual underflow.
+  \return True when the stated verification or condition succeeds.
+  @verifies PPL-SPEC-001638
+*/
 bool
 check_supported_gradual_underflow() {
   bool ok = true;

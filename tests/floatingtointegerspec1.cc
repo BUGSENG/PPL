@@ -33,6 +33,10 @@ using namespace Parma_Polyhedra_Library;
 
 namespace {
 
+/* @verifies PPL-SPEC-000241
+   @verifies PPL-SPEC-000242
+   @verifies PPL-SPEC-000243
+   @verifies PPL-SPEC-000244 */
 template <typename T>
 using Checked_Integer = Checked_Number<T, Check_Overflow_Policy<T>>;
 

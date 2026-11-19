@@ -895,6 +895,14 @@ bridge_deferred_native_to_owned_rational() {
 
 #endif // PPL_CAN_CONTROL_FPU && (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE)
 
+/* @verifies PPL-SPEC-000092
+   @verifies PPL-SPEC-000201
+   @verifies PPL-SPEC-000202
+   @verifies PPL-SPEC-000203
+   @verifies PPL-SPEC-000204
+   @verifies PPL-SPEC-000205
+   @verifies PPL-SPEC-000242
+   @verifies PPL-SPEC-000244 */
 bool
 deferred_inexact_bridge_family(unsigned family) {
   (void)family;
