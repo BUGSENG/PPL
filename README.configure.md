@@ -394,6 +394,24 @@ No SYCL compilation is needed: do not add `-fsycl` or use the deprecated
 `dpcpp` driver.  Intel LLVM uses GNU libstdc++ on Linux; its selected GCC
 headers and C++ runtime must be compatible with GMP and the application.
 
+If Intel's runtime shared libraries are outside the system loader's search
+paths, supply their directory when configuring both GMP (with `--enable-cxx`)
+and PPL.  For example, after initializing the compiler environment:
+
+```
+export LDFLAGS="${LDFLAGS:+$LDFLAGS }-Wl,-rpath,/opt/intel/oneapi/compiler/2026.2/lib"
+```
+
+Use the runtime directory of the selected compiler release.  Preserve this
+setting when linking both libraries: an executable's runtime path alone
+may not cover indirect shared-library dependencies.
+
+Sourcing Intel's environment can make ordinary programs work through
+`LD_LIBRARY_PATH`.  The GMP runtime-path regression deliberately unsets
+`LD_LIBRARY_PATH` and `LD_RUN_PATH` to verify the selected library paths.
+Its shared-library fixtures also need the compiler runtime path; they
+inherit `LDFLAGS` from the PPL configuration.
+
 Intel's optimized defaults permit floating-point transformations and enable
 flush-to-zero for subnormal values.  For machine floating-point abstractions,
 configure selects the probed Clang `-ffp-model=strict` option for C++ and
