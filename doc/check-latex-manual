@@ -317,7 +317,11 @@ EOF
 \ExplSyntaxOn
 \bool_lazy_and:nnT
   { \cs_if_exist_p:N \g_tblr_level_int }
-  { \cs_if_exist_p:N \g__tblr_data_cell_count_tl }
+  {
+    \bool_lazy_or_p:nn
+      { \cs_if_exist_p:N \g__tblr_data_cell_count_tl }
+      { \cs_if_exist_p:N \c__tblr_data_cell_count_tl }
+  }
   {
     \int_new:N \l__ppl_test_table_keys_int
     \cs_new:Npn \__ppl_test_table_keys:

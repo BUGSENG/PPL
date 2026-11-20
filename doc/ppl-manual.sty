@@ -37,15 +37,26 @@
 %% anchor and link and repeating the heading across page boundaries.
 \RequirePackage{longtable}
 \RequirePackage{array}
-%% Legacy tabularray allocates three permanent font-backed integer arrays
+%% Recognized tabularray versions allocate three permanent font-backed arrays
 %% per table, exhausting pdfTeX's hard 9000-font limit in large API manuals.
 %% Reuse zeroed arrays of the same size at the same table nesting level.
-%% The guard leaves newer tabularray implementations unchanged.
+%% Apply the workaround to the recognized table-storage implementations.
 \ExplSyntaxOn
 \bool_lazy_and:nnT
   { \cs_if_exist_p:N \g_tblr_level_int }
-  { \cs_if_exist_p:N \g__tblr_data_cell_count_tl }
   {
+    \bool_lazy_or_p:nn
+      { \cs_if_exist_p:N \g__tblr_data_cell_count_tl }
+      { \cs_if_exist_p:N \c__tblr_data_cell_count_tl }
+  }
+  {
+    %% Count token lists have appeared with both c__ and g__ prefixes.
+    \cs_new:Npn \__ppl_tblr_data_count:n #1
+      {
+        \cs_if_exist:cTF { g__tblr_data_#1_count_tl }
+          { \tl_use:c { g__tblr_data_#1_count_tl } }
+          { \tl_use:c { c__tblr_data_#1_count_tl } }
+      }
     %% Clearing the values alone leaves an ever-growing list of old keys.
     %% Release that list too, after the original cleanup has used it.
     \cs_new_eq:NN \__ppl_tblr_clear_spec_list:n
@@ -63,7 +74,7 @@
         \int_set:Nn \l__ppl_tblr_array_size_int
           {
             \int_use:c { g__tblr_data_#1_key_count_int }
-              * \tl_use:c { g__tblr_data_#1_count_tl }
+              * \__ppl_tblr_data_count:n {#1}
           }
         \tl_set:Nx \l__ppl_tblr_array_name_tl
           {
