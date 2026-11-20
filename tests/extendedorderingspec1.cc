@@ -169,14 +169,12 @@ bytes(T& x, Kind kind) {
     (void)kind;
     (void)append_limbs;
   }
-#if PPL_CXX_LONG_DOUBLE_BINARY_FORMAT == PPL_FLOAT_INTEL_DOUBLE_EXTENDED &&  \
-  defined(__i386__)
-  // The i386 x87 object has ten value bytes followed by inactive padding.
+#if PPL_CXX_LONG_DOUBLE_BINARY_FORMAT == PPL_FLOAT_INTEL_DOUBLE_EXTENDED
+  // An x87 object has ten value bytes followed by inactive padding.
   if constexpr (std::is_same_v<R, long double> && sizeof(R) > 10) {
     result.resize(10);
   }
 #endif // PPL_CXX_LONG_DOUBLE_BINARY_FORMAT == PPL_FLOAT_INTEL_DOUBLE_EXTENDED
-       // && defined(__i386__)
   return result;
 }
 
@@ -187,8 +185,7 @@ bytes(T& x, Kind kind) {
 */
 bool
 x87_snapshots_preserve_value_bits_and_ignore_padding() {
-#if PPL_CXX_LONG_DOUBLE_BINARY_FORMAT == PPL_FLOAT_INTEL_DOUBLE_EXTENDED &&  \
-  defined(__i386__)
+#if PPL_CXX_LONG_DOUBLE_BINARY_FORMAT == PPL_FLOAT_INTEL_DOUBLE_EXTENDED
   long double first = 1, second = 1;
   auto* representation = reinterpret_cast<unsigned char*>(&second);
   for (std::size_t i = 10; i < sizeof(second); ++i) {
@@ -201,10 +198,8 @@ x87_snapshots_preserve_value_bits_and_ignore_padding() {
   representation[0] ^= 1;
   return bytes(first, POSITIVE) != bytes(second, POSITIVE);
 #else  // PPL_CXX_LONG_DOUBLE_BINARY_FORMAT != PPL_FLOAT_INTEL_DOUBLE_EXTENDED
-       // || !defined(__i386__)
   return true;
 #endif // PPL_CXX_LONG_DOUBLE_BINARY_FORMAT == PPL_FLOAT_INTEL_DOUBLE_EXTENDED
-       // && defined(__i386__)
 }
 
 /*!

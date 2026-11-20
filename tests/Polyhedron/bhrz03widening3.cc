@@ -591,8 +591,14 @@ widening_rational_evolution_vertex_and_rays() {
   gs2.insert(point(A + 10*B));
   gs2.insert(ray(A + B));
   gs2.insert(ray(A + 3*B));
-  gs2.insert(point(-4*A + 3*B, 13));
-  gs2.insert(point(-2*A + B, 8));
+  // The original vertices require a normalized trial constraint containing
+  // -161. Keep that case for wider coefficients and use smaller rational
+  // vertices with the same expected widening for eight-bit coefficients.
+  constexpr bool narrow
+    = std::numeric_limits<Coefficient>::is_bounded
+      && std::numeric_limits<Coefficient>::digits == 7;
+  gs2.insert(point(-4*A + 3*B, narrow ? 5 : 13));
+  gs2.insert(point(-2*A + B, narrow ? 3 : 8));
   gs2.insert(point(-A + 12*B, 4));
 
   C_Polyhedron ph2(gs2);

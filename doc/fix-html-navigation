@@ -138,7 +138,7 @@ unless ($check_only) {
   # Source listings mark declaration/definition lines with links back to the
   # documented member. These give an unambiguous correction for tooltips that
   # combine a definition's filename with its declaration's line number.
-  my %locations;
+  my (%locations, %namespace_locations);
   for my $file (grep {/_source\.html\z/} @files) {
     my $text = page($file);
     while ($text =~ /<div class="line">(.*?)<\/div>/sg) {
@@ -149,25 +149,57 @@ unless ($check_only) {
         my $a = attributes($1);
         next unless ($a->{class} || '') eq 'line' && exists $a->{href};
         my ($target, $fragment) = destination($file, $a->{href});
-        $locations{"$target#$fragment"}{$file}{$number} = 1 if defined $target;
+        if (defined $target) {
+          $locations{"$target#$fragment"}{$file}{$number} = 1;
+          # Related free functions retain their namespace member identifier
+          # on the class page, while source backlinks name the namespace.
+          if (basename($target) =~ /\Anamespace/) {
+            $namespace_locations{$fragment}{$file}{$number} = 1;
+          }
+        }
       }
     }
   }
-  # Macro-generated members can lack a backlink on their source line. Their
-  # member page still records the original definition location. Require that
-  # the published source anchor exists, just as for source-listing evidence.
+  # Related members can combine their declaration line with the definition
+  # filename. Correct that metadata only when the namespace's source backlink
+  # supplies one existing line for the very same member and source file.
+  # Macro-generated members may instead provide their location on the member
+  # page; retain that evidence for the tooltip repair below.
   for my $file (grep {!/_source\.html\z/} @files) {
     my $text = page($file);
-    while ($text =~ m{<a id="([^"]+)" name="\1"></a>\s*<h2 class="memtitle">(.*?)(?=<a id="[^"]+" name="[^"]+"></a>\s*<h2 class="memtitle">|\z)}sg) {
-      my ($member, $body) = ($1, $2);
-      next unless $body =~ /<p class="definition">Definition at line <a\b([^>]*)>/;
-      my $a = attributes($1);
-      next unless exists $a->{href};
-      my ($source, $line) = destination($file, $a->{href});
-      next unless defined($source) && -f $source && $source =~ /_source\.html\z/
-        && $line =~ /\Al[0-9]+\z/ && anchors($source)->{$line};
-      $locations{"$file#$member"}{$source}{$line} = 1;
-    }
+    $text =~ s{(<a id="([^"]+)" name="\2"></a>\s*<h2 class="memtitle">)(.*?)(?=<a id="[^"]+" name="[^"]+"></a>\s*<h2 class="memtitle">|\z)}{
+      my ($heading, $member, $body) = ($1, $2, $3);
+      $body =~ s{(<p class="definition">Definition at line )<a\b([^>]*)>([0-9]+)</a>}{
+        my ($prefix, $attrs, $label) = ($1, $2, $3);
+        my $href = attributes($attrs)->{href};
+        if (defined $href) {
+          my ($source, $old_line) = destination($file, $href);
+          my @lines = defined($source)
+            ? sort keys %{$namespace_locations{$member}{$source} || {}} : ();
+          if (@lines == 1 && $lines[0] ne $old_line
+              && $old_line =~ /\Al[0-9]+\z/
+              && anchors($source)->{$lines[0]}) {
+            my $new_line = $lines[0];
+            $href =~ s/\#l[0-9]+\z/#$new_line/;
+            $attrs = replace_href($attrs, $href);
+            $label = 0 + substr($new_line, 1);
+          }
+        }
+        "$prefix<a$attrs>$label</a>";
+      }eg;
+      if ($body =~ /<p class="definition">Definition at line <a\b([^>]*)>/) {
+        my $a = attributes($1);
+        if (exists $a->{href}) {
+          my ($source, $line) = destination($file, $a->{href});
+          if (defined($source) && -f $source && $source =~ /_source\.html\z/
+              && $line =~ /\Al[0-9]+\z/ && anchors($source)->{$line}) {
+            $locations{"$file#$member"}{$source}{$line} = 1;
+          }
+        }
+      }
+      $heading . $body;
+    }seg;
+    update_page($file, $text);
   }
   for my $file (grep {/_source\.html\z/} @files) {
     my $text = page($file);

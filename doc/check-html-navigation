@@ -55,6 +55,22 @@ cat >"$work/html/macro_source.html" <<'EOF'
 EOF
 printf '<html><a name="old anchor"></a></html>\n' >"$work/html/named page.html"
 printf '<html><a id="external"></a></html>\n' >"$work/other/external.html"
+cat >"$work/html/namespaceRelated.html" <<'EOF'
+<a id="related" name="related"></a><h2 class="memtitle">related</h2>
+<p class="definition">Definition at line <a href="related_source.html#l00007">7</a> of file related.cc.</p>
+EOF
+cat >"$work/html/related_source.html" <<'EOF'
+<div class="line"><a id="l00007"></a><span class="lineno"><a class="line" href="namespaceRelated.html#related">7</a></span>void related() {}</div>
+<div class="line"><a id="l00008"></a>unrelated code</div>
+EOF
+for location in missing existing; do
+  line=09999
+  if test "$location" = existing; then line=00008; fi
+  cat >"$work/html/related-$location.html" <<EOF
+<a id="related" name="related"></a><h2 class="memtitle">related</h2>
+<p class="definition">Definition at line <a href="related_source.html#l$line">$line</a> of file related.cc.</p>
+EOF
+done
 if "$PERL" "$tool" --check "$work/html" >"$work/out" 2>&1; then
   echo 'Broken navigation was accepted before repair' >&2
   exit 1
@@ -71,6 +87,10 @@ $GREP 'Example__inlines_8hh_source.html#l00042">Example_inlines.hh:42' \
 $GREP 'Public API contract' "$work/html/api.html" >/dev/null
 $GREP 'Example__inlines_8hh_source.html#l00042">Example_inlines.hh:42' \
   "$work/html/macro_source.html" >/dev/null
+for location in missing existing; do
+  $GREP 'href="related_source.html#l00007">7</a>' \
+    "$work/html/related-$location.html" >/dev/null
+done
 cp -R "$work/html" "$work/repaired"
 "$PERL" "$tool" "$work/html"
 diff -r "$work/html" "$work/repaired"
@@ -109,6 +129,23 @@ for defect in unknown_uid absent_anchor absent_map absent_resolver; do
   sed 's/900002/900001/g' "$work/html/requirements.html" >"$work/new"
   cp "$work/new" "$work/html/requirements.html"
 done
+
+# A related member with two namespace source locations is ambiguous.
+cp "$work/html/related_source.html" "$work/related-source"
+cat >>"$work/html/related_source.html" <<'EOF'
+<div class="line"><a id="l00009"></a><a class="line" href="namespaceRelated.html#related">9</a>void related() {}</div>
+EOF
+cat >"$work/html/related-ambiguous.html" <<'EOF'
+<a id="related" name="related"></a><h2 class="memtitle">related</h2>
+<p class="definition">Definition at line <a href="related_source.html#l09999">9999</a> of file related.cc.</p>
+EOF
+cp "$work/html/related-ambiguous.html" "$work/related-ambiguous"
+if "$PERL" "$tool" "$work/html" >"$work/out" 2>&1; then
+  echo 'Ambiguous related-member definition was accepted' >&2; exit 1
+fi
+cmp "$work/related-ambiguous" "$work/html/related-ambiguous.html"
+rm "$work/html/related-ambiguous.html"
+cp "$work/related-source" "$work/html/related_source.html"
 
 # Unknown defects must fail the build, with no discarded links, fabricated
 # source anchors, or partially rewritten output.

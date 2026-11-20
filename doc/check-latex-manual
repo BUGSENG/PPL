@@ -25,6 +25,8 @@ cat >"$work/manual/refman.tex" <<'EOF'
 \input{longline}
 \input{classLimits}
 \input{limits_8hh_source}
+\input{classRelated}
+\input{related_8cc_source}
 \input{ocamldoc}
 \input{prolog}
   \newpage
@@ -71,6 +73,19 @@ EOF
 cat >"$work/manual/limits_8hh_source.tex" <<'EOF'
 \DoxyCodeLine{\Hypertarget{limits_8hh_source_l00043}00043\ \textcolor{keyword}{template} <typename T>}
 \DoxyCodeLine{\Hypertarget{limits_8hh_source_l00044}00044\ \textcolor{keyword}{class}}
+EOF
+cat >"$work/manual/classRelated.tex" <<'EOF'
+\Hypertarget{namespaceExample_a0123456789abcdef0123456789abcdef}Namespace function.
+\Hypertarget{namespaceExample_afedcba9876543210fedcba9876543210}Another namespace function.
+\Hypertarget{classRelated_a0123456789abcdef0123456789abcdef}Related function.
+Definition at line \doxymbox{\hyperlink{related_8cc_source_l00999}{999}}.
+\Hypertarget{classRelated_afedcba9876543210fedcba9876543210}Another function.
+Definition at line \doxymbox{\hyperlink{related_8cc_source_l00010}{10}}.
+EOF
+cat >"$work/manual/related_8cc_source.tex" <<'EOF'
+\DoxyCodeLine{\Hypertarget{related_8cc_source_l00010}00010\ Earlier unrelated line.}
+\DoxyCodeLine{\Hypertarget{related_8cc_source_l00020}\doxymbox{\hyperlink{namespaceExample_a0123456789abcdef0123456789abcdef}{00020}}\ Definition.}
+\DoxyCodeLine{\Hypertarget{related_8cc_source_l00030}\doxymbox{\hyperlink{namespaceExample_afedcba9876543210fedcba9876543210}{00030}}\ Another definition.}
 EOF
 "$PERL" - "$work/manual/requirements.tex" <<'PERL'
 use strict; use warnings;
@@ -138,6 +153,11 @@ $long eq ('\\doxylink{classExample_member}{Example}' x 1000) . "\n"
     or die "Input-buffer wrapping changed the TeX token stream\n";
 index(read_file('classLimits.tex'), '\hyperlink{limits_8hh_source_l00043}{43}') >= 0
     or die "Definition link was not repaired from source evidence\n";
+my $related = read_file('classRelated.tex');
+index($related, '\hyperlink{related_8cc_source_l00020}{20}') >= 0
+    or die "Missing related-function definition was not repaired\n";
+index($related, '\hyperlink{related_8cc_source_l00030}{30}') >= 0
+    or die "Existing but incorrect related-function definition was not repaired\n";
 my $summary = read_file('summary.tex');
 index($summary, 'Unicode text: café λ.') >= 0
     or die "UTF-8 prose was changed\n";
@@ -190,9 +210,16 @@ cp -R "$work/manual" "$work/once"
 diff -r "$work/once" "$work/manual"
 
 # Invalid and escaping inputs must fail before any file is changed.
-for invalid in missing escaping unbalanced unresolved; do
+for invalid in missing escaping unbalanced unresolved ambiguous; do
   mkdir "$work/$invalid"
   case "$invalid" in
+    ambiguous)
+      printf '\\input{related_8cc_source}\n\\Hypertarget{classRelated_a0123456789abcdef0123456789abcdef}Definition at line \\doxymbox{\\hyperlink{related_8cc_source_l00999}{999}}.\n' >"$work/$invalid/refman.tex"
+      cat >"$work/$invalid/related_8cc_source.tex" <<'EOF'
+\DoxyCodeLine{\Hypertarget{related_8cc_source_l00020}\doxymbox{\hyperlink{namespaceExample_a0123456789abcdef0123456789abcdef}{00020}}\ First.}
+\DoxyCodeLine{\Hypertarget{related_8cc_source_l00030}\doxymbox{\hyperlink{namespaceExample_a0123456789abcdef0123456789abcdef}{00030}}\ Second.}
+EOF
+      ;;
     missing) printf '\\input{absent}\n' >"$work/$invalid/refman.tex" ;;
     escaping) printf '\\input{../manual/summary}\n' >"$work/$invalid/refman.tex" ;;
     unresolved) printf '\\hyperlink{absent}{Unresolved}\n' >"$work/$invalid/refman.tex" ;;

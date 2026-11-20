@@ -278,9 +278,30 @@ sub split_requirement_table {
     return join("\n\n", @tables);
 }
 
+# Related free functions keep the namespace member hash on their class
+# page. Source backlinks identify the actual definition in the same file.
+my %namespace_locations;
+for my $file (grep { /_source\.tex\z/ } @files) {
+    while ($text{$file} =~ /\\DoxyCodeLine\{\\Hypertarget\{([^{}]+_source)_l([0-9]+)\}([^\n]*)/g) {
+        my ($stem, $digits, $line) = ($1, $2, $3);
+        while ($line =~ /\\hyperlink\{namespace[^{}]+_(a[0-9a-f]{32})\}\{([0-9]+)\}/g) {
+            next unless $2 == $digits;
+            $namespace_locations{$1}{$stem}{"${stem}_l$digits"} = 1;
+        }
+    }
+}
+
 my $definition_count = 0;
 sub definition_link {
-    my ($file, $prefix, $id, $middle, $number, $suffix) = @_;
+    my ($file, $prefix, $id, $middle, $number, $suffix, $member) = @_;
+    if (defined $member && $id =~ /\A(.+_source)_l[0-9]+\z/) {
+        my @lines = sort keys %{$namespace_locations{$member}{$1} // {}};
+        if (@lines == 1 && $lines[0] ne $id && exists $targets{$lines[0]}) {
+            $id = $lines[0];
+            ($number) = $id =~ /_l0*([0-9]+)\z/;
+            ++$definition_count;
+        }
+    }
     if (!exists $targets{$id} && basename($file) =~ /\A(?:class|struct)/
         && $id =~ /\A(.+_source)_l([0-9]+)\z/) {
         my ($stem, $digits) = ($1, $2);
@@ -306,10 +327,15 @@ for my $file (@files) {
     for my $range (sort {$b->[0] <=> $a->[0]} @{$remove{$file} // []}) {
         substr($text{$file}, $range->[0], $range->[1] - $range->[0], '');
     }
+    my $member;
     $text{$file} =~ s{
-        (Definition\ at\ line\ \\doxymbox\{\\hyperlink\{)
+        (\\Hypertarget\{(?:class|struct)[^{}]+_(a[0-9a-f]{32})\})
+        |(Definition\ at\ line\ \\doxymbox\{\\hyperlink\{)
         ([^{}]+)(\}\{)([0-9]+)(\}\})
-    }{definition_link($file, $1, $2, $3, $4, $5)}gex;
+    }{
+        if (defined $1) { $member = $2; $1; }
+        else { definition_link($file, $3, $4, $5, $6, $7, $member); }
+    }gex;
     $text{$file} = links($text{$file});
     # Keep full predicate signatures in their own ragged-right paragraph.
     # Typewriter spaces have no stretch, so the following forced newline
