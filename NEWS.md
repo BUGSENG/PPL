@@ -506,10 +506,11 @@ available without that interface where supported.
 - An explicitly built native PIP comparison adapter compares ordinary
   nonnegative integer lexicographic PIP problems using PPL and optional
   PipLib and ISL backends. It records construction, solving, first complete
-  result serialization and destruction separately. Its phase measurements
-  have different boundaries from the website's existing whole-process
-  comparison tables. It adds no ordinary build dependency and installs or
-  downloads nothing. See
+  result serialization and destruction separately. The website's native
+  PIP comparison reports these four phases together, excluding program
+  startup and input parsing. Constraint/generator conversion timings use
+  whole-process CPU time. The adapter adds no ordinary build dependency
+  and installs or downloads nothing. See
   [devtools/pip-benchmarks/README.md](devtools/pip-benchmarks/README.md)
   for build, input, validation and timing details.
 
