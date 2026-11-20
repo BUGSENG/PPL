@@ -42,9 +42,7 @@ Congruence::Congruence(const Representation r)
 }
 
 inline
-Congruence::Congruence(const Congruence& cg)
-  : expr(cg.expr), modulus_(cg.modulus_) {
-}
+Congruence::Congruence(const Congruence& cg) = default;
 
 inline
 Congruence::Congruence(const Congruence& cg, const Representation r)

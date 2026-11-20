@@ -23,6 +23,7 @@ site: https://bugseng.com/ppl . */
 #define PPL_CHECKED_MPQ_INLINES_HH 1
 
 #include "C_Integer.hh"
+#include <memory>
 #include <sstream>
 #include <climits>
 #include <stdexcept>
@@ -236,7 +237,7 @@ PPL_SPECIALIZE_COPY(copy_generic, mpq_class)
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
 construct_mpq_base(mpq_class& to, const From& from, Rounding_Dir) {
-  new(&to) mpq_class(from);
+  std::construct_at(std::addressof(to), from);
   return V_EQ;
 }
 
@@ -320,7 +321,7 @@ construct_mpq_float(mpq_class& to, const From& from, const Rounding_Dir dir) {
   else {
     // The source is finite; construct its exact rational value below.
   }
-  new(&to) mpq_class(from);
+  std::construct_at(std::addressof(to), from);
   return V_EQ;
 }
 

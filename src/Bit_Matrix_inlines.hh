@@ -46,10 +46,7 @@ Bit_Matrix::Bit_Matrix(const dimension_type n_rows,
 }
 
 inline
-Bit_Matrix::Bit_Matrix(const Bit_Matrix& y)
-  : rows(y.rows),
-    row_size(y.row_size) {
-}
+Bit_Matrix::Bit_Matrix(const Bit_Matrix& y) = default;
 
 inline
 Bit_Matrix::~Bit_Matrix() = default;

@@ -108,17 +108,11 @@ Powerset<D>::clear() {
 
 template <typename D>
 inline
-Powerset<D>::Powerset(const Powerset& y)
-  : sequence(y.sequence), reduced(y.reduced) {
-}
+Powerset<D>::Powerset(const Powerset& y) = default;
 
 template <typename D>
 inline Powerset<D>&
-Powerset<D>::operator=(const Powerset& y) {
-  sequence = y.sequence;
-  reduced = y.reduced;
-  return *this;
-}
+Powerset<D>::operator=(const Powerset& y) = default;
 
 template <typename D>
 inline void

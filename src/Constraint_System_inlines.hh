@@ -47,9 +47,7 @@ Constraint_System::Constraint_System(const Constraint& c,
 }
 
 inline
-Constraint_System::Constraint_System(const Constraint_System& cs)
-  : sys(cs.sys) {
-}
+Constraint_System::Constraint_System(const Constraint_System& cs) = default;
 
 inline
 Constraint_System::Constraint_System(const Constraint_System& cs,

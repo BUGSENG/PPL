@@ -23,6 +23,7 @@ site: https://bugseng.com/ppl . */
 #define PPL_DB_ROW_TEMPLATES_HH 1
 
 #include "globals_defs.hh"
+#include <memory>
 
 namespace Parma_Polyhedra_Library {
 
@@ -88,7 +89,7 @@ DB_Row_Impl_Handler<T>::Impl::shrink(dimension_type new_size) {
     T* i = vec_ + old_size;
     const T* end = vec_ + new_size;
     do {
-      (--i)->~T();
+      std::destroy_at(--i);
     } while (i != end);
   }
 }

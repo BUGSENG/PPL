@@ -71,11 +71,7 @@ Box<ITV>::Box(const Box& y, Complexity_Class)
 
 template <typename ITV>
 inline Box<ITV>&
-Box<ITV>::operator=(const Box& y) {
-  seq = y.seq;
-  status = y.status;
-  return *this;
-}
+Box<ITV>::operator=(const Box& y) = default;
 
 template <typename ITV>
 inline void

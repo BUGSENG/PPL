@@ -1072,8 +1072,6 @@ template <typename T, typename Info>
 inline Result
 adjust_boundary(const Boundary_Type type, T& x, Info& info,
                 bool open, Result r) {
-  // Keep both store_special tests below as ordinary constant conditions:
-  // making both constexpr regresses GCC 14 i686 interval code generation.
   // Convert directed arithmetic outcomes into cut metadata. Inexact
   // outward results exclude the unattainable endpoint; infinities must use
   // the representation supported by the destination policy.
@@ -1089,7 +1087,7 @@ adjust_boundary(const Boundary_Type type, T& x, Info& info,
       if (open) {
         info.set_boundary_property(type, OPEN);
       }
-      if (!Info::store_special) {
+      if constexpr (!Info::store_special) {
         return r;
       }
       return special_set_boundary_infinity(type, x, info);
@@ -1124,7 +1122,7 @@ adjust_boundary(const Boundary_Type type, T& x, Info& info,
       if (open) {
         info.set_boundary_property(type, OPEN);
       }
-      if (!Info::store_special) {
+      if constexpr (!Info::store_special) {
         return r;
       }
       return special_set_boundary_infinity(type, x, info);

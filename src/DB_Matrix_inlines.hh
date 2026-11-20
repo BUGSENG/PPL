@@ -71,16 +71,11 @@ DB_Matrix<T>::const_iterator::const_iterator(const Iter& b)
 
 template <typename T>
 inline
-DB_Matrix<T>::const_iterator::const_iterator(const const_iterator& y)
-  : i(y.i) {
-}
+DB_Matrix<T>::const_iterator::const_iterator(const const_iterator& y) = default;
 
 template <typename T>
 inline typename DB_Matrix<T>::const_iterator&
-DB_Matrix<T>::const_iterator::operator=(const const_iterator& y) {
-  i = y.i;
-  return *this;
-}
+DB_Matrix<T>::const_iterator::operator=(const const_iterator& y) = default;
 
 template <typename T>
 inline typename DB_Matrix<T>::const_iterator::reference

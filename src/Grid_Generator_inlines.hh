@@ -83,10 +83,7 @@ Grid_Generator::Grid_Generator(const Representation r)
 }
 
 inline
-Grid_Generator::Grid_Generator(const Grid_Generator& g)
-  : expr(g.expr),
-    kind_(g.kind_) {
-}
+Grid_Generator::Grid_Generator(const Grid_Generator& g) = default;
 
 inline
 Grid_Generator::Grid_Generator(const Grid_Generator& g, const Representation r)

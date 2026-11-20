@@ -30,9 +30,7 @@ namespace Parma_Polyhedra_Library {
 
 template <typename ITV>
 inline
-Box<ITV>::Status::Status(const Status& y)
-  : flags(y.flags) {
-}
+Box<ITV>::Status::Status(const Status& y) = default;
 
 template <typename ITV>
 inline
