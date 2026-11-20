@@ -296,6 +296,9 @@ PPL::CO_Tree::bisect_in(dimension_type first, dimension_type last,
   return last;
 }
 
+/*! Searches outward from an occupied hint before bisecting the bracket.
+    @satisfies PPL-SPEC-000612
+*/
 PPL::dimension_type
 PPL::CO_Tree::bisect_near(dimension_type hint, const dimension_type key) const & {
   PPL_ASSERT(hint != 0);
@@ -542,6 +545,9 @@ PPL::CO_Tree::insert_precise_aux(const dimension_type key,
   return itr;
 }
 
+/*! Removes an occupied entry and returns its surviving successor.
+    @satisfies PPL-SPEC-000620
+*/
 PPL::CO_Tree::iterator
 PPL::CO_Tree::erase(tree_iterator itr) & {
   PPL_ASSERT(itr.index() != unused_index);

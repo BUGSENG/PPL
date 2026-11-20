@@ -1383,6 +1383,7 @@ private:
 
     \param key
     The key that will be searched for.
+    @satisfies PPL-SPEC-000612
   */
   dimension_type bisect_near(dimension_type hint, dimension_type key) const &;
 
@@ -1462,6 +1463,7 @@ private:
     An %iterator pointing to the element that will be erased.
 
     This method takes \f$O(\log^2 n)\f$ amortized time.
+    @satisfies PPL-SPEC-000620
   */
   iterator erase(tree_iterator itr) &;
 

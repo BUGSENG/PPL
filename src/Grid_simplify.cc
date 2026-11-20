@@ -637,6 +637,16 @@ Grid::reduce_congruence_with_equality(Congruence& row,
 }
 
 #ifndef NDEBUG
+/*! Checks the zero tail before redundant rows are discarded.
+    \tparam M Congruence_System or Grid_Generator_System.
+    \tparam R The corresponding Congruence or Grid_Generator row type.
+    \param system System being simplified.
+    \param first First row in the inclusive range.
+    \param last Last row in the inclusive range.
+    \param row_size Number of leading columns to inspect.
+    \return True when every inspected coefficient is zero.
+    @satisfies PPL-SPEC-001250
+*/
 template <typename M, typename R>
 bool
 Grid::rows_are_zero(M& system, dimension_type first,

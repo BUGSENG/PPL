@@ -3118,6 +3118,8 @@ private:
     columns in each row.
 
     This method is only used in assertions in the simplify methods.
+
+    @satisfies PPL-SPEC-001250
   */
   template <typename M, typename R>
   static bool rows_are_zero(M& system,
