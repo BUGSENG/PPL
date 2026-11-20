@@ -1740,6 +1740,10 @@ free_hull_affine_line_segment_unions() {
 }
 
 #if defined(DERIVED_TEST)
+/*! Checks all sixteen outer-endpoint and shared-boundary combinations.
+    \return True when both operand orders give the expected exact-union result.
+    @verifies PPL-SPEC-001342
+*/
 bool
 free_hull_nnc_common_boundary_truth_table() {
   const Variable A(0);

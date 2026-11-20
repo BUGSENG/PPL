@@ -20,6 +20,10 @@ site: https://bugseng.com/ppl . */
 
 #include "constantaddresses.hh"
 
+/*! Supplies the independently formed table for the constant identity check.
+    \return The public constant addresses observed in this translation unit.
+    @verifies PPL-SPEC-001584
+*/
 Constant_Addresses
 remote_constant_addresses() {
   return {PPL_TEST_CONSTANT_ADDRESSES};

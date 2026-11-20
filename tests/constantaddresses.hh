@@ -42,6 +42,13 @@ using namespace Parma_Polyhedra_Library;
   &Interval_NS::Property::unsupported_value, \
   &std::numeric_limits<Coefficient>::has_infinity
 
+/*! Address table shared by the translation-unit constant identity controls.
+    @verifies PPL-SPEC-001584
+*/
 using Constant_Addresses = std::array<const void*, 17>;
+/*! Reads the public constant addresses in the companion translation unit.
+    \return The address table formed by that translation unit.
+    @verifies PPL-SPEC-001584
+*/
 Constant_Addresses remote_constant_addresses();
 #endif
