@@ -1342,77 +1342,55 @@ stored_entry_views_follow_the_live_row() {
 }
 
 
-/*!
-  @verifies PPL-SPEC-000289
-  @verifies PPL-SPEC-000290
-  @verifies PPL-SPEC-000406
-  @verifies PPL-SPEC-000584
-  @verifies PPL-SPEC-000655
-  @verifies PPL-SPEC-000757
-  @verifies PPL-SPEC-000609
+/*! Tests whether a forwarded owner permits begin().
+    \tparam T Owner expression type, including cv/ref qualification.
 */
 template <typename T>
 concept Begins = requires(T&& owner) { std::forward<T>(owner).begin(); };
-/*!
-  @verifies PPL-SPEC-000289
-  @verifies PPL-SPEC-000290
-  @verifies PPL-SPEC-000406
-  @verifies PPL-SPEC-000584
-  @verifies PPL-SPEC-000655
-  @verifies PPL-SPEC-000757
-  @verifies PPL-SPEC-000609
+/*! Tests whether a forwarded owner permits end().
+    \tparam T Owner expression type, including cv/ref qualification.
 */
 template <typename T>
 concept Ends = requires(T&& owner) { std::forward<T>(owner).end(); };
-/*!
-  @verifies PPL-SPEC-000288
-  @verifies PPL-SPEC-000372
-  @verifies PPL-SPEC-000406
-  @verifies PPL-SPEC-000464
-  @verifies PPL-SPEC-000584
-  @verifies PPL-SPEC-000655
-  @verifies PPL-SPEC-000758
-  @verifies PPL-SPEC-000779
+/*! Tests whether a forwarded owner permits coefficient subscripting.
+    \tparam T Owner expression type, including cv/ref qualification.
 */
 template <typename T>
 concept Subscripts = requires(T&& owner) { std::forward<T>(owner)[0]; };
-/*!
-  @verifies PPL-SPEC-000288
+/*! Tests whether a forwarded owner permits get(0).
+    \tparam T Owner expression type, including cv/ref qualification.
 */
 template <typename T>
 concept Gets = requires(T&& owner) { std::forward<T>(owner).get(0); };
-/*!
-  @verifies PPL-SPEC-000291
+/*! Tests whether a forwarded owner permits find(0).
+    \tparam T Owner expression type, including cv/ref qualification.
 */
 template <typename T>
 concept Finds = requires(T&& owner) { std::forward<T>(owner).find(0); };
-/*!
-  @verifies PPL-SPEC-000291
+/*! Tests whether a forwarded owner permits lower_bound(0).
+    \tparam T Owner expression type, including cv/ref qualification.
 */
 template <typename T>
 concept Lower_Bounds = requires(T&& owner) { std::forward<T>(owner).lower_bound(0); };
-/*!
-  @verifies PPL-SPEC-000292
-  @verifies PPL-SPEC-000616
-  @verifies PPL-SPEC-000617
-  @verifies PPL-SPEC-000618
+/*! Tests whether a forwarded owner permits inserting a coefficient.
+    \tparam T Owner expression type, including cv/ref qualification.
 */
 template <typename T>
 concept Inserts = requires(T&& owner) {
   std::forward<T>(owner).insert(0, Coefficient(1));
 };
-/*!
-  @verifies PPL-SPEC-000584
+/*! Tests whether a forwarded owner permits back().
+    \tparam T Owner expression type, including cv/ref qualification.
 */
 template <typename T>
 concept Backs = requires(T&& owner) { std::forward<T>(owner).back(); };
-/*!
-  @verifies PPL-SPEC-000785
+/*! Tests whether a forwarded owner permits row_begin().
+    \tparam T Owner expression type, including cv/ref qualification.
 */
 template <typename T>
 concept Row_Begins = requires(T&& owner) { std::forward<T>(owner).row_begin(); };
-/*!
-  @verifies PPL-SPEC-000786
+/*! Tests whether a forwarded owner permits element_begin().
+    \tparam T Owner expression type, including cv/ref qualification.
 */
 template <typename T>
 concept Element_Begins = requires(T&& owner) {
