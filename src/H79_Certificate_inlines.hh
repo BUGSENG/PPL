@@ -34,9 +34,7 @@ H79_Certificate::H79_Certificate()
 }
 
 inline
-H79_Certificate::H79_Certificate(const H79_Certificate& y)
-  : affine_dim(y.affine_dim), num_constraints(y.num_constraints) {
-}
+H79_Certificate::H79_Certificate(const H79_Certificate& y) = default;
 
 inline
 H79_Certificate::~H79_Certificate() = default;

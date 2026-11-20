@@ -23,6 +23,7 @@ site: https://bugseng.com/ppl . */
 #define PPL_CHECKED_INLINES_HH 1
 
 #include "globals_types.hh"
+#include <memory>
 #include "C_Integer.hh"
 #include "assertions.hh"
 #include <cmath>
@@ -563,7 +564,7 @@ struct PPL_FUNCTION_CLASS(construct)<Policy, Policy, Type, Type> {
     @satisfies PPL-SPEC-001636
   */
   static inline Result function(Type& to, const Type& from, Rounding_Dir) {
-    new(&to) Type(from);
+    std::construct_at(std::addressof(to), from);
     return V_EQ;
   }
 };
@@ -584,7 +585,7 @@ struct PPL_FUNCTION_CLASS(construct) {
     @satisfies PPL-SPEC-001636
   */
   static inline Result function(To& to, const From& from, Rounding_Dir dir) {
-    new(&to) To();
+    std::construct_at(std::addressof(to));
     return assign<To_Policy, From_Policy>(to, from, dir);
   }
 };
@@ -602,7 +603,7 @@ struct PPL_FUNCTION_CLASS(construct_special) {
     and the policy determines whether its representation is supported.
   */
   static inline Result function(To& to, Result_Class r, Rounding_Dir dir) {
-    new(&to) To();
+    std::construct_at(std::addressof(to));
     return assign_special<To_Policy>(to, r, dir);
   }
 };

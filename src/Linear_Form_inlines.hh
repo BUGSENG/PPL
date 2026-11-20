@@ -50,16 +50,11 @@ Linear_Form<C>::Linear_Form(dimension_type sz, bool)
 
 template <typename C>
 inline
-Linear_Form<C>::Linear_Form(const Linear_Form& f)
-  : vec(f.vec) {
-}
+Linear_Form<C>::Linear_Form(const Linear_Form& f) = default;
 
 template <typename C>
 inline Linear_Form<C>&
-Linear_Form<C>::operator=(const Linear_Form& f) {
-  vec = f.vec;
-  return *this;
-}
+Linear_Form<C>::operator=(const Linear_Form& f) = default;
 
 template <typename C>
 inline

@@ -35,9 +35,7 @@ iterator_to_const<Container>::iterator_to_const()
 /*! @satisfies PPL-SPEC-001595 */
 template <typename Container>
 inline
-iterator_to_const<Container>::iterator_to_const(const iterator_to_const& y)
-  : base(y.base) {
-}
+iterator_to_const<Container>::iterator_to_const(const iterator_to_const& y) = default;
 
 /*! @satisfies PPL-SPEC-001595 */
 template <typename Container>
@@ -127,9 +125,7 @@ const_iterator_to_const<Container>::const_iterator_to_const()
 template <typename Container>
 inline
 const_iterator_to_const<Container>
-::const_iterator_to_const(const const_iterator_to_const& y)
-  : base(y.base) {
-}
+::const_iterator_to_const(const const_iterator_to_const& y) = default;
 
 /*! @satisfies PPL-SPEC-001595 */
 template <typename Container>

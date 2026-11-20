@@ -43,9 +43,7 @@ Generator_System::Generator_System(const Generator& g, const Representation r)
 }
 
 inline
-Generator_System::Generator_System(const Generator_System& gs)
-  : sys(gs.sys) {
-}
+Generator_System::Generator_System(const Generator_System& gs) = default;
 
 inline
 Generator_System::Generator_System(const Generator_System& gs,

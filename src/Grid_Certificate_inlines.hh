@@ -34,10 +34,7 @@ Grid_Certificate::Grid_Certificate()
 }
 
 inline
-Grid_Certificate::Grid_Certificate(const Grid_Certificate& y)
-  : num_equalities(y.num_equalities),
-    num_proper_congruences(y.num_proper_congruences) {
-}
+Grid_Certificate::Grid_Certificate(const Grid_Certificate& y) = default;
 
 inline
 Grid_Certificate::~Grid_Certificate() = default;

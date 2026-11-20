@@ -76,9 +76,7 @@ Grid_Generator_System::Grid_Generator_System(const Representation r)
 }
 
 inline
-Grid_Generator_System::Grid_Generator_System(const Grid_Generator_System& gs)
-  : sys(gs.sys) {
-}
+Grid_Generator_System::Grid_Generator_System(const Grid_Generator_System& gs) = default;
 
 inline
 Grid_Generator_System::Grid_Generator_System(const Grid_Generator_System& gs,
@@ -174,9 +172,7 @@ Grid_Generator_System::const_iterator::const_iterator()
 }
 
 inline
-Grid_Generator_System::const_iterator::const_iterator(const const_iterator& y)
-  : i(y.i) {
-}
+Grid_Generator_System::const_iterator::const_iterator(const const_iterator& y) = default;
 
 inline
 Grid_Generator_System::const_iterator::~const_iterator() = default;

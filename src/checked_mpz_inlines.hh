@@ -23,6 +23,7 @@ site: https://bugseng.com/ppl . */
 #define PPL_CHECKED_MPZ_INLINES_HH 1
 
 #include "C_Integer.hh"
+#include <memory>
 #include <cmath>
 #include <sstream>
 
@@ -327,7 +328,7 @@ PPL_SPECIALIZE_COPY(copy_mpz, mpz_class)
 template <typename To_Policy, typename From_Policy, typename From>
 inline Result
 construct_mpz_base(mpz_class& to, const From from, Rounding_Dir) {
-    new(&to) mpz_class(from);
+    std::construct_at(std::addressof(to), from);
     return V_EQ;
 }
 
@@ -409,7 +410,7 @@ construct_mpz_float(mpz_class& to, const From& from, Rounding_Dir dir) {
     // The source is finite; use the regular floating-to-integer construction below.
   }
   if (round_not_requested(dir)) {
-    new(&to) mpz_class(from);
+    std::construct_at(std::addressof(to), from);
     if (!round_strict_relation(dir)) {
       return V_LGE;
     }
@@ -420,7 +421,7 @@ construct_mpz_float(mpz_class& to, const From& from, Rounding_Dir dir) {
     return (from == truncated) ? V_EQ : ((from < truncated) ? V_LT : V_GT);
   }
   From n = rint(from);
-  new(&to) mpz_class(n);
+  std::construct_at(std::addressof(to), n);
   if (from == n) {
     return V_EQ;
   }
