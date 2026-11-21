@@ -333,21 +333,8 @@ extern Prolog_atom a_saturates;
 // For the relation between a polyhedron and a generator.
 extern Prolog_atom a_subsumes;
 
-// Denotes a closed interval boundary.
-extern Prolog_atom a_c;
-
 // Denotes the empty set such as the empty interval or polyhedron.
 extern Prolog_atom a_empty;
-
-// Denotes an open interval boundary.
-extern Prolog_atom a_o;
-
-// Denotes the constructor that turns two boundaries into a proper interval.
-extern Prolog_atom a_i;
-
-// Denote the -infinity and +infinity interval boundaries.
-extern Prolog_atom a_minf;
-extern Prolog_atom a_pinf;
 
 // Denote complexity classes.
 extern Prolog_atom a_polynomial;
@@ -637,25 +624,28 @@ term_to_unsigned(Prolog_term_ref t, const char* where) {
   return d;
 }
 
+/*! @satisfies PPL-SPEC-001732 */
 Prolog_atom
 term_to_boolean(Prolog_term_ref t, const char* where);
 
+/*! @satisfies PPL-SPEC-001732 */
 Prolog_atom
 term_to_universe_or_empty(Prolog_term_ref t, const char* where);
 
-Prolog_term_ref
-interval_term(const Parma_Polyhedra_Library::Rational_Box::interval_type& i);
-
+/*! @satisfies PPL-SPEC-001732 */
 Prolog_atom
 term_to_complexity_class(Prolog_term_ref t, const char* where);
 
+/*! @satisfies PPL-SPEC-001732 */
 Prolog_atom
 term_to_bounded_integer_type_width(Prolog_term_ref t, const char* where);
 
+/*! @satisfies PPL-SPEC-001732 */
 Prolog_atom
 term_to_bounded_integer_type_representation(Prolog_term_ref t,
                                             const char* where);
 
+/*! @satisfies PPL-SPEC-001732 */
 Prolog_atom
 term_to_bounded_integer_type_overflow(Prolog_term_ref t, const char* where);
 
@@ -814,16 +804,6 @@ bool unify_prolog_disjunct(Prolog_term_ref out, Domain_Handle_Registry::Id owner
   return Prolog_unify(out, prolog_domain_term(domain_registry.publish(owner, native)));
 }
 
-enum Boundary_Kind {
-  LOWER_BOUNDARY,
-  UPPER_BOUNDARY
-};
-
-bool
-term_to_boundary(Prolog_term_ref t_b, Boundary_Kind kind,
-                 bool& finite, bool& closed,
-                 Parma_Polyhedra_Library::Coefficient& n, Parma_Polyhedra_Library::Coefficient& d);
-
 Parma_Polyhedra_Library::Relation_Symbol
 term_to_relation_symbol(Prolog_term_ref t_r, const char* where);
 
@@ -885,18 +865,23 @@ term_to_Variable(Prolog_term_ref t, const char* where);
 Parma_Polyhedra_Library::Coefficient
 term_to_Coefficient(Prolog_term_ref t, const char* where);
 
+/*! @satisfies PPL-SPEC-001732 */
 Prolog_atom
 term_to_optimization_mode(Prolog_term_ref t, const char* where);
 
+/*! @satisfies PPL-SPEC-001732 */
 Prolog_atom
 term_to_control_parameter_name(Prolog_term_ref t, const char* where);
 
+/*! @satisfies PPL-SPEC-001732 */
 Prolog_atom
 term_to_control_parameter_value(Prolog_term_ref t, const char* where);
 
+/*! @satisfies PPL-SPEC-001732 */
 Prolog_atom
 term_to_pip_problem_control_parameter_name(Prolog_term_ref t, const char* where);
 
+/*! @satisfies PPL-SPEC-001732 */
 Prolog_atom
 term_to_pip_problem_control_parameter_value(Prolog_term_ref t, const char* where);
 

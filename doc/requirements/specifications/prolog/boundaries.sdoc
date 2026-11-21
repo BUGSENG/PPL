@@ -334,3 +334,53 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000437
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001732
+TITLE: Prolog operation-option correspondence
+STATUS: APPROVED
+COMPONENT: PROLOG_INTERFACE
+APPLICABILITY: IF_PROLOG_CIAO, IF_PROLOG_GNU, IF_PROLOG_SICSTUS, IF_PROLOG_SWI, IF_PROLOG_XSB, IF_PROLOG_YAP
+VERIFICATION_METHODS: Analysis, Inspection
+LANGUAGE: Prolog
+VISIBILITY: Public
+STATEMENT: >>>
+Option terms shall select the identically named native meanings: ``true`` or
+``false``, ``universe`` or ``empty``, ``bits_8``, ``bits_16``, ``bits_32``, ``bits_64`` or ``bits_128``, ``unsigned`` or ``signed_2_complement``, and ``overflow_wraps``,
+``overflow_undefined`` or ``overflow_impossible``. ``min`` and ``max`` select
+optimization direction; ``polynomial``, ``simplex`` and ``any`` select complexity.
+The documented pricing, cutting and pivot atoms shall select the corresponding
+native solver controls. Unsupported option terms shall be rejected through
+[LINK: PPL-SPEC-001696]; policies retain native preconditions and guarantees.
+<<<
+INTERFACE: >>>
+Option arguments of the documented Prolog predicates: Boolean and
+empty/universe selection; bounded-integer width, representation and overflow;
+optimization mode; complexity class; and MIP/PIP control-parameter names and
+values. These terms are interpreted by the corresponding ``term_to_*``
+conversion helpers.
+<<<
+RATIONALE: >>>
+Prolog option terms have no static type guarantee; admission must reject unsupported terms without changing the requested native policy.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare every accepted atom with its native policy or enumerator. Inspect all
+rejection paths and generated option forwarding. Exercise each accepted option
+and malformed, non-atom, unbound and unknown values through the supported public
+predicates, distinguishing conversion errors from a false numerical result.
+<<<
+SOURCE: >>>
+``interfaces/Prolog/ppl_prolog_common.cc``;
+``interfaces/Prolog/ppl_prolog_common_defs.hh``;
+``interfaces/Prolog/Prolog_interface.dox``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000210
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000211
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000214
+  ROLE: Specifies

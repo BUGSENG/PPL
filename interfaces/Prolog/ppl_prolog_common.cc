@@ -115,10 +115,6 @@ Prolog_atom a_saturates;
 //! @satisfies PPL-SPEC-001700
 Prolog_atom a_subsumes;
 
-//! Denotes a closed interval boundary.
-//! @satisfies PPL-SPEC-001700
-Prolog_atom a_c;
-
 //! Denotes the empty set such as the empty interval or polyhedron.
 //! @satisfies PPL-SPEC-001700
 Prolog_atom a_empty;
@@ -168,20 +164,6 @@ static Prolog_atom a_unfeasible;
 static Prolog_atom a_unbounded;
 /*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_optimized;
-
-//! Denotes an open interval boundary.
-//! @satisfies PPL-SPEC-001700
-Prolog_atom a_o;
-
-//! Denotes the constructor that turns two boundaries into a proper interval.
-//! @satisfies PPL-SPEC-001700
-Prolog_atom a_i;
-
-//! Denote the -infinity and +infinity interval boundaries.
-//! @satisfies PPL-SPEC-001700
-Prolog_atom a_minf;
-/*! @satisfies PPL-SPEC-001700 */
-Prolog_atom a_pinf;
 
 //! Denote complexity classes.
 //! @satisfies PPL-SPEC-001700
@@ -298,7 +280,6 @@ const Prolog_Interface_Atom prolog_interface_atoms[] = {
 
   { &a_subsumes,                 "subsumes" },
 
-  { &a_c,                        "c" },
 
   { &a_empty,                    "empty" },
   { &a_universe,                 "universe" },
@@ -323,11 +304,7 @@ const Prolog_Interface_Atom prolog_interface_atoms[] = {
   { &a_unbounded,                "unbounded" },
   { &a_optimized,                "optimized" },
 
-  { &a_o,                        "o" },
-  { &a_i,                        "i" },
 
-  { &a_minf,                     "minf" },
-  { &a_pinf,                     "pinf" },
 
   { &a_polynomial,               "polynomial" },
   { &a_simplex,                  "simplex" },
@@ -998,6 +975,7 @@ variable_term(dimension_type varid) {
   return t;
 }
 
+/*! @satisfies PPL-SPEC-001732 */
 Prolog_atom
 term_to_boolean(Prolog_term_ref t, const char* where) {
   if (Prolog_is_atom(t)) {
@@ -1009,6 +987,7 @@ term_to_boolean(Prolog_term_ref t, const char* where) {
   throw not_a_boolean(t, where);
 }
 
+/*! @satisfies PPL-SPEC-001732 */
 Prolog_atom
 term_to_universe_or_empty(Prolog_term_ref t, const char* where) {
   if (Prolog_is_atom(t)) {
@@ -1560,6 +1539,7 @@ term_to_Coefficient(Prolog_term_ref t, const char* where) {
     throw not_an_integer(t, where);
 }
 
+/*! @satisfies PPL-SPEC-001732 */
 Prolog_atom
 term_to_bounded_integer_type_width(Prolog_term_ref t, const char* where) {
   if (Prolog_is_atom(t)) {
@@ -1573,6 +1553,7 @@ term_to_bounded_integer_type_width(Prolog_term_ref t, const char* where) {
   throw not_a_bounded_integer_type_width(t, where);
 }
 
+/*! @satisfies PPL-SPEC-001732 */
 Prolog_atom
 term_to_bounded_integer_type_representation(Prolog_term_ref t,
                                             const char* where) {
@@ -1585,6 +1566,7 @@ term_to_bounded_integer_type_representation(Prolog_term_ref t,
   throw not_a_bounded_integer_type_representation(t, where);
 }
 
+/*! @satisfies PPL-SPEC-001732 */
 Prolog_atom
 term_to_bounded_integer_type_overflow(Prolog_term_ref t,
                                       const char* where) {
@@ -1599,6 +1581,7 @@ term_to_bounded_integer_type_overflow(Prolog_term_ref t,
   throw not_a_bounded_integer_type_overflow(t, where);
 }
 
+/*! @satisfies PPL-SPEC-001732 */
 Prolog_atom
 term_to_optimization_mode(Prolog_term_ref t, const char* where) {
   if (Prolog_is_atom(t)) {
@@ -1610,6 +1593,7 @@ term_to_optimization_mode(Prolog_term_ref t, const char* where) {
   throw not_an_optimization_mode(t, where);
 }
 
+/*! @satisfies PPL-SPEC-001732 */
 Prolog_atom
 term_to_control_parameter_name(Prolog_term_ref t, const char* where) {
   if (Prolog_is_atom(t)) {
@@ -1621,6 +1605,7 @@ term_to_control_parameter_name(Prolog_term_ref t, const char* where) {
   throw not_a_control_parameter_name(t, where);
 }
 
+/*! @satisfies PPL-SPEC-001732 */
 Prolog_atom
 term_to_pip_problem_control_parameter_name(Prolog_term_ref t, const char* where) {
   if (Prolog_is_atom(t)) {
@@ -1632,6 +1617,7 @@ term_to_pip_problem_control_parameter_name(Prolog_term_ref t, const char* where)
   throw not_a_pip_problem_control_parameter_name(t, where);
 }
 
+/*! @satisfies PPL-SPEC-001732 */
 Prolog_atom
 term_to_control_parameter_value(Prolog_term_ref t, const char* where) {
   if (Prolog_is_atom(t)) {
@@ -1645,6 +1631,7 @@ term_to_control_parameter_value(Prolog_term_ref t, const char* where) {
   throw not_a_control_parameter_value(t, where);
 }
 
+/*! @satisfies PPL-SPEC-001732 */
 Prolog_atom
 term_to_pip_problem_control_parameter_value(Prolog_term_ref t,
                                             const char* where) {
@@ -1709,67 +1696,6 @@ max_representable_dimension(dimension_type d) {
     : std::min(d, static_cast<dimension_type>(Prolog_max_integer));
 }
 
-bool
-term_to_boundary(Prolog_term_ref t_b, Boundary_Kind kind,
-                 bool& finite, bool& closed,
-                 Coefficient& n, Coefficient& d) {
-  if (!Prolog_is_compound(t_b))
-    return false;
-
-  Prolog_atom functor;
-  size_t arity;
-
-  Prolog_get_compound_name_arity(t_b, &functor, &arity);
-  // A boundary term is either of the form c(Limit) or o(Limit).
-  if (arity != 1 || (functor != a_c && functor != a_o))
-    return false;
-
-  Prolog_atom open_closed_atom = functor;
-
-  Prolog_term_ref t_limit = Prolog_new_term_ref();
-  Prolog_get_arg(1, t_b, t_limit);
-  if (Prolog_is_integer(t_limit)) {
-    // A finite, integral limit.
-    finite = true;
-    closed = (open_closed_atom == a_c);
-    n = integer_term_to_Coefficient(t_limit);
-    d = 1;
-  }
-  else if (Prolog_is_atom(t_limit)) {
-    Prolog_atom a;
-    Prolog_get_atom_name(t_limit, &a);
-    Prolog_atom allowed_infinity = (kind == LOWER_BOUNDARY ? a_minf : a_pinf);
-    // Only open bounds may be unbounded.
-    if (a != allowed_infinity || open_closed_atom != a_o)
-      return false;
-
-    finite = false;
-  }
-  else if (Prolog_is_compound(t_limit)) {
-    Prolog_get_compound_name_arity(t_limit, &functor, &arity);
-    if (arity != 2 || functor != a_slash)
-      return false;
-
-    Prolog_term_ref t_n = Prolog_new_term_ref();
-    Prolog_term_ref t_d = Prolog_new_term_ref();
-    Prolog_get_arg(1, t_limit, t_n);
-    Prolog_get_arg(2, t_limit, t_d);
-
-    if (!Prolog_is_integer(t_n) || !Prolog_is_integer(t_d))
-      return false;
-    else {
-      finite = true;
-      closed = (open_closed_atom == a_c);
-      n = integer_term_to_Coefficient(t_n);
-      d = integer_term_to_Coefficient(t_d);
-      // Catch negative denominators and divisions by zero here.
-      if (d <= 0)
-        return false;
-    }
-  }
-  return true;
-}
-
 /*! @satisfies PPL-SPEC-001695
     @satisfies PPL-SPEC-001696 */
 static Prolog_atom
@@ -1808,53 +1734,7 @@ term_to_relation_symbol(Prolog_term_ref t_r, const char* where) {
   return r;
 }
 
-static Prolog_term_ref
-rational_term(const Rational_Box::interval_type::boundary_type& q) {
-  Prolog_term_ref t = Prolog_new_term_ref();
-  PPL_DIRTY_TEMP_COEFFICIENT(numerator);
-  PPL_DIRTY_TEMP_COEFFICIENT(denominator);
-  numerator = q.get_num();
-  denominator = q.get_den();
-  if (denominator == 1)
-    Prolog_put_Coefficient(t, numerator);
-  else
-    Prolog_construct_compound(t, a_slash,
-                              Coefficient_to_integer_term(numerator),
-                              Coefficient_to_integer_term(denominator));
-  return t;
-}
-
-Prolog_term_ref
-interval_term(const Rational_Box::interval_type& i) {
-  Prolog_term_ref t = Prolog_new_term_ref();
-  if (i.is_empty())
-    Prolog_put_atom(t, a_empty);
-  else {
-    // Lower bound.
-    const Prolog_atom& l_oc = i.lower_is_open() ? a_o : a_c;
-    Prolog_term_ref l_b = Prolog_new_term_ref();
-    if (i.lower_is_boundary_infinity())
-      Prolog_put_atom(l_b, a_minf);
-    else
-      Prolog_put_term(l_b, rational_term(i.lower()));
-    Prolog_term_ref l_t = Prolog_new_term_ref();
-    Prolog_construct_compound(l_t, l_oc, l_b);
-
-    // Upper bound.
-    const Prolog_atom& u_oc = i.upper_is_open() ? a_o : a_c;
-    Prolog_term_ref u_b = Prolog_new_term_ref();
-    if (i.upper_is_boundary_infinity())
-      Prolog_put_atom(u_b, a_pinf);
-    else
-      Prolog_put_term(u_b, rational_term(i.upper()));
-    Prolog_term_ref u_t = Prolog_new_term_ref();
-    Prolog_construct_compound(u_t, u_oc, u_b);
-
-    Prolog_construct_compound(t, a_i, l_t, u_t);
-  }
-  return t;
-}
-
+/*! @satisfies PPL-SPEC-001732 */
 Prolog_atom
 term_to_complexity_class(Prolog_term_ref t, const char* where) {
   if (Prolog_is_atom(t)) {
