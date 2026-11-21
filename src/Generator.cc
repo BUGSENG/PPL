@@ -487,6 +487,10 @@ PPL::Generator::is_matching_closure_point(const Generator& p) const {
 }
 
 /* @satisfies PPL-SPEC-000192 */
+/*! \fn void Parma_Polyhedra_Library::Generator::print() const
+    \brief Write the readable value to \c std::cerr without a newline.
+    @satisfies PPL-SPEC-000193
+*/
 PPL_OUTPUT_DEFINITIONS(Generator)
 
 

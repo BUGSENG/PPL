@@ -2305,7 +2305,11 @@ public:
   void m_swap(Grid& y) noexcept;
 
   /* @satisfies PPL-SPEC-001261 */
-  PPL_OUTPUT_DECLARATIONS
+  /*! \fn void print() const
+    \brief Write the readable value to \c std::cerr without a newline.
+    @satisfies PPL-SPEC-001260
+*/
+PPL_OUTPUT_DECLARATIONS
 
   /*! \brief
     Loads a complete compatible grid record from the stream.

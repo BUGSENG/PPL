@@ -137,6 +137,10 @@ PPL::Grid_Generator_System
 }
 
 /* @satisfies PPL-SPEC-000240 */
+/*! \fn void Parma_Polyhedra_Library::Grid_Generator_System::print() const
+    \brief Write the readable value to \c std::cerr without a newline.
+    @satisfies PPL-SPEC-000234
+*/
 PPL_OUTPUT_DEFINITIONS(Grid_Generator_System)
 
 /* @satisfies PPL-SPEC-000240 */

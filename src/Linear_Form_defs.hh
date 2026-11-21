@@ -708,7 +708,15 @@ public:
 
     @satisfies PPL-SPEC-000937
   */
-  PPL_OUTPUT_DECLARATIONS
+  /*! \fn void ascii_dump() const
+    \brief Write the reloadable interval-coefficient record to \c std::cerr.
+    @satisfies PPL-SPEC-000937
+*/
+/*! \fn void print() const
+    \brief Write the readable affine composition to \c std::cerr.
+    @satisfies PPL-SPEC-000938
+*/
+PPL_OUTPUT_DECLARATIONS
 
   /*! \brief
     Loads a dimension and a complete sequence of reloadable interval

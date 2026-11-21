@@ -356,6 +356,10 @@ PPL::Congruence::ascii_dump(std::ostream& s) const {
 }
 
 /* @satisfies PPL-SPEC-000153 */
+/*! \fn void Parma_Polyhedra_Library::Congruence::print() const
+    \brief Write the readable value to \c std::cerr without a newline.
+    @satisfies PPL-SPEC-000154
+*/
 PPL_OUTPUT_DEFINITIONS(Congruence)
 
 bool

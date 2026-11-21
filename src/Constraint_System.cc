@@ -396,6 +396,10 @@ PPL::Constraint_System::ascii_dump(std::ostream& s) const {
 }
 
 /* @satisfies PPL-SPEC-000119 */
+/*! \fn void Parma_Polyhedra_Library::Constraint_System::print() const
+    \brief Write the readable value to \c std::cerr without a newline.
+    @satisfies PPL-SPEC-000112
+*/
 PPL_OUTPUT_DEFINITIONS(Constraint_System)
 
 bool

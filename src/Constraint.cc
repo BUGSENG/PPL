@@ -499,6 +499,10 @@ PPL::IO_Operators::operator<<(std::ostream& s, const Constraint::Type& t) {
 }
 
 /* @satisfies PPL-SPEC-000111 */
+/*! \fn void Parma_Polyhedra_Library::Constraint::print() const
+    \brief Write the readable value to \c std::cerr without a newline.
+    @satisfies PPL-SPEC-000112
+*/
 PPL_OUTPUT_DEFINITIONS(Constraint)
 
 bool

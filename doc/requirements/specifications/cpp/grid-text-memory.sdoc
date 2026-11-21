@@ -22,6 +22,8 @@ It shall return ``s`` by reference. Representation normalization shall be
 permitted, preserving set and ambient dimension. This display shall not
 promise an ``ascii_load`` input format or a fixed order of equivalent rows.
 Stream failure shall follow the stream's configured state/exception behavior.
+``print()`` shall send the same readable presentation to ``std::cerr`` without
+adding a newline; it shall have the same source and arithmetic prerequisites.
 
 The initialization, selected arithmetic-profile, lifetime and synchronization
 conditions in [LINK: PPL-SPEC-001241] shall apply, including temporary
@@ -36,6 +38,7 @@ Public header: ``<ppl.hh>``; names belong to
 .. code-block:: cpp
 
    std::ostream& IO_Operators::operator<<(std::ostream& s, const Grid& grid);
+   void print() const;
 <<<
 RATIONALE: >>>
 Grid display must distinguish empty, universe and periodic restrictions while allowing normal-form and variable-name changes.
