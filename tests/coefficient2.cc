@@ -72,6 +72,7 @@ public:
 };
 
 #if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)
+/*! @verifies PPL-SPEC-000041 */
 using Raw = typename std::remove_reference<
   decltype(std::declval<Coefficient&>().raw_value())>::type;
 #endif
@@ -437,6 +438,7 @@ integer_quotients_and_remainders() {
 }
 
 #ifdef PPL_CHECKED_INTEGERS
+/*! @verifies PPL-SPEC-000045 */
 template <typename Action>
 bool
 overflow_then_reassign(const Action& action) {

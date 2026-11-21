@@ -35,39 +35,61 @@ namespace {
 
 namespace W = Parma_Polyhedra_Library::Implementation::Watchdog;
 
+/*! @verifies PPL-SPEC-000863
+    @verifies PPL-SPEC-000872 */
 struct Request : Throwable {
   unsigned& calls;
 
+  /*! @verifies PPL-SPEC-000863
+      @verifies PPL-SPEC-000872 */
   explicit Request(unsigned& n) : calls(n) {
   }
 
+  /*! @verifies PPL-SPEC-000863
+      @verifies PPL-SPEC-000872 */
   void
   throw_me() const override {
     ++calls;
   }
 };
 
+/*! @verifies PPL-SPEC-000863
+    @verifies PPL-SPEC-000872 */
 struct Other_Request : Throwable {
   unsigned& calls;
 
+  /*! @verifies PPL-SPEC-000863
+      @verifies PPL-SPEC-000872 */
   explicit Other_Request(unsigned& n) : calls(n) {
   }
 
+  /*! @verifies PPL-SPEC-000863
+      @verifies PPL-SPEC-000872 */
   void
   throw_me() const override {
     ++calls;
   }
 };
 
+/*! @verifies PPL-SPEC-000863
+    @verifies PPL-SPEC-000872 */
 using Binding = W::Handler_Atomic_Timeout_Flag<Throwable>;
+/*! @verifies PPL-SPEC-000863
+    @verifies PPL-SPEC-000872 */
 using Traits = Weightwatch_Traits;
+/*! @verifies PPL-SPEC-000863
+    @verifies PPL-SPEC-000872 */
 using Hook = W::Checkpoint_Hook;
 
+/*! @verifies PPL-SPEC-000863
+    @verifies PPL-SPEC-000872 */
 bool
 notification_idle() {
   return Traits::check_function == nullptr && Hook::load() == nullptr;
 }
 
+/*! @verifies PPL-SPEC-000863
+    @verifies PPL-SPEC-000872 */
 bool
 unexpired_poll_matches_configuration() {
   if constexpr (Hook::use_fast_path) {
@@ -77,6 +99,8 @@ unexpired_poll_matches_configuration() {
   }
 }
 
+/*! @verifies PPL-SPEC-000863
+    @verifies PPL-SPEC-000872 */
 bool
 worker_notification_state() {
   if constexpr (Hook::use_fast_path) {
@@ -86,20 +110,28 @@ worker_notification_state() {
   }
 }
 
+/*! @verifies PPL-SPEC-000863
+    @verifies PPL-SPEC-000872 */
 unsigned hook_calls = 0;
 
+/*! @verifies PPL-SPEC-000863
+    @verifies PPL-SPEC-000872 */
 struct State {
   const Throwable* saved = abandon_expensive_computations;
   Traits::Threshold saved_weight = Traits::weight;
   void (*saved_hook)() = Traits::check_function;
   unsigned saved_hook_calls = hook_calls;
 
+  /*! @verifies PPL-SPEC-000863
+      @verifies PPL-SPEC-000872 */
   State() {
     Traits::weight = 0;
     Traits::check_function = nullptr;
     abandon_expensive_computations = nullptr;
   }
 
+  /*! @verifies PPL-SPEC-000863
+      @verifies PPL-SPEC-000872 */
   ~State() {
     Traits::weight = saved_weight;
     Traits::check_function = saved_hook;
@@ -107,7 +139,11 @@ struct State {
     hook_calls = saved_hook_calls;
   }
 
+  /*! @verifies PPL-SPEC-000863
+      @verifies PPL-SPEC-000872 */
   State(const State&) = delete;
+  /*! @verifies PPL-SPEC-000863
+      @verifies PPL-SPEC-000872 */
   State&
   operator=(const State&) = delete;
 };
@@ -263,27 +299,39 @@ failed_wall_constructor_restores_notification_hook() {
 }
 
 #if defined(SIGUSR1)
+/*! @verifies PPL-SPEC-000863
+    @verifies PPL-SPEC-000872 */
 volatile std::sig_atomic_t signal_calls = 0;
+/*! @verifies PPL-SPEC-000863
+    @verifies PPL-SPEC-000872 */
 W::Handler* signal_target = nullptr;
 
+/*! @verifies PPL-SPEC-000863
+    @verifies PPL-SPEC-000872 */
 void
 notification_signal(int) {
   signal_target->act();
   signal_calls = 1;
 }
 
+/*! @verifies PPL-SPEC-000863
+    @verifies PPL-SPEC-000872 */
 struct Signal_State {
   using Function = void (*)(int);
   Function previous;
   W::Handler* saved_target = signal_target;
   std::sig_atomic_t saved_calls = signal_calls;
 
+  /*! @verifies PPL-SPEC-000863
+      @verifies PPL-SPEC-000872 */
   explicit Signal_State(W::Handler* target)
     : previous(std::signal(SIGUSR1, notification_signal)) {
     signal_target = target;
     signal_calls = 0;
   }
 
+  /*! @verifies PPL-SPEC-000863
+      @verifies PPL-SPEC-000872 */
   ~Signal_State() {
     if (previous != SIG_ERR) {
       std::signal(SIGUSR1, previous);
@@ -292,6 +340,8 @@ struct Signal_State {
     signal_calls = saved_calls;
   }
 
+  /*! @verifies PPL-SPEC-000863
+      @verifies PPL-SPEC-000872 */
   bool
   valid() const {
     return previous != SIG_ERR;
@@ -366,19 +416,27 @@ pending_owner_notifications_do_not_cross_into_another_thread() {
   return notification_idle();
 }
 
+/*! @verifies PPL-SPEC-000863
+    @verifies PPL-SPEC-000872 */
 struct Hook_Failure {};
 
+/*! @verifies PPL-SPEC-000863
+    @verifies PPL-SPEC-000872 */
 void
 ordinary_hook() {
   ++hook_calls;
 }
 
+/*! @verifies PPL-SPEC-000863
+    @verifies PPL-SPEC-000872 */
 void
 throwing_hook() {
   ++hook_calls;
   throw Hook_Failure{};
 }
 
+/*! @verifies PPL-SPEC-000863
+    @verifies PPL-SPEC-000872 */
 void
 self_clearing_hook() {
   ++hook_calls;
@@ -519,20 +577,30 @@ null_hook_refresh_and_worker_preserve_pending_owner_notification() {
 }
 
 #if PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
+/*! @verifies PPL-SPEC-000863
+    @verifies PPL-SPEC-000872 */
 volatile std::sig_atomic_t real_wall_seen = 0;
 
+/*! @verifies PPL-SPEC-000863
+    @verifies PPL-SPEC-000872 */
 void
 observe_wall_signal() {
   real_wall_seen = 1;
 }
 
+/*! @verifies PPL-SPEC-000863
+    @verifies PPL-SPEC-000872 */
 struct Wall_Observation {
   std::sig_atomic_t saved = real_wall_seen;
 
+  /*! @verifies PPL-SPEC-000863
+      @verifies PPL-SPEC-000872 */
   Wall_Observation() {
     real_wall_seen = 0;
   }
 
+  /*! @verifies PPL-SPEC-000863
+      @verifies PPL-SPEC-000872 */
   ~Wall_Observation() {
     real_wall_seen = saved;
   }

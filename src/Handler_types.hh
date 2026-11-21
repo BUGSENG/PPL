@@ -32,9 +32,10 @@ class Handler_Flag;
 class Handler_Function;
 
 #ifdef PPL_THREAD_SAFE
-// Value-like deterministic hook snapshots are independent. The library's
-// live hook is thread-local; the shared signal-notification gate contains
-// only wall-watchdog dispatch, never a thread's deterministic checker.
+//! Value-like deterministic hook snapshots are independent. The library's
+//! live hook is thread-local; the shared signal-notification gate contains
+//! only wall-watchdog dispatch, never a thread's deterministic checker.
+//! @satisfies PPL-SPEC-000863
 class Checkpoint_Hook {
 public:
   using Function = void (*)();
@@ -44,19 +45,25 @@ public:
   static constexpr bool use_fast_path
     = std::atomic<bool>::is_always_lock_free
       && std::atomic<Function>::is_always_lock_free;
+  /*! @satisfies PPL-SPEC-000863 */
   constexpr Checkpoint_Hook(Function f = nullptr) noexcept : function(f) {}
+  /*! @satisfies PPL-SPEC-000863 */
   Checkpoint_Hook(const Checkpoint_Hook& x) noexcept : function(x.function) {}
   Checkpoint_Hook& operator=(Function) noexcept;
+  /*! @satisfies PPL-SPEC-000863 */
   Checkpoint_Hook& operator=(const Checkpoint_Hook& x) noexcept {
     return *this = x.function;
   }
+  /*! @satisfies PPL-SPEC-000863 */
   operator Function() const noexcept { return function; }
+  /*! @satisfies PPL-SPEC-000863 */
   static Function load() noexcept {
     if constexpr (use_fast_path)
       return target.load(std::memory_order_relaxed);
     else
       return fallback_check;
   }
+  /*! @satisfies PPL-SPEC-000863 */
   static bool needs_check() noexcept { return load() != nullptr; }
   static void dispatch();
 private:

@@ -115,6 +115,7 @@ struct Bounded_Integer_Coefficient_Policy {
 //! Coefficient traits specialization for 8 bits checked integers.
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000041 */
 template <typename Policy>
 struct Coefficient_traits_template<Checked_Number<int8_t, Policy> > {
   //! The type used for references to const 8 bit checked integers.
@@ -126,6 +127,7 @@ struct Coefficient_traits_template<Checked_Number<int8_t, Policy> > {
 //! Coefficient traits specialization for 16 bits checked integers.
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000041 */
 template <typename Policy>
 struct Coefficient_traits_template<Checked_Number<int16_t, Policy> > {
   //! The type used for references to const 16 bit checked integers.
@@ -137,6 +139,7 @@ struct Coefficient_traits_template<Checked_Number<int16_t, Policy> > {
 //! Coefficient traits specialization for 32 bits checked integers.
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000041 */
 template <typename Policy>
 struct Coefficient_traits_template<Checked_Number<int32_t, Policy> > {
   //! The type used for references to const 32 bit checked integers.
@@ -148,6 +151,7 @@ struct Coefficient_traits_template<Checked_Number<int32_t, Policy> > {
 //! Coefficient traits specialization for 64 bits checked integers.
 /*! \ingroup PPL_CXX_interface */
 #endif // defined(PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS)
+/*! @satisfies PPL-SPEC-000041 */
 template <typename Policy>
 struct Coefficient_traits_template<Checked_Number<int64_t, Policy> > {
   //! The type used for references to const 64 bit checked integers.

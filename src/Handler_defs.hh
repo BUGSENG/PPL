@@ -134,23 +134,27 @@ private:
 };
 
 #ifdef PPL_THREAD_SAFE
-// Atomic publication happens synchronously, never from a signal handler.
-// Existing requests win; neither their dynamic type nor priority is inspected.
+//! Atomic publication happens synchronously, never from a signal handler.
+//! Existing requests win; neither their dynamic type nor priority is inspected.
+//! @satisfies PPL-SPEC-000872
 template <typename Flag_Base>
 class Parma_Polyhedra_Library::Implementation::Watchdog::Handler_Atomic_Flag
   : public Handler {
 public:
+  /*! @satisfies PPL-SPEC-000872 */
   Handler_Atomic_Flag(std::atomic<const Flag_Base*>& holder,
                       const Flag_Base& flag);
+  /*! @satisfies PPL-SPEC-000872 */
   void act() const override;
 private:
   std::atomic<const Flag_Base*>& h;
   const Flag_Base* const f;
 };
 
-// The watchdog allocates these bindings, so their notification fields do not
-// have thread storage duration. Only act() runs in signal context; the hook,
-// intrusive links and publication are used solely by ordinary owner code.
+//! The watchdog allocates these bindings, so their notification fields do not
+//! have thread storage duration. Only act() runs in signal context; the hook,
+//! intrusive links and publication are used solely by ordinary owner code.
+//! @satisfies PPL-SPEC-000872
 class Parma_Polyhedra_Library::Implementation::Watchdog::Handler_Atomic_Timeout
   : public Handler {
 public:
@@ -159,6 +163,7 @@ public:
 protected:
   Handler_Atomic_Timeout();
   ~Handler_Atomic_Timeout() override;
+  /*! @satisfies PPL-SPEC-000872 */
   virtual void publish() const noexcept = 0;
 private:
   mutable volatile std::sig_atomic_t notification_pending;
@@ -170,13 +175,16 @@ private:
   static volatile std::sig_atomic_t fallback_pending;
 };
 
+/*! @satisfies PPL-SPEC-000872 */
 template <typename Flag_Base>
 class Parma_Polyhedra_Library::Implementation::Watchdog::Handler_Atomic_Timeout_Flag
   : public Handler_Atomic_Timeout {
 public:
+  /*! @satisfies PPL-SPEC-000872 */
   Handler_Atomic_Timeout_Flag(std::atomic<const Flag_Base*>& holder,
                               const Flag_Base& flag);
 private:
+  /*! @satisfies PPL-SPEC-000872 */
   void publish() const noexcept override;
   std::atomic<const Flag_Base*>& h;
   const Flag_Base* const f;

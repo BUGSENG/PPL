@@ -33,12 +33,15 @@ namespace Parma_Polyhedra_Library {
 
 namespace Implementation {
 
+/*! @satisfies PPL-SPEC-000033 */
 template <typename Function>
 class Threadable {
 public:
+  /*! @satisfies PPL-SPEC-000033 */
   explicit Threadable(Function f)
     : fun(f) {}
 
+  /*! @satisfies PPL-SPEC-000033 */
   template <typename... Args>
   typename std::invoke_result<Function, Args...>::type
   operator()(Args&&... args) const {
@@ -93,6 +96,7 @@ private:
   the following code can be used:
   <code>std::thread t(make_threadable(foo), arg1, arg2);</code>
 */
+//! @satisfies PPL-SPEC-000033
 template <typename Function>
 inline Implementation::Threadable<Function>
 make_threadable(Function f) {

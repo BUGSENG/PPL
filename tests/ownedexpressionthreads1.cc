@@ -35,17 +35,25 @@ namespace {
 #if defined(PPL_THREAD_SAFE) &&                                              \
   (PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE)
 #if PPL_SUPPORTED_DOUBLE
+/*! @verifies PPL-SPEC-001012
+    @verifies PPL-SPEC-001013 */
 using Number = double;
 #elif PPL_SUPPORTED_FLOAT
 using Number = float;
 #else
 using Number = long double;
 #endif
+/*! @verifies PPL-SPEC-001012
+    @verifies PPL-SPEC-001013 */
 struct Policy : public Rational_Interval_Info_Policy {
   static constexpr bool store_special = false;
 };
 
+/*! @verifies PPL-SPEC-001012
+    @verifies PPL-SPEC-001013 */
 using I = Interval<Number, Interval_Info_Bitset<unsigned int, Policy>>;
+/*! @verifies PPL-SPEC-001012
+    @verifies PPL-SPEC-001013 */
 using Base = Floating_Point_Expression<I, float_ieee754_single>;
 
 /*! @verifies PPL-SPEC-001012 Checks per-thread descriptor ownership, a sound
@@ -89,6 +97,8 @@ independent_thread_errors() {
   return result;
 }
 
+/*! @verifies PPL-SPEC-001012
+    @verifies PPL-SPEC-001013 */
 struct Thread_Custom_Ternary {
   static constexpr unsigned BASE = 3, MANTISSA_BITS = 1;
   static constexpr int EXPONENT_BIAS = 1;

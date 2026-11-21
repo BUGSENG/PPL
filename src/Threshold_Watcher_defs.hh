@@ -76,7 +76,10 @@ public:
       priority or dynamic-type inspection. Holder and flag lifetimes must
       cover the watcher and any later reader of a published flag. Cancel
       before clearing/releasing the binding. Queue exclusivity and
-      owning-thread requirements still apply. */
+      owning-thread requirements still apply.
+
+    @satisfies PPL-SPEC-000863
+  */
   template <typename Flag_Base, typename Flag>
   Threshold_Watcher(const typename Traits::Delta& delta,
                     std::atomic<const Flag_Base*>& holder,

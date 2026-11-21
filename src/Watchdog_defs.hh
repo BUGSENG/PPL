@@ -163,6 +163,8 @@ public:
     writes only the non-TLS sig_atomic_t bits.
     Both lock-free and non-lock-free borrowed holders are supported because
     publication is ordinary code.
+
+    @satisfies PPL-SPEC-000872
   */
   template <typename Flag_Base, typename Flag>
   Watchdog(long csecs, std::atomic<const Flag_Base*>& holder, Flag& flag);

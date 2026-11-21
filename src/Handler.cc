@@ -46,11 +46,13 @@ Checkpoint_Hook::fallback_check = nullptr;
 PPL_TLS constinit Handler_Atomic_Timeout* Handler_Atomic_Timeout::first = nullptr;
 volatile std::sig_atomic_t Handler_Atomic_Timeout::fallback_pending = 0;
 
+/*! @satisfies PPL-SPEC-000863 */
 Checkpoint_Hook& Checkpoint_Hook::operator=(Function f) noexcept {
   function = f;
   return *this;
 }
 
+/*! @satisfies PPL-SPEC-000863 */
 void Checkpoint_Hook::refresh() noexcept {
   if constexpr (use_fast_path) {
     // Acquire the release notification whose dispatch target we overwrite.
@@ -62,10 +64,12 @@ void Checkpoint_Hook::refresh() noexcept {
   }
 }
 
+/*! @satisfies PPL-SPEC-000863 */
 void Checkpoint_Hook::dispatch() {
   Handler_Atomic_Timeout::check();
 }
 
+/*! @satisfies PPL-SPEC-000872 */
 Handler_Atomic_Timeout::Handler_Atomic_Timeout()
   : notification_pending(0), next(first), previous(&first) {
   if (next != nullptr)
@@ -77,6 +81,7 @@ Handler_Atomic_Timeout::Handler_Atomic_Timeout()
   }
 }
 
+/*! @satisfies PPL-SPEC-000872 */
 Handler_Atomic_Timeout::~Handler_Atomic_Timeout() {
   *previous = next;
   if (next != nullptr)
@@ -95,6 +100,7 @@ Handler_Atomic_Timeout::~Handler_Atomic_Timeout() {
   }
 }
 
+/*! @satisfies PPL-SPEC-000872 */
 void Handler_Atomic_Timeout::act() const {
   notification_pending = 1;
   if constexpr (Checkpoint_Hook::use_fast_path) {
@@ -106,6 +112,7 @@ void Handler_Atomic_Timeout::act() const {
     fallback_pending = 1;
 }
 
+/*! @satisfies PPL-SPEC-000872 */
 void Handler_Atomic_Timeout::check() noexcept {
   // Other PPL threads may see the global gate but cannot consume owner work.
   if (first == nullptr)

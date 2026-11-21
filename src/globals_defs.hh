@@ -332,6 +332,7 @@ public:
 };
 
 #ifdef PPL_THREAD_SAFE
+/*! @satisfies PPL-SPEC-000863 */
 typedef std::atomic<const Throwable*> abandon_type;
 #else // !defined(PPL_THREAD_SAFE)
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
