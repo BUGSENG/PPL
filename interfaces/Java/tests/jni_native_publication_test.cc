@@ -10,10 +10,14 @@
 
 namespace {
 thread_local bool observing_cpp_allocations = false;
-thread_local unsigned allocations = 0, fail_allocation = 0;
-thread_local unsigned objects = 0, fail_object = 0;
-thread_local unsigned lookups = 0, fail_lookup = 0;
-thread_local bool failed = false, fail_generation = false;
+thread_local unsigned allocations = 0;
+thread_local unsigned fail_allocation = 0;
+thread_local unsigned objects = 0;
+thread_local unsigned fail_object = 0;
+thread_local unsigned lookups = 0;
+thread_local unsigned fail_lookup = 0;
+thread_local bool failed = false;
+thread_local bool fail_generation = false;
 thread_local const JNINativeInterface_* original = nullptr;
 thread_local JNINativeInterface_ hooks{};
 thread_local jmethodID renew_generation = nullptr;

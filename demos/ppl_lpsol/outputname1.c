@@ -15,8 +15,12 @@ License for more details. A copy is available in the project's COPYING file. */
 #include <stdlib.h>
 #include <string.h>
 
-static unsigned allocations, releases, opens;
-static int fail_allocation, fail_open, invalid_release;
+static unsigned allocations;
+static unsigned releases;
+static unsigned opens;
+static int fail_allocation;
+static int fail_open;
+static int invalid_release;
 static void* live_name;
 static FILE* stream;
 static char opened_name[128];

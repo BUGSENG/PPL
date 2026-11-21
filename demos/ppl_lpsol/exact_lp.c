@@ -172,12 +172,14 @@ normalize(glp_prob* lp, int* objective_power) {
 
 /* Fraction-free LDU factorization, with a row permutation and primitive
    integer rows. Reuse the same factors for primal and transposed solves. */
-typedef struct {
+struct basis_factor {
   size_t n;
   mpz_t* a;
   size_t* row;
   mpz_t* scale;
-} basis_factor;
+};
+
+typedef struct basis_factor basis_factor;
 
 static int
 factorize(basis_factor* f, size_t n, mpz_t* a) {

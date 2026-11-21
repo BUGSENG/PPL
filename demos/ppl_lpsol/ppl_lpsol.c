@@ -272,7 +272,7 @@ static const char** variable_names = NULL;
 
 #endif /* !defined(PPL_LPSOL_MULTI_THREADED) */
 
-typedef struct {
+struct args_t {
   const char* input_file_name;
   FILE* output_file;
   ppl_Constraint_System_t ppl_cs;
@@ -288,7 +288,9 @@ typedef struct {
 #ifdef PPL_LPSOL_SUPPORTS_TIMINGS
   struct timeval saved_ru_utime;
 #endif /* defined(PPL_LPSOL_SUPPORTS_TIMINGS) */
-} args_t;
+};
+
+typedef struct args_t args_t;
 
 static void
 my_exit(int status) {
