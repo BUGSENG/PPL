@@ -54,23 +54,33 @@ private:
 }; // class Threadable
 
 // RAII helper for the Interruptible callable.
+/*! @satisfies PPL-SPEC-001733 */
 struct Abandon_Init {
+  /*! @satisfies PPL-SPEC-001733 */
   Abandon_Init();
+  /*! @satisfies PPL-SPEC-001733 */
   ~Abandon_Init();
   // Disable other special methods.
+  /*! @satisfies PPL-SPEC-001733 */
   Abandon_Init(const Abandon_Init&) = delete;
+  /*! @satisfies PPL-SPEC-001733 */
   Abandon_Init(Abandon_Init&&) = delete;
+  /*! @satisfies PPL-SPEC-001733 */
   Abandon_Init& operator=(const Abandon_Init&) = delete;
+  /*! @satisfies PPL-SPEC-001733 */
   Abandon_Init& operator=(Abandon_Init&&) = delete;
 }; // struct Abandon_Init
 
 // Similar to Threadable, but it also allows for thread interruption.
+/*! @satisfies PPL-SPEC-001733 */
 template <typename Function>
 class Interruptible {
 public:
+  /*! @satisfies PPL-SPEC-001733 */
   explicit Interruptible(Function f)
     : fun(f) {}
 
+  /*! @satisfies PPL-SPEC-001733 */
   template <typename... Args>
   typename std::invoke_result<Function, Args...>::type
   operator()(Args&&... args) const {
@@ -113,6 +123,7 @@ make_threadable(Function f) {
   and the pointer to a Throwable object.
   As an example, see tests/Polyhedron/threadsafe2.cc
 */
+/*! @satisfies PPL-SPEC-001733 */
 template <typename Function>
 inline Implementation::Interruptible<Function>
 make_interruptible(Function f) {
@@ -139,6 +150,7 @@ make_interruptible(Function f) {
   if it entered an expensive computation path, will be interrupted
   by calling method <code>throw_me()</code> of object \p throwable.
 */
+/*! @satisfies PPL-SPEC-001733 */
 bool
 interrupt_thread(const std::thread& interruptible_thread,
                  const Throwable* const throwable);

@@ -37,16 +37,21 @@ namespace Implementation {
 // when an Interruptible object starts/ends execution.
 // Note: this map is really meant to be a single global object:
 // thus, we provide a mutex to guarantee thread-safe access.
+/*! @satisfies PPL-SPEC-001733 */
 typedef std::map<std::thread::id, abandon_type*> Abandon_Ptr_Map;
+/*! @satisfies PPL-SPEC-001733 */
 Abandon_Ptr_Map abandon_ptrs;
+/*! @satisfies PPL-SPEC-001733 */
 std::mutex abandon_ptrs_mutex;
 
+/*! @satisfies PPL-SPEC-001733 */
 Abandon_Init::Abandon_Init() {
   // Register the address of the *current* thread (TLS) abandon object.
   std::lock_guard<std::mutex> guard(abandon_ptrs_mutex);
   abandon_ptrs[std::this_thread::get_id()] = &abandon_expensive_computations;
 }
 
+/*! @satisfies PPL-SPEC-001733 */
 Abandon_Init::~Abandon_Init() {
   // Unregister the address of the *current* thread (TLS) abandon object.
   std::lock_guard<std::mutex> guard(abandon_ptrs_mutex);
@@ -55,6 +60,7 @@ Abandon_Init::~Abandon_Init() {
 
 } // namespace Implementation
 
+/*! @satisfies PPL-SPEC-001733 */
 bool
 interrupt_thread(const std::thread& interruptible_thread,
                  const Throwable* const throwable) {

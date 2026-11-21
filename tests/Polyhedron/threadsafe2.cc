@@ -31,9 +31,12 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*! @verifies PPL-SPEC-001733 */
 thread_local int worker_index;
 
+/*! @verifies PPL-SPEC-001733 */
 struct My_Throwable : public Throwable {
+  /*! @verifies PPL-SPEC-001733 */
   void throw_me() const override {
     std::stringstream ss;
     ss << "Worker thread " << worker_index << ": ";
@@ -42,6 +45,7 @@ struct My_Throwable : public Throwable {
   }
 };
 
+/*! @verifies PPL-SPEC-001733 */
 dimension_type
 build_polyhedron(dimension_type space_dim) {
   C_Polyhedron ph(space_dim, UNIVERSE);
@@ -53,6 +57,7 @@ build_polyhedron(dimension_type space_dim) {
   return std::distance(gs.begin(), gs.end());
 }
 
+/*! @verifies PPL-SPEC-001733 */
 std::string
 worker_code(int index, dimension_type space_dim) {
   worker_index = index;
@@ -64,6 +69,7 @@ worker_code(int index, dimension_type space_dim) {
   return ss.str();
 }
 
+/*! @verifies PPL-SPEC-001733 */
 bool
 interruption_propagates_worker_exception_through_future() {
   std::vector<std::thread> threads;
@@ -115,47 +121,62 @@ interruption_propagates_worker_exception_through_future() {
 
 // This guard also releases and joins a worker if readiness reports an
 // initialization exception. Every wait below has a matching lifetime guard.
+/*! @verifies PPL-SPEC-001733 */
 class Release_And_Join {
 public:
+  /*! @verifies PPL-SPEC-001733 */
   Release_And_Join(std::thread& worker, std::promise<void>& release)
     : worker_(worker), release_(release) {
   }
+  /*! @verifies PPL-SPEC-001733 */
   ~Release_And_Join() {
     release_.set_value();
     worker_.join();
   }
+  /*! @verifies PPL-SPEC-001733 */
   Release_And_Join(const Release_And_Join&) = delete;
+  /*! @verifies PPL-SPEC-001733 */
   Release_And_Join& operator=(const Release_And_Join&) = delete;
 private:
   std::thread& worker_;
   std::promise<void>& release_;
 };
 
+/*! @verifies PPL-SPEC-000033 */
 class Join_Worker {
 public:
+  /*! @verifies PPL-SPEC-000033 */
   explicit Join_Worker(std::thread& worker) : worker_(worker) {
   }
+  /*! @verifies PPL-SPEC-000033 */
   ~Join_Worker() {
     worker_.join();
   }
+  /*! @verifies PPL-SPEC-000033 */
   Join_Worker(const Join_Worker&) = delete;
+  /*! @verifies PPL-SPEC-000033 */
   Join_Worker& operator=(const Join_Worker&) = delete;
 private:
   std::thread& worker_;
 };
 
+/*! @verifies PPL-SPEC-001733 */
 struct Requested_Interruption {
 };
 
+/*! @verifies PPL-SPEC-000033 */
 struct Lifecycle_Exception {
 };
 
+/*! @verifies PPL-SPEC-001733 */
 struct Lifecycle_Throwable : public Throwable {
+  /*! @verifies PPL-SPEC-001733 */
   void throw_me() const override {
     throw Requested_Interruption();
   }
 };
 
+/*! @verifies PPL-SPEC-001733 */
 bool
 registered_interrupt_is_delivered_after_a_synchronized_request() {
   std::promise<void> entered;
@@ -200,6 +221,7 @@ registered_interrupt_is_delivered_after_a_synchronized_request() {
   return requested && caught;
 }
 
+/*! @verifies PPL-SPEC-001733 */
 bool
 unregistered_default_and_joined_threads_reject_interrupt_requests() {
   std::thread absent;
@@ -223,6 +245,7 @@ unregistered_default_and_joined_threads_reject_interrupt_requests() {
   return unregistered && !interrupt_thread(worker, &throwable);
 }
 
+/*! @verifies PPL-SPEC-001733 */
 bool
 exception_unwinding_unregisters_before_the_worker_thread_exits() {
   std::promise<bool> finished;
@@ -252,6 +275,7 @@ exception_unwinding_unregisters_before_the_worker_thread_exits() {
   return ready.get() && !interrupt_thread(worker, &throwable);
 }
 
+/*! @verifies PPL-SPEC-001733 */
 bool
 normal_return_unregisters_before_the_worker_thread_exits() {
   std::promise<int> finished;
@@ -276,12 +300,14 @@ normal_return_unregisters_before_the_worker_thread_exits() {
   return ready.get() == 37 && !interrupt_thread(worker, &throwable);
 }
 
+/*! @verifies PPL-SPEC-000033 */
 std::unique_ptr<int>
 transfer_owned_value(std::unique_ptr<int> value, int increment) {
   *value += increment;
   return value;
 }
 
+/*! @verifies PPL-SPEC-000033 */
 bool
 threadable_forwards_move_only_arguments_and_returns_their_ownership() {
   auto value = std::make_unique<int>(10);
@@ -302,6 +328,7 @@ threadable_forwards_move_only_arguments_and_returns_their_ownership() {
   return !value && returned.get() == original && *returned == 17;
 }
 
+/*! @verifies PPL-SPEC-000033 */
 bool
 threadable_restores_worker_rounding_after_return_and_exception() {
 #if PPL_CAN_CONTROL_FPU && defined(FE_TOWARDZERO)

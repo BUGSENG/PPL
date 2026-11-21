@@ -385,3 +385,70 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000311
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001733
+TITLE: Interruptible thread registration and request lifetime
+STATUS: APPROVED
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP, THREAD_SAFE_BUILD
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Public
+STATEMENT: >>>
+Within the library/thread lifecycle of [LINK: PPL-SPEC-000033],
+``make_interruptible`` shall return a callable that initializes PPL thread state,
+registers the calling thread for interruption, invokes the wrapped callable
+with forwarded arguments and unregisters the thread before finalizing thread
+state. Return values and exceptions shall propagate to the caller. The
+registration shall also end during exception unwinding. A registration lifetime
+shall not overlap another PPL thread-initialization lifetime on the same thread.
+
+``interrupt_thread`` shall serialize lookup against registration and removal.
+It shall return false when the supplied thread has no active registration.
+Otherwise it shall store the supplied request in that thread's abandonment
+state and return true. Acceptance does not guarantee that a checkpoint will
+occur before normal completion. At an abandonment checkpoint the requested
+``Throwable`` follows [LINK: PPL-SPEC-000869]. A non-null supplied object remains
+caller-owned and shall outlive all possible accesses by the target thread;
+requesters shall synchronize its lifetime and any concurrent calls themselves.
+The registry and its mutex shall remain alive until all registered calls and
+requesters have completed. Internal registration guards shall not be copied,
+moved or assigned.
+<<<
+INTERFACE: >>>
+Namespace ``Parma_Polyhedra_Library``, in thread-safe builds:
+
+.. code-block:: cpp
+
+   template <typename Function>
+   Implementation::Interruptible<Function> make_interruptible(Function f);
+   bool interrupt_thread(const std::thread& target,
+                         const Throwable* const throwable);
+
+``Function`` shall be copy-constructible and callable through a const object
+with the supplied argument types.
+
+Internal ``Implementation::Interruptible`` and ``Abandon_Init`` own the
+registration interval, sharing one synchronized thread-id registry.
+<<<
+RATIONALE: >>>
+A cancellation request refers to another thread's thread-local state, whose address must remain valid during the synchronized lookup and request.
+<<<
+VERIFICATION_CRITERIA: >>>
+Use synchronized workers to check accepted requests, rejection for default,
+unregistered and joined threads, exception-unwinding removal and a second
+lifetime without a stale request. Keep the Throwable alive until join. Inspect
+mutex coverage, destruction order and request delivery at native checkpoints.
+<<<
+SOURCE: >>>
+``src/make_threadable.hh``; ``src/make_threadable.cc``;
+``tests/Polyhedron/threadsafe2.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
