@@ -27,11 +27,15 @@ namespace Interfaces {
 
 namespace Java {
 
-// Define class and field/method ID caches.
+//! Define class and field/method ID caches.
+//! @satisfies PPL-SPEC-001689
 Java_Class_Cache cached_classes;
+/*! @satisfies PPL-SPEC-001689 */
 Java_FMID_Cache cached_FMIDs;
+/*! @satisfies PPL-SPEC-001689 */
 PPL_TLS Java_TLS_Cache cached_TLSs;
 
+/*! @satisfies PPL-SPEC-001689 */
 Java_Class_Cache::Java_Class_Cache() {
   // Java Virtual Machine pointer.
   jvm = nullptr;
@@ -79,6 +83,7 @@ Java_Class_Cache::Java_Class_Cache() {
   Variables_Set = nullptr;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 void
 Java_Class_Cache::init_cache(JNIEnv* env, jclass& field, const char* name) {
   delete_global_ref(env, field);
@@ -88,6 +93,7 @@ Java_Class_Cache::init_cache(JNIEnv* env, jclass& field, const char* name) {
   CHECK_RESULT_ASSERT(env, field);
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 void
 Java_Class_Cache::init_cache(JNIEnv* env) {
   assert(env != nullptr);
@@ -161,11 +167,13 @@ Java_Class_Cache::init_cache(JNIEnv* env) {
   init_cache(env, Variables_Set, "parma_polyhedra_library/Variables_Set");
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 void
 Java_Class_Cache::clear_cache(JNIEnv* env, jclass& field) {
   delete_global_ref(env, field);
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 void
 Java_Class_Cache::clear_cache(JNIEnv* env) {
   assert(env != nullptr);
@@ -213,18 +221,21 @@ Java_Class_Cache::clear_cache(JNIEnv* env) {
   clear_cache(env, Variables_Set);
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 Java_TLS_Cache::Java_TLS_Cache() {
   // Variable_Stringifier.
   Variable_Stringifier_stringify_ID = nullptr;
   current_stringifier = nullptr;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 void
 Java_TLS_Cache::clear_Variable_Stringifier_data(JNIEnv* env) {
   cached_TLSs.Variable_Stringifier_stringify_ID = nullptr;
   delete_global_ref(env, cached_TLSs.current_stringifier);
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 void
 Java_TLS_Cache::set_Variable_Stringifier_data(JNIEnv* env,
                                               jobject j_stringifier) {
@@ -245,6 +256,7 @@ Java_TLS_Cache::set_Variable_Stringifier_data(JNIEnv* env,
   cached_TLSs.current_stringifier = vs;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 Java_TLS_Cache::~Java_TLS_Cache() {
   if (current_stringifier != nullptr) {
     // Use cached Java Virtual Machine pointer to retrieve JNI env.
@@ -256,6 +268,7 @@ Java_TLS_Cache::~Java_TLS_Cache() {
   }
 }
 
+/*! @satisfies PPL-SPEC-001690 */
 void
 handle_exception(JNIEnv* env, const std::overflow_error& e) {
   jclass newExcCls
@@ -265,6 +278,7 @@ handle_exception(JNIEnv* env, const std::overflow_error& e) {
   CHECK_RESULT_ABORT(env, ret == 0);
 }
 
+/*! @satisfies PPL-SPEC-001690 */
 void
 handle_exception(JNIEnv* env, const std::invalid_argument& e) {
   jclass newExcCls
@@ -274,6 +288,7 @@ handle_exception(JNIEnv* env, const std::invalid_argument& e) {
   CHECK_RESULT_ABORT(env, ret == 0);
 }
 
+/*! @satisfies PPL-SPEC-001690 */
 void
 handle_exception(JNIEnv* env, const std::logic_error& e) {
   jclass newExcCls
@@ -283,6 +298,7 @@ handle_exception(JNIEnv* env, const std::logic_error& e) {
   CHECK_RESULT_ABORT(env, ret == 0);
 }
 
+/*! @satisfies PPL-SPEC-001690 */
 void
 handle_exception(JNIEnv* env, const std::length_error& e) {
   jclass newExcCls
@@ -292,6 +308,7 @@ handle_exception(JNIEnv* env, const std::length_error& e) {
   CHECK_RESULT_ABORT(env, ret == 0);
 }
 
+/*! @satisfies PPL-SPEC-001690 */
 void
 handle_exception(JNIEnv* env, const std::domain_error& e) {
   jclass newExcCls
@@ -301,6 +318,7 @@ handle_exception(JNIEnv* env, const std::domain_error& e) {
   CHECK_RESULT_ABORT(env, ret == 0);
 }
 
+/*! @satisfies PPL-SPEC-001690 */
 void
 handle_exception(JNIEnv* env, const std::bad_alloc&) {
   jclass newExcCls
@@ -310,6 +328,7 @@ handle_exception(JNIEnv* env, const std::bad_alloc&) {
   CHECK_RESULT_ABORT(env, ret == 0);
 }
 
+/*! @satisfies PPL-SPEC-001690 */
 void
 handle_exception(JNIEnv* env, const std::exception& e) {
   jclass newExcCls = env->FindClass("java/lang/RuntimeException");
@@ -318,6 +337,7 @@ handle_exception(JNIEnv* env, const std::exception& e) {
   CHECK_RESULT_ABORT(env, ret == 0);
 }
 
+/*! @satisfies PPL-SPEC-001690 */
 void
 handle_exception(JNIEnv* env, const timeout_exception&) {
   jclass newExcCls
@@ -327,6 +347,7 @@ handle_exception(JNIEnv* env, const timeout_exception&) {
   CHECK_RESULT_ABORT(env, (ret == 0));
 }
 
+/*! @satisfies PPL-SPEC-001690 */
 void
 handle_exception(JNIEnv* env, const deterministic_timeout_exception&) {
   reset_deterministic_timeout();
@@ -337,6 +358,7 @@ handle_exception(JNIEnv* env, const deterministic_timeout_exception&) {
   CHECK_RESULT_ABORT(env, (ret == 0));
 }
 
+/*! @satisfies PPL-SPEC-001690 */
 void
 handle_exception(JNIEnv* env) {
   jclass newExcCls = env->FindClass("java/lang/RuntimeException");
@@ -345,10 +367,13 @@ handle_exception(JNIEnv* env) {
   CHECK_RESULT_ABORT(env, ret == 0);
 }
 
+/*! @satisfies PPL-SPEC-001690 */
 PPL_TLS Weightwatch* p_deterministic_timeout_object = nullptr;
-// Immutable notification identity, shared safely by independent TLS holders.
+//! Immutable notification identity, shared safely by independent TLS holders.
+//! @satisfies PPL-SPEC-001690
 static deterministic_timeout_exception deterministic_timeout_flag;
 
+/*! @satisfies PPL-SPEC-001690 */
 void
 reset_deterministic_timeout() {
   delete p_deterministic_timeout_object;
@@ -358,6 +383,7 @@ reset_deterministic_timeout() {
   }
 }
 
+/*! @satisfies PPL-SPEC-001690 */
 deterministic_timeout_exception&
 get_deterministic_timeout_flag() {
   return deterministic_timeout_flag;
@@ -997,6 +1023,7 @@ build_cxx_grid_generator(JNIEnv* env, jobject j_grid_generator) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001688 */
 jobject
 build_java_linear_expression_coefficient(JNIEnv* env, const Coefficient& c) {
   jobject j_coeff = build_java_coeff(env, c);

@@ -34,18 +34,22 @@ namespace Interfaces {
 
 namespace Java {
 
-// Java-interface specific library initialization.
+//! Java-interface specific library initialization.
+//! @param env JNI environment of the thread initializing the shared class cache.
+//! @satisfies PPL-SPEC-001689
 inline void
 java_initialize_aux(JNIEnv* env) {
   cached_classes.init_cache(env);
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 inline void
 java_finalize_aux(JNIEnv* env) {
   cached_classes.clear_cache(env);
 }
 
-// Java-interface specific thread initialization.
+//! Java-interface specific thread initialization.
+//! @satisfies PPL-SPEC-001689
 inline void
 java_thread_initialize_aux(JNIEnv* /* env */) {
   /*
@@ -54,7 +58,9 @@ java_thread_initialize_aux(JNIEnv* /* env */) {
   */
 }
 
-// Java-interface specific thread finalization.
+//! Java-interface specific thread finalization.
+//! @param env JNI environment used to release this thread's stringifier reference.
+//! @satisfies PPL-SPEC-001689
 inline void
 java_thread_finalize_aux(JNIEnv* env) {
   reset_deterministic_timeout();
@@ -121,8 +127,12 @@ is_java_marked(JNIEnv* env, jobject ppl_object) {
   return marked(ptr);
 }
 
-// Domain/iterator access is checked separately from raw access used by
-// finalizers and the PIP-specific ownership implementation.
+//! Domain/iterator access is checked separately from raw access used by
+//! finalizers and the PIP-specific ownership implementation.
+//! @param env JNI environment used to inspect ownership and generation fields.
+//! @param object Domain or iterator wrapper to validate before native access.
+//! @return Its live native address after validating any borrowed-view generation.
+//! @satisfies PPL-SPEC-001691
 inline void*
 get_domain_ptr(JNIEnv* env, jobject object) {
   if (object == nullptr) {
@@ -147,6 +157,7 @@ get_domain_ptr(JNIEnv* env, jobject object) {
   return pointer;
 }
 
+/*! @satisfies PPL-SPEC-001691 */
 inline jobject
 java_view_owner(JNIEnv* env, jobject view) {
   (void) get_domain_ptr(env, view);
@@ -158,6 +169,7 @@ java_view_owner(JNIEnv* env, jobject view) {
   return owner;
 }
 
+/*! @satisfies PPL-SPEC-001691 */
 inline void
 bind_java_view(JNIEnv* env, jobject view, jobject owner) {
   (void) get_domain_ptr(env, owner);
@@ -173,6 +185,7 @@ bind_java_view(JNIEnv* env, jobject view, jobject owner) {
   CHECK_EXCEPTION_THROW(env);
 }
 
+/*! @satisfies PPL-SPEC-001691 */
 inline void
 require_java_iterator_owner(JNIEnv* env, jobject iterator, jobject owner) {
   if (!env->IsSameObject(java_view_owner(env, iterator), owner)) {
@@ -180,8 +193,14 @@ require_java_iterator_owner(JNIEnv* env, jobject iterator, jobject owner) {
   }
 }
 
-// All opaque arguments are checked before any token is changed. Native
-// pointers already acquired for this call remain usable during the operation.
+//! All opaque arguments are checked before any token is changed. Native
+//! pointers already acquired for this call remain usable during the operation.
+//! @param env JNI environment of the calling thread.
+//! @param writable Bit mask identifying arguments requiring writable ownership.
+//! @param stable Whether the operation preserves existing borrowed-view tokens.
+//! @param objects Opaque arguments, in the order represented by the bit mask.
+//! @return A guard establishing PPL rounding and restoring the caller's environment.
+//! @satisfies PPL-SPEC-001691
 inline Java_FPU_Guard
 prepare_java_domain_call(JNIEnv* env, unsigned writable, bool stable,
                          std::initializer_list<jobject> objects) {

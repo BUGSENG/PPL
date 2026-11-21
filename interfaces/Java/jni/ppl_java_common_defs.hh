@@ -118,31 +118,39 @@ namespace Interfaces {
 
 namespace Java {
 
+/*! @satisfies PPL-SPEC-001690 */
 struct Java_ExceptionOccurred : public std::exception {
 };
 
+/*! @satisfies PPL-SPEC-001690 */
 class timeout_exception
   : public Parma_Polyhedra_Library::Throwable {
 public:
+  /*! @satisfies PPL-SPEC-001690 */
   void throw_me() const {
     throw *this;
   }
+  /*! @satisfies PPL-SPEC-001690 */
   int priority() const {
     return 0;
   }
 };
 
+/*! @satisfies PPL-SPEC-001690 */
 class deterministic_timeout_exception
   : public Parma_Polyhedra_Library::Throwable {
 public:
+  /*! @satisfies PPL-SPEC-001690 */
   void throw_me() const {
     throw *this;
   }
+  /*! @satisfies PPL-SPEC-001690 */
   int priority() const {
     return 0;
   }
 };
 
+/*! @satisfies PPL-SPEC-001690 */
 typedef
 Parma_Polyhedra_Library::Threshold_Watcher
 <Parma_Polyhedra_Library::Weightwatch_Traits> Weightwatch;
@@ -187,6 +195,7 @@ handle_exception(JNIEnv* env);
   The cache is loaded by \c Parma_Polyhedra_Library.initialize_library();
   It is cleared by \c Parma_Polyhedra_Library.finalize_library().
 */
+//! @satisfies PPL-SPEC-001689
 class Java_Class_Cache {
 public:
   // The Java VM pointer (not a class, but sometimes needed).
@@ -250,9 +259,11 @@ private:
   //! Resets \p field to \c nullptr, deleting the global reference (if any).
   void clear_cache(JNIEnv* env, jclass& field);
 
-  // Copy construction is not allowed.
+  //! Copy construction is not allowed.
+  //! @satisfies PPL-SPEC-001689
   Java_Class_Cache(const Java_Class_Cache&) = delete;
-  // Copy assignment is not allowed.
+  //! Copy assignment is not allowed.
+  //! @satisfies PPL-SPEC-001689
   Java_Class_Cache& operator=(const Java_Class_Cache&) = delete;
 };
 
@@ -263,6 +274,7 @@ private:
   The static initializers of some PPL Java class also stores the IDs
   for fields and methods of non-PPL classes (e.g., Boolean, Long, etc.).
 */
+//! @satisfies PPL-SPEC-001689
 struct Java_FMID_Cache {
   // Non-PPL type method IDs: stored when loading Coefficient.
   jmethodID Boolean_valueOf_ID;
@@ -424,6 +436,7 @@ struct Java_FMID_Cache {
 };
 
 //! A cache for thread-specific values.
+//! @satisfies PPL-SPEC-001689
 struct Java_TLS_Cache {
   // Variable_Stringifier.
   jmethodID Variable_Stringifier_stringify_ID;
@@ -439,9 +452,11 @@ struct Java_TLS_Cache {
   void set_Variable_Stringifier_data(JNIEnv* env, jobject j_stringifier);
 
 private:
-  // Copy construction is not allowed.
+  //! Copy construction is not allowed.
+  //! @satisfies PPL-SPEC-001689
   Java_TLS_Cache(const Java_TLS_Cache&) = delete;
-  // Copy assignment is not allowed.
+  //! Copy assignment is not allowed.
+  //! @satisfies PPL-SPEC-001689
   Java_TLS_Cache& operator=(const Java_TLS_Cache&) = delete;
 };
 
@@ -459,9 +474,11 @@ extern Java_FMID_Cache cached_FMIDs;
 extern PPL_TLS Java_TLS_Cache cached_TLSs;
 
 
+/*! @satisfies PPL-SPEC-001689 */
 void
 delete_global_ref(JNIEnv* env, jclass& ref);
 
+/*! @satisfies PPL-SPEC-001689 */
 void
 delete_global_ref(JNIEnv* env, jobject& ref);
 
@@ -501,6 +518,8 @@ j_long_to_j_long_class(JNIEnv* env, jlong value);
 /*! \brief
   Returns \c true if and only if the Java object \p ppl_object
   refers to a C++ object.
+
+  @satisfies PPL-SPEC-001691
 */
 bool
 is_java_marked(JNIEnv* env, jobject ppl_object);
@@ -870,6 +889,8 @@ set_generator(JNIEnv* env, jobject dst, jobject src);
 
 /*! \brief
   Sets Java Coefficient \p dst to have the same value as \p src.
+
+  @satisfies PPL-SPEC-001688
 */
 void
 set_coefficient(JNIEnv* env, jobject dst, jobject src);
@@ -916,10 +937,12 @@ jobject
 get_pair_element(JNIEnv* env, int arg, jobject pair);
 
 //! Returns a pointer to the C++ object wrapped by \p ppl_object.
+//! @satisfies PPL-SPEC-001691
 void*
 get_ptr(JNIEnv* env, jobject ppl_object);
 
 //! Sets the pointer of the underlying C++ object in the Java object.
+//! @satisfies PPL-SPEC-001691
 template <typename T>
 void
 set_ptr(JNIEnv* env, jobject ppl_object,

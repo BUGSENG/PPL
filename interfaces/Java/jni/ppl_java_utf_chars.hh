@@ -15,12 +15,16 @@ namespace Java {
 */
 class UTF_Chars_Lease {
 public:
+  /*! @satisfies PPL-SPEC-001707 */
   UTF_Chars_Lease(JNIEnv* env, jstring string, const char* chars) noexcept
     : env_(env), string_(string), chars_(chars) { }
+  /*! @satisfies PPL-SPEC-001707 */
   ~UTF_Chars_Lease() {
     env_->ReleaseStringUTFChars(string_, chars_);
   }
+  /*! @satisfies PPL-SPEC-001707 */
   UTF_Chars_Lease(const UTF_Chars_Lease&) = delete;
+  /*! @satisfies PPL-SPEC-001707 */
   UTF_Chars_Lease& operator=(const UTF_Chars_Lease&) = delete;
 private:
   JNIEnv* const env_;

@@ -87,6 +87,8 @@ Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_finalize_1library
   finalize();
 }
 
+/*! @satisfies PPL-SPEC-000033
+    @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_initialize_1thread
 (JNIEnv* env, jclass /* ppl_class */) {
@@ -94,6 +96,8 @@ Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_initialize_1thread
   java_thread_initialize_aux(env);
 }
 
+/*! @satisfies PPL-SPEC-000033
+    @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_finalize_1thread
 (JNIEnv* env, jclass /* ppl_class */) {
@@ -101,6 +105,7 @@ Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_finalize_1thread
   thread_finalize();
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_By_1Reference_initIDs
 (JNIEnv* env, jclass j_by_ref_class) {
@@ -114,11 +119,13 @@ Java_parma_1polyhedra_1library_By_1Reference_initIDs
   cached_FMIDs.By_Reference_init_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001688 */
 JNIEXPORT jint JNICALL
 Java_parma_1polyhedra_1library_Coefficient_bits(JNIEnv*, jclass) {
   return PPL_COEFFICIENT_BITS;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Coefficient_initIDs
 (JNIEnv* env, jclass j_coeff_class) {
@@ -156,6 +163,7 @@ Java_parma_1polyhedra_1library_Coefficient_initIDs
   cached_FMIDs.Long_longValue_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Complexity_1Class_initIDs
 (JNIEnv* env, jclass j_complexity_class) {
@@ -164,6 +172,7 @@ Java_parma_1polyhedra_1library_Complexity_1Class_initIDs
   cached_FMIDs.Complexity_Class_ordinal_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Congruence_initIDs
 (JNIEnv* env, jclass j_congruence_class) {
@@ -189,6 +198,7 @@ Java_parma_1polyhedra_1library_Congruence_initIDs
   cached_FMIDs.Congruence_init_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Congruence_1System_initIDs
 (JNIEnv* env, jclass j_con_sys_class) {
@@ -201,6 +211,7 @@ Java_parma_1polyhedra_1library_Congruence_1System_initIDs
   cached_FMIDs.Congruence_System_add_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Constraint_initIDs
 (JNIEnv* env, jclass j_constraint_class) {
@@ -226,6 +237,7 @@ Java_parma_1polyhedra_1library_Constraint_initIDs
   cached_FMIDs.Constraint_init_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Constraint_1System_initIDs
 (JNIEnv* env, jclass j_con_sys_class) {
@@ -251,6 +263,7 @@ Java_parma_1polyhedra_1library_Constraint_1System_initIDs
   cached_FMIDs.System_Iterator_next_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Degenerate_1Element_initIDs
 (JNIEnv* env, jclass j_degenerate_class) {
@@ -259,6 +272,7 @@ Java_parma_1polyhedra_1library_Degenerate_1Element_initIDs
   cached_FMIDs.Degenerate_Element_ordinal_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Generator_initIDs
 (JNIEnv* env, jclass j_generator_class) {
@@ -300,6 +314,7 @@ Java_parma_1polyhedra_1library_Generator_initIDs
   cached_FMIDs.Generator_closure_point_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Generator_1System_initIDs
 (JNIEnv* env, jclass j_gen_sys_class) {
@@ -312,6 +327,7 @@ Java_parma_1polyhedra_1library_Generator_1System_initIDs
   cached_FMIDs.Generator_System_add_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Generator_1Type_initIDs
 (JNIEnv* env, jclass j_gen_type_class) {
@@ -321,6 +337,7 @@ Java_parma_1polyhedra_1library_Generator_1Type_initIDs
   cached_FMIDs.Generator_Type_ordinal_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Grid_1Generator_initIDs
 (JNIEnv* env, jclass j_grid_generator_class) {
@@ -357,6 +374,7 @@ Java_parma_1polyhedra_1library_Grid_1Generator_initIDs
   cached_FMIDs.Grid_Generator_grid_point_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Grid_1Generator_1System_initIDs
 (JNIEnv* env, jclass j_gen_sys_class) {
@@ -369,6 +387,7 @@ Java_parma_1polyhedra_1library_Grid_1Generator_1System_initIDs
   cached_FMIDs.Grid_Generator_System_add_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Grid_1Generator_1Type_initIDs
 (JNIEnv* env, jclass j_grid_gen_type_class) {
@@ -378,6 +397,7 @@ Java_parma_1polyhedra_1library_Grid_1Generator_1Type_initIDs
   cached_FMIDs.Grid_Generator_Type_ordinal_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Linear_1Expression_initIDs
 (JNIEnv* env, jclass j_le_class) {
@@ -394,6 +414,7 @@ Java_parma_1polyhedra_1library_Linear_1Expression_initIDs
   cached_FMIDs.Linear_Expression_times_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Linear_1Expression_1Coefficient_initIDs
 (JNIEnv* env, jclass j_le_coeff_class) {
@@ -409,6 +430,7 @@ Java_parma_1polyhedra_1library_Linear_1Expression_1Coefficient_initIDs
   cached_FMIDs.Linear_Expression_Coefficient_init_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Linear_1Expression_1Difference_initIDs
 (JNIEnv* env, jclass j_le_diff_class) {
@@ -423,6 +445,7 @@ Java_parma_1polyhedra_1library_Linear_1Expression_1Difference_initIDs
   cached_FMIDs.Linear_Expression_Difference_rhs_ID = fID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Linear_1Expression_1Sum_initIDs
 (JNIEnv* env, jclass j_le_sum_class) {
@@ -437,6 +460,7 @@ Java_parma_1polyhedra_1library_Linear_1Expression_1Sum_initIDs
   cached_FMIDs.Linear_Expression_Sum_rhs_ID = fID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Linear_1Expression_1Times_initIDs
 (JNIEnv* env, jclass j_le_times_class) {
@@ -457,6 +481,7 @@ Java_parma_1polyhedra_1library_Linear_1Expression_1Times_initIDs
   cached_FMIDs.Linear_Expression_Times_init_from_coeff_var_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Linear_1Expression_1Unary_1Minus_initIDs
 (JNIEnv* env, jclass j_le_uminus_class) {
@@ -467,6 +492,7 @@ Java_parma_1polyhedra_1library_Linear_1Expression_1Unary_1Minus_initIDs
   cached_FMIDs.Linear_Expression_Unary_Minus_arg_ID = fID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Linear_1Expression_1Variable_initIDs
 (JNIEnv* env, jclass j_le_var_class) {
@@ -480,6 +506,7 @@ Java_parma_1polyhedra_1library_Linear_1Expression_1Variable_initIDs
   cached_FMIDs.Linear_Expression_Variable_var_id_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-000071 */
 JNIEXPORT jboolean JNICALL
 Java_parma_1polyhedra_1library_Linear_1Expression_is_1zero
 (JNIEnv* env, jobject j_this) {
@@ -490,6 +517,7 @@ Java_parma_1polyhedra_1library_Linear_1Expression_is_1zero
   return false;
 }
 
+/*! @satisfies PPL-SPEC-000071 */
 JNIEXPORT jboolean JNICALL
 Java_parma_1polyhedra_1library_Linear_1Expression_all_1homogeneous_1terms_1are_1zero
 (JNIEnv* env, jobject j_this) {
@@ -500,6 +528,7 @@ Java_parma_1polyhedra_1library_Linear_1Expression_all_1homogeneous_1terms_1are_1
   return false;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_1Status_initIDs
 (JNIEnv* env, jclass j_mip_status_class) {
@@ -522,6 +551,7 @@ Java_parma_1polyhedra_1library_MIP_1Problem_1Status_initIDs
   cached_FMIDs.MIP_Problem_Status_ordinal_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_1Status_initIDs
 (JNIEnv* env, jclass j_mip_status_class) {
@@ -540,6 +570,7 @@ Java_parma_1polyhedra_1library_PIP_1Problem_1Status_initIDs
   cached_FMIDs.PIP_Problem_Status_ordinal_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Optimization_1Mode_initIDs
 (JNIEnv* env, jclass j_opt_mode_class) {
@@ -558,6 +589,7 @@ Java_parma_1polyhedra_1library_Optimization_1Mode_initIDs
   cached_FMIDs.Optimization_Mode_ordinal_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Pair_initIDs
 (JNIEnv* env, jclass j_pair_class) {
@@ -570,6 +602,7 @@ Java_parma_1polyhedra_1library_Pair_initIDs
   cached_FMIDs.Pair_second_ID = fID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Poly_1Con_1Relation_initIDs
 (JNIEnv* env, jclass j_poly_con_relation_class) {
@@ -579,6 +612,7 @@ Java_parma_1polyhedra_1library_Poly_1Con_1Relation_initIDs
   cached_FMIDs.Poly_Con_Relation_init_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Poly_1Gen_1Relation_initIDs
 (JNIEnv* env, jclass j_poly_gen_relation_class) {
@@ -588,6 +622,7 @@ Java_parma_1polyhedra_1library_Poly_1Gen_1Relation_initIDs
   cached_FMIDs.Poly_Gen_Relation_init_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_PPL_1Object_initIDs
 (JNIEnv* env, jclass j_ppl_object_class) {
@@ -612,6 +647,7 @@ Java_parma_1polyhedra_1library_PPL_1Object_initIDs
 
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Relation_1Symbol_initIDs
 (JNIEnv* env, jclass j_rel_sym_class) {
@@ -634,6 +670,7 @@ Java_parma_1polyhedra_1library_Relation_1Symbol_initIDs
   cached_FMIDs.Relation_Symbol_ordinal_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Bounded_1Integer_1Type_1Overflow_initIDs
 (JNIEnv* env, jclass j_bounded_overflow_class) {
@@ -656,6 +693,7 @@ Java_parma_1polyhedra_1library_Bounded_1Integer_1Type_1Overflow_initIDs
   cached_FMIDs.Bounded_Integer_Type_Overflow_ordinal_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Bounded_1Integer_1Type_1Representation_initIDs
 (JNIEnv* env, jclass j_bounded_rep_class) {
@@ -674,6 +712,7 @@ Java_parma_1polyhedra_1library_Bounded_1Integer_1Type_1Representation_initIDs
   cached_FMIDs.Bounded_Integer_Type_Representation_ordinal_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Bounded_1Integer_1Type_1Width_initIDs
 (JNIEnv* env, jclass j_bounded_width_class) {
@@ -704,6 +743,7 @@ Java_parma_1polyhedra_1library_Bounded_1Integer_1Type_1Width_initIDs
   cached_FMIDs.Bounded_Integer_Type_Width_ordinal_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Variable_initIDs
 (JNIEnv* env, jclass j_variable_class) {
@@ -715,6 +755,7 @@ Java_parma_1polyhedra_1library_Variable_initIDs
   cached_FMIDs.Variable_init_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Variables_1Set_initIDs
 (JNIEnv* env, jclass j_vset_class) {
@@ -740,30 +781,35 @@ Java_parma_1polyhedra_1library_Variables_1Set_initIDs
 }
 
 
+/*! @satisfies PPL-SPEC-001578 */
 JNIEXPORT jint JNICALL
 Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_version_1major
 (JNIEnv *, jclass) {
   return version_major();
 }
 
+/*! @satisfies PPL-SPEC-001578 */
 JNIEXPORT jint JNICALL
 Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_version_1minor
 (JNIEnv *, jclass)  {
   return version_minor();
 }
 
+/*! @satisfies PPL-SPEC-001578 */
 JNIEXPORT jint JNICALL
 Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_version_1revision
 (JNIEnv *, jclass) {
   return version_revision();
 }
 
+/*! @satisfies PPL-SPEC-001578 */
 JNIEXPORT jint JNICALL
 Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_version_1beta
 (JNIEnv *, jclass) {
   return version_beta();
 }
 
+/*! @satisfies PPL-SPEC-001578 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_version
 (JNIEnv* env, jclass) {
@@ -780,12 +826,14 @@ Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_version
 #endif // !(defined(__sun) || defined(__sun__))
 }
 
+/*! @satisfies PPL-SPEC-001578 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_banner
 (JNIEnv* env, jclass) {
   return env->NewStringUTF(banner());
 }
 
+/*! @satisfies PPL-SPEC-000034 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_set_1rounding_1for_1PPL
 (JNIEnv* env, jclass) {
@@ -795,6 +843,7 @@ Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_set_1rounding_1for_1PPL
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-000034 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_restore_1pre_1PPL_1rounding
 (JNIEnv* env, jclass) {
@@ -804,6 +853,7 @@ Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_restore_1pre_1PPL_1roun
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-000503 */
 JNIEXPORT jint JNICALL
 Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_irrational_1precision
 (JNIEnv* env , jclass) {
@@ -814,6 +864,7 @@ Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_irrational_1precision
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-000503 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_set_1irrational_1precision
 (JNIEnv* env , jclass, jint p) {
@@ -824,6 +875,8 @@ Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_set_1irrational_1precis
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-000863
+    @satisfies PPL-SPEC-001690 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_set_1timeout
 (JNIEnv* env, jclass, jint /* csecs */) {
@@ -833,6 +886,8 @@ Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_set_1timeout
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-000863
+    @satisfies PPL-SPEC-001690 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_reset_1timeout
 (JNIEnv* env, jclass) {
@@ -842,6 +897,8 @@ Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_reset_1timeout
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-000863
+    @satisfies PPL-SPEC-001690 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_set_1deterministic_1timeout
 (JNIEnv* env, jclass, jint unscaled_weight, jint scale) {
@@ -861,6 +918,8 @@ Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_set_1deterministic_1tim
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-000863
+    @satisfies PPL-SPEC-001690 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Parma_1Polyhedra_1Library_reset_1deterministic_1timeout
 (JNIEnv* env, jclass) {
@@ -884,6 +943,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_max_1space_1dimension
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001468
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jlong JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_space_1dimension
 (JNIEnv* env , jobject j_this_mip_problem) {
@@ -896,6 +957,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_space_1dimension
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001473
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_integer_1space_1dimensions
 (JNIEnv* env , jobject j_this_mip_problem) {
@@ -909,6 +972,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_integer_1space_1dimensions
   return null;
 }
 
+/*! @satisfies PPL-SPEC-001471
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_objective_1function
 (JNIEnv* env , jobject j_this_mip_problem) {
@@ -935,6 +1000,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_objective_1function
   return null;
 }
 
+/*! @satisfies PPL-SPEC-001471
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_optimization_1mode
 (JNIEnv* env , jobject j_this_mip_problem) {
@@ -948,6 +1015,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_optimization_1mode
   return null;
 }
 
+/*! @satisfies PPL-SPEC-001480
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_get_1control_1parameter
 (JNIEnv* env , jobject j_this_mip_problem,
@@ -966,6 +1035,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_get_1control_1parameter
   return null;
 }
 
+/*! @satisfies PPL-SPEC-001480
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_set_1control_1parameter
 (JNIEnv* env , jobject j_this_mip_problem,
@@ -980,6 +1051,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_set_1control_1parameter
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001471
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_constraints
 (JNIEnv* env, jobject j_this_mip_problem) {
@@ -1006,6 +1079,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_constraints
   return null;
 }
 
+/*! @satisfies PPL-SPEC-001470
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_clear
 (JNIEnv* env , jobject j_this_mip_problem) {
@@ -1017,6 +1092,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_clear
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001472
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_add_1space_1dimensions_1and_1embed
 (JNIEnv* env , jobject j_this_mip_problem, jlong j_dim) {
@@ -1031,6 +1108,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_add_1space_1dimensions_1and_1embed
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001473
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_add_1to_1integer_1space_1dimensions
 (JNIEnv* env , jobject j_this_mip_problem, jobject j_vset) {
@@ -1043,6 +1122,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_add_1to_1integer_1space_1dimensions
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001472
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_add_1constraint
 (JNIEnv* env , jobject j_this_mip_problem, jobject j_c) {
@@ -1055,6 +1136,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_add_1constraint
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001472
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_add_1constraints
 (JNIEnv* env , jobject j_this_mip_problem, jobject j_cs) {
@@ -1067,6 +1150,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_add_1constraints
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001474
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_set_1objective_1function
 (JNIEnv* env , jobject j_this_mip_problem, jobject j_le) {
@@ -1079,6 +1164,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_set_1objective_1function
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001474
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_set_1optimization_1mode
 (JNIEnv* env , jobject j_this_mip_problem, jobject j_opt_mode) {
@@ -1091,6 +1178,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_set_1optimization_1mode
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001475
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jboolean JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_is_1satisfiable
 (JNIEnv* env , jobject j_this_mip_problem) {
@@ -1103,6 +1192,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_is_1satisfiable
   return false;
 }
 
+/*! @satisfies PPL-SPEC-001476
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jobject JNICALL Java_parma_1polyhedra_1library_MIP_1Problem_solve
 (JNIEnv* env , jobject j_this_mip_problem) {
   try {
@@ -1115,6 +1206,8 @@ JNIEXPORT jobject JNICALL Java_parma_1polyhedra_1library_MIP_1Problem_solve
   return null;
 }
 
+/*! @satisfies PPL-SPEC-001477
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_evaluate_1objective_1function
 (JNIEnv* env, jobject j_this_mip_problem, jobject j_gen,
@@ -1132,6 +1225,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_evaluate_1objective_1function
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001478
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_feasible_1point
 (JNIEnv* env , jobject j_this_mip_problem) {
@@ -1146,6 +1241,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_feasible_1point
   return null;
 }
 
+/*! @satisfies PPL-SPEC-001479
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_optimizing_1point
 (JNIEnv* env , jobject j_this_mip_problem) {
@@ -1160,6 +1257,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_optimizing_1point
   return null;
 }
 
+/*! @satisfies PPL-SPEC-001479
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_optimal_1value
 (JNIEnv* env, jobject j_this_mip_problem,
@@ -1176,6 +1275,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_optimal_1value
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001482
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jboolean JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_OK
 (JNIEnv* env , jobject j_this_mip_problem) {
@@ -1188,6 +1289,10 @@ Java_parma_1polyhedra_1library_MIP_1Problem_OK
   return false;
 }
 
+/*! @satisfies PPL-SPEC-001468
+    @satisfies PPL-SPEC-001469
+    @satisfies PPL-SPEC-001470
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_build_1cpp_1object__J
 (JNIEnv* env, jobject j_this_mip_problem, jlong j_dim) {
@@ -1199,6 +1304,10 @@ Java_parma_1polyhedra_1library_MIP_1Problem_build_1cpp_1object__J
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001468
+    @satisfies PPL-SPEC-001469
+    @satisfies PPL-SPEC-001470
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_build_1cpp_1object__JLparma_1polyhedra_1library_Constraint_1System_2Lparma_1polyhedra_1library_Linear_1Expression_2Lparma_1polyhedra_1library_Optimization_1Mode_2
 (JNIEnv* env , jobject j_this_mip_problem, jlong j_dim, jobject j_cs,
@@ -1214,6 +1323,10 @@ Java_parma_1polyhedra_1library_MIP_1Problem_build_1cpp_1object__JLparma_1polyhed
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001468
+    @satisfies PPL-SPEC-001469
+    @satisfies PPL-SPEC-001470
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_build_1cpp_1object__Lparma_1polyhedra_1library_MIP_1Problem_2
 (JNIEnv* env, jobject  j_this, jobject j_y)
@@ -1227,6 +1340,7 @@ Java_parma_1polyhedra_1library_MIP_1Problem_build_1cpp_1object__Lparma_1polyhedr
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_free
 (JNIEnv* env, jobject j_this) {
@@ -1236,6 +1350,7 @@ Java_parma_1polyhedra_1library_MIP_1Problem_free
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_finalize
 (JNIEnv* env, jobject j_this) {
@@ -1245,6 +1360,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_finalize
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001482
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jlong JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_total_1memory_1in_1bytes
 (JNIEnv* env , jobject j_this_mip_problem) {
@@ -1257,6 +1374,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_total_1memory_1in_1bytes
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001482
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_toString
 (JNIEnv* env, jobject j_this) {
@@ -1272,6 +1391,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_toString
   return nullptr;
 }
 
+/*! @satisfies PPL-SPEC-001481
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_MIP_1Problem_ascii_1dump
 (JNIEnv* env, jobject j_this) {
@@ -1286,6 +1407,7 @@ Java_parma_1polyhedra_1library_MIP_1Problem_ascii_1dump
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-000018 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Variable_toString
 (JNIEnv* env, jobject j_this) {
@@ -1300,6 +1422,8 @@ Java_parma_1polyhedra_1library_Variable_toString
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-000017
+    @satisfies PPL-SPEC-001690 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Variable_setStringifier
 (JNIEnv* env, jclass /* j_variable_class */, jobject j_stringifier) {
@@ -1317,6 +1441,7 @@ Java_parma_1polyhedra_1library_Variable_setStringifier
   }
 }
 
+/*! @satisfies PPL-SPEC-000084 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Linear_1Expression_toString
 (JNIEnv* env, jobject j_this) {
@@ -1331,6 +1456,7 @@ Java_parma_1polyhedra_1library_Linear_1Expression_toString
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-000083 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Linear_1Expression_ascii_1dump
 (JNIEnv* env, jobject j_this) {
@@ -1344,6 +1470,7 @@ Java_parma_1polyhedra_1library_Linear_1Expression_ascii_1dump
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-000193 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Generator_toString
 (JNIEnv* env, jobject g) {
@@ -1358,6 +1485,7 @@ Java_parma_1polyhedra_1library_Generator_toString
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-000192 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Generator_ascii_1dump
 (JNIEnv* env, jobject j_this) {
@@ -1371,6 +1499,7 @@ Java_parma_1polyhedra_1library_Generator_ascii_1dump
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-000112 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Constraint_toString
 (JNIEnv* env, jobject c) {
@@ -1385,6 +1514,7 @@ Java_parma_1polyhedra_1library_Constraint_toString
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-000111 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Constraint_ascii_1dump
 (JNIEnv* env, jobject j_this) {
@@ -1398,6 +1528,7 @@ Java_parma_1polyhedra_1library_Constraint_ascii_1dump
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-000234 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Grid_1Generator_toString
 (JNIEnv* env, jobject g) {
@@ -1412,6 +1543,7 @@ Java_parma_1polyhedra_1library_Grid_1Generator_toString
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-000233 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Grid_1Generator_ascii_1dump
 (JNIEnv* env, jobject j_this) {
@@ -1425,6 +1557,7 @@ Java_parma_1polyhedra_1library_Grid_1Generator_ascii_1dump
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-000154 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Congruence_toString
 (JNIEnv* env, jobject g) {
@@ -1439,6 +1572,7 @@ Java_parma_1polyhedra_1library_Congruence_toString
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-000153 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Congruence_ascii_1dump
 (JNIEnv* env, jobject j_this) {
@@ -1452,6 +1586,7 @@ Java_parma_1polyhedra_1library_Congruence_ascii_1dump
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-000234 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Grid_1Generator_1System_toString
 (JNIEnv* env, jobject ggs) {
@@ -1466,6 +1601,7 @@ Java_parma_1polyhedra_1library_Grid_1Generator_1System_toString
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-000240 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Grid_1Generator_1System_ascii_1dump
 (JNIEnv* env, jobject j_this) {
@@ -1479,6 +1615,7 @@ Java_parma_1polyhedra_1library_Grid_1Generator_1System_ascii_1dump
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-000193 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Generator_1System_toString
 (JNIEnv* env, jobject gs) {
@@ -1493,6 +1630,7 @@ Java_parma_1polyhedra_1library_Generator_1System_toString
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-000200 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Generator_1System_ascii_1dump
 (JNIEnv* env, jobject j_this) {
@@ -1506,6 +1644,7 @@ Java_parma_1polyhedra_1library_Generator_1System_ascii_1dump
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-000112 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Constraint_1System_toString
 (JNIEnv* env, jobject cs) {
@@ -1521,6 +1660,7 @@ Java_parma_1polyhedra_1library_Constraint_1System_toString
 }
 
 
+/*! @satisfies PPL-SPEC-000119 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Constraint_1System_ascii_1dump
 (JNIEnv* env, jobject j_this) {
@@ -1534,6 +1674,7 @@ Java_parma_1polyhedra_1library_Constraint_1System_ascii_1dump
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-000154 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Congruence_1System_toString
 (JNIEnv* env, jobject cgs) {
@@ -1548,6 +1689,7 @@ Java_parma_1polyhedra_1library_Congruence_1System_toString
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-000160 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Congruence_1System_ascii_1dump
 (JNIEnv* env, jobject j_this) {
@@ -1584,6 +1726,7 @@ Java_parma_1polyhedra_1library_IO_wrap_1string
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_initIDs
 (JNIEnv* env, jclass problem_class) {
@@ -1595,6 +1738,7 @@ Java_parma_1polyhedra_1library_PIP_1Problem_initIDs
   CHECK_RESULT_ASSERT(env, cached_FMIDs.PIP_Problem_invalidate_tree_views_ID);
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_PIP_1Tree_1Node_initIDs
 (JNIEnv* env, jclass node_class) {
@@ -1609,6 +1753,8 @@ Java_parma_1polyhedra_1library_PIP_1Tree_1Node_initIDs
 
 namespace {
 
+/*! @satisfies PPL-SPEC-001690
+    @satisfies PPL-SPEC-001691 */
 PIP_Problem*
 get_java_pip_problem(JNIEnv* env, jobject problem) {
   if (problem == nullptr) {
@@ -1621,6 +1767,7 @@ get_java_pip_problem(JNIEnv* env, jobject problem) {
   return pointer;
 }
 
+/*! @satisfies PPL-SPEC-001691 */
 void
 invalidate_java_pip_views(JNIEnv* env, jobject problem) {
   // Allocate the new token before entering native code. Failure preserves
@@ -1664,6 +1811,7 @@ get_java_pip_tree_node(JNIEnv* env, jobject view, bool allow_bottom = false) {
   return node;
 }
 
+/*! @satisfies PPL-SPEC-001691 */
 jobject
 build_java_pip_tree_view(JNIEnv* env, const PIP_Tree_Node* node,
                          jobject owner, jobject token, const char* class_name) {
@@ -1680,6 +1828,7 @@ build_java_pip_tree_view(JNIEnv* env, const PIP_Tree_Node* node,
   return view;
 }
 
+/*! @satisfies PPL-SPEC-001691 */
 jobject
 build_java_pip_child_view(JNIEnv* env, const PIP_Tree_Node* node,
                           jobject parent, const char* kind) {
@@ -1692,6 +1841,9 @@ build_java_pip_child_view(JNIEnv* env, const PIP_Tree_Node* node,
 
 } // namespace
 
+/*! @satisfies PPL-SPEC-001484
+    @satisfies PPL-SPEC-001485
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_build_1cpp_1object__J
 (JNIEnv* env, jobject j_this_pip_problem, jlong j_dim) {
@@ -1703,6 +1855,9 @@ Java_parma_1polyhedra_1library_PIP_1Problem_build_1cpp_1object__J
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001484
+    @satisfies PPL-SPEC-001485
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_build_1cpp_1object__JLparma_1polyhedra_1library_Constraint_1System_2Lparma_1polyhedra_1library_Variables_1Set_2
 (JNIEnv* env , jobject j_this_pip_problem, jlong j_dim,
@@ -1718,6 +1873,9 @@ Java_parma_1polyhedra_1library_PIP_1Problem_build_1cpp_1object__JLparma_1polyhed
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001484
+    @satisfies PPL-SPEC-001485
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_build_1cpp_1object__Lparma_1polyhedra_1library_PIP_1Problem_2
 (JNIEnv* env, jobject j_this, jobject j_y) {
@@ -1729,6 +1887,8 @@ Java_parma_1polyhedra_1library_PIP_1Problem_build_1cpp_1object__Lparma_1polyhedr
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001495
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jboolean JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_OK
 (JNIEnv* env , jobject j_this_pip_problem) {
@@ -1741,6 +1901,8 @@ Java_parma_1polyhedra_1library_PIP_1Problem_OK
   return false;
 }
 
+/*! @satisfies PPL-SPEC-001495
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jlong JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_total_1memory_1in_1bytes
 (JNIEnv* env , jobject j_this_pip_problem) {
@@ -1753,6 +1915,8 @@ Java_parma_1polyhedra_1library_PIP_1Problem_total_1memory_1in_1bytes
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001495
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jlong JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_external_1memory_1in_1bytes
 (JNIEnv* env , jobject j_this_pip_problem) {
@@ -1765,6 +1929,8 @@ Java_parma_1polyhedra_1library_PIP_1Problem_external_1memory_1in_1bytes
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001493
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_toString
 (JNIEnv* env, jobject j_this) {
@@ -1779,6 +1945,8 @@ Java_parma_1polyhedra_1library_PIP_1Problem_toString
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001494
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_ascii_1dump
 (JNIEnv* env, jobject j_this) {
@@ -1793,18 +1961,22 @@ Java_parma_1polyhedra_1library_PIP_1Problem_ascii_1dump
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_free
 (JNIEnv* env, jobject j_this) {
   release_java_pip_problem(env, j_this);
 }
 
+/*! @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_finalize
 (JNIEnv* env, jobject j_this) {
   release_java_pip_problem(env, j_this);
 }
 
+/*! @satisfies PPL-SPEC-001484
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jlong JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_max_1space_1dimension
 (JNIEnv* env , jobject j_this_pip_problem) {
@@ -1817,6 +1989,8 @@ Java_parma_1polyhedra_1library_PIP_1Problem_max_1space_1dimension
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001484
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jlong JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_space_1dimension
 (JNIEnv* env , jobject j_this_pip_problem) {
@@ -1829,6 +2003,8 @@ Java_parma_1polyhedra_1library_PIP_1Problem_space_1dimension
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001492
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jlong JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_get_1big_1parameter_1dimension
 (JNIEnv* env , jobject j_this_pip_problem) {
@@ -1841,6 +2017,8 @@ Java_parma_1polyhedra_1library_PIP_1Problem_get_1big_1parameter_1dimension
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001487
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_parameter_1space_1dimensions
 (JNIEnv* env , jobject j_this_pip_problem) {
@@ -1854,6 +2032,8 @@ Java_parma_1polyhedra_1library_PIP_1Problem_parameter_1space_1dimensions
   return null;
 }
 
+/*! @satisfies PPL-SPEC-001492
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_set_1big_1parameter_1dimension
 (JNIEnv* env , jobject j_this_pip_problem, jlong j_dim) {
@@ -1879,6 +2059,8 @@ Java_parma_1polyhedra_1library_PIP_1Problem_number_1of_1parameter_1space_1dimens
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001485
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_clear
 (JNIEnv* env, jobject j_this_pip_problem) {
@@ -1891,6 +2073,8 @@ Java_parma_1polyhedra_1library_PIP_1Problem_clear
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001486
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_add_1space_1dimensions_1and_1embed
 (JNIEnv* env , jobject j_this_pip_problem, jlong j_dim_vars, jlong j_dim_pars) {
@@ -1907,6 +2091,8 @@ Java_parma_1polyhedra_1library_PIP_1Problem_add_1space_1dimensions_1and_1embed
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001487
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_add_1to_1parameter_1space_1dimensions
 (JNIEnv* env , jobject j_this_pip_problem, jobject j_vars) {
@@ -1931,6 +2117,8 @@ Java_parma_1polyhedra_1library_PIP_1Problem_number_1of_1constraints
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001488
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_add_1constraint
 (JNIEnv* env , jobject j_this_pip_problem, jobject j_c) {
@@ -1943,6 +2131,8 @@ Java_parma_1polyhedra_1library_PIP_1Problem_add_1constraint
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001488
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_add_1constraints
 (JNIEnv* env , jobject j_this_pip_problem, jobject j_cs) {
@@ -1955,6 +2145,8 @@ Java_parma_1polyhedra_1library_PIP_1Problem_add_1constraints
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001489
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jboolean JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_is_1satisfiable
 (JNIEnv* env , jobject j_this_pip_problem) {
@@ -1967,6 +2159,8 @@ Java_parma_1polyhedra_1library_PIP_1Problem_is_1satisfiable
   return false;
 }
 
+/*! @satisfies PPL-SPEC-001489
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jobject JNICALL Java_parma_1polyhedra_1library_PIP_1Problem_solve
 (JNIEnv* env , jobject j_this_pip_problem) {
   try {
@@ -1979,6 +2173,8 @@ JNIEXPORT jobject JNICALL Java_parma_1polyhedra_1library_PIP_1Problem_solve
   return null;
 }
 
+/*! @satisfies PPL-SPEC-001490
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jobject JNICALL Java_parma_1polyhedra_1library_PIP_1Problem_solution
 (JNIEnv* env, jobject j_this_pip_problem) {
   try {
@@ -1993,6 +2189,8 @@ JNIEXPORT jobject JNICALL Java_parma_1polyhedra_1library_PIP_1Problem_solution
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001490
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_optimizing_1solution
 (JNIEnv* env, jobject j_this_pip_problem) {
@@ -2008,6 +2206,7 @@ Java_parma_1polyhedra_1library_PIP_1Problem_optimizing_1solution
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001691 */
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_get_1pip_1problem_1control_1parameter
 (JNIEnv* env , jobject j_this_pip_problem,
@@ -2026,6 +2225,8 @@ Java_parma_1polyhedra_1library_PIP_1Problem_get_1pip_1problem_1control_1paramete
   return null;
 }
 
+/*! @satisfies PPL-SPEC-001487
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_constraint_1at_1index
 (JNIEnv* env, jobject j_this_pip_problem, jlong j_index) {
@@ -2040,6 +2241,8 @@ Java_parma_1polyhedra_1library_PIP_1Problem_constraint_1at_1index
   return null;
 }
 
+/*! @satisfies PPL-SPEC-001487
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_constraints
 (JNIEnv* env, jobject j_this_pip_problem) {
@@ -2066,6 +2269,8 @@ Java_parma_1polyhedra_1library_PIP_1Problem_constraints
   return null;
 }
 
+/*! @satisfies PPL-SPEC-001491
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_set_1pip_1problem_1control_1parameter
 (JNIEnv* env, jobject j_this_pip_problem, jobject j_cpv) {
@@ -2079,6 +2284,8 @@ Java_parma_1polyhedra_1library_PIP_1Problem_set_1pip_1problem_1control_1paramete
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001505
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jboolean JNICALL
 Java_parma_1polyhedra_1library_PIP_1Tree_1Node_OK
 (JNIEnv* env, jobject j_this) {
@@ -2089,6 +2296,8 @@ Java_parma_1polyhedra_1library_PIP_1Tree_1Node_OK
   return false;
 }
 
+/*! @satisfies PPL-SPEC-001497
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_PIP_1Tree_1Node_constraints
 (JNIEnv* env, jobject j_this) {
@@ -2100,6 +2309,9 @@ Java_parma_1polyhedra_1library_PIP_1Tree_1Node_constraints
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001503
+    @satisfies PPL-SPEC-001504
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_PIP_1Tree_1Node_as_1solution
 (JNIEnv* env, jobject j_this) {
@@ -2116,6 +2328,9 @@ Java_parma_1polyhedra_1library_PIP_1Tree_1Node_as_1solution
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001503
+    @satisfies PPL-SPEC-001504
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_PIP_1Tree_1Node_as_1decision
 (JNIEnv* env, jobject j_this) {
@@ -2143,6 +2358,8 @@ Java_parma_1polyhedra_1library_PIP_1Tree_1Node_number_1of_1artificials
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001497
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_PIP_1Tree_1Node_artificials
 (JNIEnv* env, jobject j_this) {
@@ -2166,6 +2383,8 @@ Java_parma_1polyhedra_1library_PIP_1Tree_1Node_artificials
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001505
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_PIP_1Tree_1Node_toString
 (JNIEnv* env, jobject j_this) {
@@ -2180,6 +2399,8 @@ Java_parma_1polyhedra_1library_PIP_1Tree_1Node_toString
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001504
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_PIP_1Decision_1Node_child_1node
 (JNIEnv* env, jobject j_this, jboolean j_branch) {
@@ -2199,6 +2420,8 @@ Java_parma_1polyhedra_1library_PIP_1Decision_1Node_child_1node
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001503
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_PIP_1Solution_1Node_parametric_1values
 (JNIEnv* env, jobject j_this, jobject j_var) {
@@ -2216,6 +2439,7 @@ Java_parma_1polyhedra_1library_PIP_1Solution_1Node_parametric_1values
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Artificial_1Parameter_initIDs
 (JNIEnv* env, jclass j_artificial_parameter_class) {
@@ -2236,6 +2460,7 @@ Java_parma_1polyhedra_1library_Artificial_1Parameter_initIDs
   cached_FMIDs.Artificial_Parameter_init_ID = mID;
 }
 
+/*! @satisfies PPL-SPEC-001501 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Artificial_1Parameter_ascii_1dump
 (JNIEnv* env, jobject j_this) {
@@ -2250,6 +2475,7 @@ Java_parma_1polyhedra_1library_Artificial_1Parameter_ascii_1dump
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001501 */
 JNIEXPORT jstring JNICALL
 Java_parma_1polyhedra_1library_Artificial_1Parameter_toString
 (JNIEnv* env, jobject j_this) {
@@ -2265,6 +2491,7 @@ Java_parma_1polyhedra_1library_Artificial_1Parameter_toString
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001689 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Artificial_1Parameter_1Sequence_initIDs
 (JNIEnv* env, jclass j_aps_class) {
@@ -2290,6 +2517,8 @@ Java_parma_1polyhedra_1library_Partial_1Function_build_1cpp_1object
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-000005
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jboolean JNICALL
 Java_parma_1polyhedra_1library_Partial_1Function_has_1empty_1codomain
 (JNIEnv* env , jobject j_this_pfunc) {
@@ -2302,6 +2531,8 @@ Java_parma_1polyhedra_1library_Partial_1Function_has_1empty_1codomain
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-000006
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jlong JNICALL
 Java_parma_1polyhedra_1library_Partial_1Function_max_1in_1codomain
 (JNIEnv* env , jobject j_this_pfunc) {
@@ -2314,6 +2545,8 @@ Java_parma_1polyhedra_1library_Partial_1Function_max_1in_1codomain
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-000004
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT jlong JNICALL
 Java_parma_1polyhedra_1library_Partial_1Function_maps
 (JNIEnv* env, jobject j_this_pfunc, jlong j_i) {
@@ -2328,6 +2561,8 @@ Java_parma_1polyhedra_1library_Partial_1Function_maps
   return -1;
 }
 
+/*! @satisfies PPL-SPEC-000003
+    @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Partial_1Function_insert
 (JNIEnv* env , jobject j_this_pfunc, jlong i, jlong j) {
@@ -2341,6 +2576,7 @@ Java_parma_1polyhedra_1library_Partial_1Function_insert
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Partial_1Function_free
 (JNIEnv* env, jobject j_this) {
@@ -2350,6 +2586,7 @@ Java_parma_1polyhedra_1library_Partial_1Function_free
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001691 */
 JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_Partial_1Function_finalize
 (JNIEnv* env, jobject j_this) {

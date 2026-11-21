@@ -31,6 +31,8 @@ namespace Parma_Polyhedra_Library {
   Returns the marked pointer corresponding to \p p.
 
   The marking consists in setting the least significant bit to 1.
+
+  @satisfies PPL-SPEC-001693
 */
 template <typename T>
 inline T*
@@ -40,6 +42,7 @@ mark(T* p) {
 }
 
 //! Returns the unmarked pointer corresponding to \p p.
+//! @satisfies PPL-SPEC-001693
 template <typename T>
 inline T*
 unmark(T* p) {
@@ -48,6 +51,7 @@ unmark(T* p) {
 }
 
 //! Returns <CODE>true</CODE> if and only if \p p is marked.
+//! @satisfies PPL-SPEC-001693
 template <typename T>
 inline bool
 marked(T* p) {

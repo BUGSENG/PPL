@@ -12,8 +12,14 @@
 #include <ostream>
 
 namespace {
+/*! @verifies PPL-SPEC-001690
+    @verifies PPL-SPEC-001707 */
 thread_local bool fail_next_allocation = false;
+/*! @verifies PPL-SPEC-001690
+    @verifies PPL-SPEC-001707 */
 thread_local bool allocation_failed = false;
+/*! @verifies PPL-SPEC-001690
+    @verifies PPL-SPEC-001707 */
 struct Observer {
   const JNINativeInterface_* original = nullptr;
   JNINativeInterface_ hooks{};
@@ -25,7 +31,11 @@ struct Observer {
   jint mode = 0;
   bool valid = true;
 };
+/*! @verifies PPL-SPEC-001690
+    @verifies PPL-SPEC-001707 */
 thread_local Observer observer;
+/*! @verifies PPL-SPEC-001690
+    @verifies PPL-SPEC-001707 */
 const char* JNICALL get_chars(JNIEnv* env, jstring string, jboolean* copy) {
   const bool watched = observer.original->IsSameObject(env, string, observer.watched);
   if (watched && observer.mode == 1) {
@@ -43,6 +53,8 @@ const char* JNICALL get_chars(JNIEnv* env, jstring string, jboolean* copy) {
   }
   return chars;
 }
+/*! @verifies PPL-SPEC-001690
+    @verifies PPL-SPEC-001707 */
 void JNICALL release_chars(JNIEnv* env, jstring string, const char* chars) {
   if (chars == observer.chars) {
     ++observer.released;
@@ -51,25 +63,41 @@ void JNICALL release_chars(JNIEnv* env, jstring string, const char* chars) {
   }
   observer.original->ReleaseStringUTFChars(env, string, chars);
 }
+/*! @verifies PPL-SPEC-001690
+    @verifies PPL-SPEC-001707 */
 struct Formatter_Stream_Failure {};
 
+/*! @verifies PPL-SPEC-001690
+    @verifies PPL-SPEC-001707 */
 class Failing_Buffer : public std::streambuf {
 public:
   unsigned writes = 0;
 
 private:
+  /*! @verifies PPL-SPEC-001690
+      @verifies PPL-SPEC-001707 */
   std::streamsize xsputn(const char*, std::streamsize) override {
     ++writes;
     throw Formatter_Stream_Failure();
   }
+  /*! @verifies PPL-SPEC-001690
+      @verifies PPL-SPEC-001707 */
   int_type overflow(int_type) override {
     ++writes;
     throw Formatter_Stream_Failure();
   }
 };
+/*! @verifies PPL-SPEC-001690
+    @verifies PPL-SPEC-001707 */
 thread_local int fake_acquisitions = 0;
+/*! @verifies PPL-SPEC-001690
+    @verifies PPL-SPEC-001707 */
 thread_local int fake_releases = 0;
+/*! @verifies PPL-SPEC-001690
+    @verifies PPL-SPEC-001707 */
 const char* JNICALL fake_get(JNIEnv*, jstring, jboolean*) { ++fake_acquisitions; return "lease"; }
+/*! @verifies PPL-SPEC-001690
+    @verifies PPL-SPEC-001707 */
 void JNICALL fake_release(JNIEnv*, jstring, const char*) { ++fake_releases; }
 }
 
@@ -89,8 +117,12 @@ void operator delete(void* p) noexcept { std::free(p); }
 void operator delete(void* p, std::size_t) noexcept { std::free(p); }
 void* operator new[](std::size_t n) { return ::operator new(n); }
 void operator delete[](void* p) noexcept { std::free(p); }
+/*! @verifies PPL-SPEC-001690
+    @verifies PPL-SPEC-001707 */
 void operator delete[](void* p, std::size_t) noexcept { std::free(p); }
 
+/*! @verifies PPL-SPEC-001690
+    @verifies PPL-SPEC-001707 */
 extern "C" JNIEXPORT void JNICALL
 Java_JNI_1UTF_1Chars_1test1_begin(JNIEnv* env, jclass, jint mode, jstring watched) {
   observer.original = env->functions;
@@ -105,6 +137,8 @@ Java_JNI_1UTF_1Chars_1test1_begin(JNIEnv* env, jclass, jint mode, jstring watche
   fail_next_allocation = allocation_failed = false;
   env->functions = &observer.hooks;
 }
+/*! @verifies PPL-SPEC-001690
+    @verifies PPL-SPEC-001707 */
 extern "C" JNIEXPORT jlong JNICALL
 Java_JNI_1UTF_1Chars_1test1_end(JNIEnv* env, jclass) {
   fail_next_allocation = false;
@@ -114,6 +148,8 @@ Java_JNI_1UTF_1Chars_1test1_end(JNIEnv* env, jclass) {
   if (!observer.valid) return -1;
   return (observer.acquired << 32) | observer.released;
 }
+/*! @verifies PPL-SPEC-001690
+    @verifies PPL-SPEC-001707 */
 extern "C" JNIEXPORT jboolean JNICALL
 Java_JNI_1UTF_1Chars_1test1_allocationFailed(JNIEnv*, jclass) {
   return allocation_failed ? JNI_TRUE : JNI_FALSE;
