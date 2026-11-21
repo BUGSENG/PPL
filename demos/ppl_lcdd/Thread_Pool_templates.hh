@@ -1,6 +1,7 @@
 #ifndef ppl_lcdd_Thread_Pool_templates_hh
 #define ppl_lcdd_Thread_Pool_templates_hh 1
 
+/*! @satisfies PPL-SPEC-001735 */
 template <typename T>
 bool
 Threadsafe_Queue<T>::empty() const {
@@ -14,6 +15,7 @@ void Threadsafe_Queue<T>::push(T new_value) {
   data_queue.push(std::move(new_value));
 }
 
+/*! @satisfies PPL-SPEC-001735 */
 template <typename T>
 bool
 Threadsafe_Queue<T>::try_pop(T& value) {
@@ -25,6 +27,7 @@ Threadsafe_Queue<T>::try_pop(T& value) {
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001735 */
 template <typename Work>
 Thread_Pool<Work>::Thread_Pool(const unsigned num_tasks)
   : done(false) {
@@ -43,6 +46,7 @@ Thread_Pool<Work>::Thread_Pool(const unsigned num_tasks)
   }
 }
 
+/*! @satisfies PPL-SPEC-001735 */
 template <typename Work>
 void
 Thread_Pool<Work>::worker_thread() {
@@ -57,6 +61,7 @@ Thread_Pool<Work>::worker_thread() {
   }
 }
 
+/*! @satisfies PPL-SPEC-001735 */
 template <typename Work>
 Thread_Pool<Work>::~Thread_Pool() {
   done = true;
@@ -67,12 +72,14 @@ Thread_Pool<Work>::~Thread_Pool() {
   }
 }
 
+/*! @satisfies PPL-SPEC-001735 */
 template <typename Work>
 void
 Thread_Pool<Work>::submit(work_type work) {
   work_queue.push(work);
 }
 
+/*! @satisfies PPL-SPEC-001735 */
 template <typename Work>
 void
 Thread_Pool<Work>::finalize() {

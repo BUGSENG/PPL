@@ -54,3 +54,64 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000441
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001735
+TITLE: Conversion worker queue and shutdown protocol
+STATUS: APPROVED
+COMPONENT: COMMAND_LINE_TOOLS
+APPLICABILITY: IF_CPP, THREAD_SAFE_BUILD
+VERIFICATION_METHODS: Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+``Threadsafe_Queue`` shall serialize access to its FIFO. A successful ``try_pop``
+shall assign and remove the oldest queued item; an empty queue shall return
+false without assigning an item. ``empty`` is a synchronized observation rather
+than a reservation. These operations require the element type's used copy/move
+operations to complete successfully when a completed queue action is required.
+
+For a successfully constructed pool with at least one worker, submissions made
+before ``finalize`` or destruction shall be queued. Workers shall repeatedly
+claim and invoke queued work. ``finalize`` shall request stopping once the queue
+is drained; destruction shall request that stop and join every worker before
+returning. Work submitted before stopping shall be invoked once when work and
+queue operations complete normally. No submission may race with or follow the
+stop request. Work must not allow an exception to escape its worker entry point.
+The queue and pool shall not be copied, moved or assigned.
+<<<
+INTERFACE: >>>
+Internal templates in the conversion tool:
+
+.. code-block:: cpp
+
+   template <typename T> class Threadsafe_Queue;
+   template <typename Work> class Thread_Pool;
+
+Queue operations: ``empty``, ``push`` and ``try_pop``. Pool operations:
+construction, ``submit``, ``finalize`` and destruction. ``work_type`` names Work.
+The current pool chooses workers from ``std::thread::hardware_concurrency``
+(optionally capped by a positive task count); this protocol assumes that
+choice is positive and worker construction succeeds.
+<<<
+RATIONALE: >>>
+Queue locking, stop signalling and joining together determine whether a conversion task is executed and whether its storage remains alive.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect mutex ownership and FIFO removal, stop/drain ordering, and joins before
+queue destruction. Exercise multiple producers/consumers with uniquely numbered
+nonthrowing work and verify no lost or repeated invocation. Assess separately
+the unsupported zero-worker and partial-construction failure paths.
+<<<
+SOURCE: >>>
+``demos/ppl_lcdd/Thread_Pool_defs.hh``;
+``demos/ppl_lcdd/Thread_Pool_templates.hh``;
+``demos/ppl_lcdd/ppl_lcdd.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000219
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies

@@ -110,3 +110,63 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000441
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001734
+TITLE: Polyhedral conversion command protocol
+STATUS: APPROVED
+COMPONENT: COMMAND_LINE_TOOLS
+APPLICABILITY: ALL
+VERIFICATION_METHODS: Test, Analysis, Inspection
+VISIBILITY: Public
+STATEMENT: >>>
+With the PPL backend, ``ppl_lcdd`` shall interpret its supported cdd-style H or V
+representation and, on successful conversion within configured arithmetic and
+resource limits, emit the opposite representation of the same polyhedron.
+Input shall recognize representation selection, pre-``begin`` linearity indices,
+row/column counts (including the supported unknown-row-count marker), number
+type, coefficient rows and ``end``. Integer and rational coefficients shall keep
+their exact values; real input denotes the rational value obtained from the
+parsed host floating-point value. Rational row normalization shall preserve
+the represented constraints or generators. Invalid or incomplete input and
+output failures shall be reported distinctly from completed conversion.
+
+The advertised build-specific options shall select input/output paths, supported
+CPU/memory limits, optional timing/verbose diagnostics, version/help and optional
+reference checking. Serial output-file mode appends; threaded named-input mode
+uses the output directory and pathname rule of [LINK: PPL-SPEC-001657]. Standard
+input/output defaults and build-specific checking restrictions shall be those
+printed by ``--help``. A reported resource timeout shall identify incomplete
+conversion and shall not be interpreted as a mathematical result.
+<<<
+INTERFACE: >>>
+Executable ``ppl_lcdd`` with the PPL backend: ``--help`` defines supported options
+and serial/threaded filename arity. Input and output use the accepted cdd-style
+matrix representation; diagnostic/timing streams are separate from ordinary
+numerical output. Optional comparison backends retain their own supported
+formats, resource limits and arithmetic assumptions.
+<<<
+RATIONALE: >>>
+A valid conversion result depends on matrix interpretation and completed computation, while diagnostics must distinguish malformed input and interrupted work.
+<<<
+VERIFICATION_CRITERIA: >>>
+Convert empty, bounded and unbounded polyhedra in both directions and compare
+reconstructed mathematical sets. Exercise integer/rational/real rows,
+linearity, unknown row counts, malformed/truncated input, nonexistent files,
+output errors and supported resource interruption. Check named and stdin output
+paths and supported serial/reference and threaded execution modes.
+<<<
+SOURCE: >>>
+``demos/ppl_lcdd/ppl_lcdd.cc``; ``demos/ppl_lcdd/check_named_output``;
+``demos/ppl_lcdd/check_stdin_output``; ``demos/ppl_lcdd/check_examples``.
+<<<
+COMMENT: >>>
+LANGUAGE is omitted because this contract specifies a command protocol rather than an implementation-language interface.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000219
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000441
+  ROLE: Specifies

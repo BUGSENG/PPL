@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 
+/*! @satisfies PPL-SPEC-001734 */
 int ppl_lcdd_program_main(int argc, char* argv[]);
 #define main ppl_lcdd_program_main
 #include "ppl_lcdd.cc"

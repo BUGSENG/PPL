@@ -44,6 +44,7 @@ site: https://bugseng.com/ppl . */
 
 namespace PPL = Parma_Polyhedra_Library;
 
+/*! @satisfies PPL-SPEC-001734 */
 typedef PPL::C_Polyhedron POLYHEDRON_TYPE;
 
 #elif defined(USE_POLKA)
@@ -219,6 +220,7 @@ const int polka_max_rows_option = 256;
 #endif
 
 #ifdef PPL_HAVE_GETOPT_H
+/*! @satisfies PPL-SPEC-001734 */
 struct option long_options[] = {
   {"max-cpu",        required_argument, nullptr, 'C'},
   {"max-memory",     required_argument, nullptr, 'R'},
@@ -239,6 +241,7 @@ struct option long_options[] = {
 };
 #endif
 
+/*! @satisfies PPL-SPEC-001734 */
 void
 usage(const char* const program) {
   static const char* const usage_string
@@ -294,16 +297,21 @@ usage(const char* const program) {
 #define OPTION_LETTERS "C:R:ho:tv"
 #endif
 
+/*! @satisfies PPL-SPEC-001734 */
 const char* program_name = nullptr;
 
 #ifdef PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME
 unsigned long max_seconds_of_cpu_time = 0;
 #endif // defined(PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME)
 
+/*! @satisfies PPL-SPEC-001734 */
 unsigned long max_bytes_of_virtual_memory = 0;
+/*! @satisfies PPL-SPEC-001734 */
 bool print_timings = false;
+/*! @satisfies PPL-SPEC-001734 */
 bool verbose = false;
 #if defined(USE_PPL)
+/*! @satisfies PPL-SPEC-001734 */
 const char* check_file_name = nullptr;
 #endif
 
@@ -311,6 +319,7 @@ const char* check_file_name = nullptr;
 #if defined(__GNUC__)
 __attribute__((format(printf, 1, 2)))
 #endif
+/*! @satisfies PPL-SPEC-001734 */
 void
 fatal(const char* format, ...) {
   va_list ap;
@@ -362,11 +371,15 @@ parse_polka_max_rows(const char* argument) {
 #endif // defined(USE_POLKA)
 
 // Note: for uniformity, use a vector even when single-threaded.
+/*! @satisfies PPL-SPEC-001734 */
 std::vector<const char*> input_file_names;
 
+/*! @satisfies PPL-SPEC-001734 */
 THREAD_LOCAL const char* input_file_name = nullptr;
+/*! @satisfies PPL-SPEC-001734 */
 THREAD_LOCAL std::istream* input_stream_p = nullptr;
 
+/*! @satisfies PPL-SPEC-001734 */
 void
 set_input(const char* const file_name) {
   if (input_stream_p && (input_stream_p != &std::cin)) {
@@ -386,6 +399,7 @@ set_input(const char* const file_name) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001734 */
 std::istream&
 input() {
   assert(input_stream_p != nullptr);
@@ -396,11 +410,15 @@ input() {
 // In multi-threaded mode, it contains the name of a directory, where the
 // output file(s) will be written; each output file name is obtained by
 // concatenating .out to the corresponding input file name.
+/*! @satisfies PPL-SPEC-001734 */
 const char* output_path = nullptr;
 
+/*! @satisfies PPL-SPEC-001734 */
 THREAD_LOCAL const char* output_file_name = nullptr;
+/*! @satisfies PPL-SPEC-001734 */
 THREAD_LOCAL std::ostream* output_stream_p = nullptr;
 
+/*! @satisfies PPL-SPEC-001734 */
 void
 set_output(const char* const file_name) {
   if (output_stream_p && (output_stream_p != &std::cout)) {
@@ -422,6 +440,7 @@ set_output(const char* const file_name) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001734 */
 std::ostream&
 output() {
   assert(output_stream_p != nullptr);
@@ -432,6 +451,7 @@ output() {
 #if defined(__GNUC__)
 __attribute__((format(printf, 1, 2)))
 #endif
+/*! @satisfies PPL-SPEC-001734 */
 void
 error(const char* format, ...) {
   va_list ap;
@@ -447,6 +467,7 @@ error(const char* format, ...) {
 #if defined(__GNUC__)
 __attribute__((format(printf, 1, 2)))
 #endif
+/*! @satisfies PPL-SPEC-001734 */
 void
 warning(const char* format, ...) {
   va_list ap;
@@ -525,6 +546,7 @@ limit_virtual_memory(const unsigned long bytes) {
 
 #else
 
+/*! @satisfies PPL-SPEC-001734 */
 void
 limit_virtual_memory(const unsigned long) {
 }
@@ -561,6 +583,7 @@ timeout(const int) {
 }
 #endif // defined(PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME)
 
+/*! @satisfies PPL-SPEC-001734 */
 void
 process_options(const int argc, char* const argv[]) {
   while (true) {
@@ -697,6 +720,7 @@ process_options(const int argc, char* const argv[]) {
 #endif // MULTI_THREADED
 }
 
+/*! @satisfies PPL-SPEC-001734 */
 void
 maybe_start_clock() {
   if (print_timings) {
@@ -704,6 +728,7 @@ maybe_start_clock() {
   }
 }
 
+/*! @satisfies PPL-SPEC-001734 */
 void
 maybe_print_clock() {
   if (print_timings) {
@@ -714,6 +739,7 @@ maybe_print_clock() {
 }
 
 
+/*! @satisfies PPL-SPEC-001734 */
 void
 normalize(const std::vector<mpq_class>& source,
           std::vector<mpz_class>& dest,
@@ -731,6 +757,7 @@ normalize(const std::vector<mpq_class>& source,
   }
 }
 
+/*! @satisfies PPL-SPEC-001734 */
 template <typename T>
 bool
 guarded_read(std::istream& in, T& x) {
@@ -743,6 +770,7 @@ guarded_read(std::istream& in, T& x) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001734 */
 template <typename T>
 void
 guarded_write(std::ostream& out, const T& x) {
@@ -774,8 +802,10 @@ guarded_write(std::ostream& out, const pkint_t& x) {
 }
 #endif
 
+/*! @satisfies PPL-SPEC-001734 */
 enum Number_Type { INTEGER, RATIONAL, REAL };
 
+/*! @satisfies PPL-SPEC-001734 */
 void
 read_coefficients(std::istream& in,
                   const Number_Type number_type,
@@ -838,6 +868,7 @@ read_coefficients(std::istream& in,
   }
 }
 
+/*! @satisfies PPL-SPEC-001734 */
 void
 read_indexes_set(std::istream& in,
                  std::set<unsigned>& dest,
@@ -856,8 +887,10 @@ read_indexes_set(std::istream& in,
   }
 }
 
+/*! @satisfies PPL-SPEC-001734 */
 enum Representation { H, V };
 
+/*! @satisfies PPL-SPEC-001734 */
 Representation
 read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph
 #if defined(USE_POLKA)
@@ -1330,6 +1363,7 @@ read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph
   return rep;
 }
 
+/*! @satisfies PPL-SPEC-001734 */
 void
 write_polyhedron(std::ostream& out,
                  const POLYHEDRON_TYPE& ph,
@@ -1612,6 +1646,7 @@ build_output_name(const char* path_out, const char* name_in) {
 }
 #endif // MULTI_THREADED
 
+/*! @satisfies PPL-SPEC-001734 */
 #define CATCH_ALL                                    \
 catch (const std::bad_alloc&) {                      \
   fatal("out of memory");                            \
@@ -1627,6 +1662,7 @@ catch (...) {                                        \
   exit(1);                                           \
 }
 
+/*! @satisfies PPL-SPEC-001734 */
 void
 convert(const char* name_in) try {
   // Set up the input and output streams.
@@ -1790,6 +1826,7 @@ CATCH_ALL;
 
 } // namespace
 
+/*! @satisfies PPL-SPEC-001734 */
 int
 main(int argc, char* argv[]) try {
   program_name = argv[0];

@@ -1,4 +1,7 @@
 #!/bin/sh
+#/** @file
+# @verifies PPL-SPEC-001734
+# */
 # Check lcdd examples without hiding producer or digest failures.
 # Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 #

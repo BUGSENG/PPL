@@ -20,6 +20,7 @@
   version of the PPL.
 */
 
+/*! @satisfies PPL-SPEC-001735 */
 template <typename T>
 class Threadsafe_Queue {
 private:
@@ -27,40 +28,59 @@ private:
   std::queue<T> data_queue;
 
 public:
+  /*! @satisfies PPL-SPEC-001735 */
   Threadsafe_Queue() = default;
+  /*! @satisfies PPL-SPEC-001735 */
   ~Threadsafe_Queue() = default;
 
+  /*! @satisfies PPL-SPEC-001735 */
   Threadsafe_Queue(Threadsafe_Queue const&) = delete;
+  /*! @satisfies PPL-SPEC-001735 */
   Threadsafe_Queue(Threadsafe_Queue&&) = delete;
+  /*! @satisfies PPL-SPEC-001735 */
   Threadsafe_Queue& operator=(Threadsafe_Queue const&) = delete;
+  /*! @satisfies PPL-SPEC-001735 */
   Threadsafe_Queue& operator=(Threadsafe_Queue&&) = delete;
 
+  /*! @satisfies PPL-SPEC-001735 */
   bool empty() const;
+  /*! @satisfies PPL-SPEC-001735 */
   void push(T value);
+  /*! @satisfies PPL-SPEC-001735 */
   bool try_pop(T& value);
 }; // class Threadsafe_Queue
 
 
+/*! @satisfies PPL-SPEC-001735 */
 template <typename Work>
 class Thread_Pool {
 public:
+   /*! @satisfies PPL-SPEC-001735 */
    explicit Thread_Pool(const unsigned num_tasks = 0);
+  /*! @satisfies PPL-SPEC-001735 */
   ~Thread_Pool();
 
+  /*! @satisfies PPL-SPEC-001735 */
   Thread_Pool(const Thread_Pool&) = delete;
+  /*! @satisfies PPL-SPEC-001735 */
   Thread_Pool(Thread_Pool&&) = delete;
+  /*! @satisfies PPL-SPEC-001735 */
   Thread_Pool& operator=(const Thread_Pool&) = delete;
+  /*! @satisfies PPL-SPEC-001735 */
   Thread_Pool& operator=(Thread_Pool&&) = delete;
 
   typedef Work work_type;
+  /*! @satisfies PPL-SPEC-001735 */
   void submit(work_type work);
 
+  /*! @satisfies PPL-SPEC-001735 */
   void finalize();
 
 private:
   std::atomic_bool done;
   std::vector<std::thread> threads;
   Threadsafe_Queue<work_type> work_queue;
+  /*! @satisfies PPL-SPEC-001735 */
   void worker_thread();
 }; // class Thread_Pool
 
