@@ -913,3 +913,46 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000442
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001725
+TITLE: Configured native gradual-underflow environment probe
+STATUS: APPROVED
+COMPONENT: NUMERICS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For each native floating type admitted by the configured PPL support flags,
+the probe shall check gradual underflow when numeric_limits reports a binary
+format with subnormals. Exact halving and restoration of the least positive
+normal shall preserve positive and negative subnormal values. Dividing the
+least positive/negative subnormal by the positive least subnormal shall yield
+positive/negative one, thereby checking that subnormal inputs are not flushed.
+Volatile loads and stores shall force the intended native runtime operations.
+Other formats and unselected types shall be skipped without claiming that the
+probe ran for them. Failure shall identify the type and failed condition.
+The C entry point shall return the C++ probe's success as 0, or failure as 1.
+This is a check of the calling process's numerical environment, not a promise
+to configure FPU rounding, exception masks or universal subnormal support.
+<<<
+INTERFACE: >>>
+check_gradual_underflow<T>, check_supported_gradual_underflow and the mixed C/C++ probe entry points.
+<<<
+RATIONALE: >>>
+The C entry point and native helper must exercise the same gradual-underflow probe.
+<<<
+VERIFICATION_CRITERIA: >>>
+Run the standalone C++ and mixed C/C++ probes with strict floating semantics; inspect configured omissions and independently check the exact native values.
+<<<
+SOURCE: >>>
+``tests/fpu_gradual_underflow.hh``; ``tests/fpu_c_main.c``; ``tests/fpu_c_helper.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000311
+  ROLE: Specifies

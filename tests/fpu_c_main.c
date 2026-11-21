@@ -19,8 +19,14 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 /* Compile this entry point with the configured C compiler and CFLAGS. */
+/*!
+  @satisfies PPL-SPEC-001725
+*/
 int ppl_test_gradual_underflow(void);
 
+/*!
+  @verifies PPL-SPEC-001725
+*/
 int
 main(void) {
   return ppl_test_gradual_underflow();

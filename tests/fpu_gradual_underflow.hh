@@ -36,7 +36,7 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
-/* @verifies PPL-SPEC-001638 */
+/* @satisfies PPL-SPEC-001725 */
 template <typename T>
 PPL_TEST_UNUSED_WITHOUT_NATIVE_FP bool
 check_gradual_underflow(const char* type) {
@@ -71,9 +71,10 @@ check_gradual_underflow(const char* type) {
 }
 
 /*!
-  \brief Check check supported gradual underflow.
-  \return True when the stated verification or condition succeeds.
-  @verifies PPL-SPEC-001638
+  \brief Check selected native floating formats in the current environment.
+  \return True when every selected binary format with subnormals passes.
+    Unselected types and other format families make no probe claim.
+  @satisfies PPL-SPEC-001725
 */
 bool
 check_supported_gradual_underflow() {

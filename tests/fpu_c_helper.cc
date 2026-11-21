@@ -21,9 +21,11 @@ site: https://bugseng.com/ppl . */
 #include "ppl-config.h"
 #include "fpu_gradual_underflow.hh"
 
+/*! @satisfies PPL-SPEC-001725 */
 extern "C" int
 ppl_test_gradual_underflow(void);
 
+/*! @satisfies PPL-SPEC-001725 */
 extern "C" int
 ppl_test_gradual_underflow(void) {
   return check_supported_gradual_underflow() ? 0 : 1;
