@@ -31,7 +31,13 @@ namespace Parma_Polyhedra_Library {
 // saturation sets, independently of DD conversion. These relation fixtures
 // complement the valid public H/V geometry fixtures below.
 struct Polyhedron_Status_Test_Access {
-  /* @verifies PPL-SPEC-001327 */
+  /*! \brief Check bitset subsumption and coordinated source-row deletion.
+      \param masks Explicit non-saturation masks for indexed source rows.
+      \param expected Sorted masks that must remain after simplification.
+      \param representation Coefficient-storage representation to exercise.
+      \return True when retained source tags, masks and dimensions agree.
+      @verifies PPL-SPEC-001724
+  */
   static bool
   relation_rows(const std::vector<unsigned>& masks,
                 const std::vector<unsigned>& expected,
@@ -251,6 +257,9 @@ equal_cardinality_cross_polytopes() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001724
+*/
 bool
 incomparable_equal_cardinality_rows_are_retained() {
   for (Representation rep : {DENSE, SPARSE}) {
@@ -260,6 +269,9 @@ incomparable_equal_cardinality_rows_are_retained() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001724
+*/
 bool
 strict_chains_duplicates_and_descending_deletion_stay_aligned() {
   std::vector<unsigned> masks{15, 1, 3, 5, 1, 2, 6, 15, 4, 7, 8, 12};
@@ -406,6 +418,9 @@ transitive_strict_groups_keep_a_retained_witness() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001724
+*/
 bool
 all_rows_pruned_before_group_planning() {
   for (Representation rep : {DENSE, SPARSE})

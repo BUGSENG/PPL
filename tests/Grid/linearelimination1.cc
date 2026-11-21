@@ -24,6 +24,10 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-000426
+*/
 Grid
 line_span(const Linear_System<Grid_Generator>& system) {
   Grid_Generator_System generators;
@@ -42,6 +46,10 @@ line_span(const Linear_System<Grid_Generator>& system) {
   return Grid(generators);
 }
 
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-000426
+*/
 bool
 eliminate_lines(unsigned family) {
   const Variable A(0), B(1), C(2);
@@ -80,16 +88,28 @@ eliminate_lines(unsigned family) {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-000426
+*/
 bool
 grid_line_elimination_preserves_a_literal_plane() {
   return eliminate_lines(0);
 }
 
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-000426
+*/
 bool
 grid_line_elimination_preserves_a_full_rank_space() {
   return eliminate_lines(1);
 }
 
+/*!
+  @verifies PPL-SPEC-000425
+  @verifies PPL-SPEC-000426
+*/
 bool
 grid_line_elimination_preserves_dependent_direction_spans() {
   return eliminate_lines(2);

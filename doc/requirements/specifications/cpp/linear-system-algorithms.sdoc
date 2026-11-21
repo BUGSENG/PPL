@@ -14,8 +14,9 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Internal
 STATEMENT: >>>
-``Row`` shall be ``Constraint`` or ``Generator``. Valid use shall follow
-[LINK: PPL-SPEC-000401].
+Constraint and polyhedral-generator instantiations shall follow
+[LINK: PPL-SPEC-000401]. The separate line-only ``Grid_Generator`` case below
+shall use its stated prerequisites.
 
 For constraint or polyhedral-generator rows, ``gauss(k)`` shall require no
 pending rows and exactly ``k`` equality/line rows grouped at the beginning.
@@ -35,6 +36,14 @@ these intermediates. They shall not be exposed as public line descriptors. Commo
 dimension, topology, storage and no-pending state shall be retained, and the
 sorted certificate shall be cleared whenever its truth is no longer established.
 All coefficient calculations shall satisfy [LINK: PPL-SPEC-000401].
+For a Linear_System<Grid_Generator> containing only grid lines, with no
+pending rows, the same rational direction-span and rank/basis guarantees
+shall hold. Grid points and integer-lattice parameters are outside this
+extension: these operations do not promise to preserve a parameter lattice.
+A zero residual line is an admitted internal intermediate and contributes no
+direction; it shall be removed or skipped before constructing public grid
+generators. The common stored dimensions and representation shall remain valid.
+
 <<<
 INTERFACE: >>>
 .. code-block:: cpp
@@ -52,7 +61,8 @@ tails and unchanged nonbasis rows, processing state and sorted certificates.
 SOURCE: >>>
 ``src/Linear_System_defs.hh``; ``src/Linear_System_templates.hh``;
 ``src/Constraint_System_inlines.hh``; ``src/Generator_System_inlines.hh``;
-``tests/linearsystemalgorithmsspec1.cc``; ``tests/linearsystem1.cc``.
+``tests/linearsystemalgorithmsspec1.cc``; ``tests/linearsystem1.cc``;
+``tests/Grid/linearelimination1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -78,8 +88,9 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Internal
 STATEMENT: >>>
-``Row`` shall be ``Constraint`` or ``Generator``. Valid use shall follow
-[LINK: PPL-SPEC-000401].
+Constraint and polyhedral-generator instantiations shall follow
+[LINK: PPL-SPEC-000401]. The separate line-only ``Grid_Generator`` case below
+shall use its stated prerequisites.
 
 ``back_substitute(k)`` shall require no pending rows and a leading independent
 triangular equality/line basis of ``k`` rows, with nonzero pivots outside the
@@ -98,6 +109,14 @@ container metadata queries under [LINK: PPL-SPEC-000401]. Shape, topology,
 storage, row count and no-pending state shall be retained;
 certificates shall remain truthful. Numerical prerequisites shall follow
 [LINK: PPL-SPEC-000401].
+For a Linear_System<Grid_Generator> containing only grid lines, with no
+pending rows, the same rational direction-span and rank/basis guarantees
+shall hold. Grid points and integer-lattice parameters are outside this
+extension: these operations do not promise to preserve a parameter lattice.
+A zero residual line is an admitted internal intermediate and contributes no
+direction; it shall be removed or skipped before constructing public grid
+generators. The common stored dimensions and representation shall remain valid.
+
 <<<
 INTERFACE: >>>
 .. code-block:: cpp
@@ -113,7 +132,8 @@ Check exact basis row-span preservation and independent rational constraint sati
 SOURCE: >>>
 ``src/Linear_System_defs.hh``; ``src/Linear_System_templates.hh``;
 ``src/Constraint_System_inlines.hh``; ``src/Generator_System_inlines.hh``;
-``tests/linearsystemalgorithmsspec1.cc``; ``tests/linearsystem1.cc``.
+``tests/linearsystemalgorithmsspec1.cc``; ``tests/linearsystem1.cc``;
+``tests/Grid/linearelimination1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

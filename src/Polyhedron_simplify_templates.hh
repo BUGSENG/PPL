@@ -80,6 +80,7 @@ namespace Parma_Polyhedra_Library {
     = 0,
   \f]
   where \f$\lambda_1, \lambda_2\f$ can be any real number.
+  @satisfies PPL-SPEC-001724
   @satisfies PPL-SPEC-001049 Preserves source constraints across interrupted equality rewrites when enabled. */
 template <typename Linear_System1, bool preserve_on_failure>
 dimension_type
