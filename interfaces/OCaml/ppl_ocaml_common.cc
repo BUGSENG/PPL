@@ -30,14 +30,18 @@ namespace Interfaces {
 
 namespace OCaml {
 
+/*! @satisfies PPL-SPEC-001694 */
 Parma_Polyhedra_Library::Watchdog* p_timeout_object = nullptr;
 
+/*! @satisfies PPL-SPEC-001694 */
 typedef
 Parma_Polyhedra_Library::Threshold_Watcher
 <Parma_Polyhedra_Library::Weightwatch_Traits> Weightwatch;
 
+/*! @satisfies PPL-SPEC-001694 */
 Weightwatch* p_deterministic_timeout_object = nullptr;
 
+/*! @satisfies PPL-SPEC-001694 */
 void
 reset_timeout() {
   if (p_timeout_object) {
@@ -47,6 +51,7 @@ reset_timeout() {
   }
 }
 
+/*! @satisfies PPL-SPEC-001694 */
 void
 reset_deterministic_timeout() {
   if (p_deterministic_timeout_object) {
@@ -58,8 +63,9 @@ reset_deterministic_timeout() {
 
 namespace {
 
-// Copy through Zarith's public API: Z.t may be an immediate integer or a
-// heap-allocated bignum, and neither representation is an mpz_t in place.
+//! Copy through Zarith's public API: Z.t may be an immediate integer or a
+//! heap-allocated bignum, and neither representation is an mpz_t in place.
+//! @satisfies PPL-SPEC-001693
 inline mpz_class
 mpz_class_val(value val) {
   mpz_class result;
@@ -85,6 +91,7 @@ throw_invalid_ocaml_domain_view() {
   throw std::invalid_argument("PPL OCaml powerset view is no longer valid.");
 }
 
+/*! @satisfies PPL-SPEC-001693 */
 value
 ocaml_powerset_token(value owner) {
   CAMLparam1(owner);
@@ -110,6 +117,7 @@ wrap_ocaml_domain_view(value native, value owner, value token, bool read_only) {
   CAMLreturn(view);
 }
 
+/*! @satisfies PPL-SPEC-001693 */
 void
 require_ocaml_iterator_owner(value iterator, value owner) {
   check_ocaml_domain_view(iterator);
@@ -118,6 +126,7 @@ require_ocaml_iterator_owner(value iterator, value owner) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001693 */
 void
 prepare_ocaml_domain_call(unsigned writable, bool stable,
                           std::initializer_list<value> domains) {
@@ -207,6 +216,8 @@ build_ppl_Linear_Expression(value e) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001692
+    @satisfies PPL-SPEC-001694 */
 Relation_Symbol
 build_ppl_relsym(value caml_relsym) {
   assert(Is_long(caml_relsym));
@@ -376,6 +387,8 @@ build_ppl_pip_problem_control_parameter_value(value caml_cp_value) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001692
+    @satisfies PPL-SPEC-001694 */
 Variables_Set
 build_ppl_Variables_Set(value caml_vset) {
   Variables_Set ppl_vset;
@@ -413,6 +426,8 @@ build_ppl_Constraint(value c) {
 }
 
 
+/*! @satisfies PPL-SPEC-001692
+    @satisfies PPL-SPEC-001694 */
 template <typename R>
 CAMLprim value
 get_inhomogeneous_term(const R& r) {
@@ -425,8 +440,12 @@ get_inhomogeneous_term(const R& r) {
   CAMLreturn(coeff_term);
 }
 
-// Takes from constraints, generators... the embedded linear
-// expression.
+//! Takes from constraints, generators... the embedded linear
+//! expression.
+//! @param r Native expression-bearing object supplying the homogeneous terms.
+//! @return An OCaml linear expression without the inhomogeneous term.
+//! @satisfies PPL-SPEC-001692
+//! @satisfies PPL-SPEC-001694
 template <typename R>
 CAMLprim value
 get_linear_expression(const R& r) {
@@ -490,8 +509,12 @@ get_linear_expression(const R& r) {
   CAMLreturn(term1);
 }
 
-// PIP solution values and artificial-parameter numerators are affine.
-// Keep get_linear_expression() homogeneous for constraints and generators.
+//! PIP solution values and artificial-parameter numerators are affine.
+//! Keep get_linear_expression() homogeneous for constraints and generators.
+//! @param expression Native affine expression to encode, including its constant.
+//! @return The OCaml expression representing all variable and constant terms.
+//! @satisfies PPL-SPEC-001692
+//! @satisfies PPL-SPEC-001694
 value
 build_ocaml_affine_expression(const Linear_Expression& expression) {
   CAMLparam0();
@@ -616,6 +639,8 @@ build_ocaml_congruence(const Congruence& ppl_congruence) {
   CAMLreturn(caml_congruence);
 }
 
+/*! @satisfies PPL-SPEC-001692
+    @satisfies PPL-SPEC-001694 */
 value
 build_ocaml_congruence_system(const Congruence_System& ppl_cgs) {
   CAMLparam0();
@@ -630,6 +655,8 @@ build_ocaml_congruence_system(const Congruence_System& ppl_cgs) {
   CAMLreturn(result);
 }
 
+/*! @satisfies PPL-SPEC-001692
+    @satisfies PPL-SPEC-001694 */
 value
 build_ocaml_constraint_system(const Constraint_System& ppl_cs) {
   CAMLparam0();
@@ -644,6 +671,8 @@ build_ocaml_constraint_system(const Constraint_System& ppl_cs) {
   CAMLreturn(result);
 }
 
+/*! @satisfies PPL-SPEC-001692
+    @satisfies PPL-SPEC-001694 */
 value
 build_ocaml_generator_system(const Generator_System& ppl_gs) {
   CAMLparam0();
@@ -658,6 +687,8 @@ build_ocaml_generator_system(const Generator_System& ppl_gs) {
   CAMLreturn(result);
 }
 
+/*! @satisfies PPL-SPEC-001692
+    @satisfies PPL-SPEC-001694 */
 value
 build_ocaml_grid_generator_system(const Grid_Generator_System& ppl_ggs) {
   CAMLparam0();
@@ -672,6 +703,8 @@ build_ocaml_grid_generator_system(const Grid_Generator_System& ppl_ggs) {
   CAMLreturn(result);
 }
 
+/*! @satisfies PPL-SPEC-001692
+    @satisfies PPL-SPEC-001694 */
 value
 build_ocaml_poly_con_relation(Poly_Con_Relation& r) {
   CAMLparam0();
@@ -710,6 +743,8 @@ build_ocaml_poly_con_relation(Poly_Con_Relation& r) {
   CAMLreturn(result);
 }
 
+/*! @satisfies PPL-SPEC-001692
+    @satisfies PPL-SPEC-001694 */
 value
 build_ocaml_poly_gen_relation(Poly_Gen_Relation& r) {
   CAMLparam0();
@@ -789,6 +824,8 @@ build_ppl_Grid_Generator(value gg) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001692
+    @satisfies PPL-SPEC-001694 */
 Constraint_System
 build_ppl_Constraint_System(value cl) {
   Constraint_System cs;
@@ -799,6 +836,8 @@ build_ppl_Constraint_System(value cl) {
   return cs;
 }
 
+/*! @satisfies PPL-SPEC-001692
+    @satisfies PPL-SPEC-001694 */
 Generator_System
 build_ppl_Generator_System(value gl) {
   Generator_System gs;
@@ -809,6 +848,8 @@ build_ppl_Generator_System(value gl) {
   return gs;
 }
 
+/*! @satisfies PPL-SPEC-001692
+    @satisfies PPL-SPEC-001694 */
 Congruence_System
 build_ppl_Congruence_System(value cgl) {
   Congruence_System cgs;
@@ -819,6 +860,8 @@ build_ppl_Congruence_System(value cgl) {
   return cgs;
 }
 
+/*! @satisfies PPL-SPEC-001692
+    @satisfies PPL-SPEC-001694 */
 Grid_Generator_System
 build_ppl_Grid_Generator_System(value caml_ggs) {
   Grid_Generator_System ggs;
@@ -830,6 +873,7 @@ build_ppl_Grid_Generator_System(value caml_ggs) {
 }
 
 //! Give access to the embedded MIP_Problem* in \p v.
+//! @satisfies PPL-SPEC-001693
 inline MIP_Problem*&
 p_MIP_Problem_val(value v) {
   return *reinterpret_cast<MIP_Problem**>(Data_custom_val(v));
@@ -841,6 +885,7 @@ custom_MIP_Problem_finalize(value v) {
   delete p_MIP_Problem_val(v);
 }
 
+/*! @satisfies PPL-SPEC-001693 */
 static struct custom_operations MIP_Problem_custom_operations = {
   "com.bugseng.ppl" "." PPL_VERSION "." "MIP_Problem",
   custom_MIP_Problem_finalize,
@@ -857,14 +902,18 @@ allocate_owned_MIP_Problem() {
   return allocate_native_ocaml_owner<MIP_Problem>(&MIP_Problem_custom_operations);
 }
 
-// A problem is a GC-scanned pair (native owner, validity token). A tree
-// handle is a GC-scanned triple (native pointer, problem, captured token).
-// The custom blocks contain only native pointers, never OCaml values.
+//! A problem is a GC-scanned pair (native owner, validity token). A tree
+//! handle is a GC-scanned triple (native pointer, problem, captured token).
+//! The custom blocks contain only native pointers, never OCaml values.
+//! @param v The native-owner custom block, rather than the scanned problem pair.
+//! @return A reference to the native problem pointer stored in that owner block.
+//! @satisfies PPL-SPEC-001693
 inline PIP_Problem*&
 raw_p_PIP_Problem_val(value v) {
   return *reinterpret_cast<PIP_Problem**>(Data_custom_val(v));
 }
 
+/*! @satisfies PPL-SPEC-001693 */
 inline PIP_Problem*&
 p_PIP_Problem_val(value v) {
   return raw_p_PIP_Problem_val(Field(v, 0));
@@ -876,6 +925,7 @@ custom_PIP_Problem_finalize(value v) {
   delete raw_p_PIP_Problem_val(v);
 }
 
+/*! @satisfies PPL-SPEC-001693 */
 static struct custom_operations PIP_Problem_custom_operations = {
   "com.bugseng.ppl" "." PPL_VERSION "." "PIP_Problem",
   custom_PIP_Problem_finalize,
@@ -886,8 +936,10 @@ static struct custom_operations PIP_Problem_custom_operations = {
   custom_compare_ext_default
 };
 
-// A fresh heap object is a token with no wraparound or reuse while a
-// handle still refers to it. A unit/immediate value would not be unique.
+//! A fresh heap object is a token with no wraparound or reuse while a
+//! handle still refers to it. A unit/immediate value would not be unique.
+//! @return A freshly allocated token to be retained by an owner or borrowed view.
+//! @satisfies PPL-SPEC-001693
 inline value
 new_PIP_Problem_view_token() {
   value token = caml_alloc_small(1, 0);
@@ -906,9 +958,11 @@ wrap_owned_PIP_Problem(value native_owner) {
   CAMLreturn(problem);
 }
 
-// Invalidate before entering a native mutator, including clear and both
-// sides of swap. This also protects against partially completed updates.
-// Allocate first: if allocation fails, no native update has occurred.
+//! Invalidate before entering a native mutator, including clear and both
+//! sides of swap. This also protects against partially completed updates.
+//! Allocate first: if allocation fails, no native update has occurred.
+//! @param problem The scanned problem pair whose old view token is replaced.
+//! @satisfies PPL-SPEC-001693
 inline void
 invalidate_PIP_Problem_views(value problem) {
   CAMLparam1(problem);
@@ -918,8 +972,9 @@ invalidate_PIP_Problem_views(value problem) {
   CAMLreturn0;
 }
 
-// Nodes remain owned by PIP_Problem. The scanned wrapper, rather than the
-// custom pointer block, keeps that owner and its validity token alive.
+//! Nodes remain owned by PIP_Problem. The scanned wrapper, rather than the
+//! custom pointer block, keeps that owner and its validity token alive.
+//! @satisfies PPL-SPEC-001693
 static struct custom_operations PIP_Tree_Node_custom_operations = {
   "com.bugseng.ppl" "." PPL_VERSION "." "PIP_Tree_Node",
   custom_finalize_default,
@@ -930,6 +985,7 @@ static struct custom_operations PIP_Tree_Node_custom_operations = {
   custom_compare_ext_default
 };
 
+/*! @satisfies PPL-SPEC-001693 */
 inline const PIP_Tree_Node*
 p_PIP_Tree_Node_val(value v) {
   const value problem = Field(v, 1);
@@ -939,6 +995,7 @@ p_PIP_Tree_Node_val(value v) {
   return *reinterpret_cast<const PIP_Tree_Node**>(Data_custom_val(Field(v, 0)));
 }
 
+/*! @satisfies PPL-SPEC-001693 */
 inline value
 unregistered_value_p_PIP_Tree_Node(const PIP_Tree_Node* pip_tree,
                                   value problem, value token) {
@@ -954,6 +1011,7 @@ unregistered_value_p_PIP_Tree_Node(const PIP_Tree_Node* pip_tree,
   CAMLreturn(node);
 }
 
+/*! @satisfies PPL-SPEC-001693 */
 inline const PIP_Tree_Node*
 ppl_PIP_Tree_Node_get_child(const PIP_Tree_Node* parent, bool branch) {
   if (parent == 0)
@@ -1017,6 +1075,8 @@ ppl_new_MIP_Problem(value d, value caml_cs, value caml_cost, value caml_opt_mode
 
 
 extern "C"
+/*! @satisfies PPL-SPEC-001468
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_space_dimension(value ph) try {
   CAMLparam1(ph);
@@ -1027,6 +1087,8 @@ ppl_MIP_Problem_space_dimension(value ph) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001473
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_integer_space_dimensions(value caml_mip) try {
   CAMLparam1(caml_mip);
@@ -1045,6 +1107,8 @@ ppl_MIP_Problem_integer_space_dimensions(value caml_mip) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001471
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_constraints(value caml_mip) try {
   CAMLparam1(caml_mip);
@@ -1060,6 +1124,8 @@ ppl_MIP_Problem_constraints(value caml_mip) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001472
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_add_space_dimensions_and_embed(value caml_mip, value dim) try {
   CAMLparam2(caml_mip, dim);
@@ -1071,6 +1137,8 @@ ppl_MIP_Problem_add_space_dimensions_and_embed(value caml_mip, value dim) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001473
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_add_to_integer_space_dimensions(value caml_mip,
                                                 value caml_ivars) try {
@@ -1082,6 +1150,8 @@ ppl_MIP_Problem_add_to_integer_space_dimensions(value caml_mip,
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001472
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_add_constraint(value caml_mip,
                                value caml_constraint) try {
@@ -1093,6 +1163,8 @@ ppl_MIP_Problem_add_constraint(value caml_mip,
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001472
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_add_constraints(value caml_mip,
                                 value caml_constraints) try {
@@ -1104,6 +1176,8 @@ ppl_MIP_Problem_add_constraints(value caml_mip,
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001474
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_set_objective_function(value caml_mip,
                                        value caml_cost) try {
@@ -1115,6 +1189,8 @@ ppl_MIP_Problem_set_objective_function(value caml_mip,
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001475
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_is_satisfiable(value caml_mip) try {
   CAMLparam1(caml_mip);
@@ -1124,6 +1200,8 @@ ppl_MIP_Problem_is_satisfiable(value caml_mip) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001476
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_solve(value caml_mip) try {
   CAMLparam1(caml_mip);
@@ -1142,6 +1220,8 @@ ppl_MIP_Problem_solve(value caml_mip) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001471
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_optimization_mode(value caml_mip) try {
   CAMLparam1(caml_mip);
@@ -1158,6 +1238,8 @@ ppl_MIP_Problem_optimization_mode(value caml_mip) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001480
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_set_control_parameter(value caml_mip,
                                       value caml_cp_value) try {
@@ -1171,6 +1253,8 @@ ppl_MIP_Problem_set_control_parameter(value caml_mip,
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001480
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_get_control_parameter(value caml_mip,
                                       value caml_cp_name) try {
@@ -1193,6 +1277,8 @@ ppl_MIP_Problem_get_control_parameter(value caml_mip,
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001478
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_feasible_point(value caml_mip) try {
   CAMLparam1(caml_mip);
@@ -1202,6 +1288,8 @@ ppl_MIP_Problem_feasible_point(value caml_mip) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001479
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_optimizing_point(value caml_mip) try {
   CAMLparam1(caml_mip);
@@ -1211,6 +1299,8 @@ ppl_MIP_Problem_optimizing_point(value caml_mip) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001479
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_optimal_value(value caml_mip) try {
   CAMLparam1(caml_mip);
@@ -1227,6 +1317,8 @@ ppl_MIP_Problem_optimal_value(value caml_mip) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001477
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_evaluate_objective_function(value caml_mip,
                                             value caml_generator) try {
@@ -1245,6 +1337,8 @@ ppl_MIP_Problem_evaluate_objective_function(value caml_mip,
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001482
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_OK(value caml_mip) try {
   CAMLparam1(caml_mip);
@@ -1254,6 +1348,8 @@ ppl_MIP_Problem_OK(value caml_mip) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001471
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_objective_function(value caml_mip) try {
   CAMLparam1(caml_mip);
@@ -1273,6 +1369,8 @@ ppl_MIP_Problem_objective_function(value caml_mip) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001470
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_clear(value caml_mip) try {
   CAMLparam1(caml_mip);
@@ -1283,6 +1381,8 @@ ppl_MIP_Problem_clear(value caml_mip) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001474
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_set_optimization_mode(value caml_mip, value caml_opt_mode) try{
   CAMLparam2(caml_mip, caml_opt_mode);
@@ -1294,6 +1394,8 @@ ppl_MIP_Problem_set_optimization_mode(value caml_mip, value caml_opt_mode) try{
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001470
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_swap(value caml_mip1, value caml_mip2) try{
   CAMLparam2(caml_mip1, caml_mip2);
@@ -1305,6 +1407,8 @@ ppl_MIP_Problem_swap(value caml_mip1, value caml_mip2) try{
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001481
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_ascii_dump(value caml_mip) try {
   CAMLparam1(caml_mip);
@@ -1352,6 +1456,8 @@ ppl_new_PIP_Problem(value d, value caml_cs, value caml_vset) {
 
 
 extern "C"
+/*! @satisfies PPL-SPEC-001484
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_space_dimension(value pip) try {
   CAMLparam1(pip);
@@ -1362,6 +1468,8 @@ ppl_PIP_Problem_space_dimension(value pip) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001487
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_parameter_space_dimensions(value caml_pip) try {
   CAMLparam1(caml_pip);
@@ -1380,6 +1488,8 @@ ppl_PIP_Problem_parameter_space_dimensions(value caml_pip) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001487
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_constraints(value caml_pip) try {
   CAMLparam1(caml_pip);
@@ -1395,6 +1505,8 @@ ppl_PIP_Problem_constraints(value caml_pip) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001486
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_add_space_dimensions_and_embed(value caml_pip,
                                                value vdim, value pdim) try {
@@ -1409,6 +1521,8 @@ ppl_PIP_Problem_add_space_dimensions_and_embed(value caml_pip,
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001487
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_add_to_parameter_space_dimensions(value caml_pip,
                                                   value caml_ivars) try {
@@ -1422,6 +1536,8 @@ ppl_PIP_Problem_add_to_parameter_space_dimensions(value caml_pip,
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001488
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_add_constraint(value caml_pip,
                                value caml_constraint) try {
@@ -1434,6 +1550,8 @@ ppl_PIP_Problem_add_constraint(value caml_pip,
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001488
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_add_constraints(value caml_pip,
                                 value caml_constraints) try {
@@ -1446,6 +1564,8 @@ ppl_PIP_Problem_add_constraints(value caml_pip,
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001492
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_set_big_parameter_dimension(value caml_pip,
                                             value caml_dim) try {
@@ -1459,6 +1579,8 @@ ppl_PIP_Problem_set_big_parameter_dimension(value caml_pip,
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001492
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_get_big_parameter_dimension(value caml_pip) try {
   CAMLparam1(caml_pip);
@@ -1473,6 +1595,8 @@ ppl_PIP_Problem_get_big_parameter_dimension(value caml_pip) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001492
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_has_big_parameter_dimension(value caml_pip) try {
   CAMLparam1(caml_pip);
@@ -1483,6 +1607,8 @@ ppl_PIP_Problem_has_big_parameter_dimension(value caml_pip) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001489
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_is_satisfiable(value caml_pip) try {
   CAMLparam1(caml_pip);
@@ -1492,6 +1618,8 @@ ppl_PIP_Problem_is_satisfiable(value caml_pip) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001489
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_solve(value caml_pip) try {
   CAMLparam1(caml_pip);
@@ -1508,6 +1636,8 @@ ppl_PIP_Problem_solve(value caml_pip) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001491
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_set_control_parameter(value caml_pip,
                                       value caml_cp_value) try {
@@ -1522,6 +1652,8 @@ ppl_PIP_Problem_set_control_parameter(value caml_pip,
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001491
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_get_control_parameter(value caml_pip,
                                       value caml_cp_name) try {
@@ -1550,6 +1682,8 @@ ppl_PIP_Problem_get_control_parameter(value caml_pip,
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001490
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_solution(value caml_pip) try {
   CAMLparam1(caml_pip);
@@ -1562,6 +1696,8 @@ ppl_PIP_Problem_solution(value caml_pip) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001490
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_optimizing_solution(value caml_pip) try {
   CAMLparam1(caml_pip);
@@ -1574,6 +1710,8 @@ ppl_PIP_Problem_optimizing_solution(value caml_pip) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001495
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_OK(value caml_pip) try {
   CAMLparam1(caml_pip);
@@ -1583,6 +1721,8 @@ ppl_PIP_Problem_OK(value caml_pip) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001485
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_clear(value caml_pip) try {
   CAMLparam1(caml_pip);
@@ -1594,6 +1734,8 @@ ppl_PIP_Problem_clear(value caml_pip) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001485
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_swap(value caml_pip1, value caml_pip2) try{
   CAMLparam2(caml_pip1, caml_pip2);
@@ -1607,6 +1749,8 @@ ppl_PIP_Problem_swap(value caml_pip1, value caml_pip2) try{
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001494
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_ascii_dump(value caml_pip) try {
   CAMLparam1(caml_pip);
@@ -1617,6 +1761,10 @@ ppl_PIP_Problem_ascii_dump(value caml_pip) try {
 }
 CATCH_ALL
 
+/*! @satisfies PPL-SPEC-001496
+    @satisfies PPL-SPEC-001497
+    @satisfies PPL-SPEC-001692
+    @satisfies PPL-SPEC-001693 */
 value
 build_ocaml_artificial_parameter(const PIP_Tree_Node::Artificial_Parameter&
                                  ppl_artificial_parameter) {
@@ -1632,6 +1780,10 @@ build_ocaml_artificial_parameter(const PIP_Tree_Node::Artificial_Parameter&
 }
 
 extern "C"
+/*! @satisfies PPL-SPEC-001496
+    @satisfies PPL-SPEC-001497
+    @satisfies PPL-SPEC-001692
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Tree_Node_constraints(value caml_node) try {
   CAMLparam1(caml_node);
@@ -1645,6 +1797,10 @@ ppl_PIP_Tree_Node_constraints(value caml_node) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001496
+    @satisfies PPL-SPEC-001497
+    @satisfies PPL-SPEC-001692
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Tree_Node_is_bottom(value caml_node) try {
   CAMLparam1(caml_node);
@@ -1654,6 +1810,10 @@ ppl_PIP_Tree_Node_is_bottom(value caml_node) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001496
+    @satisfies PPL-SPEC-001497
+    @satisfies PPL-SPEC-001692
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Tree_Node_is_solution(value caml_node) try {
   CAMLparam1(caml_node);
@@ -1664,6 +1824,10 @@ ppl_PIP_Tree_Node_is_solution(value caml_node) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001496
+    @satisfies PPL-SPEC-001497
+    @satisfies PPL-SPEC-001692
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Tree_Node_is_decision(value caml_node) try {
   CAMLparam1(caml_node);
@@ -1674,6 +1838,10 @@ ppl_PIP_Tree_Node_is_decision(value caml_node) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001496
+    @satisfies PPL-SPEC-001497
+    @satisfies PPL-SPEC-001692
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Tree_Node_artificials(value caml_node) try {
   CAMLparam1(caml_node);
@@ -1698,6 +1866,10 @@ ppl_PIP_Tree_Node_artificials(value caml_node) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001496
+    @satisfies PPL-SPEC-001497
+    @satisfies PPL-SPEC-001692
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Tree_Node_OK(value caml_node) try {
   CAMLparam1(caml_node);
@@ -1710,6 +1882,10 @@ ppl_PIP_Tree_Node_OK(value caml_node) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001496
+    @satisfies PPL-SPEC-001497
+    @satisfies PPL-SPEC-001692
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Tree_Node_ascii_dump(value caml_node) try {
   CAMLparam1(caml_node);
@@ -1724,6 +1900,10 @@ ppl_PIP_Tree_Node_ascii_dump(value caml_node) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001496
+    @satisfies PPL-SPEC-001497
+    @satisfies PPL-SPEC-001692
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Tree_Node_parametric_values(value caml_node,
                                         value caml_dim) try {
@@ -1745,6 +1925,10 @@ ppl_PIP_Tree_Node_parametric_values(value caml_node,
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001496
+    @satisfies PPL-SPEC-001497
+    @satisfies PPL-SPEC-001692
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Tree_Node_true_child(value caml_node) try {
   CAMLparam1(caml_node);
@@ -1756,6 +1940,10 @@ ppl_PIP_Tree_Node_true_child(value caml_node) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001496
+    @satisfies PPL-SPEC-001497
+    @satisfies PPL-SPEC-001692
+    @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Tree_Node_false_child(value caml_node) try {
   CAMLparam1(caml_node);
@@ -1767,6 +1955,7 @@ ppl_PIP_Tree_Node_false_child(value caml_node) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001578 */
 CAMLprim value
 ppl_version_major(value unit) try {
   CAMLparam1(unit);
@@ -1775,6 +1964,7 @@ ppl_version_major(value unit) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001578 */
 CAMLprim value
 ppl_version_minor(value unit) try {
   CAMLparam1(unit);
@@ -1783,6 +1973,7 @@ ppl_version_minor(value unit) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001578 */
 CAMLprim value
 ppl_version_revision(value unit) try {
   CAMLparam1(unit);
@@ -1791,6 +1982,7 @@ ppl_version_revision(value unit) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001578 */
 CAMLprim value
 ppl_version_beta(value unit) try {
   CAMLparam1(unit);
@@ -1799,6 +1991,7 @@ ppl_version_beta(value unit) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001578 */
 CAMLprim value
 ppl_version(value unit) try {
   CAMLparam1(unit);
@@ -1807,6 +2000,7 @@ ppl_version(value unit) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001578 */
 CAMLprim value
 ppl_banner(value unit) try {
   CAMLparam1(unit);
@@ -1815,6 +2009,7 @@ ppl_banner(value unit) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001577 */
 CAMLprim value
 ppl_io_wrap_string(value src,
                    value indent_depth,
@@ -1838,6 +2033,7 @@ ppl_io_wrap_string(value src,
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-000041 */
 CAMLprim value
 ppl_Coefficient_bits(value unit) try {
   CAMLparam1(unit);
@@ -1846,6 +2042,7 @@ ppl_Coefficient_bits(value unit) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-000041 */
 CAMLprim value
 ppl_Coefficient_is_bounded(value unit) try {
   CAMLparam1(unit);
@@ -1855,6 +2052,7 @@ ppl_Coefficient_is_bounded(value unit) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-000041 */
 CAMLprim value
 ppl_Coefficient_min(value unit) try {
   CAMLparam1(unit);
@@ -1868,6 +2066,7 @@ ppl_Coefficient_min(value unit) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-000041 */
 CAMLprim value
 ppl_Coefficient_max(value unit) try {
   CAMLparam1(unit);
@@ -1881,6 +2080,7 @@ ppl_Coefficient_max(value unit) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001644 */
 CAMLprim value
 ppl_max_space_dimension(value unit) try {
   CAMLparam1(unit);
@@ -1890,6 +2090,7 @@ ppl_max_space_dimension(value unit) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-000071 */
 CAMLprim value
 ppl_Linear_Expression_is_zero(value ocaml_le) try {
   CAMLparam1(ocaml_le);
@@ -1899,6 +2100,7 @@ ppl_Linear_Expression_is_zero(value ocaml_le) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-000071 */
 CAMLprim value
 ppl_Linear_Expression_all_homogeneous_terms_are_zero(value ocaml_le) try {
   CAMLparam1(ocaml_le);
@@ -1909,6 +2111,7 @@ ppl_Linear_Expression_all_homogeneous_terms_are_zero(value ocaml_le) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-000034 */
 CAMLprim value
 ppl_set_rounding_for_PPL(value unit) try {
   CAMLparam1(unit);
@@ -1918,6 +2121,7 @@ ppl_set_rounding_for_PPL(value unit) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-000034 */
 CAMLprim value
 ppl_restore_pre_PPL_rounding(value unit) try {
   CAMLparam1(unit);
@@ -1927,6 +2131,7 @@ ppl_restore_pre_PPL_rounding(value unit) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-000503 */
 CAMLprim value
 ppl_irrational_precision(value unit) try {
   CAMLparam1(unit);
@@ -1935,6 +2140,7 @@ ppl_irrational_precision(value unit) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-000503 */
 CAMLprim value
 ppl_set_irrational_precision(value p) try {
   CAMLparam1(p);
@@ -1945,6 +2151,7 @@ ppl_set_irrational_precision(value p) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001694 */
 CAMLprim value
 ppl_set_timeout(value time) try {
   CAMLparam1(time);
@@ -1959,6 +2166,7 @@ ppl_set_timeout(value time) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001694 */
 CAMLprim value
 ppl_reset_timeout(value unit) try {
   CAMLparam1(unit);
@@ -1968,6 +2176,7 @@ ppl_reset_timeout(value unit) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001694 */
 CAMLprim value
 ppl_set_deterministic_timeout(value unscaled_weight, value scale) try {
   CAMLparam2(unscaled_weight, scale);
@@ -1986,6 +2195,7 @@ ppl_set_deterministic_timeout(value unscaled_weight, value scale) try {
 CATCH_ALL
 
 extern "C"
+/*! @satisfies PPL-SPEC-001694 */
 CAMLprim value
 ppl_reset_deterministic_timeout(value unit) try {
   CAMLparam1(unit);

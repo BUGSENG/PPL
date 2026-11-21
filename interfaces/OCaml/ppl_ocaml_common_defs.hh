@@ -210,23 +210,29 @@ build_ocaml_generator_system(const Generator_System& gs);
 value
 build_ocaml_grid_generator_system(const Grid_Generator_System& ggs);
 
+/*! @satisfies PPL-SPEC-001694 */
 class timeout_exception
   : public Parma_Polyhedra_Library::Throwable {
 public:
+  /*! @satisfies PPL-SPEC-001694 */
   void throw_me() const {
     throw *this;
   }
+  /*! @satisfies PPL-SPEC-001694 */
   int priority() const {
     return 0;
   }
 };
 
+/*! @satisfies PPL-SPEC-001694 */
 class deterministic_timeout_exception
   : public Parma_Polyhedra_Library::Throwable {
 public:
+  /*! @satisfies PPL-SPEC-001694 */
   void throw_me() const {
     throw *this;
   }
+  /*! @satisfies PPL-SPEC-001694 */
   int priority() const {
     return 0;
   }
