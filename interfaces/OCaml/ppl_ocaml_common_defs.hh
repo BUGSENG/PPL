@@ -112,21 +112,26 @@ value_to_ppl_dimension(value dim);
 Variable
 build_ppl_Variable(value var);
 
+/*! @satisfies PPL-SPEC-001731 */
 Degenerate_Element
 build_ppl_Degenerate_Element(value de);
 
+/*! @satisfies PPL-SPEC-001731 */
 Complexity_Class
 build_ppl_Complexity_Class(value cc);
 
 Relation_Symbol
 build_ppl_relsym(value caml_relsym);
 
+/*! @satisfies PPL-SPEC-001731 */
 Bounded_Integer_Type_Overflow
 build_ppl_bounded_integer_type_overflow(value caml_oflow);
 
+/*! @satisfies PPL-SPEC-001731 */
 Bounded_Integer_Type_Representation
 build_ppl_bounded_integer_type_representation(value caml_rep);
 
+/*! @satisfies PPL-SPEC-001731 */
 Bounded_Integer_Type_Width
 build_ppl_bounded_integer_type_width(value caml_width);
 

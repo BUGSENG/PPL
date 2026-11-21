@@ -179,3 +179,54 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000439
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001731
+TITLE: OCaml operation-option correspondence
+STATUS: APPROVED
+COMPONENT: OCAML_INTERFACE
+APPLICABILITY: IF_OCAML
+VERIFICATION_METHODS: Analysis, Inspection
+LANGUAGE: OCaml
+VISIBILITY: Public
+STATEMENT: >>>
+For well-typed public OCaml values, conversion of operation options shall select
+the native choice with the same documented meaning: empty/universe, bounded
+integer width (8, 16, 32, 64 or 128 bits), unsigned or two's-complement signed
+representation, wrapping/undefined/impossible overflow, minimization or
+maximization, and polynomial/simplex/unrestricted complexity. MIP pricing and
+PIP cutting/pivot names and values shall select their corresponding native
+control parameters. These options retain the native operation's mathematical
+preconditions and exactness or approximation guarantees. Values forged outside
+the public OCaml type definitions are outside this conversion contract;
+supported boundary failures follow [LINK: PPL-SPEC-001694].
+<<<
+INTERFACE: >>>
+Module ``Ppl_ocaml`` types ``degenerate_element``,
+``bounded_integer_type_width``, ``bounded_integer_type_representation``,
+``bounded_integer_type_overflow``, ``optimization_mode``, ``complexity_class``,
+``control_parameter_name``, ``control_parameter_value``,
+``pip_problem_control_parameter_name`` and ``pip_problem_control_parameter_value``
+as declared in ``ppl_ocaml_globals.mli``.
+<<<
+RATIONALE: >>>
+OCaml variants are encoded by constructor order; each ordinal must continue to denote the intended native option when either side evolves.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare every public variant's runtime encoding with the corresponding native
+conversion branch, including all pricing, cutting and pivot strategies.
+Inspect option forwarding at generated call sites and native constructor
+preconditions. Check that no variant ordinal is silently mapped to another
+policy.
+<<<
+SOURCE: >>>
+``interfaces/OCaml/ppl_ocaml_globals.mli``;
+``interfaces/OCaml/ppl_ocaml_common.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000214
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000207
+  ROLE: Specifies

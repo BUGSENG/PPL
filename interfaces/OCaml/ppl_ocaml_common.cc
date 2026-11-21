@@ -237,6 +237,7 @@ build_ppl_relsym(value caml_relsym) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001731 */
 Bounded_Integer_Type_Width
 build_ppl_bounded_integer_type_width(value caml_width) {
   assert(Is_long(caml_width));
@@ -257,6 +258,7 @@ build_ppl_bounded_integer_type_width(value caml_width) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001731 */
 Bounded_Integer_Type_Representation
 build_ppl_bounded_integer_type_representation(value caml_rep) {
   assert(Is_long(caml_rep));
@@ -271,6 +273,7 @@ build_ppl_bounded_integer_type_representation(value caml_rep) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001731 */
 Bounded_Integer_Type_Overflow
 build_ppl_bounded_integer_type_overflow(value caml_oflow) {
   assert(Is_long(caml_oflow));
@@ -287,6 +290,7 @@ build_ppl_bounded_integer_type_overflow(value caml_oflow) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001731 */
 Optimization_Mode
 build_ppl_opt_mode(value caml_opt_mode) {
   assert(Is_long(caml_opt_mode));
@@ -300,6 +304,7 @@ build_ppl_opt_mode(value caml_opt_mode) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001731 */
 Degenerate_Element
 build_ppl_Degenerate_Element(value de) {
   assert(Is_long(de));
@@ -313,6 +318,7 @@ build_ppl_Degenerate_Element(value de) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001731 */
 Complexity_Class
 build_ppl_Complexity_Class(value cc) {
   assert(Is_long(cc));
@@ -328,6 +334,7 @@ build_ppl_Complexity_Class(value cc) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001731 */
 MIP_Problem::Control_Parameter_Name
 build_ppl_mip_problem_control_parameter_name(value caml_cp_name) {
   assert(Is_long(caml_cp_name));
@@ -338,6 +345,7 @@ build_ppl_mip_problem_control_parameter_name(value caml_cp_name) {
                              "control_parameter_name(cpn)");
 }
 
+/*! @satisfies PPL-SPEC-001731 */
 MIP_Problem::Control_Parameter_Value
 build_ppl_control_parameter_value(value caml_cp_value) {
   assert(Is_long(caml_cp_value));
@@ -353,6 +361,7 @@ build_ppl_control_parameter_value(value caml_cp_value) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001731 */
 PIP_Problem::Control_Parameter_Name
 build_ppl_pip_problem_control_parameter_name(value caml_cp_name) {
   assert(Is_long(caml_cp_name));
@@ -367,6 +376,7 @@ build_ppl_pip_problem_control_parameter_name(value caml_cp_name) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001731 */
 PIP_Problem::Control_Parameter_Value
 build_ppl_pip_problem_control_parameter_value(value caml_cp_value) {
   assert(Is_long(caml_cp_value));
