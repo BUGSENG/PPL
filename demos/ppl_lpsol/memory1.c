@@ -18,8 +18,11 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
-/* Exercise the actual option parser, without applying any resource limit
-   or opening an input/output file: those operations are performed by main. */
+/*! Exercise the actual option parser, without applying any resource limit
+   or opening an input/output file: those operations are performed by main.
+
+  @verifies PPL-SPEC-001705
+*/
 int ppl_lpsol_main(int argc, char* argv[]);
 #define main ppl_lpsol_main
 #include "ppl_lpsol.c"
@@ -27,6 +30,7 @@ int ppl_lpsol_main(int argc, char* argv[]);
 
 #define BYTES_PER_MIB (1024UL * 1024)
 
+/*! @verifies PPL-SPEC-001705 */
 static int
 check_memory(char* argument, unsigned long expected) {
   char* argv[] = { "memory1", "-R", NULL, "-ounused", "unused", NULL };
@@ -42,6 +46,7 @@ check_memory(char* argument, unsigned long expected) {
   return 1;
 }
 
+/*! @verifies PPL-SPEC-001705 */
 static int
 check_megabytes(unsigned long megabytes, unsigned long expected) {
   char argument[sizeof(long) * CHAR_BIT + 2];

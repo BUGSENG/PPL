@@ -15,16 +15,26 @@ License for more details. A copy is available in the project's COPYING file. */
 #include <stdlib.h>
 #include <string.h>
 
+/*! @verifies PPL-SPEC-001705 */
 static unsigned allocations;
+/*! @verifies PPL-SPEC-001705 */
 static unsigned releases;
+/*! @verifies PPL-SPEC-001705 */
 static unsigned opens;
+/*! @verifies PPL-SPEC-001705 */
 static int fail_allocation;
+/*! @verifies PPL-SPEC-001705 */
 static int fail_open;
+/*! @verifies PPL-SPEC-001705 */
 static int invalid_release;
+/*! @verifies PPL-SPEC-001705 */
 static void* live_name;
+/*! @verifies PPL-SPEC-001705 */
 static FILE* stream;
+/*! @verifies PPL-SPEC-001705 */
 static char opened_name[128];
 
+/*! @verifies PPL-SPEC-001705 */
 static void*
 name_malloc(size_t size) {
   ++allocations;
@@ -34,6 +44,7 @@ name_malloc(size_t size) {
   return live_name;
 }
 
+/*! @verifies PPL-SPEC-001705 */
 static void
 name_free(void* pointer) {
   ++releases;
@@ -45,6 +56,7 @@ name_free(void* pointer) {
   errno = EINTR;
 }
 
+/*! @verifies PPL-SPEC-001705 */
 static FILE*
 name_fopen(const char* path, const char* mode) {
   ++opens;
@@ -67,6 +79,7 @@ name_fopen(const char* path, const char* mode) {
 #undef free
 #undef fopen
 
+/*! @verifies PPL-SPEC-001705 */
 static void
 reset(void) {
   if (live_name != NULL)
@@ -76,6 +89,7 @@ reset(void) {
   opened_name[0] = '\0';
 }
 
+/*! @verifies PPL-SPEC-001705 */
 static int
 check_name(const char* directory, const char* input, const char* expected) {
   char* name;
@@ -89,6 +103,7 @@ check_name(const char* directory, const char* input, const char* expected) {
   return okay && releases == 1 && live_name == NULL && !invalid_release;
 }
 
+/*! @verifies PPL-SPEC-001705 */
 static int
 invalid_name(const char* directory, const char* input) {
   reset();

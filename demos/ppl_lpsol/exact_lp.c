@@ -15,8 +15,10 @@
 #include <stdint.h>
 #include <stdlib.h>
 
+/*! @satisfies PPL-SPEC-001705 */
 extern void fatal(const char* format, ...);
 
+/*! @satisfies PPL-SPEC-001705 */
 static void*
 allocate(size_t count, size_t size) {
   void* p;
@@ -28,6 +30,7 @@ allocate(size_t count, size_t size) {
   return p;
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 static mpq_t*
 rationals(size_t count) {
   size_t i;
@@ -37,6 +40,7 @@ rationals(size_t count) {
   return q;
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 static void
 clear_rationals(mpq_t* q, size_t count) {
   size_t i;
@@ -45,21 +49,26 @@ clear_rationals(mpq_t* q, size_t count) {
   free(q);
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 static int
 has_lower(int type) {
   return type == GLP_LO || type == GLP_DB || type == GLP_FX;
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 static int
 has_upper(int type) {
   return type == GLP_UP || type == GLP_DB || type == GLP_FX;
 }
 
-/* Every finite double is dyadic. The column substitution y = 2^p x
+/*! Every finite double is dyadic. The column substitution y = 2^p x
    clears its bounds. Positive row/objective scalings then clear all other
    denominators. Integral doubles take GLPK's exact conversion path (see
    glp_exact's load_data/set_d_eps), independently of its approximation
-   heuristics and the compiler's floating point evaluation precision. */
+   heuristics and the compiler's floating point evaluation precision.
+
+  @satisfies PPL-SPEC-001705
+*/
 static int
 denominator_power(double value, int division_power) {
   mpq_t q;
@@ -72,6 +81,7 @@ denominator_power(double value, int division_power) {
   return power;
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 static int
 scale_double(double value, int power, double* result) {
   mpq_t original, scaled;
@@ -93,6 +103,7 @@ scale_double(double value, int power, double* result) {
   return ok;
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 static int
 scale_bounds(glp_prob* lp, int row, int index, int power) {
   int type = row ? glp_get_row_type(lp, index) : glp_get_col_type(lp, index);
@@ -112,6 +123,7 @@ scale_bounds(glp_prob* lp, int row, int index, int power) {
   return 1;
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 static int
 normalize(glp_prob* lp, int* objective_power) {
   int m = glp_get_num_rows(lp), n = glp_get_num_cols(lp);
@@ -170,8 +182,11 @@ normalize(glp_prob* lp, int* objective_power) {
   return ok;
 }
 
-/* Fraction-free LDU factorization, with a row permutation and primitive
-   integer rows. Reuse the same factors for primal and transposed solves. */
+/*! Fraction-free LDU factorization, with a row permutation and primitive
+   integer rows. Reuse the same factors for primal and transposed solves.
+
+  @satisfies PPL-SPEC-001705
+*/
 struct basis_factor {
   size_t n;
   mpz_t* a;
@@ -179,8 +194,10 @@ struct basis_factor {
   mpz_t* scale;
 };
 
+/*! @satisfies PPL-SPEC-001705 */
 typedef struct basis_factor basis_factor;
 
+/*! @satisfies PPL-SPEC-001705 */
 static int
 factorize(basis_factor* f, size_t n, mpz_t* a) {
   size_t i, j, k, pivot;
@@ -237,6 +254,7 @@ factorize(basis_factor* f, size_t n, mpz_t* a) {
   return ok;
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 static void
 clear_factor(basis_factor* f) {
   size_t i;
@@ -245,6 +263,7 @@ clear_factor(basis_factor* f) {
   free(f->row);
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 static void
 solve(const basis_factor* f, mpq_t* rhs, mpq_t* result, int transpose) {
   size_t n = f->n, i, j;
@@ -303,6 +322,7 @@ solve(const basis_factor* f, mpq_t* rhs, mpq_t* result, int transpose) {
   clear_rationals(v, n);
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 static int
 nonbasic_value(int status, double lb, double ub, mpq_t value) {
   switch (status) {
@@ -313,6 +333,7 @@ nonbasic_value(int status, double lb, double ub, mpq_t value) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 static int
 primal_feasible(int type, double lb, double ub, mpq_srcptr value, mpq_t q) {
   if (has_lower(type)) {
@@ -326,9 +347,12 @@ primal_feasible(int type, double lb, double ub, mpq_srcptr value, mpq_t q) {
   return 1;
 }
 
-/* Verify primal feasibility, dual feasibility and complementary slackness
+/*! Verify primal feasibility, dual feasibility and complementary slackness
    using the original coefficients and bounds. Floating-point values are
-   only candidates: no tolerance enters this certificate. */
+   only candidates: no tolerance enters this certificate.
+
+  @satisfies PPL-SPEC-001705
+*/
 static int
 check_certificate(glp_prob* lp, mpq_t* x, mpq_t* pi, mpq_t optimum) {
   int m = glp_get_num_rows(lp), n = glp_get_num_cols(lp);
@@ -403,9 +427,12 @@ check_certificate(glp_prob* lp, mpq_t* x, mpq_t* pi, mpq_t optimum) {
   return ok;
 }
 
-/* Pick a simple convergent of a floating-point candidate. A candidate is
+/*! Pick a simple convergent of a floating-point candidate. A candidate is
    used only if check_certificate proves it exactly; otherwise the exact
-   solver reconstructs the basis. The input LP is never rounded. */
+   solver reconstructs the basis. The input LP is never rounded.
+
+  @satisfies PPL-SPEC-001705
+*/
 static void
 reconstruct(mpq_t q, double value) {
   mpz_t a, numerator, denominator, p, previous_p, d, previous_d, t;
@@ -432,6 +459,7 @@ reconstruct(mpq_t q, double value) {
   mpz_clears(a, numerator, denominator, p, previous_p, d, previous_d, t, NULL);
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 static int
 try_certificate(glp_prob* lp, mpq_t optimum) {
   int m = glp_get_num_rows(lp), n = glp_get_num_cols(lp);
@@ -460,6 +488,7 @@ try_certificate(glp_prob* lp, mpq_t optimum) {
   return ok;
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 static int
 certify(glp_prob* lp, mpq_t optimum) {
   int m = glp_get_num_rows(lp), n = glp_get_num_cols(lp);
@@ -545,6 +574,7 @@ certify(glp_prob* lp, mpq_t optimum) {
   return ok;
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 int
 ppl_lpsol_exact_lp(glp_prob* input, int* status, mpq_t optimum,
                    const char** diagnostic) {

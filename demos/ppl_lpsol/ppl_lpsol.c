@@ -97,6 +97,7 @@ site: https://bugseng.com/ppl . */
 # include <sys/resource.h>
 #endif
 
+/*! @satisfies PPL-SPEC-001705 */
 static const char* ppl_source_version = PPL_VERSION;
 
 #ifdef __GNUC__
@@ -116,6 +117,7 @@ static const char* ppl_source_version = PPL_VERSION;
 #endif
 
 #ifdef PPL_HAVE_GETOPT_H
+/*! @satisfies PPL-SPEC-001705 */
 static struct option long_options[] = {
 #ifdef PPL_LPSOL_SUPPORTS_CHECK_OPTION
   {"check",           optional_argument, 0, 'c'},
@@ -229,21 +231,35 @@ static struct option long_options[] = {
 
 #define OPTION_LETTERS "bc::eimnMC:R:ho:p:rstVv:"
 
+/*! @satisfies PPL-SPEC-001705 */
 static const char* program_name = 0;
+/*! @satisfies PPL-SPEC-001705 */
 static unsigned long max_bytes_of_virtual_memory = 0;
+/*! @satisfies PPL-SPEC-001705 */
 static const char* output_argument = 0;
+/*! @satisfies PPL-SPEC-001705 */
 static int use_simplex = 0;
+/*! @satisfies PPL-SPEC-001705 */
 static int pricing_method = 0;
+/*! @satisfies PPL-SPEC-001705 */
 static int verbosity = 3;
+/*! @satisfies PPL-SPEC-001705 */
 static int maximize = 1;
+/*! @satisfies PPL-SPEC-001705 */
 static int incremental = 0;
+/*! @satisfies PPL-SPEC-001705 */
 static int no_optimization = 0;
+/*! @satisfies PPL-SPEC-001705 */
 static int no_mip = 0;
 
 #ifdef PPL_LPSOL_SUPPORTS_CHECK_OPTION
+/*! @satisfies PPL-SPEC-001705 */
 static int check_results = 0;
+/*! @satisfies PPL-SPEC-001705 */
 static int check_results_failed = 0;
+/*! @satisfies PPL-SPEC-001705 */
 static double check_threshold = 0.0;
+/*! @satisfies PPL-SPEC-001705 */
 static const double default_check_threshold = 0.000000001;
 #endif /* defined(PPL_LPSOL_SUPPORTS_CHECK_OPTION) */
 
@@ -252,6 +268,7 @@ static unsigned long max_seconds_of_cpu_time = 0;
 #endif /* defined (PPL_LPSOL_SUPPORTS_LIMIT_ON_CPU_TIME) */
 
 #ifdef PPL_LPSOL_SUPPORTS_TIMINGS
+/*! @satisfies PPL-SPEC-001705 */
 static int print_timings = 0;
 #endif /* defined(PPL_LPSOL_SUPPORTS_TIMINGS) */
 
@@ -267,11 +284,14 @@ static __thread const char** variable_names = NULL;
 
 #else /* !defined(PPL_LPSOL_MULTI_THREADED) */
 
+/*! @satisfies PPL-SPEC-001705 */
 static FILE* output_file = NULL;
+/*! @satisfies PPL-SPEC-001705 */
 static const char** variable_names = NULL;
 
 #endif /* !defined(PPL_LPSOL_MULTI_THREADED) */
 
+/*! @satisfies PPL-SPEC-001705 */
 struct args_t {
   const char* input_file_name;
   FILE* output_file;
@@ -290,8 +310,10 @@ struct args_t {
 #endif /* defined(PPL_LPSOL_SUPPORTS_TIMINGS) */
 };
 
+/*! @satisfies PPL-SPEC-001705 */
 typedef struct args_t args_t;
 
+/*! @satisfies PPL-SPEC-001705 */
 static void
 my_exit(int status) {
 #ifdef PPL_LPSOL_MULTI_THREADED
@@ -307,6 +329,7 @@ my_exit(int status) {
   exit(status);
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 void
 fatal(const char* format, ...) {
   va_list ap;
@@ -320,6 +343,7 @@ fatal(const char* format, ...) {
 
 
 #ifdef PPL_LPSOL_SUPPORTS_CHECK_OPTION
+/*! @satisfies PPL-SPEC-001705 */
 static void
 error(const char* format, ...) {
   va_list ap;
@@ -338,6 +362,7 @@ error(const char* format, ...) {
 #endif /* defined(PPL_LPSOL_SUPPORTS_CHECK_OPTION) */
 
 
+/*! @satisfies PPL-SPEC-001705 */
 static const char*
 get_ppl_version() {
   const char* p;
@@ -345,6 +370,7 @@ get_ppl_version() {
   return p;
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 static const char*
 get_ppl_banner() {
   const char* p;
@@ -352,6 +378,7 @@ get_ppl_banner() {
   return p;
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 static void
 process_options(int argc, char* argv[]) {
 #ifdef PPL_HAVE_GETOPT_H
@@ -551,6 +578,7 @@ process_options(int argc, char* argv[]) {
 
 #ifdef PPL_LPSOL_SUPPORTS_TIMINGS
 
+/*! @satisfies PPL-SPEC-001705 */
 static void
 start_clock(struct timeval* saved_ru_utime) {
   struct rusage rsg;
@@ -560,6 +588,7 @@ start_clock(struct timeval* saved_ru_utime) {
     *saved_ru_utime = rsg.ru_utime;
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 static void
 print_clock(FILE* f, struct timeval* saved_ru_utime) {
   struct rusage rsg;
@@ -647,6 +676,7 @@ limit_virtual_memory(unsigned long bytes) {
 
 #else
 
+/*! @satisfies PPL-SPEC-001705 */
 void
 limit_virtual_memory(unsigned long bytes ATTRIBUTE_UNUSED) {
 }
@@ -673,11 +703,17 @@ my_timeout(int dummy ATTRIBUTE_UNUSED) {
 
 #endif /* defined(PPL_LPSOL_SUPPORTS_LIMIT_ON_CPU_TIME) */
 
+/*! @satisfies PPL-SPEC-001705 */
 static mpz_t tmp_z;
+/*! @satisfies PPL-SPEC-001705 */
 static ppl_Coefficient_t ppl_coeff;
+/*! @satisfies PPL-SPEC-001705 */
 static glp_prob* glpk_lp;
 
-/* Workers publish exact results; the main thread checks them after joining. */
+/*! Workers publish exact results; the main thread checks them after joining.
+
+  @satisfies PPL-SPEC-001705
+*/
 static void
 record_result(args_t* args, int status, mpq_srcptr value) {
   if (!check_results)
@@ -689,6 +725,7 @@ record_result(args_t* args, int status, mpq_srcptr value) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 static void
 check_result(args_t* args) {
   const int ppl_status = args->result_status;
@@ -800,6 +837,7 @@ check_result(args_t* args) {
 }
 
 
+/*! @satisfies PPL-SPEC-001705 */
 static const char**
 copy_variable_names(int dimension) {
   char** names;
@@ -821,11 +859,13 @@ copy_variable_names(int dimension) {
   return (const char**) names;
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 static const char*
 variable_output_function(ppl_dimension_type var) {
   return variable_names[var];
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 static void
 add_constraints(ppl_Linear_Expression_t ppl_le,
                 int type, mpq_t rational_lb, mpq_t rational_ub, mpz_t den_lcm,
@@ -920,6 +960,7 @@ add_constraints(ppl_Linear_Expression_t ppl_le,
   }
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 static void
 print_problem_status(const args_t* args, const char* status) {
   if (verbosity >= 1) {
@@ -932,6 +973,7 @@ print_problem_status(const args_t* args, const char* status) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 static int
 solve_with_generators(args_t* args,
                       ppl_Coefficient_t optimum_n,
@@ -1039,6 +1081,7 @@ solve_with_generators(args_t* args,
   return optimum_found;
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 static int
 solve_with_simplex(args_t* args,
                    ppl_Coefficient_t optimum_n,
@@ -1160,13 +1203,17 @@ solve_with_simplex(args_t* args,
   return optimum_found;
 }
 
-/* Check mode must solve the same imported problem as ordinary mode. */
+/*! Check mode must solve the same imported problem as ordinary mode.
+
+  @satisfies PPL-SPEC-001705
+*/
 static void
 set_mpq_t_from_double(mpq_t q, double d) {
   mpq_set_d(q, d);
 }
 
 #ifndef NDEBUG
+/*! @satisfies PPL-SPEC-001705 */
 static void
 check_solution(ppl_const_Constraint_System_t constraints,
                ppl_const_Generator_t solution, ppl_dimension_type dimension) {
@@ -1302,6 +1349,7 @@ process_args(void* vp) {
   output_file = NULL;
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 static void
 finish_args(args_t* args) {
   output_file = args->output_file;
@@ -1316,6 +1364,7 @@ finish_args(args_t* args) {
   free(args);
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 static void error_handler(enum ppl_enum_error_code code,
                           const char* description);
 
@@ -1370,6 +1419,7 @@ glpk_message_interceptor(void* info, char* msg) {
 
 #endif /* !(defined(PPL_GLPK_HAS_GLP_TERM_OUT) && defined(GLP_OFF)) */
 
+/*! @satisfies PPL-SPEC-001705 */
 static void
 silence_glpk_terminal_output(void) {
 #if defined(PPL_GLPK_HAS_GLP_TERM_OUT) && defined(GLP_OFF)
@@ -1386,6 +1436,7 @@ silence_glpk_terminal_output(void) {
 }
 
 
+/*! @satisfies PPL-SPEC-001705 */
 static void
 set_output_file(const char* file_name) {
 #ifdef PPL_LPSOL_MULTI_THREADED

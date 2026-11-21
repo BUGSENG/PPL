@@ -18,6 +18,7 @@ fatal(const char* format, ...) {
   exit(1);
 }
 
+/*! @verifies PPL-SPEC-001705 */
 static int
 check(glp_prob* lp, int expected_status, mpq_srcptr expected) {
   int status = GLP_UNDEF;

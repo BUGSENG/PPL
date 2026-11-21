@@ -37,6 +37,7 @@ site: https://bugseng.com/ppl . */
 #endif
 
 #if PPL_HAVE_DECL_GETRUSAGE
+/*! @verifies PPL-SPEC-001705 */
 static int test_getrusage(int who, struct rusage* usage);
 # define getrusage test_getrusage
 #endif
@@ -50,7 +51,9 @@ int ppl_lpsol_main(int argc, char* argv[]);
 
 #ifdef PPL_LPSOL_SUPPORTS_TIMINGS
 
+/*! @verifies PPL-SPEC-001705 */
 static struct timeval test_utime;
+/*! @verifies PPL-SPEC-001705 */
 static unsigned clock_calls;
 
 static int
@@ -65,6 +68,7 @@ test_getrusage(int who, struct rusage* usage) {
   return 0;
 }
 
+/*! @verifies PPL-SPEC-001705 */
 static int
 check_time(struct timeval start, struct timeval finish, const char* expected) {
   struct timeval saved;

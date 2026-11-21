@@ -30,12 +30,14 @@ for more details. A copy is available in the project's COPYING file. */
 # endif
 #endif
 
+/*! @satisfies PPL-SPEC-001705 */
 static int
 ppl_lpsol_is_separator(char c) {
   return c == '/' || (PPL_LPSOL_WINDOWS_PATHS && c == '\\');
 }
 
 #if PPL_LPSOL_WINDOWS_PATHS
+/*! @satisfies PPL-SPEC-001705 */
 static int
 ppl_lpsol_has_drive(const char* path) {
   return ((path[0] >= 'A' && path[0] <= 'Z')
@@ -43,7 +45,10 @@ ppl_lpsol_has_drive(const char* path) {
 }
 #endif
 
-/* Include the separator, suffix and terminating null in the checked size. */
+/*! Include the separator, suffix and terminating null in the checked size.
+
+  @satisfies PPL-SPEC-001705
+*/
 static int
 ppl_lpsol_output_name_size(size_t directory, size_t name, int separator,
                            size_t* size) {
@@ -56,7 +61,10 @@ ppl_lpsol_output_name_size(size_t directory, size_t name, int separator,
   return 1;
 }
 
-/* Return an owned name, or NULL with errno set. */
+/*! Return an owned name, or NULL with errno set.
+
+  @satisfies PPL-SPEC-001705
+*/
 static char*
 ppl_lpsol_make_output_name(const char* directory, const char* input) {
   size_t directory_length, name_length, size;
@@ -106,6 +114,7 @@ ppl_lpsol_make_output_name(const char* directory, const char* input) {
   return result;
 }
 
+/*! @satisfies PPL-SPEC-001705 */
 static FILE*
 ppl_lpsol_open_output_file(const char* directory, const char* input) {
   char* name = ppl_lpsol_make_output_name(directory, input);

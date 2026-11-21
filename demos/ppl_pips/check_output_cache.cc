@@ -16,19 +16,31 @@ int ppl_pips_program_main_for_output_test(int, char**);
 #include <limits>
 
 namespace {
+/*! @verifies PPL-SPEC-001493
+    @verifies PPL-SPEC-001706 */
 void require(bool value, const char* message) {
   if (!value) throw std::runtime_error(message);
 }
 
+/*! @verifies PPL-SPEC-001493
+    @verifies PPL-SPEC-001706 */
 class Output_Parser : public PIP_Parser {
 public:
+  /*! @verifies PPL-SPEC-001493
+      @verifies PPL-SPEC-001706 */
   explicit Output_Parser(const PPL::PIP_Problem& model) { pip = model; }
+  /*! @verifies PPL-SPEC-001493
+      @verifies PPL-SPEC-001706 */
   bool read(std::istream&) override { return false; }
+  /*! @verifies PPL-SPEC-001493
+      @verifies PPL-SPEC-001706 */
   PPL::PIP_Problem& mutable_problem() { return pip; }
 };
 
-// The previous production traversal is an independent formatting oracle.
-// Its output remains byte-for-byte authoritative for existing examples.
+//! The previous production traversal is an independent formatting oracle.
+//! Its output remains byte-for-byte authoritative for existing examples.
+//! @verifies PPL-SPEC-001493
+//! @verifies PPL-SPEC-001706
 void legacy_print(std::ostream& out, const PPL::PIP_Tree tree,
                   const PPL::Variables_Set& parameters,
                   const PPL::Variables_Set& vars,
@@ -68,6 +80,8 @@ void legacy_print(std::ostream& out, const PPL::PIP_Tree tree,
   }
 }
 
+/*! @verifies PPL-SPEC-001493
+    @verifies PPL-SPEC-001706 */
 void legacy_output(const PPL::PIP_Problem& model, std::ostream& out) {
   const auto& parameters=model.parameter_space_dimensions();
   PPL::Variables_Set variables;
@@ -76,18 +90,24 @@ void legacy_output(const PPL::PIP_Problem& model, std::ostream& out) {
   legacy_print(out,model.solution(),parameters,variables,model.space_dimension());
 }
 
+/*! @verifies PPL-SPEC-001493
+    @verifies PPL-SPEC-001706 */
 PPL::PIP_Problem model(PPL::dimension_type dimensions,
                        const PPL::Constraint_System& constraints,
                        const PPL::Variables_Set& parameters = {}) {
   return PPL::PIP_Problem(dimensions,constraints.begin(),constraints.end(),parameters);
 }
 
+/*! @verifies PPL-SPEC-001493
+    @verifies PPL-SPEC-001706 */
 PPL::PIP_Problem constants() {
   PPL::Constraint_System cs;
   for (unsigned i=0;i<26;++i) cs.insert(PPL::Variable(i)==static_cast<int>(i%7));
   return model(26,cs);
 }
 
+/*! @verifies PPL-SPEC-001493
+    @verifies PPL-SPEC-001706 */
 PPL::PIP_Problem interleaved(bool wide) {
   const PPL::Variable x(0),p(1),y(2),q(3);
   PPL::Coefficient a=3;
@@ -104,6 +124,8 @@ PPL::PIP_Problem interleaved(bool wide) {
   return model(4,cs,parameters);
 }
 
+/*! @verifies PPL-SPEC-001493
+    @verifies PPL-SPEC-001706 */
 PPL::PIP_Problem artificial() {
   const PPL::Variable x(0),p(1),q(2);
   PPL::Constraint_System cs;cs.insert(2*x>=p);cs.insert(3*x>=q);
@@ -111,6 +133,8 @@ PPL::PIP_Problem artificial() {
   return model(3,cs,parameters);
 }
 
+/*! @verifies PPL-SPEC-001493
+    @verifies PPL-SPEC-001706 */
 PPL::dimension_type artificial_count(PPL::PIP_Tree tree) {
   if (!tree) return 0;
   PPL::dimension_type count=tree->art_parameter_count();
@@ -119,6 +143,8 @@ PPL::dimension_type artificial_count(PPL::PIP_Tree tree) {
   return count;
 }
 
+/*! @verifies PPL-SPEC-001493
+    @verifies PPL-SPEC-001706 */
 void equivalence(PPL::PIP_Problem input) {
   for (auto cut:{PPL::PIP_Problem::CUTTING_STRATEGY_FIRST,
                  PPL::PIP_Problem::CUTTING_STRATEGY_DEEPEST,
@@ -144,6 +170,8 @@ void equivalence(PPL::PIP_Problem input) {
     }
 }
 
+/*! @verifies PPL-SPEC-001493
+    @verifies PPL-SPEC-001706 */
 std::string stale_dump(PPL::PIP_Problem zero) {
   require(zero.solve()==PPL::OPTIMIZED_PIP_PROBLEM,"stale-cache fixture solve");
   std::ostringstream dump;zero.ascii_dump(dump);std::string text=dump.str();
@@ -157,12 +185,16 @@ std::string stale_dump(PPL::PIP_Problem zero) {
   return text;
 }
 
+/*! @verifies PPL-SPEC-001493
+    @verifies PPL-SPEC-001706 */
 PPL::PIP_Problem load_stale(const std::string& text) {
   std::istringstream in(text);PPL::PIP_Problem result;
   require(result.ascii_load(in) && result.OK(),"valid stale cache was rejected");
   return result;
 }
 
+/*! @verifies PPL-SPEC-001493
+    @verifies PPL-SPEC-001706 */
 unsigned stale_cache_and_retry() {
   unsigned faults=0;
   for (bool parametric:{false,true}) {
@@ -217,15 +249,27 @@ unsigned stale_cache_and_retry() {
   return faults;
 }
 
+/*! @verifies PPL-SPEC-001493
+    @verifies PPL-SPEC-001706 */
 class Failing_Buffer : public std::streambuf {
   bool sync_failure;
 public:
+  /*! @verifies PPL-SPEC-001493
+      @verifies PPL-SPEC-001706 */
   explicit Failing_Buffer(bool sync) : sync_failure(sync) {}
+  /*! @verifies PPL-SPEC-001493
+      @verifies PPL-SPEC-001706 */
   std::streamsize xsputn(const char*,std::streamsize n) override { return sync_failure?n:0; }
+  /*! @verifies PPL-SPEC-001493
+      @verifies PPL-SPEC-001706 */
   int_type overflow(int_type c) override { return sync_failure?traits_type::not_eof(c):traits_type::eof(); }
+  /*! @verifies PPL-SPEC-001493
+      @verifies PPL-SPEC-001706 */
   int sync() override { return sync_failure?-1:0; }
 };
 
+/*! @verifies PPL-SPEC-001493
+    @verifies PPL-SPEC-001706 */
 void stream_failures() {
   for (bool sync:{false,true}) {
     Output_Parser printer(constants());Failing_Buffer buffer(sync);std::ostream out(&buffer);
