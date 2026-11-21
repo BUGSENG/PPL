@@ -126,7 +126,7 @@ void exhaustion() {
 }
 } // namespace
 
-/*! @verifies PPL-SPEC-001699 Checks owner and generation validation. */
+/*! Checks owner and generation validation. */
 int main() {
   try {
     identity_and_reuse(); check(Problem::alive == 0);

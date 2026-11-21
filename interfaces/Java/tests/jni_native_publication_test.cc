@@ -1,4 +1,4 @@
-/* @verifies PPL-SPEC-001691 Checks native ownership publication and cleanup.
+/* Checks native ownership publication and cleanup.
    Fault injection for native ownership publication.
    Copyright (C) 2026 BUGSENG srl (https://bugseng.com).
    Distributed under the GNU Affero General Public License, version 3 only. */

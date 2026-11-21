@@ -708,9 +708,11 @@ public:
 
 private:
   // Consume a distinct empty source without preparing row storage.
+  /*! @satisfies PPL-SPEC-000237 */
   void insert_empty(Grid_Generator_System& source);
 
   // Transfer a nonempty, distinct source after public dispatch.
+  /*! @satisfies PPL-SPEC-000237 */
   void insert_nonempty(Grid_Generator_System& source);
 
   // Retain the established consuming implementations and ABI entry points.

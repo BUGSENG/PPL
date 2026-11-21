@@ -66,10 +66,8 @@ struct BD_Shape_Status_Test_Access {
       std::ostringstream diagnostic;
       bool actual;
       {
-        /* @verifies PPL-SPEC-001614 */
         struct Restore {
           std::streambuf* previous;
-          /* @verifies PPL-SPEC-001614 */
           ~Restore() { std::cerr.rdbuf(previous); }
         } restore = {std::cerr.rdbuf(diagnostic.rdbuf())};
         actual = status.OK();

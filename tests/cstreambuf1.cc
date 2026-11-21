@@ -2119,6 +2119,7 @@ callback_zero_requests_accept_null_without_consuming_state() {
 }
 
 #if defined(__APPLE__) || defined(__FreeBSD__)
+/*! @verifies PPL-SPEC-001576 */
 int
 refuse_stdio_write(void*, const char*, int) {
   return -1;

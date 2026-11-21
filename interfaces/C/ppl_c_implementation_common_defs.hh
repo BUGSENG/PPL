@@ -200,6 +200,7 @@ catch (...) { \
 
 #define RETURN_C_ERROR(code) return code
 #define RETURN_C_NULL(code) return nullptr
+/*! @satisfies PPL-SPEC-001516 */
 #define CATCH_ALL CATCH_ALL_IMPL(RETURN_C_ERROR)
 #define CATCH_ALL_NULL CATCH_ALL_IMPL(RETURN_C_NULL)
 
