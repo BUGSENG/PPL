@@ -53,6 +53,7 @@ using namespace Parma_Polyhedra_Library;
     @satisfies PPL-SPEC-000578
 */
 #define PPL_CHECKED_LIMITS_FACTORY(name, value) \
+    /*! @satisfies PPL-SPEC-000578 */ \
     static Type name() {                       \
       Type result;                             \
       result.raw_value() = (value);             \
@@ -76,23 +77,30 @@ using namespace Parma_Polyhedra_Library;
     static constexpr bool has_infinity = Policy::has_infinity;              \
     static constexpr bool has_quiet_NaN =  Policy::has_nan;                 \
                                                                         \
+    /*! @satisfies PPL-SPEC-000577 */ \
     static Type min() {                                                 \
       Type v;                                                           \
       v.raw_value() = Checked::Extended_Int<Policy, PPL_U(T)>::min;     \
       return v;                                                         \
     }                                                                   \
                                                                         \
+    /*! @satisfies PPL-SPEC-000577 */ \
     static Type max() {                                                 \
       Type v;                                                           \
       v.raw_value() = Checked::Extended_Int<Policy, PPL_U(T)>::max;     \
       return v;                                                         \
     }                                                                   \
                                                                         \
+    /*! @satisfies PPL-SPEC-000577 */ \
     static Type lowest() { return min(); }                              \
+    /*! @satisfies PPL-SPEC-000577 */ \
     static Type epsilon() { return Type(); }                            \
+    /*! @satisfies PPL-SPEC-000577 */ \
     static Type round_error() { return Type(); }                        \
+    /*! @satisfies PPL-SPEC-000577 */ \
     static Type denorm_min() { return Type(); }                         \
                                                                         \
+    /*! @satisfies PPL-SPEC-000577 */ \
     static Type infinity() {                                            \
       Type v;                                                           \
       Checked::assign_special<Policy>(v.raw_value(), VC_PLUS_INFINITY,  \
@@ -100,6 +108,7 @@ using namespace Parma_Polyhedra_Library;
       return v;                                                         \
     }                                                                   \
                                                                         \
+    /*! @satisfies PPL-SPEC-000577 */ \
     static Type quiet_NaN() {                                           \
       Type v;                                                           \
       Checked::assign_special<Policy>(v.raw_value(), VC_NAN,            \
@@ -154,6 +163,7 @@ PPL_SPECIALIZE_LIMITS_INT(unsigned long long)
     PPL_CHECKED_LIMITS_FACTORY(denorm_min, numeric_limits<PPL_U(T)>::denorm_min()) \
     PPL_CHECKED_LIMITS_FACTORY(infinity, numeric_limits<PPL_U(T)>::infinity()) \
     PPL_CHECKED_LIMITS_FACTORY(quiet_NaN, numeric_limits<PPL_U(T)>::quiet_NaN()) \
+    /*! @satisfies PPL-SPEC-000578 */ \
     static Type                                                        \
     signaling_NaN() {                                                   \
       static constexpr PPL_U(T) native                                  \

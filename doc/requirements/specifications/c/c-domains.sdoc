@@ -4575,7 +4575,8 @@ symbols and C18 clients.
 <<<
 SOURCE: >>>
 ``interfaces/C/ppl_interface_generator_c_cc_files.m4``;
-``interfaces/C/tests/ccontractsspec1.cc``.
+``interfaces/C/ppl_c_implementation_common_defs.hh`` (C handle/native type
+correspondence); ``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent

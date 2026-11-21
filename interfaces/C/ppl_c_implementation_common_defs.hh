@@ -204,21 +204,29 @@ catch (...) { \
 #define CATCH_ALL_NULL CATCH_ALL_IMPL(RETURN_C_NULL)
 
 #define DECLARE_CONVERSIONS(Type, CPP_Type)             \
+  /*! @satisfies PPL-SPEC-001514 */ \
+  /*! @satisfies PPL-SPEC-001565 Preserves C handle/native type correspondence. */ \
   inline const CPP_Type*                                \
   to_const(ppl_const_##Type##_t x) {                    \
     return reinterpret_cast<const CPP_Type*>(x);        \
   }                                                     \
                                                         \
+  /*! @satisfies PPL-SPEC-001514 */ \
+  /*! @satisfies PPL-SPEC-001565 Preserves C handle/native type correspondence. */ \
   inline CPP_Type*                                      \
   to_nonconst(ppl_##Type##_t x) {                       \
     return reinterpret_cast<CPP_Type*>(x);              \
   }                                                     \
                                                         \
+  /*! @satisfies PPL-SPEC-001514 */ \
+  /*! @satisfies PPL-SPEC-001565 Preserves C handle/native type correspondence. */ \
   inline ppl_const_##Type##_t                           \
   to_const(const CPP_Type* x) {                         \
     return reinterpret_cast<ppl_const_##Type##_t>(x);   \
   }                                                     \
                                                         \
+  /*! @satisfies PPL-SPEC-001514 */ \
+  /*! @satisfies PPL-SPEC-001565 Preserves C handle/native type correspondence. */ \
   inline ppl_##Type##_t                                 \
   to_nonconst(CPP_Type* x) {                            \
     return reinterpret_cast<ppl_##Type##_t>(x);         \
