@@ -74,6 +74,15 @@ def source_paths(root):
         yield root / name
 
 
+def required_roles(record):
+    """Use the specification's verification methods for allocation obligations."""
+    roles = {"satisfies"}
+    methods = {method.strip() for method in field(record, "VERIFICATION_METHODS").split(",")}
+    if "Test" in methods:
+        roles.add("verifies")
+    return roles
+
+
 def check_sources(root, nodes):
     found = defaultdict(set)
     for path in source_paths(root):
@@ -83,12 +92,12 @@ def check_sources(root, nodes):
             line = text.count("\n", 0, match.start()) + 1
             location = str(path.relative_to(root)) + ":" + str(line)
             require(uid in nodes and nodes[uid][0] == "SW_SPEC", location + ": trace endpoint is not a SW_SPEC: " + uid)
-            is_test = "tests" in path.relative_to(root).parts or path.name.startswith(("check-", "check_"))
-            require(not is_test or role == "verifies", location + ": test uses @satisfies")
+            # Test support can implement its own contracts. A pathname does not
+            # determine whether an entity implements or verifies a requirement.
             found[uid].add(role)
     for uid, (kind, record, _) in nodes.items():
         if kind == "SW_SPEC" and field(record, "STATUS") != "RETIRED":
-            require(found[uid] == {"satisfies", "verifies"}, uid + ": incomplete source implementation/test associations")
+            require(required_roles(record) <= found[uid], uid + ": incomplete source implementation/test associations")
     return found
 
 
@@ -140,7 +149,7 @@ def check_xml(directories, nodes):
     for uid, (kind, record, _) in nodes.items():
         if kind == "SW_SPEC" and field(record, "STATUS") != "RETIRED":
             roles = {role for target, role, _ in associations if target == uid}
-            require(roles == {"satisfies", "verifies"}, uid + ": missing native implementation/test association")
+            require(required_roles(record) <= roles, uid + ": missing native implementation/test association")
     return len(associations)
 
 

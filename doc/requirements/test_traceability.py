@@ -25,6 +25,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-900001
 STATUS: DRAFT
+VERIFICATION_METHODS: Test, Analysis, Inspection
 RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-900001
@@ -64,11 +65,49 @@ class TraceabilityGates(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "not a SW_SPEC"):
                     check_sources(self.root, nodes)
 
-    def test_test_role_and_missing_association_are_rejected(self):
+    def test_missing_required_test_association_is_rejected(self):
         nodes, _ = read_model(self.root)
         self.test.write_text("/*! @satisfies PPL-SPEC-900001 */\n")
-        with self.assertRaisesRegex(ValueError, "test uses @satisfies"):
+        with self.assertRaisesRegex(ValueError, "incomplete source"):
             check_sources(self.root, nodes)
+        self.test.write_text("")
+        with self.assertRaisesRegex(ValueError, "incomplete source"):
+            check_sources(self.root, nodes)
+
+    def test_test_support_can_supply_implementation_and_verification(self):
+        nodes, _ = read_model(self.root)
+        self.implementation.write_text("")
+        self.test.write_text("/*! @satisfies PPL-SPEC-900001 */\n"
+                             "/*! @verifies PPL-SPEC-900001 */\n")
+        self.assertEqual(check_sources(self.root, nodes)["PPL-SPEC-900001"],
+                         {"satisfies", "verifies"})
+        self.test.write_text("/*! @verifies PPL-SPEC-900001 */\n")
+        with self.assertRaisesRegex(ValueError, "incomplete source"):
+            check_sources(self.root, nodes)
+
+    def test_inspection_contract_needs_implementation_without_a_test_role(self):
+        self.implementation.write_text("")
+        self.test.write_text("/*! @satisfies PPL-SPEC-900001 */\n")
+        xml = self.root / "xml"
+        xml.mkdir()
+        (xml / "requirements.xml").write_text(
+            '<doxygen><requirement refid="PPL-SPEC-900001">'
+            '<satisfiedby refid="impl"/></requirement></doxygen>')
+        (xml / "index.xml").write_text(
+            '<doxygenindex><compound refid="impl"/></doxygenindex>')
+        (xml / "impl.xml").write_text(
+            '<doxygen><compounddef id="impl"><satisfies>'
+            '<requirement refid="requirement_PPL-SPEC-900001"/>'
+            '</satisfies></compounddef></doxygen>')
+        nodes, _ = read_model(self.root)
+        with self.assertRaisesRegex(ValueError, "missing native"):
+            check_xml(xml, nodes)
+        self.model.write_text(MODEL.replace("Test, Analysis, Inspection",
+                                          "Analysis, Inspection"))
+        nodes, _ = read_model(self.root)
+        self.assertEqual(check_sources(self.root, nodes)["PPL-SPEC-900001"],
+                         {"satisfies"})
+        self.assertEqual(check_xml(xml, nodes), 1)
         self.test.write_text("")
         with self.assertRaisesRegex(ValueError, "incomplete source"):
             check_sources(self.root, nodes)
