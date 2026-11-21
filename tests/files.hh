@@ -25,9 +25,13 @@ site: https://bugseng.com/ppl . */
 #include <iostream>
 #include <fstream>
 
+/*! \brief Open a test file or terminate with a path diagnostic on failure.
+    @satisfies PPL-SPEC-001721 */
 void
 open(std::fstream& s, const char* path, std::ios_base::openmode mode);
 
+/*! \brief Close a test file whose entry stream state has not failed.
+    @satisfies PPL-SPEC-001721 */
 void
 close(std::fstream& s);
 

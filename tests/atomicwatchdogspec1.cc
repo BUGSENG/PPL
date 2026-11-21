@@ -671,6 +671,9 @@ unexpired_watchdogs_select_configured_checkpoint_path() {
 #endif // defined(PPL_THREAD_SAFE)
 
 #ifndef PPL_THREAD_SAFE
+/*!
+  @satisfies PPL-SPEC-001726
+*/
 int
 main() {
   std::cout << "Atomic timeout checkpoints require a thread-safe build.\n";

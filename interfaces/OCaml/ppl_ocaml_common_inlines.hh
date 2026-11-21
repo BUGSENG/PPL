@@ -46,6 +46,9 @@ check_ocaml_domain_view(value domain) {
   }
 }
 
+/*!
+  @satisfies PPL-SPEC-001692
+*/
 template <typename U_Int>
 inline U_Int
 value_to_unsigned(value v) {
@@ -72,11 +75,17 @@ value_to_unsigned(value v) {
   return static_cast<U_Int>(vv);
 }
 
+/*!
+  @satisfies PPL-SPEC-001692
+*/
 inline dimension_type
 value_to_ppl_dimension(value v) {
   return value_to_unsigned<dimension_type>(v);
 }
 
+/*!
+  @satisfies PPL-SPEC-001692
+*/
 inline value
 ppl_dimension_to_value(dimension_type dim) {
   if (dim > static_cast<uintnat>(Max_long)) {
@@ -86,6 +95,9 @@ ppl_dimension_to_value(dimension_type dim) {
   return Val_long(dim);
 }
 
+/*!
+  @satisfies PPL-SPEC-001692
+*/
 inline Variable
 build_ppl_Variable(value caml_var) {
   return Variable(value_to_ppl_dimension(caml_var));

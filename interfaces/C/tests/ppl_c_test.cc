@@ -38,6 +38,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @satisfies PPL-SPEC-001719
+*/
 static int
 check_noisy_variable(const char* environment_variable) {
 #if PPL_HAVE_DECL_GETENV
@@ -57,11 +60,17 @@ check_noisy_variable(const char* environment_variable) {
 
 } // namespace
 
+/*!
+  @satisfies PPL-SPEC-001719
+*/
 int
 check_noisy() {
   return check_noisy_variable("PPL_NOISY_TESTS");
 }
 
+/*!
+  @satisfies PPL-SPEC-001719
+*/
 int
 check_very_noisy() {
   return check_noisy_variable("PPL_VERY_NOISY_TESTS");

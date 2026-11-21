@@ -26,6 +26,9 @@ site: https://bugseng.com/ppl . */
 
 using namespace std;
 
+/*!
+  @satisfies PPL-SPEC-001721
+*/
 void
 open(fstream& s, const char* path, ios_base::openmode mode) {
   s.open(path, mode);
@@ -42,6 +45,9 @@ open(fstream& s, const char* path, ios_base::openmode mode) {
   }
 }
 
+/*!
+  @satisfies PPL-SPEC-001721
+*/
 void
 close(fstream& s) {
   if (s)

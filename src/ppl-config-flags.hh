@@ -14,6 +14,9 @@
 
 namespace PPL_Config {
 
+/*!
+  @satisfies PPL-SPEC-001703
+*/
 inline std::string
 expand(const std::string& input, const std::map<std::string, std::string>& dirs,
        std::vector<std::string> active = {}) {
@@ -45,6 +48,9 @@ expand(const std::string& input, const std::map<std::string, std::string>& dirs,
 }
 
 // Parse shell quoting, without performing variable or command evaluation.
+/*!
+  @satisfies PPL-SPEC-001703
+*/
 inline std::vector<std::string>
 split_flags(const std::string& input) {
   std::vector<std::string> result;
@@ -81,6 +87,9 @@ split_flags(const std::string& input) {
   return result;
 }
 
+/*!
+  @satisfies PPL-SPEC-001703
+*/
 inline std::string
 shell_quote(const std::string& word) {
   if (!word.empty()
@@ -92,6 +101,9 @@ shell_quote(const std::string& word) {
   return result + "'";
 }
 
+/*!
+  @satisfies PPL-SPEC-001703
+*/
 inline std::string
 join_flags(const std::vector<std::string>& words) {
   std::string result;
@@ -102,6 +114,9 @@ join_flags(const std::vector<std::string>& words) {
   return result;
 }
 
+/*!
+  @satisfies PPL-SPEC-001703
+*/
 inline std::vector<std::string>
 expand_flags(const std::string& input,
              const std::map<std::string, std::string>& dirs) {

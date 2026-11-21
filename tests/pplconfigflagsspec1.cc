@@ -5,6 +5,9 @@
 #include "ppl-config-flags.hh"
 #include <iostream>
 
+/*!
+  @verifies PPL-SPEC-001703
+*/
 int main() {
   using namespace PPL_Config;
   const std::map<std::string, std::string> dirs = {

@@ -42,9 +42,15 @@ site: https://bugseng.com/ppl . */
 
 #ifdef PPL_HAVE_TIMEVAL
 // To save the time when start_clock is called.
+/*!
+  @satisfies PPL-SPEC-001722
+*/
 static PPL_TLS struct timeval saved_ru_utime;
 #endif
 
+/*!
+  @satisfies PPL-SPEC-001722
+*/
 void
 start_clock() {
 #if PPL_HAVE_DECL_GETRUSAGE && defined(PPL_HAVE_TIMEVAL)
@@ -59,6 +65,9 @@ start_clock() {
 #endif
 }
 
+/*!
+  @satisfies PPL-SPEC-001722
+*/
 void
 print_clock(std::ostream& s) {
 #if PPL_HAVE_DECL_GETRUSAGE && defined(PPL_HAVE_TIMEVAL)

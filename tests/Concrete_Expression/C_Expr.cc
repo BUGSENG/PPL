@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 
 #include "C_Expr_defs.hh"
 
+/*!
+  @satisfies PPL-SPEC-001726
+*/
 int
 main() {
   return 0;

@@ -28,8 +28,14 @@ site: https://bugseng.com/ppl . */
 extern "C" {
 #endif
 
+/*!
+  @satisfies PPL-SPEC-001719
+*/
 int check_noisy(void);
 
+/*!
+  @satisfies PPL-SPEC-001719
+*/
 int check_very_noisy(void);
 
 #ifdef __cplusplus

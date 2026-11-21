@@ -134,6 +134,9 @@ custom_radix_thread_first_use() {
 #endif
 } // namespace
 
+/*!
+  @satisfies PPL-SPEC-001726
+*/
 int
 main() {
 #if defined(PPL_THREAD_SAFE) &&                                              \

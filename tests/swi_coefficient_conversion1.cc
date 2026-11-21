@@ -26,21 +26,31 @@ site: https://bugseng.com/ppl . */
 #ifndef PLVERSION
 #define PLVERSION 90000
 #endif
+/*! @satisfies PPL-SPEC-001723 */
 typedef unsigned Prolog_term_ref;
 
 namespace {
 
+/*! @satisfies PPL-SPEC-001723 */
 mpz_class term_value;
 #if PLVERSION >= 50800
+/*! @satisfies PPL-SPEC-001723 */
 bool extraction_succeeds = true;
 #endif
+/*! @satisfies PPL-SPEC-001723 */
 mpz_ptr extracted_into = nullptr;
 
+/*!
+  @satisfies PPL-SPEC-001723
+*/
 bool
 Prolog_is_integer(Prolog_term_ref) {
   return true;
 }
 #if PLVERSION >= 50800
+/*!
+  @satisfies PPL-SPEC-001723
+*/
 int
 PL_get_mpz(Prolog_term_ref, mpz_ptr out) {
   extracted_into = out;
@@ -51,17 +61,26 @@ PL_get_mpz(Prolog_term_ref, mpz_ptr out) {
   return 1;
 }
 #else
+/*!
+  @satisfies PPL-SPEC-001723
+*/
 void
 PL_get_mpz(Prolog_term_ref, mpz_ptr out) {
   extracted_into = out;
   mpz_set(out, term_value.get_mpz_t());
 }
 #endif
+/*!
+  @satisfies PPL-SPEC-001723
+*/
 int
 PL_unify_mpz(Prolog_term_ref, mpz_srcptr) {
   return 1;
 }
 
+/*!
+  @satisfies PPL-SPEC-001723
+*/
 void
 PL_put_variable(Prolog_term_ref) {
 }
@@ -99,6 +118,9 @@ Prolog_put_Coefficient(Prolog_term_ref, const Coefficient&);
 
 namespace {
 
+/*!
+  @verifies PPL-SPEC-001695
+*/
 bool
 conversions() {
   using namespace Parma_Polyhedra_Library::Interfaces::Prolog::SWI;

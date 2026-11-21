@@ -83,6 +83,9 @@ joined_workers_preserve_parent_state() {
 } // namespace
 #endif
 
+/*!
+  @satisfies PPL-SPEC-001726
+*/
 int
 main() {
 #ifndef PPL_THREAD_SAFE

@@ -12,14 +12,20 @@ Distributed under the GNU Affero General Public License, version 3 only. */
 // These are ABI stubs, not a linked OCaml runtime.  They allow the actual
 // conversion header to be tested even when OCaml is not installed.
 #if defined(PPL_OCAML_TEST_BITS) && PPL_OCAML_TEST_BITS == 32
+/*! @satisfies PPL-SPEC-001723 */
 typedef int32_t intnat;
+/*! @satisfies PPL-SPEC-001723 */
 typedef uint32_t uintnat;
 #else
+/*! @satisfies PPL-SPEC-001723 */
 typedef std::intptr_t intnat;
+/*! @satisfies PPL-SPEC-001723 */
 typedef std::uintptr_t uintnat;
 #endif
+/*! @satisfies PPL-SPEC-001723 */
 typedef intnat value;
 
+/*! @satisfies PPL-SPEC-001723 */
 inline value
 test_ocaml_val_long(intnat number) {
   return static_cast<value>((static_cast<uintnat>(number) << 1) | 1U);
@@ -35,6 +41,9 @@ test_ocaml_val_long(intnat number) {
 // heap. Any accidental heap operation fails the test instead of returning a
 // plausible mock value.
 namespace {
+/*!
+  @satisfies PPL-SPEC-001723
+*/
 [[noreturn]] value
 test_ocaml_heap_access(value, std::size_t = 0) {
   throw std::logic_error("OCaml heap access in tagged-integer fixture");
@@ -48,14 +57,26 @@ test_ocaml_heap_access(value, std::size_t = 0) {
 #define Field(v, i) test_ocaml_heap_access(v, i)
 
 namespace Parma_Polyhedra_Library::Interfaces::OCaml {
+/*!
+  @satisfies PPL-SPEC-001723
+*/
 [[noreturn]] void throw_ocaml_unsigned_argument_error(const char*);
+/*!
+  @satisfies PPL-SPEC-001723
+*/
 [[noreturn]] void throw_invalid_ocaml_domain_view();
 
+/*!
+  @satisfies PPL-SPEC-001723
+*/
 [[noreturn]] void
 throw_ocaml_unsigned_argument_error(const char* message) {
   throw std::invalid_argument(message);
 }
 
+/*!
+  @satisfies PPL-SPEC-001723
+*/
 [[noreturn]] void
 throw_invalid_ocaml_domain_view() {
   throw std::logic_error("OCaml heap access in tagged-integer fixture");
@@ -68,6 +89,9 @@ namespace {
 
 using namespace Parma_Polyhedra_Library::Interfaces::OCaml;
 
+/*!
+  @verifies PPL-SPEC-001692
+*/
 template <typename Function>
 bool
 rejects_argument(const Function& operation) {
@@ -79,6 +103,9 @@ rejects_argument(const Function& operation) {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001723
+*/
 bool
 heap_access_is_rejected() {
   try {
@@ -89,6 +116,9 @@ heap_access_is_rejected() {
   return false;
 }
 
+/*!
+  @verifies PPL-SPEC-001692
+*/
 bool
 tagged_integer_conversions() {
   const dimension_type maximum = static_cast<dimension_type>(Max_long);

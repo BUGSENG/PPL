@@ -29,12 +29,24 @@ namespace Prolog {
 
 namespace SWI {
 
+/*!
+  @satisfies PPL-SPEC-001695
+*/
 bool Prolog_has_unbounded_integers;
 
+/*!
+  @satisfies PPL-SPEC-001695
+*/
 long Prolog_min_integer;
 
+/*!
+  @satisfies PPL-SPEC-001695
+*/
 long Prolog_max_integer;
 
+/*!
+  @satisfies PPL-SPEC-001700
+*/
 void
 ppl_Prolog_sysdep_init() {
   Prolog_has_unbounded_integers = true;
@@ -42,10 +54,16 @@ ppl_Prolog_sysdep_init() {
   Prolog_max_integer = 0;
 }
 
+/*!
+  @satisfies PPL-SPEC-001700
+*/
 void
 ppl_Prolog_sysdep_deinit() {
 }
 
+/*!
+  @satisfies PPL-SPEC-001695
+*/
 int
 Prolog_get_Coefficient(Prolog_term_ref t, Coefficient& n) {
   assert(Prolog_is_integer(t));
@@ -74,6 +92,9 @@ Prolog_get_Coefficient(Prolog_term_ref t, Coefficient& n) {
 #endif
 }
 
+/*!
+  @satisfies PPL-SPEC-001695
+*/
 int
 Prolog_unify_Coefficient(Prolog_term_ref t, const Coefficient& n) {
   PPL_DIRTY_TEMP(mpz_class, tmp);
@@ -81,6 +102,9 @@ Prolog_unify_Coefficient(Prolog_term_ref t, const Coefficient& n) {
   return PL_unify_mpz(t, tmp.get_mpz_t());
 }
 
+/*!
+  @satisfies PPL-SPEC-001695
+*/
 int
 Prolog_put_Coefficient(Prolog_term_ref t, const Coefficient& n) {
   PL_put_variable(t);

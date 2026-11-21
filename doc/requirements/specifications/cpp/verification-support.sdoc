@@ -1,0 +1,227 @@
+[DOCUMENT]
+TITLE: Native verification support
+
+[GRAMMAR]
+IMPORT_FROM_FILE: @ppl
+
+[SW_SPEC]
+UID: PPL-SPEC-001719
+TITLE: Verification diagnostic routing
+STATUS: APPROVED
+COMPONENT: BUILD_DISTRIBUTION
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Test verbosity selection shall enable output when the named environment variable
+exists, where getenv is available; its value need not be nonempty. Otherwise,
+the configured NOISY and VERY_NOISY fallbacks shall govern the corresponding
+names. An unrecognized name shall be disabled in that fallback.
+A disabled noisy stream shall discard characters while reporting successful
+writes. An enabled stream shall use the supplied stream's buffer. nout and
+vnout shall select the ordinary and very-noisy channels independently. The C
+harness query functions shall expose the corresponding Boolean decisions.
+print_function shall print a nonempty introduction followed by a newline and
+then delegate to the partial function's print operation. These helpers shall
+not determine whether a numerical test passed.
+<<<
+INTERFACE: >>>
+Native test support in tests/ppl_test.hh, tests/ppl_test.cc and the C test harness.
+<<<
+RATIONALE: >>>
+Diagnostic verbosity must not change a test result or turn discarded output into a stream failure.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect each environment/fallback branch, stream-buffer selection and EOF handling; exercise disabled and enabled channels and an empty/nonempty introduction.
+<<<
+SOURCE: >>>
+``tests/ppl_test.hh``; ``tests/ppl_test.cc``; ``interfaces/C/tests/ppl_c_test.h``; ``interfaces/C/tests/ppl_c_test.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000216
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001720
+TITLE: Fatal test-process diagnostics
+STATUS: APPROVED
+COMPONENT: BUILD_DISTRIBUTION
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+set_handlers shall install a terminate handler which reports an uncaught
+exception and exits unsuccessfully. Where sigaction is available it shall
+install the selected SIGFPE handler; installation failure shall diagnose and
+abort. SIGFPE handling shall report the available cause or exception flags
+and exit unsuccessfully. These are fatal test-process diagnostics, not a
+recoverable library exception or signal-safety guarantee.
+<<<
+INTERFACE: >>>
+Test::set_handlers and its private terminate/SIGFPE callbacks.
+<<<
+RATIONALE: >>>
+Fatal fixture failures must produce a diagnostic and an unsuccessful process result instead of continuing with invalid test state.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect platform branches and unsuccessful exit paths; exercise termination only in subprocesses and preserve the caller process.
+<<<
+SOURCE: >>>
+``tests/ppl_test.hh``; ``tests/ppl_test.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000216
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001721
+TITLE: Test file opening and closing
+STATUS: APPROVED
+COMPONENT: BUILD_DISTRIBUTION
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+open shall open the supplied fstream with the requested path and mode. On
+failure it shall report the path, identify the ordinary read/write modes when
+recognized, and exit with status 1. close shall call the stream close operation
+only when its entry Boolean stream state is true; it shall not clear a failed
+stream or promise to close an already-failed stream. Paths and stream lifetimes
+shall be valid for the underlying standard-library operations.
+<<<
+INTERFACE: >>>
+The global open(fstream&, const char*, openmode) and close(fstream&) test helpers.
+<<<
+RATIONALE: >>>
+A fixture must distinguish unusable input files from a failed library operation; the close helper preserves its existing failed-stream semantics.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect exact mode diagnostics and failed-stream behavior; exercise a valid temporary path and a rejected path in a subprocess.
+<<<
+SOURCE: >>>
+``tests/files.hh``; ``tests/files.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000216
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001722
+TITLE: Test user-CPU timing observations
+STATUS: APPROVED
+COMPONENT: BUILD_DISTRIBUTION
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+Where getrusage and timeval are configured, start_clock shall save process
+user-CPU time for a subsequent print_clock call. print_clock shall print the
+nonnegative elapsed user time rounded to centiseconds, carrying into the
+seconds field as needed and restoring the output stream's fill character.
+A getrusage failure shall diagnose and exit with status 1. Without that
+configured facility start_clock shall do nothing and print_clock shall emit
+"(no clock available)". Calls shall be ordered and synchronized appropriately
+for the configured thread-local or shared saved timestamp. This observation
+shall not be interpreted as wall-clock time or a performance acceptance test.
+<<<
+INTERFACE: >>>
+start_clock(), print_clock(ostream&) and saved_ru_utime.
+<<<
+RATIONALE: >>>
+Timing output is interpretable only when its clock, units and rounding are explicit.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect rounding/carry, failure and unavailable-clock branches; compare output format and restoration of a nondefault fill character.
+<<<
+SOURCE: >>>
+``utils/timings.hh``; ``utils/timings.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000216
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001723
+TITLE: Restricted foreign-runtime verification doubles
+STATUS: APPROVED
+COMPONENT: BUILD_DISTRIBUTION
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+The OCaml integer fixture shall model only the tagged immediate-integer ABI
+used by the native conversion helpers. Its selected word types and tag
+operations shall agree on that encoding. Any attempted heap/custom-block
+access shall throw logic_error with the fixture diagnostic; it shall not
+return a plausible heap value. Its unsigned-argument error double shall
+throw invalid_argument with the supplied message. The fixture shall not claim
+to implement the OCaml collector, ownership protocol or exception runtime.
+
+The SWI coefficient fixture shall model only the term and initialized-GMP
+exchange needed by its conversion tests. Its modern extraction double shall
+leave output untouched and fail when requested; on success it shall copy the
+selected integer and record the output address. Its legacy extraction double
+shall perform that copy without a result status. The unification and variable
+reset doubles shall supply only the successful/no-op behavior used by this
+fixture, not a complete Prolog term store.
+<<<
+INTERFACE: >>>
+The private ABI doubles and state in tests/ocaml_integer_conversion1.cc and tests/swi_coefficient_conversion1.cc.
+<<<
+RATIONALE: >>>
+Narrow runtime doubles must fail immediately outside their supported subset, so they cannot accidentally validate the complete foreign runtime.
+<<<
+VERIFICATION_CRITERIA: >>>
+Exercise heap-access rejection, tagged-integer boundaries and both modern/legacy coefficient extraction paths. Inspect the deliberately restricted scope of every double.
+<<<
+SOURCE: >>>
+``tests/ocaml_integer_conversion1.cc``; ``tests/swi_coefficient_conversion1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000216
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001726
+TITLE: Compilation-only and unavailable-profile test drivers
+STATUS: APPROVED
+COMPONENT: BUILD_DISTRIBUTION
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+An unavailable-profile test driver shall return the test harness skip status
+77 without claiming to execute the disabled threaded verification. Its enabled
+branch shall retain that branch's actual verification allocations.
+The C_Expr compilation fixture shall include the authored expression header
+and provide a successful entry point. Successful compilation establishes only
+that the selected declarations are well formed in that build; returning zero
+shall not be treated as a mathematical test of every expression operation.
+<<<
+INTERFACE: >>>
+The fallback entry points in atomicwatchdogspec1, ownedexpressionthreads1 and threadsafepublic1; tests/Concrete_Expression/C_Expr.cc.
+<<<
+RATIONALE: >>>
+A compile-only or unavailable-profile driver is not evidence that the numerical operation was exercised.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect conditional branches and exit statuses; compile the C_Expr fixture and verify skipped versus executed tests separately.
+<<<
+SOURCE: >>>
+``tests/atomicwatchdogspec1.cc``; ``tests/ownedexpressionthreads1.cc``; ``tests/threadsafepublic1.cc``; ``tests/Concrete_Expression/C_Expr.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000216
+  ROLE: Specifies

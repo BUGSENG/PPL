@@ -30,6 +30,9 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+/*!
+  @satisfies PPL-SPEC-001720
+*/
 void
 uncaught_exception_handler() {
   std::cerr << "uncaught exception" << std::endl;
@@ -40,6 +43,9 @@ uncaught_exception_handler() {
 
 #if defined(PPL_HAVE_SIGINFO_T) && defined(SA_SIGINFO)
 
+/*!
+  @satisfies PPL-SPEC-001720
+*/
 void
 fpe_sigaction(int sig, siginfo_t* sip, void*) {
   if (sig != SIGFPE) {
@@ -112,6 +118,9 @@ fpe_sigaction(int sig, siginfo_t* sip, void*) {
 
 #else // !defined(PPL_HAVE_SIGINFO_T) || !defined(SA_SIGINFO)
 
+/*!
+  @satisfies PPL-SPEC-001720
+*/
 void
 fpe_handler(int sig) {
   if (sig != SIGFPE) {
@@ -158,6 +167,9 @@ namespace Parma_Polyhedra_Library {
 
 namespace Test {
 
+/*!
+  @satisfies PPL-SPEC-001720
+*/
 void
 set_handlers() {
 #if PPL_HAVE_DECL_SIGACTION
@@ -486,6 +498,9 @@ print_generators(const Grid_Generator_System& gs,
   s << (printed_something ? "." : "false.") << std::endl;
 }
 
+/*!
+  @satisfies PPL-SPEC-001719
+*/
 void
 print_function(const Parma_Polyhedra_Library::Partial_Function& function,
                const std::string& intro, std::ostream& s) {

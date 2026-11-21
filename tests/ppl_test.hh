@@ -375,6 +375,9 @@ namespace Parma_Polyhedra_Library {
 
 namespace Test {
 
+/*!
+  @satisfies PPL-SPEC-001719
+*/
 static bool
 check_noisy(const char*
 #if PPL_HAVE_DECL_GETENV || NOISY || VERY_NOISY
@@ -396,20 +399,36 @@ check_noisy(const char*
 #endif // !PPL_HAVE_DECL_GETENV
 }
 
+/*!
+  @satisfies PPL-SPEC-001719
+*/
 template<typename CharT, typename Traits = std::char_traits<CharT> >
 class nullbuf : public std::basic_streambuf<CharT, Traits> {
 protected:
+/*! \brief Acknowledge a character without storing it.
+      \param c Character or EOF passed to the stream buffer.
+      \return Traits::not_eof(c), indicating success without retained output.
+      @satisfies PPL-SPEC-001719
+  */
   typename Traits::int_type overflow(typename Traits::int_type c) override {
     return Traits::not_eof(c);
   }
 };
 
+/*!
+  @satisfies PPL-SPEC-001719
+*/
 template <class CharT, class Traits = std::char_traits<CharT> >
 class noisy_ostream : public std::basic_ostream<CharT, Traits> {
 private:
   nullbuf<CharT, Traits> black_hole;
 
 public:
+/*! \brief Select the supplied stream buffer or a discard buffer.
+      \param os Stream whose buffer receives enabled diagnostic output.
+      \param environment_variable Name selecting this diagnostic channel.
+      @satisfies PPL-SPEC-001719
+  */
   noisy_ostream(const std::basic_ostream<CharT, Traits>& os,
                 const char* environment_variable)
     : std::basic_ostream<CharT, Traits>(check_noisy(environment_variable)
@@ -418,9 +437,18 @@ public:
   }
 };
 
+/*!
+  @satisfies PPL-SPEC-001719
+*/
 static noisy_ostream<char> nout(std::cout, "PPL_NOISY_TESTS");
+/*!
+  @satisfies PPL-SPEC-001719
+*/
 static noisy_ostream<char> vnout(std::cout, "PPL_VERY_NOISY_TESTS");
 
+/*!
+  @satisfies PPL-SPEC-001720
+*/
 void
 set_handlers();
 
