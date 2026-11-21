@@ -166,6 +166,7 @@ DEFINE_INSPECT(Grid_Generator)
   OK(ppl_delete_##CLASS(rebuilt))
 
 #define DEFINE_OWNED_TEST(CLASS, SOURCE, SYSTEM)                          \
+/*! @verifies PPL-SPEC-001556 */ \
 static void                                                             \
 test_owned_##SOURCE##_##SYSTEM(void) {                                   \
   ppl_##CLASS##_t source, expected, rebuilt;                             \
@@ -236,6 +237,7 @@ test_borrowed_##SOURCE##_##SYSTEM(void) {                                \
 /* Congruences of a bounded segment describe its affine hull, not the
    segment.  Check that the equality survives while the bounds do not. */
 #define DEFINE_AFFINE_HULL_TEST(CLASS, SOURCE)                            \
+/*! @verifies PPL-SPEC-001556 */ \
 static void                                                             \
 test_affine_hull_##SOURCE(void) {                                       \
   ppl_##CLASS##_t source, expected, rebuilt;                             \
@@ -260,13 +262,9 @@ test_affine_hull_##SOURCE(void) {                                       \
 }
 
 #ifdef PPL_TEST_Polyhedron
-/* @verifies PPL-SPEC-001556 */
 DEFINE_AFFINE_HULL_TEST(Polyhedron, C_Polyhedron)
-/* @verifies PPL-SPEC-001556 */
 DEFINE_AFFINE_HULL_TEST(Polyhedron, NNC_Polyhedron)
-/* @verifies PPL-SPEC-001556 */
 DEFINE_OWNED_TEST(Polyhedron, C_Polyhedron, Congruence)
-/* @verifies PPL-SPEC-001556 */
 DEFINE_OWNED_TEST(Polyhedron, NNC_Polyhedron, Congruence)
 /* @verifies PPL-SPEC-001556 */
 DEFINE_BORROWED_TEST(Polyhedron, C_Polyhedron, Constraint, constraints)
@@ -325,7 +323,6 @@ DEFINE_STRICT_TEST(Generator, generators)
 #endif
 
 #ifdef PPL_TEST_Grid
-/* @verifies PPL-SPEC-001556 */
 DEFINE_OWNED_TEST(Grid, Grid, Constraint)
 /* @verifies PPL-SPEC-001556 */
 DEFINE_BORROWED_TEST(Grid, Grid, Congruence, congruences)
@@ -401,35 +398,27 @@ test_grid_proper_congruence(void) {
   DEFINE_AFFINE_HULL_TEST(CLASS, CLASS)
 
 #ifdef PPL_TEST_Rational_Box
-/* @verifies PPL-SPEC-001556 */
 DEFINE_SHAPE_TESTS(Rational_Box)
 #endif
 #ifdef PPL_TEST_Double_Box
-/* @verifies PPL-SPEC-001556 */
 DEFINE_SHAPE_TESTS(Double_Box)
 #endif
 #ifdef PPL_TEST_BD_Shape_mpz_class
-/* @verifies PPL-SPEC-001556 */
 DEFINE_SHAPE_TESTS(BD_Shape_mpz_class)
 #endif
 #ifdef PPL_TEST_BD_Shape_mpq_class
-/* @verifies PPL-SPEC-001556 */
 DEFINE_SHAPE_TESTS(BD_Shape_mpq_class)
 #endif
 #ifdef PPL_TEST_BD_Shape_double
-/* @verifies PPL-SPEC-001556 */
 DEFINE_SHAPE_TESTS(BD_Shape_double)
 #endif
 #ifdef PPL_TEST_Octagonal_Shape_mpz_class
-/* @verifies PPL-SPEC-001556 */
 DEFINE_SHAPE_TESTS(Octagonal_Shape_mpz_class)
 #endif
 #ifdef PPL_TEST_Octagonal_Shape_mpq_class
-/* @verifies PPL-SPEC-001556 */
 DEFINE_SHAPE_TESTS(Octagonal_Shape_mpq_class)
 #endif
 #ifdef PPL_TEST_Octagonal_Shape_double
-/* @verifies PPL-SPEC-001556 */
 DEFINE_SHAPE_TESTS(Octagonal_Shape_double)
 #endif
 

@@ -1755,15 +1755,22 @@ literal_pretty_print_with_zero_gaps(Representation rep) {
 }
 
 #define EXPRESSION_BOUNDARY_GROUPS(prefix, rep) \
+/*! @verifies PPL-SPEC-000074
+    @verifies PPL-SPEC-000075 */ \
 bool prefix##_inherited_representation_sized_copies() { return inherited_representation_sized_copies(rep); } \
+/*! @verifies PPL-SPEC-000074
+    @verifies PPL-SPEC-000075 */ \
 bool prefix##_adapter_copies_extend_with_zeroes() { return adapter_copies_extend_with_zeroes(rep); } \
+/*! @verifies PPL-SPEC-000077
+    @verifies PPL-SPEC-001644 */ \
 bool prefix##_oversized_variable_addition_preserves_destination() { return oversized_variable_accumulation_preserves_destination(rep, false); } \
+/*! @verifies PPL-SPEC-000077
+    @verifies PPL-SPEC-001644 */ \
 bool prefix##_oversized_variable_subtraction_preserves_destination() { return oversized_variable_accumulation_preserves_destination(rep, true); } \
+/*! @verifies PPL-SPEC-000084 */ \
 bool prefix##_literal_pretty_print_with_zero_gaps() { return literal_pretty_print_with_zero_gaps(rep); }
 
-/* @verifies PPL-SPEC-000072 */
 EXPRESSION_BOUNDARY_GROUPS(dense, DENSE)
-/* @verifies PPL-SPEC-000072 */
 EXPRESSION_BOUNDARY_GROUPS(sparse, SPARSE)
 #undef EXPRESSION_BOUNDARY_GROUPS
 

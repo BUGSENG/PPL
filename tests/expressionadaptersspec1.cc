@@ -492,38 +492,53 @@ composed_generator_views_literal_payloads(Representation rep) {
 }
 
 #define ADAPTER_LITERAL_GROUPS(prefix, rep)                                  \
+/*! @verifies PPL-SPEC-001567
+    @verifies PPL-SPEC-001568 */ \
   bool prefix##_transparent_adapter_literal_ranges() {                       \
     return transparent_adapter_literal_ranges(rep);                          \
   }                                                                          \
+/*! @verifies PPL-SPEC-001568 */ \
   bool prefix##_transparent_adapter_literal_comparisons() {                  \
     return transparent_adapter_literal_comparisons(rep);                     \
   }                                                                          \
+/*! @verifies PPL-SPEC-001566
+    @verifies PPL-SPEC-001567 */ \
   bool prefix##_transparent_adapter_live_rows() {                            \
     return transparent_adapter_live_rows(rep);                               \
   }                                                                          \
+/*! @verifies PPL-SPEC-001568
+    @verifies PPL-SPEC-001569 */ \
   bool prefix##_hidden_inhomogeneous_literal_ranges() {                      \
     return hidden_inhomogeneous_literal_ranges(rep);                         \
   }                                                                          \
+/*! @verifies PPL-SPEC-001566
+    @verifies PPL-SPEC-001567
+    @verifies PPL-SPEC-001568
+    @verifies PPL-SPEC-001569 */ \
   bool prefix##_hidden_inhomogeneous_filters_and_rows() {                    \
     return hidden_inhomogeneous_filters_and_rows(rep);                       \
   }                                                                          \
+/*! @verifies PPL-SPEC-001567
+    @verifies PPL-SPEC-001568
+    @verifies PPL-SPEC-001570 */ \
   bool prefix##_hidden_last_literal_rows() {                                 \
     return hidden_last_literal_rows(rep);                                    \
   }                                                                          \
+/*! @verifies PPL-SPEC-001566
+    @verifies PPL-SPEC-001567
+    @verifies PPL-SPEC-001570 */ \
   bool prefix##_hidden_last_borrowed_dimensions() {                          \
     return hidden_last_borrowed_dimensions(rep);                             \
   }                                                                          \
+/*! @verifies PPL-SPEC-001567
+    @verifies PPL-SPEC-001568
+    @verifies PPL-SPEC-001569
+    @verifies PPL-SPEC-001570 */ \
   bool prefix##_composed_generator_views_literal_payloads() {                \
     return composed_generator_views_literal_payloads(rep);                   \
   }
 
-/* @verifies PPL-SPEC-001566
-   @verifies PPL-SPEC-001567
-   @verifies PPL-SPEC-001568 */
 ADAPTER_LITERAL_GROUPS(dense, DENSE)
-/* @verifies PPL-SPEC-001566
-   @verifies PPL-SPEC-001567
-   @verifies PPL-SPEC-001568 */
 ADAPTER_LITERAL_GROUPS(sparse, SPARSE)
 #undef ADAPTER_LITERAL_GROUPS
 
