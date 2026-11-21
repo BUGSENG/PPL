@@ -26,6 +26,7 @@ along with this program; if not, see <https://www.gnu.org/licenses/>. */
 namespace Parma_Polyhedra_Library::Interfaces::Java {
 
 //! Returns the largest Java dimension allowed by an unsigned native limit.
+/*! @satisfies PPL-SPEC-001729 */
 template <typename Unsigned>
 inline jlong
 java_dimension_limit(Unsigned native_limit) {
@@ -42,6 +43,7 @@ java_dimension_limit(Unsigned native_limit) {
 }
 
 //! Converts an actual unsigned count without losing its value.
+/*! @satisfies PPL-SPEC-001729 */
 template <typename Unsigned>
 inline jlong
 java_unsigned_value(Unsigned native_value) {
@@ -58,6 +60,7 @@ java_unsigned_value(Unsigned native_value) {
 }
 
 //! Checks both increments before either can change the native problem.
+/*! @satisfies PPL-SPEC-001729 */
 template <typename Unsigned>
 inline void
 check_java_dimension_growth(Unsigned current, Unsigned first,

@@ -15,6 +15,7 @@ using Parma_Polyhedra_Library::Interfaces::Java::Java_FPU_Guard;
 #if PPL_CAN_CONTROL_FPU
 namespace {
 
+/*! @verifies PPL-SPEC-001730 */
 bool
 half_has_no_integer() {
   Double_Box half(1);
@@ -22,6 +23,7 @@ half_has_no_integer() {
   return half.is_discrete() && !half.contains_integer_point();
 }
 
+/*! @verifies PPL-SPEC-001730 */
 bool
 check_modes() {
   for (int mode : {FE_TONEAREST, FE_DOWNWARD, FE_UPWARD, FE_TOWARDZERO}) {

@@ -16,12 +16,14 @@ namespace Parma_Polyhedra_Library::Interfaces::Java {
 // The JVM can reset SSE rounding independently of x87, even after library
 // initialization. Save the complete host environment, establish PPL rounding
 // after Java argument conversion, and restore the host on every exit path.
+/*! @satisfies PPL-SPEC-001730 */
 class Java_FPU_Guard {
 #if PPL_CAN_CONTROL_FPU
   std::fenv_t saved;
 #endif
 
 public:
+  /*! @satisfies PPL-SPEC-001730 */
   Java_FPU_Guard() {
 #if PPL_CAN_CONTROL_FPU
     if (std::fegetenv(&saved) != 0) {
@@ -31,13 +33,16 @@ public:
 #endif
   }
 
+  /*! @satisfies PPL-SPEC-001730 */
   ~Java_FPU_Guard() {
 #if PPL_CAN_CONTROL_FPU
     std::fesetenv(&saved);
 #endif
   }
 
+  /*! @satisfies PPL-SPEC-001730 */
   Java_FPU_Guard(const Java_FPU_Guard&) = delete;
+  /*! @satisfies PPL-SPEC-001730 */
   Java_FPU_Guard& operator=(const Java_FPU_Guard&) = delete;
 };
 

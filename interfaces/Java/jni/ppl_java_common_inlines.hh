@@ -85,6 +85,7 @@ delete_global_ref(JNIEnv* env, jobject& ref) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 template <typename U, typename V>
 U
 jtype_to_unsigned(const V& value) {
@@ -253,6 +254,7 @@ set_coefficient(JNIEnv* env, jobject dst, jobject src) {
   env->SetObjectField(dst, cached_FMIDs.Coefficient_value_ID, src_bi);
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 inline void
 set_by_reference(JNIEnv* env, jobject by_ref_dst, jobject src) {
   env->SetObjectField(by_ref_dst,
@@ -260,11 +262,13 @@ set_by_reference(JNIEnv* env, jobject by_ref_dst, jobject src) {
                       src);
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 inline jobject
 get_by_reference(JNIEnv* env, jobject by_reference) {
   return env->GetObjectField(by_reference, cached_FMIDs.By_Reference_obj_ID);
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 template <typename R>
 jobject
 build_linear_expression(JNIEnv* env, const R& r) {
@@ -319,6 +323,7 @@ build_linear_expression(JNIEnv* env, const R& r) {
   });
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 template <typename R>
 inline jobject
 build_affine_expression(JNIEnv* env, const R& r) {
@@ -335,12 +340,14 @@ build_affine_expression(JNIEnv* env, const R& r) {
   return result;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 inline Variable
 build_cxx_variable(JNIEnv* env, jobject j_var) {
   return Variable(jtype_to_unsigned<dimension_type>
                   (env->GetLongField(j_var, cached_FMIDs.Variable_varid_ID)));
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 inline jobject
 build_java_variable(JNIEnv* env, const Variable var) {
   jlong j_var_id = var.id();
@@ -377,6 +384,7 @@ build_java_coeff(JNIEnv* env, const Coefficient& ppl_coeff) {
   return ret;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 template <typename System, typename Elem_Builder>
 System
 build_cxx_system(JNIEnv* env, jobject j_iterable, Elem_Builder build_cxx_elem) {
@@ -402,24 +410,28 @@ build_cxx_system(JNIEnv* env, jobject j_iterable, Elem_Builder build_cxx_elem) {
   return cxx_sys;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 inline Congruence_System
 build_cxx_congruence_system(JNIEnv* env, jobject j_iterable) {
   return
     build_cxx_system<Congruence_System>(env, j_iterable, build_cxx_congruence);
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 inline Constraint_System
 build_cxx_constraint_system(JNIEnv* env, jobject j_iterable) {
   return
     build_cxx_system<Constraint_System>(env, j_iterable, build_cxx_constraint);
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 inline Generator_System
 build_cxx_generator_system(JNIEnv* env, jobject j_iterable) {
   return
     build_cxx_system<Generator_System>(env, j_iterable, build_cxx_generator);
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 inline Grid_Generator_System
 build_cxx_grid_generator_system(JNIEnv* env, jobject j_iterable) {
   return build_cxx_system<Grid_Generator_System> (env, j_iterable,

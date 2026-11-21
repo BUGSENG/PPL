@@ -2047,6 +2047,7 @@ Java_parma_1polyhedra_1library_PIP_1Problem_set_1big_1parameter_1dimension
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001729 */
 JNIEXPORT jlong JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_number_1of_1parameter_1space_1dimensions
 (JNIEnv* env , jobject j_this_pip_problem) {
@@ -2105,6 +2106,7 @@ Java_parma_1polyhedra_1library_PIP_1Problem_add_1to_1parameter_1space_1dimension
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001729 */
 JNIEXPORT jlong JNICALL
 Java_parma_1polyhedra_1library_PIP_1Problem_number_1of_1constraints
 (JNIEnv* env , jobject j_this_pip_problem) {
@@ -2347,6 +2349,7 @@ Java_parma_1polyhedra_1library_PIP_1Tree_1Node_as_1decision
   return 0;
 }
 
+/*! @satisfies PPL-SPEC-001729 */
 JNIEXPORT jlong JNICALL
 Java_parma_1polyhedra_1library_PIP_1Tree_1Node_number_1of_1artificials
 (JNIEnv* env, jobject j_this) {

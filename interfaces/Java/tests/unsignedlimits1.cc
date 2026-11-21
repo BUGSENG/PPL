@@ -25,8 +25,11 @@ using Parma_Polyhedra_Library::Interfaces::Java::java_dimension_limit;
 using Parma_Polyhedra_Library::Interfaces::Java::java_unsigned_value;
 using Parma_Polyhedra_Library::Interfaces::Java::check_java_dimension_growth;
 
+namespace {
+
+/*! @verifies PPL-SPEC-001729 */
 int
-main() {
+check_unsigned_limits() {
   static_assert(std::numeric_limits<jlong>::digits == 63);
   constexpr jlong jmax = (std::numeric_limits<jlong>::max)();
   constexpr std::uint64_t boundary = static_cast<std::uint64_t>(jmax);
@@ -106,4 +109,11 @@ main() {
   } catch (const std::length_error&) {
   }
   return 0;
+}
+
+} // namespace
+
+int
+main() {
+  return check_unsigned_limits();
 }

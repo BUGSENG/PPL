@@ -491,27 +491,33 @@ delete_global_ref(JNIEnv* env, jobject& ref);
   \exception std::invalid_argument
   Thrown if \p value is negative.
 */
+/*! @satisfies PPL-SPEC-001728 */
 template <typename U, typename V>
 U
 jtype_to_unsigned(const V& value);
 
 //! Builds a Java Boolean from C++ bool \p value.
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 bool_to_j_boolean_class(JNIEnv* env, const bool value);
 
 //! Returns the Java int stored in Java Integer \p j_integer.
+/*! @satisfies PPL-SPEC-001728 */
 jint
 j_integer_to_j_int(JNIEnv* env, jobject j_integer);
 
 //! Builds a Java Integer from Java int \p value.
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 j_int_to_j_integer(JNIEnv* env, jint value);
 
 //! Returns the Java long stored in Java Long \p j_long.
+/*! @satisfies PPL-SPEC-001728 */
 jlong
 j_long_class_to_j_long(JNIEnv* env, jobject j_long);
 
 //! Builds a Java Long from Java long \p value.
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 j_long_to_j_long_class(JNIEnv* env, jlong value);
 
@@ -529,6 +535,7 @@ is_java_marked(JNIEnv* env, jobject ppl_object);
   Builds a Java parma_polyhedra_library::Poly_Gen_Relation
   from C++ Poly_Gen_Relation \p r.
 */
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_poly_gen_relation(JNIEnv* env, Poly_Gen_Relation& r);
 
@@ -536,6 +543,7 @@ build_java_poly_gen_relation(JNIEnv* env, Poly_Gen_Relation& r);
   Builds a Java parma_polyhedra_library::Poly_Con_Relation
   from C++ Poly_Con_Relation \p r.
 */
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_poly_con_relation(JNIEnv* env, Poly_Con_Relation& r);
 
@@ -543,6 +551,7 @@ build_java_poly_con_relation(JNIEnv* env, Poly_Con_Relation& r);
   Builds a C++ Variables_Set
   from Java parma_polyhedra_library::Variables_Set \p v_set.
 */
+/*! @satisfies PPL-SPEC-001728 */
 Variables_Set
 build_cxx_variables_set(JNIEnv* env, jobject v_set);
 
@@ -550,6 +559,7 @@ build_cxx_variables_set(JNIEnv* env, jobject v_set);
   Builds a Java parma_polyhedra_library::Variables_Set
   from C++ Variables_Set \p v_set.
 */
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_variables_set(JNIEnv* env, const Variables_Set& v_set);
 
@@ -557,6 +567,7 @@ build_java_variables_set(JNIEnv* env, const Variables_Set& v_set);
   Builds a C++ Relation_Symbol
   from Java parma_polyhedra_library::Relation_Symbol \p j_relsym.
 */
+/*! @satisfies PPL-SPEC-001728 */
 Relation_Symbol
 build_cxx_relsym(JNIEnv* env, jobject j_relsym);
 
@@ -565,6 +576,7 @@ build_cxx_relsym(JNIEnv* env, jobject j_relsym);
   from Java parma_polyhedra_library::Bounded_Integer_Type_Overflow
   \p j_bounded_overflow.
 */
+/*! @satisfies PPL-SPEC-001728 */
 Bounded_Integer_Type_Overflow
 build_cxx_bounded_overflow(JNIEnv* env, jobject j_bounded_overflow);
 
@@ -573,6 +585,7 @@ build_cxx_bounded_overflow(JNIEnv* env, jobject j_bounded_overflow);
   from Java parma_polyhedra_library::Bounded_Integer_Type_Width
   \p j_bounded_width.
 */
+/*! @satisfies PPL-SPEC-001728 */
 Bounded_Integer_Type_Width
 build_cxx_bounded_width(JNIEnv* env, jobject j_bounded_width);
 
@@ -581,6 +594,7 @@ build_cxx_bounded_width(JNIEnv* env, jobject j_bounded_width);
   from Java parma_polyhedra_library::Bounded_Integer_Type_Representation
   \p j_bounded_rep.
 */
+/*! @satisfies PPL-SPEC-001728 */
 Bounded_Integer_Type_Representation
 build_cxx_bounded_rep(JNIEnv* env, jobject j_bounded_rep);
 
@@ -588,6 +602,7 @@ build_cxx_bounded_rep(JNIEnv* env, jobject j_bounded_rep);
   Builds a C++ Optimization_Mode
   from Java parma_polyhedra_library::Optimization_Mode \p j_opt_mode.
 */
+/*! @satisfies PPL-SPEC-001728 */
 Optimization_Mode
 build_cxx_optimization_mode(JNIEnv* env, jobject j_opt_mode);
 
@@ -595,6 +610,7 @@ build_cxx_optimization_mode(JNIEnv* env, jobject j_opt_mode);
   Builds a Java parma_polyhedra_library::Optimization_Mode
   from C++ Optimization_Mode \p opt_mode.
 */
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_optimization_mode(JNIEnv* env, const Optimization_Mode& opt_mode);
 
@@ -602,6 +618,7 @@ build_java_optimization_mode(JNIEnv* env, const Optimization_Mode& opt_mode);
   Builds a C++ MIP_Problem::Control_Parameter_Name
   from Java parma_polyhedra_library::Control_Parameter_Name \p j_cp_name.
 */
+/*! @satisfies PPL-SPEC-001728 */
 MIP_Problem::Control_Parameter_Name
 build_cxx_control_parameter_name(JNIEnv* env, jobject j_cp_name);
 
@@ -617,6 +634,7 @@ build_java_control_parameter_name
   Builds a C++ MIP_Problem::Control_Parameter_Value
   from Java parma_polyhedra_library::Control_Parameter_Value \p j_cp_value.
 */
+/*! @satisfies PPL-SPEC-001728 */
 MIP_Problem::Control_Parameter_Value
 build_cxx_control_parameter_value(JNIEnv* env, jobject j_cp_value);
 
@@ -633,6 +651,7 @@ build_java_control_parameter_value
   from Java parma_polyhedra_library::PIP_Problem_Control_Parameter_Name
   \p j_cp_name.
 */
+/*! @satisfies PPL-SPEC-001728 */
 PIP_Problem::Control_Parameter_Name
 build_cxx_pip_problem_control_parameter_name(JNIEnv* env, jobject j_cp_name);
 
@@ -649,6 +668,7 @@ build_java_pip_problem_control_parameter_name
   from Java parma_polyhedra_library::PIP_Problem_Control_Parameter_Value
   \p j_cp_value.
 */
+/*! @satisfies PPL-SPEC-001728 */
 PIP_Problem::Control_Parameter_Value
 build_cxx_pip_problem_control_parameter_value(JNIEnv* env, jobject j_cp_value);
 
@@ -664,6 +684,7 @@ build_java_pip_problem_control_parameter_value
   Builds a Java parma_polyhedra_library::MIP_Problem_Status
   from C++ MIP_Problem_Status \p mip_status.
 */
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_mip_status(JNIEnv* env, const MIP_Problem_Status& mip_status);
 
@@ -671,6 +692,7 @@ build_java_mip_status(JNIEnv* env, const MIP_Problem_Status& mip_status);
   Builds a Java parma_polyhedra_library::PIP_Problem_Status
   from C++ PIP_Problem_Status \p pip_status.
 */
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_pip_status(JNIEnv* env, const PIP_Problem_Status& pip_status);
 
@@ -678,6 +700,7 @@ build_java_pip_status(JNIEnv* env, const PIP_Problem_Status& pip_status);
   Builds a C++ Variable
   from Java parma_polyhedra_library::Variable \p j_var.
 */
+/*! @satisfies PPL-SPEC-001728 */
 Variable
 build_cxx_variable(JNIEnv* env, jobject j_var);
 
@@ -685,6 +708,7 @@ build_cxx_variable(JNIEnv* env, jobject j_var);
   Builds a Java parma_polyhedra_library::Variable
   from C++ Variable \p var.
 */
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_variable(JNIEnv* env, const Variable var);
 
@@ -720,6 +744,7 @@ build_java_coeff(JNIEnv* env, const Coefficient& ppl_coeff);
   Builds a C++ Constraint
   from Java parma_polyhedra_library::Constraint \p j_constraint.
 */
+/*! @satisfies PPL-SPEC-001728 */
 Constraint
 build_cxx_constraint(JNIEnv* env, jobject j_constraint);
 
@@ -728,6 +753,7 @@ build_cxx_constraint(JNIEnv* env, jobject j_constraint);
   from Java parma_polyhedra_library::Artificial_Parameter
   \p j_artificial_parameter.
 */
+/*! @satisfies PPL-SPEC-001728 */
 PIP_Tree_Node::Artificial_Parameter
 build_cxx_artificial_parameter(JNIEnv* env, jobject j_ap);
 
@@ -735,6 +761,7 @@ build_cxx_artificial_parameter(JNIEnv* env, jobject j_ap);
   Builds a C++ Linear_Expression
   from Java parma_polyhedra_library::Linear_Expression \p j_le.
 */
+/*! @satisfies PPL-SPEC-001728 */
 Linear_Expression
 build_cxx_linear_expression(JNIEnv* env, jobject j_le);
 
@@ -742,6 +769,7 @@ build_cxx_linear_expression(JNIEnv* env, jobject j_le);
   Builds a C++ Congruence
   from Java parma_polyhedra_library::Congruence \p j_cg.
 */
+/*! @satisfies PPL-SPEC-001728 */
 Congruence
 build_cxx_congruence(JNIEnv* env, jobject j_cg);
 
@@ -749,6 +777,7 @@ build_cxx_congruence(JNIEnv* env, jobject j_cg);
   Builds a C++ Generator
   from Java parma_polyhedra_library::Generator \p j_g.
 */
+/*! @satisfies PPL-SPEC-001728 */
 Generator
 build_cxx_generator(JNIEnv* env, jobject j_g);
 
@@ -756,6 +785,7 @@ build_cxx_generator(JNIEnv* env, jobject j_g);
   Builds a C++ Grid_Generator
   from Java parma_polyhedra_library::Grid_Generator \p j_g.
 */
+/*! @satisfies PPL-SPEC-001728 */
 Grid_Generator
 build_cxx_grid_generator(JNIEnv* env, jobject j_g);
 
@@ -763,6 +793,7 @@ build_cxx_grid_generator(JNIEnv* env, jobject j_g);
   Builds a C++ Grid_Generator_System
   from Java parma_polyhedra_library::Grid_Generator_System \p j_gs.
 */
+/*! @satisfies PPL-SPEC-001728 */
 Grid_Generator_System
 build_cxx_grid_generator_system(JNIEnv* env, jobject j_gs);
 
@@ -770,6 +801,7 @@ build_cxx_grid_generator_system(JNIEnv* env, jobject j_gs);
   Builds a C++ Constraint_System
   from Java parma_polyhedra_library::Constraint_System \p j_cs.
 */
+/*! @satisfies PPL-SPEC-001728 */
 Constraint_System
 build_cxx_constraint_system(JNIEnv* env, jobject j_cs);
 
@@ -777,6 +809,7 @@ build_cxx_constraint_system(JNIEnv* env, jobject j_cs);
   Builds a C++ Artificial_Parameter
   from Java parma_polyhedra_library::Artificial_Parameter \p j_art_param.
 */
+/*! @satisfies PPL-SPEC-001728 */
 PIP_Tree_Node::Artificial_Parameter
 build_cxx_artificial_parameter(JNIEnv* env, jobject j_art_param);
 
@@ -784,6 +817,7 @@ build_cxx_artificial_parameter(JNIEnv* env, jobject j_art_param);
   Builds a C++ Artificial_Parameter_Sequence
   from Java parma_polyhedra_library::Artificial_Parameter_Sequence \p j_aps.
 */
+/*! @satisfies PPL-SPEC-001728 */
 PIP_Tree_Node::Artificial_Parameter_Sequence
 build_cxx_artificial_parameter_sequence(JNIEnv* env, jobject j_aps);
 
@@ -791,6 +825,7 @@ build_cxx_artificial_parameter_sequence(JNIEnv* env, jobject j_aps);
   Builds a C++ Generator_System
   from Java parma_polyhedra_library::Generator_System \p j_gs.
 */
+/*! @satisfies PPL-SPEC-001728 */
 Generator_System
 build_cxx_generator_system(JNIEnv* env, jobject j_gs);
 
@@ -798,6 +833,7 @@ build_cxx_generator_system(JNIEnv* env, jobject j_gs);
   Builds a C++ Congruence_System
   from Java parma_polyhedra_library::Congruence_System \p j_cgs.
 */
+/*! @satisfies PPL-SPEC-001728 */
 Congruence_System
 build_cxx_congruence_system(JNIEnv* env, jobject j_cgs);
 
@@ -805,6 +841,7 @@ build_cxx_congruence_system(JNIEnv* env, jobject j_cgs);
   Builds a Java parma_polyhedra_library::Constraint
   from C++ Constraint \p c.
 */
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_constraint(JNIEnv* env, const Constraint& c);
 
@@ -812,6 +849,7 @@ build_java_constraint(JNIEnv* env, const Constraint& c);
   Builds a Java parma_polyhedra_library::Artificial_Parameter
   from C++ Artificial_Parameter \p ap.
 */
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_artificial_parameter(JNIEnv* env,
                                 const PIP_Tree_Node::Artificial_Parameter& ap);
@@ -820,6 +858,7 @@ build_java_artificial_parameter(JNIEnv* env,
   Builds a Java parma_polyhedra_library::Congruence
   from C++ Congruence \p cg.
 */
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_congruence(JNIEnv* env, const Congruence& cg);
 
@@ -827,6 +866,7 @@ build_java_congruence(JNIEnv* env, const Congruence& cg);
   Builds a Java parma_polyhedra_library::Generator
   from C++ Generator \p g.
 */
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_generator(JNIEnv* env, const Generator& g);
 
@@ -834,6 +874,7 @@ build_java_generator(JNIEnv* env, const Generator& g);
   Builds a Java parma_polyhedra_library::Grid_Generator
   from C++ Grid_Generator \p g.
 */
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_grid_generator(JNIEnv* env, const Grid_Generator& g);
 
@@ -841,6 +882,7 @@ build_java_grid_generator(JNIEnv* env, const Grid_Generator& g);
   Builds a Java parma_polyhedra_library::Constraint_System
   from C++ Constraint_System \p cs.
 */
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_constraint_system(JNIEnv* env, const Constraint_System& cs);
 
@@ -848,6 +890,7 @@ build_java_constraint_system(JNIEnv* env, const Constraint_System& cs);
   Builds a Java parma_polyhedra_library::Artificial_Parameter_Sequence
   from C++ Artificial_Parameter_Sequence \p aps.
 */
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_artificial_parameter_sequence
 (JNIEnv* env, const PIP_Tree_Node::Artificial_Parameter_Sequence& aps);
@@ -856,6 +899,7 @@ build_java_artificial_parameter_sequence
   Builds a Java parma_polyhedra_library::Grid_Generator_System
   from C++ Grid_Generator_System \p gs.
 */
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_grid_generator_system(JNIEnv* env, const Grid_Generator_System& gs);
 
@@ -863,6 +907,7 @@ build_java_grid_generator_system(JNIEnv* env, const Grid_Generator_System& gs);
   Builds a Java parma_polyhedra_library::Generator_System
   from C++ Generator_System \p gs.
 */
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_generator_system(JNIEnv* env, const Generator_System& gs);
 
@@ -870,6 +915,7 @@ build_java_generator_system(JNIEnv* env, const Generator_System& gs);
   Builds a Java parma_polyhedra_library::Congruence_System
   from C++ Congruence_System \p cgs.
 */
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_congruence_system(JNIEnv* env, const Congruence_System& cgs);
 
@@ -884,6 +930,7 @@ build_java_linear_expression_coefficient(JNIEnv* env, const Coefficient& coeff);
   Sets Java parma_polyhedra_library::Generator \p dst
   to have the same value as \p src.
 */
+/*! @satisfies PPL-SPEC-001728 */
 void
 set_generator(JNIEnv* env, jobject dst, jobject src);
 
@@ -899,6 +946,7 @@ set_coefficient(JNIEnv* env, jobject dst, jobject src);
   Modifies parma_polyhedra_library::By_Reference object \p by_ref_dst
   so that it references object \p src.
 */
+/*! @satisfies PPL-SPEC-001728 */
 void
 set_by_reference(JNIEnv* env, jobject by_ref_dst, jobject src);
 
@@ -906,6 +954,7 @@ set_by_reference(JNIEnv* env, jobject by_ref_dst, jobject src);
   Returns the object referenced by
   parma_polyhedra_library::By_Reference object \p by_reference.
 */
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 get_by_reference(JNIEnv* env, jobject by_reference);
 
@@ -920,6 +969,7 @@ get_by_reference(JNIEnv* env, jobject by_reference);
   \exception std::runtime_error
   Thrown if \p arg is neither 0 nor 1.
 */
+/*! @satisfies PPL-SPEC-001728 */
 void
 set_pair_element(JNIEnv* env, jobject dst_pair, int arg, jobject src);
 
@@ -933,6 +983,7 @@ set_pair_element(JNIEnv* env, jobject dst_pair, int arg, jobject src);
   \exception std::runtime_error
   Thrown if \p arg is neither 0 nor 1.
 */
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 get_pair_element(JNIEnv* env, int arg, jobject pair);
 
@@ -952,11 +1003,13 @@ set_ptr(JNIEnv* env, jobject ppl_object,
   Builds a Java parma_polyhedra_library::Linear_Expression from the
   homogeneous part of the C++ constraint/congruence/generator \p r.
 */
+/*! @satisfies PPL-SPEC-001728 */
 template <typename R>
 jobject
 build_linear_expression(JNIEnv* env, const R& r);
 
 //! Builds the complete affine expression, including the constant term.
+/*! @satisfies PPL-SPEC-001728 */
 template <typename R>
 jobject
 build_affine_expression(JNIEnv* env, const R& r);

@@ -389,6 +389,7 @@ get_deterministic_timeout_flag() {
   return deterministic_timeout_flag;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_poly_gen_relation(JNIEnv* env, Poly_Gen_Relation& r) {
   jint j_value = 0;
@@ -405,6 +406,7 @@ build_java_poly_gen_relation(JNIEnv* env, Poly_Gen_Relation& r) {
   return ret;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_poly_con_relation(JNIEnv* env, Poly_Con_Relation& r) {
   jint j_value = 0;
@@ -434,6 +436,7 @@ build_java_poly_con_relation(JNIEnv* env, Poly_Con_Relation& r) {
 }
 
 
+/*! @satisfies PPL-SPEC-001728 */
 Congruence
 build_cxx_congruence(JNIEnv* env, jobject j_congruence) {
   jobject j_mod
@@ -449,6 +452,7 @@ build_cxx_congruence(JNIEnv* env, jobject j_congruence) {
   return (lhs %= rhs) / ppl_modulus;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 PIP_Tree_Node::Artificial_Parameter
 build_cxx_artificial_parameter(JNIEnv* env, jobject j_artificial_parameter) {
   jobject j_le
@@ -464,6 +468,7 @@ build_cxx_artificial_parameter(JNIEnv* env, jobject j_artificial_parameter) {
   return art_param;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 bool_to_j_boolean_class(JNIEnv* env, const bool value) {
   jobject ret = env->CallStaticObjectMethod(cached_classes.Boolean,
@@ -473,6 +478,7 @@ bool_to_j_boolean_class(JNIEnv* env, const bool value) {
   return ret;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 j_long_to_j_long_class(JNIEnv* env, jlong jlong_value) {
   jobject ret = env->CallStaticObjectMethod(cached_classes.Long,
@@ -482,6 +488,7 @@ j_long_to_j_long_class(JNIEnv* env, jlong jlong_value) {
   return ret;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 jlong
 j_long_class_to_j_long(JNIEnv* env, jobject j_long) {
   jlong ret = env->CallLongMethod(j_long, cached_FMIDs.Long_longValue_ID);
@@ -489,6 +496,7 @@ j_long_class_to_j_long(JNIEnv* env, jobject j_long) {
   return ret;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 j_int_to_j_integer(JNIEnv* env, jint jint_value) {
   jobject ret = env->CallStaticObjectMethod(cached_classes.Integer,
@@ -498,6 +506,7 @@ j_int_to_j_integer(JNIEnv* env, jint jint_value) {
   return ret;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 jint
 j_integer_to_j_int(JNIEnv* env, jobject j_integer) {
   jint ret = env->CallIntMethod(j_integer, cached_FMIDs.Integer_intValue_ID);
@@ -505,6 +514,7 @@ j_integer_to_j_int(JNIEnv* env, jobject j_integer) {
   return ret;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 Variables_Set
 build_cxx_variables_set(JNIEnv* env, jobject j_v_set) {
   // Get the iterator.
@@ -529,6 +539,7 @@ build_cxx_variables_set(JNIEnv* env, jobject j_v_set) {
   return v_set;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_variables_set(JNIEnv* env, const Variables_Set& v_set) {
   jobject j_vs = env->NewObject(cached_classes.Variables_Set,
@@ -545,6 +556,7 @@ build_java_variables_set(JNIEnv* env, const Variables_Set& v_set) {
   return j_vs;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 Bounded_Integer_Type_Overflow
 build_cxx_bounded_overflow(JNIEnv* env, jobject j_bounded_overflow) {
   jint bounded_overflow
@@ -562,6 +574,7 @@ build_cxx_bounded_overflow(JNIEnv* env, jobject j_bounded_overflow) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 Bounded_Integer_Type_Representation
 build_cxx_bounded_rep(JNIEnv* env, jobject j_bounded_rep) {
   jint bounded_rep
@@ -577,6 +590,7 @@ build_cxx_bounded_rep(JNIEnv* env, jobject j_bounded_rep) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 Bounded_Integer_Type_Width
 build_cxx_bounded_width(JNIEnv* env, jobject j_bounded_width) {
   jint bounded_width
@@ -598,6 +612,7 @@ build_cxx_bounded_width(JNIEnv* env, jobject j_bounded_width) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 Relation_Symbol
 build_cxx_relsym(JNIEnv* env, jobject j_relsym) {
   jint rel_sym
@@ -621,6 +636,7 @@ build_cxx_relsym(JNIEnv* env, jobject j_relsym) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 Optimization_Mode
 build_cxx_optimization_mode(JNIEnv* env, jobject j_opt_mode) {
   jint opt_mode
@@ -636,6 +652,7 @@ build_cxx_optimization_mode(JNIEnv* env, jobject j_opt_mode) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_mip_status(JNIEnv* env, const MIP_Problem_Status& mip_status) {
   jfieldID fID;
@@ -655,6 +672,7 @@ build_java_mip_status(JNIEnv* env, const MIP_Problem_Status& mip_status) {
   return env->GetStaticObjectField(cached_classes.MIP_Problem_Status, fID);
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_pip_status(JNIEnv* env, const PIP_Problem_Status& pip_status) {
   jfieldID fID;
@@ -671,6 +689,7 @@ build_java_pip_status(JNIEnv* env, const PIP_Problem_Status& pip_status) {
   return env->GetStaticObjectField(cached_classes.PIP_Problem_Status, fID);
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_optimization_mode(JNIEnv* env, const Optimization_Mode& opt_mode) {
   jfieldID fID;
@@ -687,6 +706,7 @@ build_java_optimization_mode(JNIEnv* env, const Optimization_Mode& opt_mode) {
   return env->GetStaticObjectField(cached_classes.Optimization_Mode, fID);
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 MIP_Problem::Control_Parameter_Name
 build_cxx_control_parameter_name(JNIEnv* env, jobject j_cp_name) {
   jclass cp_name_class = env->GetObjectClass(j_cp_name);
@@ -702,6 +722,7 @@ build_cxx_control_parameter_name(JNIEnv* env, jobject j_cp_name) {
     PPL_JAVA_UNEXPECTED;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_control_parameter_name
 (JNIEnv* env,const MIP_Problem::Control_Parameter_Name& cp_name) {
@@ -719,6 +740,7 @@ build_java_control_parameter_name
     PPL_UNREACHABLE;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 MIP_Problem::Control_Parameter_Value
 build_cxx_control_parameter_value(JNIEnv* env, jobject j_cp_value) {
   jclass cp_value_class = env->GetObjectClass(j_cp_value);
@@ -740,6 +762,7 @@ build_cxx_control_parameter_value(JNIEnv* env, jobject j_cp_value) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_control_parameter_value
 (JNIEnv* env, const MIP_Problem::Control_Parameter_Value& cp_value) {
@@ -766,6 +789,7 @@ build_java_control_parameter_value
   return env->GetStaticObjectField(j_cp_value_class, fID);
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 PIP_Problem::Control_Parameter_Name
 build_cxx_pip_problem_control_parameter_name(JNIEnv* env, jobject j_cp_name) {
   jclass cp_name_class = env->GetObjectClass(j_cp_name);
@@ -785,6 +809,7 @@ build_cxx_pip_problem_control_parameter_name(JNIEnv* env, jobject j_cp_name) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_pip_problem_control_parameter_name
 (JNIEnv* env, const PIP_Problem::Control_Parameter_Name& cp_name) {
@@ -811,6 +836,7 @@ build_java_pip_problem_control_parameter_name
   }
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 PIP_Problem::Control_Parameter_Value
 build_cxx_pip_problem_control_parameter_value(JNIEnv* env, jobject j_cp_value) {
   jclass cp_value_class = env->GetObjectClass(j_cp_value);
@@ -836,6 +862,7 @@ build_cxx_pip_problem_control_parameter_value(JNIEnv* env, jobject j_cp_value) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_pip_problem_control_parameter_value
 (JNIEnv* env, const PIP_Problem::Control_Parameter_Value& cp_value) {
@@ -868,6 +895,7 @@ build_java_pip_problem_control_parameter_value
   return env->GetStaticObjectField(j_cp_value_class, fID);
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 Constraint
 build_cxx_constraint(JNIEnv* env, jobject j_constraint) {
   jobject lhs_value
@@ -897,6 +925,7 @@ build_cxx_constraint(JNIEnv* env, jobject j_constraint) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 Linear_Expression
 build_cxx_linear_expression(JNIEnv* env, jobject j_le) {
   jfieldID fID;
@@ -957,6 +986,7 @@ build_cxx_linear_expression(JNIEnv* env, jobject j_le) {
   PPL_JAVA_UNEXPECTED;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 Generator
 build_cxx_generator(JNIEnv* env, jobject j_generator) {
   jobject j_le
@@ -991,6 +1021,7 @@ build_cxx_generator(JNIEnv* env, jobject j_generator) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 Grid_Generator
 build_cxx_grid_generator(JNIEnv* env, jobject j_grid_generator) {
   jobject j_le
@@ -1035,6 +1066,7 @@ build_java_linear_expression_coefficient(JNIEnv* env, const Coefficient& c) {
   return ret;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 void
 set_generator(JNIEnv* env, jobject dst, jobject src) {
   jobject src_gt = env->GetObjectField(src, cached_FMIDs.Generator_gt_ID);
@@ -1045,6 +1077,7 @@ set_generator(JNIEnv* env, jobject dst, jobject src) {
   env->SetObjectField(dst, cached_FMIDs.Generator_div_ID, src_div);
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 void
 set_pair_element(JNIEnv* env, jobject dst_pair, int arg, jobject src) {
   switch (arg) {
@@ -1059,6 +1092,7 @@ set_pair_element(JNIEnv* env, jobject dst_pair, int arg, jobject src) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 get_pair_element(JNIEnv* env, int arg, jobject j_pair) {
   switch (arg) {
@@ -1071,6 +1105,7 @@ get_pair_element(JNIEnv* env, int arg, jobject j_pair) {
   }
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_constraint(JNIEnv* env, const Constraint& c) {
   jobject lhs = build_linear_expression(env, c);
@@ -1099,6 +1134,7 @@ build_java_constraint(JNIEnv* env, const Constraint& c) {
   return ret;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_congruence(JNIEnv* env, const Congruence& cg) {
   jobject j_mod = build_java_coeff(env, cg.modulus());
@@ -1112,6 +1148,7 @@ build_java_congruence(JNIEnv* env, const Congruence& cg) {
   return ret;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_generator(JNIEnv* env, const Generator& g) {
   jobject j_g_le = build_linear_expression(env, g);
@@ -1152,6 +1189,7 @@ build_java_generator(JNIEnv* env, const Generator& g) {
   return ret;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_grid_generator(JNIEnv* env, const Grid_Generator& g) {
   jobject j_g_le = build_linear_expression(env, g);
@@ -1187,6 +1225,7 @@ build_java_grid_generator(JNIEnv* env, const Grid_Generator& g) {
   return ret;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_constraint_system(JNIEnv* env, const Constraint_System& cs) {
   jobject j_cs = env->NewObject(cached_classes.Constraint_System,
@@ -1203,6 +1242,7 @@ build_java_constraint_system(JNIEnv* env, const Constraint_System& cs) {
   return j_cs;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_generator_system(JNIEnv* env, const Generator_System& gs) {
   jobject j_gs = env->NewObject(cached_classes.Generator_System,
@@ -1219,6 +1259,7 @@ build_java_generator_system(JNIEnv* env, const Generator_System& gs) {
   return j_gs;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_grid_generator_system(JNIEnv* env,
                                  const Grid_Generator_System& gs) {
@@ -1236,6 +1277,7 @@ build_java_grid_generator_system(JNIEnv* env,
   return j_gs;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_congruence_system(JNIEnv* env, const Congruence_System& cgs) {
   jobject j_cgs = env->NewObject(cached_classes.Congruence_System,
@@ -1252,6 +1294,7 @@ build_java_congruence_system(JNIEnv* env, const Congruence_System& cgs) {
   return j_cgs;
 }
 
+/*! @satisfies PPL-SPEC-001728 */
 jobject
 build_java_artificial_parameter
 (JNIEnv* env, const PIP_Tree_Node::Artificial_Parameter& art) {

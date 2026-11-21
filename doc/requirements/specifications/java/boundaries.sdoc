@@ -304,3 +304,191 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001728
+TITLE: Java mathematical representations and operation options
+STATUS: APPROVED
+COMPONENT: JAVA_INTERFACE
+APPLICABILITY: IF_JAVA
+VERIFICATION_METHODS: Analysis, Inspection
+LANGUAGE: Java
+VISIBILITY: Public
+STATEMENT: >>>
+For valid supported Java values, native exchange shall preserve variable indices,
+representable coefficients and the mathematical meaning of expression trees,
+constraints, congruences, generators, grid generators and artificial parameters.
+Expression sums, differences, integer products and negation shall retain their
+operands' meanings. Constraint direction, congruence modulus, generator kind and
+divisor, and artificial-parameter numerator and denominator shall be preserved.
+Coefficient exchange obeys [LINK: PPL-SPEC-001688]. Native affine,
+constraint, congruence, generator and grid-generator meanings are specified by
+[LINK: PPL-SPEC-000071], [LINK: PPL-SPEC-000101], [LINK: PPL-SPEC-000141],
+[LINK: PPL-SPEC-000181] and [LINK: PPL-SPEC-000221], respectively. Returned mathematical objects
+may be normalized and need not preserve the input expression-tree shape.
+
+System and variable-set conversion shall retain the represented collection;
+artificial-parameter sequences shall retain their order. Relation objects shall
+encode the native predicates (subsumption; disjointness, strict intersection,
+inclusion and saturation). Boxed primitives, Pair fields and By_Reference values
+shall preserve the values or object references assigned to them.
+
+Named Java enumeration values for relation symbols, integer widths,
+representations and overflow policies, optimization modes, solver results and
+MIP/PIP control parameters shall denote the corresponding native choices.
+Choosing a complexity or overflow policy shall not strengthen the native
+operation's exactness guarantee. Nonnegative integral arguments converted to an
+unsigned native type shall be rejected if negative or outside that type's range;
+failures follow [LINK: PPL-SPEC-001690]. Native dimension and object validity
+preconditions remain applicable.
+<<<
+INTERFACE: >>>
+Package ``parma_polyhedra_library``: ``Variable``, the ``Linear_Expression``
+hierarchy, ``Constraint``, ``Congruence``, ``Generator``, ``Grid_Generator``,
+``Artificial_Parameter``, their system/sequence classes, ``Variables_Set``,
+``Poly_Gen_Relation``, ``Poly_Con_Relation``, the operation-option/result enums,
+``Pair`` and ``By_Reference``. Values must have the documented class, finite
+acyclic expression structure and supported enum membership; mathematical
+objects must satisfy their native constructor preconditions.
+<<<
+RATIONALE: >>>
+Java object layout, enum ordinals and container fields are representation details; native conversion must preserve their mathematical and option meanings.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect each constructor/accessor correspondence, recursive expression case,
+system iterator and enum switch against the Java definitions and native meanings.
+Check signed/unsigned range admission, affine constants, generator divisors,
+relation flags and container field positions. Use existing Java domain and
+solver scenarios as supporting runtime evidence; normalization is compared by
+mathematical meaning rather than expression-tree identity.
+<<<
+SOURCE: >>>
+``interfaces/Java/jni/ppl_java_common.cc``;
+``interfaces/Java/jni/ppl_java_common_defs.hh``;
+``interfaces/Java/jni/ppl_java_common_inlines.hh``;
+``interfaces/Java/parma_polyhedra_library``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000214
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001729
+TITLE: Java dimension limits and exact native counts
+STATUS: APPROVED
+COMPONENT: JAVA_INTERFACE
+APPLICABILITY: IF_JAVA
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+For an unsigned integral native type, ``java_dimension_limit`` shall return the
+smaller of the supplied native limit and the greatest Java ``long`` value.
+``java_unsigned_value`` shall return the exact supplied count when representable
+by Java ``long`` and otherwise throw ``std::overflow_error``.
+``check_java_dimension_growth`` shall check the current dimension and both
+successive increments against that effective limit without unsigned wraparound.
+It shall throw ``std::length_error`` if the resulting dimension is inadmissible,
+before either increment is applied to the numerical object.
+
+JNI count queries for PIP parameter dimensions, constraints and artificial
+parameters shall return the corresponding native cardinalities. They require
+valid problem/node handles; wrapper failures follow [LINK: PPL-SPEC-001690].
+A constraint count already represented by a signed iterator difference shall be
+representable by Java ``long``; other unsigned count conversion uses the checked
+conversion above.
+<<<
+INTERFACE: >>>
+Namespace ``Parma_Polyhedra_Library::Interfaces::Java``:
+
+.. code-block:: cpp
+
+   template <typename Unsigned> jlong java_dimension_limit(Unsigned limit);
+   template <typename Unsigned> jlong java_unsigned_value(Unsigned value);
+   template <typename Unsigned>
+   void check_java_dimension_growth(Unsigned current, Unsigned first,
+                                    Unsigned second, Unsigned limit);
+
+``Unsigned`` shall be an unsigned integral type. JNI queries implement
+``PIP_Problem.number_of_parameter_space_dimensions``,
+``PIP_Problem.number_of_constraints`` and ``PIP_Tree_Node.number_of_artificials``.
+<<<
+RATIONALE: >>>
+Java uses a signed count type even when the native count type is unsigned; admission must precede mutation and must not narrow a value silently.
+<<<
+VERIFICATION_CRITERIA: >>>
+Check unsigned types narrower than, equal to and wider than Java's positive
+range; zero, exact-limit and overflowing counts; and each increment at the
+remaining-capacity boundary. Confirm rejection precedes object mutation.
+Inspect all three JNI cardinality queries against their native collections.
+<<<
+SOURCE: >>>
+``interfaces/Java/jni/ppl_java_limits.hh``;
+``interfaces/Java/jni/ppl_java_globals.cc``;
+``interfaces/Java/tests/unsignedlimits1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000214
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000206
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001730
+TITLE: Native Java floating-point environment lifetime
+STATUS: APPROVED
+COMPONENT: JAVA_INTERFACE
+APPLICABILITY: IF_JAVA
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+When ``PPL_CAN_CONTROL_FPU`` is true, successful construction of
+``Java_FPU_Guard`` shall save the calling thread's floating-point environment and
+establish the rounding required by PPL. Failure to save the environment shall
+throw ``std::runtime_error`` before changing the rounding direction.
+Destruction shall restore the saved environment on normal return and exception
+unwinding, subject to the host's successful floating-point environment operations.
+The guard shall be constructed after Java argument conversions that may execute
+host code and before the native floating-point numerical operation. The lifetime
+shall remain on the same thread. Copy construction and copy assignment shall be
+unavailable. When FPU control is unavailable the guard shall perform no FPU
+changes and shall not make unsupported floating-point operations valid.
+<<<
+INTERFACE: >>>
+Namespace ``Parma_Polyhedra_Library::Interfaces::Java``:
+
+.. code-block:: cpp
+
+   class Java_FPU_Guard {
+   public:
+     Java_FPU_Guard();
+     ~Java_FPU_Guard();
+     Java_FPU_Guard(const Java_FPU_Guard&) = delete;
+     Java_FPU_Guard& operator=(const Java_FPU_Guard&) = delete;
+   };
+<<<
+RATIONALE: >>>
+The JVM may reset its floating-point state during callbacks, and native rounding must not leak into subsequent Java execution.
+<<<
+VERIFICATION_CRITERIA: >>>
+For every available host rounding direction, verify upward native rounding,
+correct interval computation, and restoration after return and unwinding.
+On x86/SSE check restoration when x87 and SSE initially disagree. Inspect guard
+placement after conversion callbacks and before native numerical operations.
+<<<
+SOURCE: >>>
+``interfaces/Java/jni/ppl_java_rounding.hh``;
+``interfaces/Java/tests/jni_rounding1.cc``;
+``interfaces/Java/jni/ppl_interface_generator_java_classes_cc_code.m4``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000438
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000214
+  ROLE: Specifies
