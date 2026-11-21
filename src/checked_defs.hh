@@ -59,16 +59,27 @@ namespace Checked {
 
 #define PPL_DECLARE_FUN1_0_0(name, ret_type, qual, type)                \
   template <typename Policy, typename type>                             \
+  /*! \brief Selects the checked operation from its policy and storage types. */ \
   struct PPL_FUNCTION_CLASS(name);                                      \
   template <typename Policy, typename type>                             \
+  /*! \brief Forwards to the policy-selected implementation. */ \
+  /*! Numerical behavior is defined by that operation. */ \
+  /*! \param arg Argument forwarded unchanged. */ \
+  /*! \return The selected implementation's result. */ \
   inline ret_type PPL_U(name)(PPL_U(qual) PPL_U(type)& arg) {           \
     return PPL_FUNCTION_CLASS(name)<Policy, PPL_U(type)>::function(arg); \
   }
 
 #define PPL_DECLARE_FUN1_0_1(name, ret_type, qual, type, after1)        \
   template <typename Policy, typename type>                             \
+  /*! \brief Selects the checked operation from its policy and storage types. */ \
   struct PPL_FUNCTION_CLASS(name);                                      \
   template <typename Policy, typename type>                             \
+  /*! \brief Forwards to the policy-selected implementation. */ \
+  /*! Numerical behavior is defined by that operation. */ \
+  /*! \param a1 Argument forwarded unchanged. */ \
+  /*! \param arg Argument forwarded unchanged. */ \
+  /*! \return The selected implementation's result. */ \
   inline ret_type PPL_U(name)(PPL_U(qual) PPL_U(type)& arg, PPL_U(after1) a1) { \
     return                                                              \
       PPL_FUNCTION_CLASS(name)<Policy, PPL_U(type)>::function(arg, a1); \
@@ -76,8 +87,15 @@ namespace Checked {
 
 #define PPL_DECLARE_FUN1_0_2(name, ret_type, qual, type, after1, after2) \
   template <typename Policy, typename type>                             \
+  /*! \brief Selects the checked operation from its policy and storage types. */ \
   struct PPL_FUNCTION_CLASS(name);                                      \
   template <typename Policy, typename type>                             \
+  /*! \brief Forwards to the policy-selected implementation. */ \
+  /*! Numerical behavior is defined by that operation. */ \
+  /*! \param a1 Argument forwarded unchanged. */ \
+  /*! \param a2 Argument forwarded unchanged. */ \
+  /*! \param arg Argument forwarded unchanged. */ \
+  /*! \return The selected implementation's result. */ \
   inline ret_type PPL_U(name)(PPL_U(qual) PPL_U(type)& arg, PPL_U(after1) a1, \
                        PPL_U(after2) a2) {                              \
     return                                                              \
@@ -88,8 +106,16 @@ namespace Checked {
 #define PPL_DECLARE_FUN1_0_3(name, ret_type, qual, type,                \
                              after1, after2, after3)                    \
   template <typename Policy, typename type>                             \
+  /*! \brief Selects the checked operation from its policy and storage types. */ \
   struct PPL_FUNCTION_CLASS(name);                                      \
   template <typename Policy, typename type>                             \
+  /*! \brief Forwards to the policy-selected implementation. */ \
+  /*! Numerical behavior is defined by that operation. */ \
+  /*! \param a1 Argument forwarded unchanged. */ \
+  /*! \param a2 Argument forwarded unchanged. */ \
+  /*! \param a3 Argument forwarded unchanged. */ \
+  /*! \param arg Argument forwarded unchanged. */ \
+  /*! \return The selected implementation's result. */ \
   inline ret_type PPL_U(name)(PPL_U(qual) PPL_U(type)& arg,             \
                        PPL_U(after1) a1, PPL_U(after2) a2,              \
                        PPL_U(after3) a3) {                              \
@@ -101,8 +127,15 @@ namespace Checked {
 
 #define PPL_DECLARE_FUN1_1_1(name, ret_type, before1, qual, type, after1) \
   template <typename Policy, typename type>                             \
+  /*! \brief Selects the checked operation from its policy and storage types. */ \
   struct PPL_FUNCTION_CLASS(name);                                      \
   template <typename Policy, typename type>                             \
+  /*! \brief Forwards to the policy-selected implementation. */ \
+  /*! Numerical behavior is defined by that operation. */ \
+  /*! \param a1 Argument forwarded unchanged. */ \
+  /*! \param arg Argument forwarded unchanged. */ \
+  /*! \param b1 Argument forwarded unchanged. */ \
+  /*! \return The selected implementation's result. */ \
   inline ret_type PPL_U(name)(PPL_U(before1) b1, PPL_U(qual) PPL_U(type)& arg, \
                        PPL_U(after1) a1) {                              \
     return                                                              \
@@ -113,8 +146,16 @@ namespace Checked {
 #define PPL_DECLARE_FUN1_1_2(name, ret_type, before1, qual, type,       \
                              after1, after2)                            \
   template <typename Policy, typename type>                             \
+  /*! \brief Selects the checked operation from its policy and storage types. */ \
   struct PPL_FUNCTION_CLASS(name);                                      \
   template <typename Policy, typename type>                             \
+  /*! \brief Forwards to the policy-selected implementation. */ \
+  /*! Numerical behavior is defined by that operation. */ \
+  /*! \param a1 Argument forwarded unchanged. */ \
+  /*! \param a2 Argument forwarded unchanged. */ \
+  /*! \param arg Argument forwarded unchanged. */ \
+  /*! \param b1 Argument forwarded unchanged. */ \
+  /*! \return The selected implementation's result. */ \
   inline ret_type PPL_U(name)(PPL_U(before1) b1, PPL_U(qual) PPL_U(type)& arg, \
                        PPL_U(after1) a1, PPL_U(after2) a2) {            \
     return                                                              \
@@ -125,8 +166,17 @@ namespace Checked {
 #define PPL_DECLARE_FUN1_2_2(name, ret_type, before1, before2, qual, type, \
                              after1, after2)                            \
   template <typename Policy, typename type>                             \
+  /*! \brief Selects the checked operation from its policy and storage types. */ \
   struct PPL_FUNCTION_CLASS(name);                                      \
   template <typename Policy, typename type>                             \
+  /*! \brief Forwards to the policy-selected implementation. */ \
+  /*! Numerical behavior is defined by that operation. */ \
+  /*! \param a1 Argument forwarded unchanged. */ \
+  /*! \param a2 Argument forwarded unchanged. */ \
+  /*! \param arg Argument forwarded unchanged. */ \
+  /*! \param b1 Argument forwarded unchanged. */ \
+  /*! \param b2 Argument forwarded unchanged. */ \
+  /*! \return The selected implementation's result. */ \
   inline ret_type PPL_U(name)(PPL_U(before1) b1, PPL_U(before2) b2,     \
                        PPL_U(qual) PPL_U(type)& arg,                    \
                        PPL_U(after1) a1, PPL_U(after2) a2) {            \
@@ -139,9 +189,15 @@ namespace Checked {
 #define PPL_DECLARE_FUN2_0_0(name, ret_type, qual1, type1, qual2, type2) \
   template <typename Policy1, typename Policy2,                         \
             typename type1, typename type2>                             \
+  /*! \brief Selects the checked operation from its policy and storage types. */ \
   struct PPL_FUNCTION_CLASS(name);                                      \
   template <typename Policy1, typename Policy2,                         \
             typename type1, typename type2>                             \
+  /*! \brief Forwards to the policy-selected implementation. */ \
+  /*! Numerical behavior is defined by that operation. */ \
+  /*! \param arg1 Argument forwarded unchanged. */ \
+  /*! \param arg2 Argument forwarded unchanged. */ \
+  /*! \return The selected implementation's result. */ \
   inline ret_type PPL_U(name)(PPL_U(qual1) PPL_U(type1)& arg1,          \
                        PPL_U(qual2) PPL_U(type2)& arg2) {               \
     return PPL_FUNCTION_CLASS(name)<Policy1, Policy2,                   \
@@ -152,9 +208,16 @@ namespace Checked {
                              qual2, type2, after1)              \
   template <typename Policy1, typename Policy2,                 \
             typename type1, typename type2>                     \
+  /*! \brief Selects the checked operation from its policy and storage types. */ \
   struct PPL_FUNCTION_CLASS(name);                              \
   template <typename Policy1, typename Policy2,                 \
             typename type1, typename type2>                     \
+  /*! \brief Forwards to the policy-selected implementation. */ \
+  /*! Numerical behavior is defined by that operation. */ \
+  /*! \param a1 Argument forwarded unchanged. */ \
+  /*! \param arg1 Argument forwarded unchanged. */ \
+  /*! \param arg2 Argument forwarded unchanged. */ \
+  /*! \return The selected implementation's result. */ \
   inline ret_type PPL_U(name)(PPL_U(qual1) PPL_U(type1)& arg1,  \
                        PPL_U(qual2) PPL_U(type2)& arg2,         \
                        PPL_U(after1) a1) {                      \
@@ -166,9 +229,17 @@ namespace Checked {
                              after1, after2)                            \
   template <typename Policy1, typename Policy2,                         \
             typename type1, typename type2>                             \
+  /*! \brief Selects the checked operation from its policy and storage types. */ \
   struct PPL_FUNCTION_CLASS(name);                                      \
   template <typename Policy1, typename Policy2,                         \
             typename type1, typename type2>                             \
+  /*! \brief Forwards to the policy-selected implementation. */ \
+  /*! Numerical behavior is defined by that operation. */ \
+  /*! \param a1 Argument forwarded unchanged. */ \
+  /*! \param a2 Argument forwarded unchanged. */ \
+  /*! \param arg1 Argument forwarded unchanged. */ \
+  /*! \param arg2 Argument forwarded unchanged. */ \
+  /*! \return The selected implementation's result. */ \
   inline ret_type PPL_U(name)(PPL_U(qual1) PPL_U(type1)& arg1,          \
                        PPL_U(qual2) PPL_U(type2)& arg2,                 \
                        PPL_U(after1) a1, PPL_U(after2) a2) {            \
@@ -180,9 +251,17 @@ namespace Checked {
                              qual2, type2, qual3, type3, after1)        \
   template <typename Policy1, typename Policy2, typename Policy3,       \
             typename type1, typename type2, typename type3>             \
+  /*! \brief Selects the checked operation from its policy and storage types. */ \
   struct PPL_FUNCTION_CLASS(name);                                      \
   template <typename Policy1, typename Policy2, typename Policy3,       \
             typename type1, typename type2, typename type3>             \
+  /*! \brief Forwards to the policy-selected implementation. */ \
+  /*! Numerical behavior is defined by that operation. */ \
+  /*! \param a1 Argument forwarded unchanged. */ \
+  /*! \param arg1 Argument forwarded unchanged. */ \
+  /*! \param arg2 Argument forwarded unchanged. */ \
+  /*! \param arg3 Argument forwarded unchanged. */ \
+  /*! \return The selected implementation's result. */ \
   inline ret_type PPL_U(name)(PPL_U(qual1) PPL_U(type1)& arg1,          \
                        PPL_U(qual2) PPL_U(type2)& arg2,                 \
                        PPL_U(qual3) PPL_U(type3)& arg3,                 \
@@ -200,11 +279,21 @@ namespace Checked {
             typename Policy4,typename Policy5,                          \
             typename type1, typename type2, typename type3,             \
             typename type4, typename type5>                             \
+  /*! \brief Selects the checked operation from its policy and storage types. */ \
   struct PPL_FUNCTION_CLASS(name);                                      \
   template <typename Policy1, typename Policy2, typename Policy3,       \
             typename Policy4,typename Policy5,                          \
             typename type1, typename type2, typename type3,             \
             typename type4, typename type5>                             \
+  /*! \brief Forwards to the policy-selected implementation. */ \
+  /*! Numerical behavior is defined by that operation. */ \
+  /*! \param a1 Argument forwarded unchanged. */ \
+  /*! \param arg1 Argument forwarded unchanged. */ \
+  /*! \param arg2 Argument forwarded unchanged. */ \
+  /*! \param arg3 Argument forwarded unchanged. */ \
+  /*! \param arg4 Argument forwarded unchanged. */ \
+  /*! \param arg5 Argument forwarded unchanged. */ \
+  /*! \return The selected implementation's result. */ \
   inline ret_type PPL_U(name)(PPL_U(qual1) PPL_U(type1)& arg1, PPL_U(qual2) \
                        PPL_U(type2)& arg2,                              \
                        PPL_U(qual3) PPL_U(type3)& arg3, PPL_U(qual4)    \
@@ -223,18 +312,9 @@ namespace Checked {
   template <typename Policy>                                            \
   struct PPL_FUNCTION_CLASS(name)<Policy, PPL_U(type)> {                \
     /*! \brief Delegates to the selected arithmetic implementation. */ \
+    /*! @satisfies PPL-SPEC-001727 */ \
     static inline ret_type function(PPL_U(qual) PPL_U(type)& arg) {     \
       return PPL_U(func)<Policy>(arg);                                  \
-    }                                                                   \
-  };
-
-#define PPL_SPECIALIZE_FUN1_0_1(name, func, ret_type, qual, type, after1) \
-  template <typename Policy>                                            \
-  struct PPL_FUNCTION_CLASS(name)<Policy, PPL_U(type)> {                \
-    /*! \brief Delegates to the selected arithmetic implementation. */ \
-    static inline ret_type function(PPL_U(qual) PPL_U(type)& arg,       \
-                                    PPL_U(after1) a1) {                 \
-      return PPL_U(func)<Policy>(arg, a1);                              \
     }                                                                   \
   };
 
@@ -243,6 +323,7 @@ namespace Checked {
   template <typename Policy>                                            \
   struct PPL_FUNCTION_CLASS(name)<Policy, PPL_U(type)> {                \
     /*! \brief Delegates to the selected arithmetic implementation. */ \
+    /*! @satisfies PPL-SPEC-001727 */ \
     static inline ret_type function(PPL_U(qual) PPL_U(type)& arg,       \
                                     PPL_U(after1) a1, PPL_U(after2) a2) \
     {                                                                   \
@@ -255,22 +336,11 @@ namespace Checked {
   template <typename Policy>                                            \
   struct PPL_FUNCTION_CLASS(name)<Policy, PPL_U(type)> {                \
     /*! \brief Delegates to the selected arithmetic implementation. */ \
+    /*! @satisfies PPL-SPEC-001727 */ \
     static inline ret_type function(PPL_U(qual) PPL_U(type)& arg,       \
                                     PPL_U(after1) a1, PPL_U(after2) a2, \
                                     PPL_U(after3) a3) {                 \
       return PPL_U(func)<Policy>(arg, a1, a2, a3);                      \
-    }                                                                   \
-  };
-
-#define PPL_SPECIALIZE_FUN1_1_1(name, func, ret_type, before1,          \
-                                qual, type, after1)                     \
-  template <typename Policy>                                            \
-  struct PPL_FUNCTION_CLASS(name)<Policy, PPL_U(type)> {                \
-    /*! \brief Delegates to the selected arithmetic implementation. */ \
-    static inline ret_type function(PPL_U(before1) b1, PPL_U(qual)      \
-                                    PPL_U(type)& arg,                   \
-                                    PPL_U(after1) a1) {                 \
-      return PPL_U(func)<Policy>(b1, arg, a1);                          \
     }                                                                   \
   };
 
@@ -279,24 +349,12 @@ namespace Checked {
   template <typename Policy>                                            \
   struct PPL_FUNCTION_CLASS(name)<Policy, PPL_U(type)> {                \
     /*! \brief Delegates to the selected arithmetic implementation. */ \
+    /*! @satisfies PPL-SPEC-001727 */ \
     static inline ret_type function(PPL_U(before1) b1, PPL_U(qual)      \
                                     PPL_U(type)& arg,                   \
                                     PPL_U(after1) a1, PPL_U(after2) a2) \
     {                                                                   \
       return PPL_U(func)<Policy>(b1, arg, a1, a2);                      \
-    }                                                                   \
-  };
-
-#define PPL_SPECIALIZE_FUN1_2_2(name, func, ret_type, before1, before2, \
-                                qual, type, after1, after2)             \
-  template <typename Policy>                                            \
-  struct PPL_FUNCTION_CLASS(name)<Policy, PPL_U(type)> {                \
-    /*! \brief Delegates to the selected arithmetic implementation. */ \
-    static inline ret_type function(PPL_U(before1) b1, PPL_U(before2) b2, \
-                                    PPL_U(qual) PPL_U(type)& arg,       \
-                                    PPL_U(after1) a1, PPL_U(after2) a2) \
-    {                                                                   \
-      return PPL_U(func)<Policy>(b1, b2, arg, a1, a2);                  \
     }                                                                   \
   };
 
@@ -306,6 +364,7 @@ namespace Checked {
   struct PPL_FUNCTION_CLASS(name)<Policy1, Policy2, type1,              \
                                   PPL_U(type2)> {                       \
     /*! \brief Delegates to the selected arithmetic implementation. */ \
+    /*! @satisfies PPL-SPEC-001727 */ \
     static inline ret_type function(PPL_U(qual1) PPL_U(type1)& arg1,    \
                                     PPL_U(qual2) PPL_U(type2) &arg2) {  \
       return PPL_U(func)<Policy1, Policy2>(arg1, arg2);                 \
@@ -318,6 +377,7 @@ namespace Checked {
   struct PPL_FUNCTION_CLASS(name)<Policy1, Policy2, type1,              \
                                   PPL_U(type2)> {                       \
     /*! \brief Delegates to the selected arithmetic implementation. */ \
+    /*! @satisfies PPL-SPEC-001727 */ \
     static inline ret_type function(PPL_U(qual1) PPL_U(type1)& arg1,    \
                                     PPL_U(qual2) PPL_U(type2) &arg2,    \
                                     PPL_U(after1) a1) {                 \
@@ -331,6 +391,7 @@ namespace Checked {
   struct PPL_FUNCTION_CLASS(name)<Policy1, Policy2, type1,              \
                                   PPL_U(type2)> {                       \
     /*! \brief Delegates to the selected arithmetic implementation. */ \
+    /*! @satisfies PPL-SPEC-001727 */ \
     static inline ret_type function(PPL_U(qual1) PPL_U(type1)& arg1,    \
                                     PPL_U(qual2) PPL_U(type2) &arg2,    \
                                     PPL_U(after1) a1, PPL_U(after2) a2) \
@@ -346,6 +407,7 @@ namespace Checked {
                                    type1, type2,                        \
                                    PPL_U(type3)> {                      \
     /*! \brief Delegates to the selected arithmetic implementation. */ \
+    /*! @satisfies PPL-SPEC-001727 */ \
     static inline Result function(PPL_U(qual1) PPL_U(type1)& arg1,      \
                                   PPL_U(qual2) PPL_U(type2) &arg2,      \
                                   PPL_U(qual3) PPL_U(type3) &arg3,      \
@@ -367,6 +429,7 @@ namespace Checked {
                                    type3, type4,                        \
                                    PPL_U(type5)> {                      \
     /*! \brief Delegates to the selected arithmetic implementation. */ \
+    /*! @satisfies PPL-SPEC-001727 */ \
     static inline Result                                                \
       function(PPL_U(qual1) PPL_U(type1)& arg1, PPL_U(qual2)            \
                PPL_U(type2) &arg2,                                      \
@@ -488,9 +551,18 @@ namespace Checked {
                           const Numeric_Format&, Rounding_Dir)
 
 
-/* @satisfies PPL-SPEC-000551 */
-PPL_DECLARE_FUN2_0_0(copy,
-                     void, PPL_NONCONST, Type1, const, Type2)
+/*! \brief Selects the storage- and policy-specific copy operation. */
+template <typename Policy1, typename Policy2, typename Type1, typename Type2>
+struct copy_function_struct;
+
+/*! \brief Copies through the selected numeric implementation.
+    \param arg1 Destination passed to the implementation.
+    \param arg2 Source passed to the implementation.
+    @satisfies PPL-SPEC-000551 */
+template <typename Policy1, typename Policy2, typename Type1, typename Type2>
+inline void copy(Type1& arg1, const Type2& arg2) {
+  return copy_function_struct<Policy1, Policy2, Type1, Type2>::function(arg1, arg2);
+}
 /* @satisfies PPL-SPEC-000551 */
 PPL_DECLARE_FUN1_0_0(sgn,
                      Result_Relation, const, From)
@@ -640,9 +712,6 @@ PPL_DECLARE_FUN1_1_2(output,
 #undef PPL_DECLARE_FUN3_0_1
 #undef PPL_DECLARE_FUN5_0_1
 
-template <typename Policy, typename To>
-Result round(To& to, Result r, Rounding_Dir dir);
-
 /*! \if Include_Implementation_Details
   \brief Parses one exact finite rational token or reports a nonfinite outcome.
 
@@ -685,6 +754,7 @@ Result input_mpq(mpq_class& to, std::istream& is);
   The rational value to format.
   \return
   The exact decimal representation of a finite dyadic rational.
+  @satisfies PPL-SPEC-000529 Builds exact finite decimal text.
 */
 std::string float_mpq_to_string(mpq_class& q);
 

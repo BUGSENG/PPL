@@ -548,7 +548,7 @@ PPL_SAFE_CONVERSION(mpq_class, double);
 
 #undef PPL_SAFE_CONVERSION
 
-/*!
+/*! \brief Selects exact same-policy copy construction.
   @satisfies PPL-SPEC-001636
 */
 template <typename Policy, typename Type>
@@ -559,8 +559,11 @@ struct PPL_FUNCTION_CLASS(construct)<Policy, Policy, Type, Type> {
     to must designate suitably aligned storage without a live Type object.
     The source remains live and valid for copying. Construction may
     propagate the selected type's exception; no result handler is
-    dispatched.
+    dispatched. The rounding argument is unused because copying is exact.
 
+    \param to Aligned storage in which to start the destination lifetime.
+    \param from Live source value to copy.
+    \return V_EQ after successful copy construction.
     @satisfies PPL-SPEC-001636
   */
   static inline Result function(Type& to, const Type& from, Rounding_Dir) {
@@ -582,6 +585,10 @@ struct PPL_FUNCTION_CLASS(construct) {
     Result describes assignment; a reported conversion failure does not undo
     the completed default construction.
 
+    \param to Storage in which to construct and assign the destination.
+    \param from Source value passed to checked assignment.
+    \param dir Rounding direction passed to checked assignment.
+    \return The checked assignment's result.
     @satisfies PPL-SPEC-001636
   */
   static inline Result function(To& to, const From& from, Rounding_Dir dir) {
@@ -601,7 +608,12 @@ struct PPL_FUNCTION_CLASS(construct_special) {
     to must designate unconstructed To storage. Default construction
     precedes special-value assignment; r selects the requested value class,
     and the policy determines whether its representation is supported.
-  @satisfies PPL-SPEC-001636
+
+    \param to Storage in which to construct and assign the destination.
+    \param r Requested special-value class.
+    \param dir Rounding direction passed to special-value assignment.
+    \return The policy-selected special-value assignment's result.
+    @satisfies PPL-SPEC-001636
   */
   static inline Result function(To& to, Result_Class r, Rounding_Dir dir) {
     std::construct_at(std::addressof(to));

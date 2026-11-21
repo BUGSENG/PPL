@@ -270,6 +270,7 @@ INCLUDE_FILE_PATTERNS  =
 PREDEFINED             = PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS \
                          "PPL_U(x)=x" \
                          "PPL_OUTPUT_DECLARATIONS:=void ascii_dump() const; void ascii_dump(std::ostream& s) const; void print() const;"
+PREDEFINED            += "PPL_FUNCTION_CLASS(name)=name ## _function_struct"
 EXPAND_AS_DEFINED      = PPL_OUTPUT_DECLARATIONS \
                          PPL_USE_SPARSE_MATRIX \
                          PPL_U \
@@ -277,7 +278,21 @@ EXPAND_AS_DEFINED      = PPL_OUTPUT_DECLARATIONS \
                          PPL_DECLARE_FUNC1_A \
                          PPL_DECLARE_FUNC1_B \
                          PPL_DECLARE_FUNC2 \
-                         PPL_DECLARE_FUNC4
+                         PPL_DECLARE_FUNC4 \
+                         PPL_FUNCTION_CLASS \
+                         PPL_NONCONST \
+                         PPL_DECLARE_FUN1_0_0 \
+                         PPL_DECLARE_FUN1_0_1 \
+                         PPL_DECLARE_FUN1_0_2 \
+                         PPL_DECLARE_FUN1_0_3 \
+                         PPL_DECLARE_FUN1_1_1 \
+                         PPL_DECLARE_FUN1_1_2 \
+                         PPL_DECLARE_FUN1_2_2 \
+                         PPL_DECLARE_FUN2_0_0 \
+                         PPL_DECLARE_FUN2_0_1 \
+                         PPL_DECLARE_FUN2_0_2 \
+                         PPL_DECLARE_FUN3_0_1 \
+                         PPL_DECLARE_FUN5_0_1
 SKIP_FUNCTION_MACROS   = YES
 #---------------------------------------------------------------------------
 # Configuration options related to external references
