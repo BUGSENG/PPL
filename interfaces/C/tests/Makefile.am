@@ -214,6 +214,7 @@ $(top_builddir)/interfaces/C/libppl_c.la:
 
 TESTS += compositeconversions
 compositeconversions_SOURCES = compositeconversions.c
+nodist_EXTRA_compositeconversions_SOURCES = dummy.cc
 
 TESTS += newoperations
 newoperations_SOURCES = newoperations.c
