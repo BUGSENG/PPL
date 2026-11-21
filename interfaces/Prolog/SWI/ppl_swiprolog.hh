@@ -15,8 +15,14 @@ PURPOSE. */
 
 #include "swi_cfli.hh"
 
+/*! @satisfies PPL-SPEC-001695
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001700 */
 extern "C" install_t install_libppl_swiprolog();
 
+/*! @satisfies PPL-SPEC-001695
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001700 */
 extern "C" install_t uninstall_libppl_swiprolog();
 
 #endif // !defined(PPL_ppl_swiprolog_hh)

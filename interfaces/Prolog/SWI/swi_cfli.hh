@@ -30,15 +30,34 @@ site: https://bugseng.com/ppl . */
 #include <cassert>
 #include <climits>
 
+/*! @satisfies PPL-SPEC-001695
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001700 */
 typedef term_t Prolog_term_ref;
+/*! @satisfies PPL-SPEC-001695
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001700 */
 typedef atom_t Prolog_atom;
+/*! @satisfies PPL-SPEC-001695
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001700 */
 typedef foreign_t Prolog_foreign_return_type;
 
+/*! @satisfies PPL-SPEC-001695
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001700 */
 const Prolog_foreign_return_type PROLOG_SUCCESS = TRUE;
+/*! @satisfies PPL-SPEC-001695
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001700 */
 const Prolog_foreign_return_type PROLOG_FAILURE = FALSE;
 
 /*!
   Return a new term reference.
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline Prolog_term_ref
 Prolog_new_term_ref() {
@@ -48,6 +67,10 @@ Prolog_new_term_ref() {
 /*!
   Make \p t be a reference to the same term referenced by \p u,
   i.e., assign \p u to \p t.
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline int
 Prolog_put_term(Prolog_term_ref t, Prolog_term_ref u) {
@@ -61,6 +84,10 @@ Prolog_put_term(Prolog_term_ref t, Prolog_term_ref u) {
 
 /*!
   Assign to \p t a Prolog integer with value \p l.
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline int
 Prolog_put_long(Prolog_term_ref t, long l) {
@@ -72,11 +99,21 @@ Prolog_put_long(Prolog_term_ref t, long l) {
 #endif
 }
 
+/*! @satisfies PPL-SPEC-001695
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001700 */
 static int tmp_mpz_t_initialized = 0;
+/*! @satisfies PPL-SPEC-001695
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001700 */
 static mpz_t tmp_mpz_t;
 
 /*!
   Assign to \p t a Prolog integer with value \p ul.
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 static int
 Prolog_put_big_ulong(Prolog_term_ref t, unsigned long ul) {
@@ -92,6 +129,10 @@ Prolog_put_big_ulong(Prolog_term_ref t, unsigned long ul) {
 
 /*!
   Assign to \p t a Prolog integer with value \p ul.
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline int
 Prolog_put_ulong(Prolog_term_ref t, unsigned long ul) {
@@ -118,6 +159,10 @@ Prolog_put_ulong(Prolog_term_ref t, unsigned long ul) {
 /*!
   Assign to \p t an atom whose name is given
   by the null-terminated string \p s.
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline int
 Prolog_put_atom_chars(Prolog_term_ref t, const char* s) {
@@ -131,6 +176,10 @@ Prolog_put_atom_chars(Prolog_term_ref t, const char* s) {
 
 /*!
   Assign to \p t the Prolog atom \p a.
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline int
 Prolog_put_atom(Prolog_term_ref t, Prolog_atom a) {
@@ -145,6 +194,10 @@ Prolog_put_atom(Prolog_term_ref t, Prolog_atom a) {
 /*!
   Assign to \p t the list terminator <CODE>[]</CODE> (which needs not
   be an atom).
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline int
 Prolog_put_nil(Prolog_term_ref t) {
@@ -154,6 +207,10 @@ Prolog_put_nil(Prolog_term_ref t) {
 
 /*!
   Return an atom whose name is given by the null-terminated string \p s.
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline Prolog_atom
 Prolog_atom_from_string(const char* s) {
@@ -163,6 +220,10 @@ Prolog_atom_from_string(const char* s) {
 /*!
   Assign to \p t a compound term whose principal functor is \p f
   of arity 1 with argument \p a1.
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline int
 Prolog_construct_compound(Prolog_term_ref t, Prolog_atom f,
@@ -178,6 +239,10 @@ Prolog_construct_compound(Prolog_term_ref t, Prolog_atom f,
 /*!
   Assign to \p t a compound term whose principal functor is \p f
   of arity 2 with arguments \p a1 and \p a2.
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline int
 Prolog_construct_compound(Prolog_term_ref t, Prolog_atom f,
@@ -193,6 +258,10 @@ Prolog_construct_compound(Prolog_term_ref t, Prolog_atom f,
 /*!
   Assign to \p t a compound term whose principal functor is \p f
   of arity 3 with arguments \p a1, \p a2 and \p a3.
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline int
 Prolog_construct_compound(Prolog_term_ref t, Prolog_atom f,
@@ -209,6 +278,10 @@ Prolog_construct_compound(Prolog_term_ref t, Prolog_atom f,
 /*!
   Assign to \p t a compound term whose principal functor is \p f
   of arity 4 with arguments \p a1, \p a2, \p a3 and \p a4.
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline int
 Prolog_construct_compound(Prolog_term_ref t, Prolog_atom f,
@@ -224,6 +297,10 @@ Prolog_construct_compound(Prolog_term_ref t, Prolog_atom f,
 
 /*!
   Assign to \p c a Prolog list whose head is \p h and tail is \p t.
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline int
 Prolog_construct_cons(Prolog_term_ref c,
@@ -238,6 +315,10 @@ Prolog_construct_cons(Prolog_term_ref c,
 
 /*!
   Raise a Prolog exception with \p t as the exception term.
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline void
 Prolog_raise_exception(Prolog_term_ref t) {
@@ -246,6 +327,10 @@ Prolog_raise_exception(Prolog_term_ref t) {
 
 /*!
   Return true if \p t is a Prolog variable, false otherwise.
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline int
 Prolog_is_variable(Prolog_term_ref t) {
@@ -254,6 +339,10 @@ Prolog_is_variable(Prolog_term_ref t) {
 
 /*!
   Return true if \p t is a Prolog atom, false otherwise.
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline int
 Prolog_is_atom(Prolog_term_ref t) {
@@ -262,6 +351,10 @@ Prolog_is_atom(Prolog_term_ref t) {
 
 /*!
   Return true if \p t is a Prolog integer, false otherwise.
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline int
 Prolog_is_integer(Prolog_term_ref t) {
@@ -270,6 +363,10 @@ Prolog_is_integer(Prolog_term_ref t) {
 
 /*!
   Return true if \p t is a Prolog compound term, false otherwise.
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline int
 Prolog_is_compound(Prolog_term_ref t) {
@@ -278,6 +375,10 @@ Prolog_is_compound(Prolog_term_ref t) {
 
 /*!
   Return true if \p t is a Prolog cons (list constructor), false otherwise.
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline int
 Prolog_is_cons(Prolog_term_ref t) {
@@ -289,6 +390,10 @@ Prolog_is_cons(Prolog_term_ref t) {
   in a long, in which case the value is assigned to \p v,
   return false otherwise.  The behavior is undefined if \p t is
   not a Prolog integer.
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline int
 Prolog_get_long(Prolog_term_ref t, long* lp) {
@@ -299,6 +404,10 @@ Prolog_get_long(Prolog_term_ref t, long* lp) {
 /*!
   If \p t is a Prolog atom, return true and store its name into \p name.
   The behavior is undefined if \p t is not a Prolog atom.
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline int
 Prolog_get_atom_name(Prolog_term_ref t, Prolog_atom* ap) {
@@ -310,6 +419,10 @@ Prolog_get_atom_name(Prolog_term_ref t, Prolog_atom* ap) {
   If \p t is a Prolog compound term, return true and store its name
   and arity into \p name and \p arity, respectively.
   The behavior is undefined if \p t is not a Prolog compound term.
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline int
 Prolog_get_compound_name_arity(Prolog_term_ref t, Prolog_atom* ap, size_t* ip) {
@@ -331,6 +444,10 @@ Prolog_get_compound_name_arity(Prolog_term_ref t, Prolog_atom* ap, size_t* ip) {
   less than or equal to its arity, return true and assign to \p a the
   i-th (principal) argument of \p t.
   The behavior is undefined if \p t is not a Prolog compound term.
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline int
 Prolog_get_arg(int i, Prolog_term_ref t, Prolog_term_ref a) {
@@ -341,6 +458,10 @@ Prolog_get_arg(int i, Prolog_term_ref t, Prolog_term_ref a) {
 /*!
   Succeeds if and only if \p t represents the list terminator <CODE>[]</CODE>
   (which needs not be an atom).
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline int
 Prolog_get_nil(Prolog_term_ref t) {
@@ -351,6 +472,10 @@ Prolog_get_nil(Prolog_term_ref t) {
   If \p c is a Prolog cons (list constructor), assign its head and
   tail to \p h and \p t, respectively.
   The behavior is undefined if \p c is not a Prolog cons.
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline int
 Prolog_get_cons(Prolog_term_ref c, Prolog_term_ref h, Prolog_term_ref t) {
@@ -361,6 +486,10 @@ Prolog_get_cons(Prolog_term_ref c, Prolog_term_ref h, Prolog_term_ref t) {
 /*!
   Unify the terms referenced by \p t and \p u and return true
   if the unification is successful; return false otherwise.
+
+  @satisfies PPL-SPEC-001695
+  @satisfies PPL-SPEC-001696
+  @satisfies PPL-SPEC-001700
 */
 inline int
 Prolog_unify(Prolog_term_ref t, Prolog_term_ref u) {

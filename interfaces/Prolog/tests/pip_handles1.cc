@@ -9,29 +9,40 @@
 
 using Parma_Polyhedra_Library::Interfaces::Prolog::PIP_Handle_Registry;
 namespace {
+/*! @verifies PPL-SPEC-001699 */
 struct Node { int value = 0; };
+/*! @verifies PPL-SPEC-001699 */
 struct Problem {
   static inline int alive = 0;
   Node node;
+  /*! @verifies PPL-SPEC-001699 */
   Problem() { ++alive; }
+  /*! @verifies PPL-SPEC-001699 */
   ~Problem() { --alive; }
 };
+/*! @verifies PPL-SPEC-001699 */
 using Registry = PIP_Handle_Registry<Problem, Node>;
+/*! @verifies PPL-SPEC-001699 */
 void check(bool condition) {
   if (!condition) throw std::runtime_error("PIP registry check failed");
 }
+/*! @verifies PPL-SPEC-001699 */
 template <typename Exception, typename F> void rejects(F action) {
   bool rejected = false;
   try { action(); } catch (const Exception&) { rejected = true; }
   check(rejected);
 }
 
-// Recycle the exact native address, independent of allocator heuristics.
+//! Recycle the exact native address, independent of allocator heuristics.
+//! @verifies PPL-SPEC-001699
 struct Reused_Problem : Problem {
   static inline bool in_use = false;
+  /*! @verifies PPL-SPEC-001699 */
   static void* operator new(std::size_t size);
+  /*! @verifies PPL-SPEC-001699 */
   static void operator delete(void*) noexcept { in_use = false; }
 };
+/*! @verifies PPL-SPEC-001699 */
 alignas(Reused_Problem) unsigned char reused_storage[sizeof(Reused_Problem)];
 void* Reused_Problem::operator new(std::size_t size) {
   check(size == sizeof(Reused_Problem) && !in_use);
@@ -39,6 +50,7 @@ void* Reused_Problem::operator new(std::size_t size) {
   return reused_storage;
 }
 
+/*! @verifies PPL-SPEC-001699 */
 void identity_and_reuse() {
   PIP_Handle_Registry<Reused_Problem, Node> registry;
   auto& old = registry.insert(std::make_unique<Reused_Problem>());
@@ -62,6 +74,7 @@ void identity_and_reuse() {
   rejects<std::invalid_argument>([&] { registry.owner(fresh_id); });
 }
 
+/*! @verifies PPL-SPEC-001699 */
 void generations_and_memory() {
   Registry registry;
   auto& a = registry.insert(std::make_unique<Problem>());
@@ -86,6 +99,7 @@ void generations_and_memory() {
   check(Problem::alive == 0 && registry.size() == 0);
 }
 
+/*! @verifies PPL-SPEC-001699 */
 void exhaustion() {
   Registry owners(2);
   auto id1 = owners.insert(std::make_unique<Problem>()).id;

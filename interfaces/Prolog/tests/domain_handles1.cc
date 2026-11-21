@@ -7,27 +7,51 @@
 #include <new>
 using Parma_Polyhedra_Library::Interfaces::Prolog::Domain_Handle_Registry;
 namespace {
+/*! @verifies PPL-SPEC-001697
+    @verifies PPL-SPEC-001698 */
 void check(bool c) { if (!c) throw std::runtime_error("domain registry check failed"); }
+/*! @verifies PPL-SPEC-001697
+    @verifies PPL-SPEC-001698 */
 template <typename E, typename F> void rejects(F f) {
   bool caught=false; try { f(); } catch (const E&) { caught=true; } check(caught);
 }
+/*! @verifies PPL-SPEC-001697
+    @verifies PPL-SPEC-001698 */
 struct Set {
   static inline int alive=0;
   std::list<int> values{1,2};
+  /*! @verifies PPL-SPEC-001697
+      @verifies PPL-SPEC-001698 */
   Set() { ++alive; }
+  /*! @verifies PPL-SPEC-001697
+      @verifies PPL-SPEC-001698 */
   ~Set() { --alive; }
 };
+/*! @verifies PPL-SPEC-001697
+    @verifies PPL-SPEC-001698 */
 struct Reused : Set {
   static inline bool occupied=false;
+  /*! @verifies PPL-SPEC-001697
+      @verifies PPL-SPEC-001698 */
   static void* operator new(std::size_t);
+  /*! @verifies PPL-SPEC-001697
+      @verifies PPL-SPEC-001698 */
   static void operator delete(void*) noexcept { occupied=false; }
 };
+/*! @verifies PPL-SPEC-001697
+    @verifies PPL-SPEC-001698 */
 alignas(Reused) unsigned char bytes[sizeof(Reused)];
 void* Reused::operator new(std::size_t n) {
   check(n==sizeof(Reused) && !occupied); occupied=true; return bytes;
 }
+/*! @verifies PPL-SPEC-001697
+    @verifies PPL-SPEC-001698 */
 using Registry=Domain_Handle_Registry;
+/*! @verifies PPL-SPEC-001697
+    @verifies PPL-SPEC-001698 */
 using It=std::list<int>::const_iterator;
+/*! @verifies PPL-SPEC-001697
+    @verifies PPL-SPEC-001698 */
 void views_and_iterators() {
   Registry r;
   auto id=r.insert(std::make_unique<Set>(),true);
@@ -55,6 +79,8 @@ void views_and_iterators() {
   r.erase_iterator<It>(cursor); check(r.iterator_count()==0);
   rejects<std::invalid_argument>([&] { r.erase_iterator<It>(cursor); });
 }
+/*! @verifies PPL-SPEC-001697
+    @verifies PPL-SPEC-001698 */
 void address_reuse() {
   Registry r;
   auto old=r.insert(std::make_unique<Reused>(),true);
@@ -68,6 +94,8 @@ void address_reuse() {
   auto next=r.insert(std::make_unique<Reused>(),true);
   check(next>fresh);
 }
+/*! @verifies PPL-SPEC-001697
+    @verifies PPL-SPEC-001698 */
 void concrete_destruction() {
   struct Prefix { int tag = 3; };
   struct Derived : Prefix, Set {
@@ -84,6 +112,8 @@ void concrete_destruction() {
   r.erase({id});
   check(live == 0 && Set::alive == 0);
 }
+/*! @verifies PPL-SPEC-001697
+    @verifies PPL-SPEC-001698 */
 void exhaustion() {
   Registry r(2);
   auto id=r.insert(std::make_unique<Set>(),true);

@@ -41,146 +41,227 @@ namespace Prolog {
 
 
 
-// For the out-of-memory exception.
+//! For the out-of-memory exception.
+//! @satisfies PPL-SPEC-001700
 static Prolog_atom out_of_memory_exception_atom;
 
-// For variables.
+//! For variables.
+//! @satisfies PPL-SPEC-001700
 Prolog_atom a_dollar_VAR;
 
-// For linear expressions.
+//! For linear expressions.
+//! @satisfies PPL-SPEC-001700
 Prolog_atom a_plus;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_minus;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_asterisk;
 
-// To represent rational numbers as fractions.
+//! To represent rational numbers as fractions.
+//! @satisfies PPL-SPEC-001700
 Prolog_atom a_slash;
 
-// For constraints.
+//! For constraints.
+//! @satisfies PPL-SPEC-001700
 Prolog_atom a_less_than;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_equal_less_than;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_equal;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_greater_than_equal;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_greater_than;
 
-// For congruences.
+//! For congruences.
+//! @satisfies PPL-SPEC-001700
 Prolog_atom a_is_congruent_to;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_modulo;
 
-// For generators.
+//! For generators.
+//! @satisfies PPL-SPEC-001700
 Prolog_atom a_line;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_ray;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_point;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_closure_point;
 
-// For grid_generators.
+//! For grid_generators.
+//! @satisfies PPL-SPEC-001700
 Prolog_atom a_grid_line;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_parameter;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_grid_point;
 
-// For artificial_parameters.
+//! For artificial_parameters.
+//! @satisfies PPL-SPEC-001700
 static Prolog_atom a_divided_by;
 
-// For the relation between a polyhedron and a constraint.
+//! For the relation between a polyhedron and a constraint.
+//! @satisfies PPL-SPEC-001700
 Prolog_atom a_is_disjoint;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_strictly_intersects;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_is_included;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_saturates;
 
-// For the relation between a polyhedron and a generator.
+//! For the relation between a polyhedron and a generator.
+//! @satisfies PPL-SPEC-001700
 Prolog_atom a_subsumes;
 
-// Denotes a closed interval boundary.
+//! Denotes a closed interval boundary.
+//! @satisfies PPL-SPEC-001700
 Prolog_atom a_c;
 
-// Denotes the empty set such as the empty interval or polyhedron.
+//! Denotes the empty set such as the empty interval or polyhedron.
+//! @satisfies PPL-SPEC-001700
 Prolog_atom a_empty;
 
-// Denotes the universe polyhedron.
+//! Denotes the universe polyhedron.
+//! @satisfies PPL-SPEC-001700
 static Prolog_atom a_universe;
 
-// Denotes the maximization mode for optimization problems.
+//! Denotes the maximization mode for optimization problems.
+//! @satisfies PPL-SPEC-001700
 static Prolog_atom a_max;
 
-// Denotes the minimization mode for optimization problems.
+//! Denotes the minimization mode for optimization problems.
+//! @satisfies PPL-SPEC-001700
 static Prolog_atom a_min;
 
-// Denote possible widths of bounded integer types.
+//! Denote possible widths of bounded integer types.
+//! @satisfies PPL-SPEC-001700
 Prolog_atom a_bits_8;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_bits_16;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_bits_32;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_bits_64;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_bits_128;
 
-// Denote possible representations of bounded integer types.
+//! Denote possible representations of bounded integer types.
+//! @satisfies PPL-SPEC-001700
 Prolog_atom a_unsigned;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_signed_2_complement;
 
-// Denote possible overflow behavior of bounded integer types.
+//! Denote possible overflow behavior of bounded integer types.
+//! @satisfies PPL-SPEC-001700
 Prolog_atom a_overflow_wraps;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_overflow_undefined;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_overflow_impossible;
 
-// Denote possible outcomes of MIP and PIP problems solution attempts.
+//! Denote possible outcomes of MIP and PIP problems solution attempts.
+//! @satisfies PPL-SPEC-001700
 static Prolog_atom a_unfeasible;
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_unbounded;
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_optimized;
 
-// Denotes an open interval boundary.
+//! Denotes an open interval boundary.
+//! @satisfies PPL-SPEC-001700
 Prolog_atom a_o;
 
-// Denotes the constructor that turns two boundaries into a proper interval.
+//! Denotes the constructor that turns two boundaries into a proper interval.
+//! @satisfies PPL-SPEC-001700
 Prolog_atom a_i;
 
-// Denote the -infinity and +infinity interval boundaries.
+//! Denote the -infinity and +infinity interval boundaries.
+//! @satisfies PPL-SPEC-001700
 Prolog_atom a_minf;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_pinf;
 
-// Denote complexity classes.
+//! Denote complexity classes.
+//! @satisfies PPL-SPEC-001700
 Prolog_atom a_polynomial;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_simplex;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_any;
 
-// Denote control_parameters.
+//! Denote control_parameters.
+//! @satisfies PPL-SPEC-001700
 static Prolog_atom a_pricing;
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_pricing_steepest_edge_float;
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_pricing_steepest_edge_exact;
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_pricing_textbook;
 
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_cutting_strategy;
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_cutting_strategy_first;
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_cutting_strategy_deepest;
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_cutting_strategy_all;
 
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_pivot_row_strategy;
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_pivot_row_strategy_first;
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_pivot_row_strategy_max_column;
 
-// Default timeout exception atom.
+//! Default timeout exception atom.
+//! @satisfies PPL-SPEC-001700
 static Prolog_atom a_time_out;
 
-// "Out of memory" exception atom.
+//! "Out of memory" exception atom.
+//! @satisfies PPL-SPEC-001700
 static Prolog_atom a_out_of_memory;
 
-// Boolean constants.
+//! Boolean constants.
+//! @satisfies PPL-SPEC-001700
 Prolog_atom a_true;
+/*! @satisfies PPL-SPEC-001700 */
 Prolog_atom a_false;
 
-// To build exception terms.
+//! To build exception terms.
+//! @satisfies PPL-SPEC-001700
 static Prolog_atom a_ppl_overflow_error;
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_ppl_domain_error;
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_ppl_length_error;
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_ppl_invalid_argument;
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_domain_handle;
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_domain_view;
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_domain_iterator;
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_pip_problem_handle;
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_pip_tree_handle;
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_ppl_logic_error;
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_ppl_representation_error;
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_expected;
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_found;
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_atom a_where;
 
+/*! @satisfies PPL-SPEC-001700 */
 const Prolog_Interface_Atom prolog_interface_atoms[] = {
   { &a_dollar_VAR,               "$VAR" },
 
@@ -293,6 +374,7 @@ const Prolog_Interface_Atom prolog_interface_atoms[] = {
   { nullptr,                     nullptr }
 };
 
+/*! @satisfies PPL-SPEC-001700 */
 static Prolog_term_ref
 Prolog_atom_term_from_string(const char* s) {
   Prolog_term_ref t = Prolog_new_term_ref();
@@ -300,6 +382,7 @@ Prolog_atom_term_from_string(const char* s) {
   return t;
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const Prolog_unsigned_out_of_range& e) {
   Prolog_term_ref found = Prolog_new_term_ref();
@@ -324,6 +407,7 @@ handle_exception(const Prolog_unsigned_out_of_range& e) {
   Prolog_raise_exception(exception_term);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const not_unsigned_integer& e) {
   Prolog_term_ref found = Prolog_new_term_ref();
@@ -343,6 +427,7 @@ handle_exception(const not_unsigned_integer& e) {
   Prolog_raise_exception(exception_term);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const non_linear& e) {
   Prolog_term_ref found = Prolog_new_term_ref();
@@ -363,6 +448,7 @@ handle_exception(const non_linear& e) {
   Prolog_raise_exception(exception_term);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const not_a_variable& e) {
   Prolog_term_ref found = Prolog_new_term_ref();
@@ -384,6 +470,7 @@ handle_exception(const not_a_variable& e) {
   Prolog_raise_exception(exception_term);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const not_an_integer& e) {
   Prolog_term_ref found = Prolog_new_term_ref();
@@ -403,6 +490,7 @@ handle_exception(const not_an_integer& e) {
   Prolog_raise_exception(exception_term);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const ppl_handle_mismatch& e) {
   Prolog_term_ref found = Prolog_new_term_ref();
@@ -422,6 +510,7 @@ handle_exception(const ppl_handle_mismatch& e) {
   Prolog_raise_exception(exception_term);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const not_an_optimization_mode& e) {
   Prolog_term_ref found = Prolog_new_term_ref();
@@ -444,6 +533,7 @@ handle_exception(const not_an_optimization_mode& e) {
   Prolog_raise_exception(exception_term);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const not_a_complexity_class& e) {
   Prolog_term_ref found = Prolog_new_term_ref();
@@ -468,6 +558,7 @@ handle_exception(const not_a_complexity_class& e) {
   Prolog_raise_exception(exception_term);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
   handle_exception(const not_a_control_parameter_name& e) {
   Prolog_term_ref found = Prolog_new_term_ref();
@@ -487,6 +578,7 @@ void
   Prolog_raise_exception(exception_term);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
   handle_exception(const not_a_control_parameter_value& e) {
   Prolog_term_ref found = Prolog_new_term_ref();
@@ -513,6 +605,7 @@ void
   Prolog_raise_exception(exception_term);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
   handle_exception(const not_a_pip_problem_control_parameter_name& e) {
   Prolog_term_ref found = Prolog_new_term_ref();
@@ -536,6 +629,7 @@ void
   Prolog_raise_exception(exception_term);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
   handle_exception(const not_a_pip_problem_control_parameter_value& e) {
   Prolog_term_ref found = Prolog_new_term_ref();
@@ -567,6 +661,7 @@ void
   Prolog_raise_exception(exception_term);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const not_universe_or_empty& e) {
   Prolog_term_ref found = Prolog_new_term_ref();
@@ -589,6 +684,7 @@ handle_exception(const not_universe_or_empty& e) {
   Prolog_raise_exception(exception_term);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const not_a_boolean& e) {
   Prolog_term_ref found = Prolog_new_term_ref();
@@ -611,6 +707,7 @@ handle_exception(const not_a_boolean& e) {
   Prolog_raise_exception(exception_term);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const not_a_bounded_integer_type_width& e) {
   Prolog_term_ref found = Prolog_new_term_ref();
@@ -639,6 +736,7 @@ handle_exception(const not_a_bounded_integer_type_width& e) {
   Prolog_raise_exception(exception_term);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const not_a_bounded_integer_type_representation& e) {
   Prolog_term_ref found = Prolog_new_term_ref();
@@ -662,6 +760,7 @@ handle_exception(const not_a_bounded_integer_type_representation& e) {
   Prolog_raise_exception(exception_term);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const not_a_bounded_integer_type_overflow& e) {
   Prolog_term_ref found = Prolog_new_term_ref();
@@ -689,6 +788,7 @@ handle_exception(const not_a_bounded_integer_type_overflow& e) {
   Prolog_raise_exception(exception_term);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const not_a_relation& e) {
   Prolog_term_ref found = Prolog_new_term_ref();
@@ -717,6 +817,7 @@ handle_exception(const not_a_relation& e) {
   Prolog_raise_exception(exception_term);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const not_a_nil_terminated_list& e) {
   Prolog_term_ref found = Prolog_new_term_ref();
@@ -738,6 +839,7 @@ handle_exception(const not_a_nil_terminated_list& e) {
   Prolog_raise_exception(exception_term);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const PPL_integer_out_of_range& e) {
   Prolog_term_ref where = Prolog_new_term_ref();
@@ -754,6 +856,7 @@ handle_exception(const PPL_integer_out_of_range& e) {
   Prolog_raise_exception(exception_term);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const unknown_interface_error& e) {
   Prolog_term_ref et = Prolog_new_term_ref();
@@ -761,6 +864,7 @@ handle_exception(const unknown_interface_error& e) {
   Prolog_raise_exception(et);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const std::overflow_error& e) {
   Prolog_term_ref et = Prolog_new_term_ref();
@@ -769,6 +873,7 @@ handle_exception(const std::overflow_error& e) {
   Prolog_raise_exception(et);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const std::domain_error& e) {
   Prolog_term_ref et = Prolog_new_term_ref();
@@ -777,6 +882,7 @@ handle_exception(const std::domain_error& e) {
   Prolog_raise_exception(et);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const std::length_error& e) {
   Prolog_term_ref et = Prolog_new_term_ref();
@@ -785,6 +891,7 @@ handle_exception(const std::length_error& e) {
   Prolog_raise_exception(et);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const std::invalid_argument& e) {
   Prolog_term_ref et = Prolog_new_term_ref();
@@ -793,6 +900,7 @@ handle_exception(const std::invalid_argument& e) {
   Prolog_raise_exception(et);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const std::logic_error& e) {
   Prolog_term_ref et = Prolog_new_term_ref();
@@ -801,6 +909,7 @@ handle_exception(const std::logic_error& e) {
   Prolog_raise_exception(et);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const std::bad_alloc&) {
   Prolog_term_ref et = Prolog_new_term_ref();
@@ -808,6 +917,7 @@ handle_exception(const std::bad_alloc&) {
   Prolog_raise_exception(et);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const std::exception& e) {
   Prolog_term_ref et = Prolog_new_term_ref();
@@ -815,6 +925,7 @@ handle_exception(const std::exception& e) {
   Prolog_raise_exception(et);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception() {
   Prolog_term_ref et = Prolog_new_term_ref();
@@ -822,14 +933,18 @@ handle_exception() {
   Prolog_raise_exception(et);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 static Parma_Polyhedra_Library::Watchdog* p_timeout_object = nullptr;
 
+/*! @satisfies PPL-SPEC-001696 */
 typedef
 Parma_Polyhedra_Library::Threshold_Watcher
 <Parma_Polyhedra_Library::Weightwatch_Traits> Weightwatch;
 
+/*! @satisfies PPL-SPEC-001696 */
 static Weightwatch* p_deterministic_timeout_object = nullptr;
 
+/*! @satisfies PPL-SPEC-001696 */
 static void
 reset_timeout() {
   if (p_timeout_object) {
@@ -839,6 +954,7 @@ reset_timeout() {
   }
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 static void
 reset_deterministic_timeout() {
   if (p_deterministic_timeout_object) {
@@ -848,8 +964,10 @@ reset_deterministic_timeout() {
   }
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 static Prolog_atom timeout_exception_atom;
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const timeout_exception&) {
   assert(p_timeout_object);
@@ -859,6 +977,7 @@ handle_exception(const timeout_exception&) {
   Prolog_raise_exception(et);
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 void
 handle_exception(const deterministic_timeout_exception&) {
   assert(p_deterministic_timeout_object);
@@ -868,6 +987,8 @@ handle_exception(const deterministic_timeout_exception&) {
   Prolog_raise_exception(et);
 }
 
+/*! @satisfies PPL-SPEC-001695
+    @satisfies PPL-SPEC-001696 */
 Prolog_term_ref
 variable_term(dimension_type varid) {
   Prolog_term_ref v = Prolog_new_term_ref();
@@ -899,6 +1020,8 @@ term_to_universe_or_empty(Prolog_term_ref t, const char* where) {
   throw not_universe_or_empty(t, where);
 }
 
+/*! @satisfies PPL-SPEC-001695
+    @satisfies PPL-SPEC-001696 */
 Coefficient
 integer_term_to_Coefficient(Prolog_term_ref t) {
   PPL_DIRTY_TEMP_COEFFICIENT(n);
@@ -908,6 +1031,8 @@ integer_term_to_Coefficient(Prolog_term_ref t) {
   return n;
 }
 
+/*! @satisfies PPL-SPEC-001695
+    @satisfies PPL-SPEC-001696 */
 Prolog_term_ref
 Coefficient_to_integer_term(const Coefficient& n) {
   Prolog_term_ref t = Prolog_new_term_ref();
@@ -916,12 +1041,16 @@ Coefficient_to_integer_term(const Coefficient& n) {
   return t;
 }
 
+/*! @satisfies PPL-SPEC-001695
+    @satisfies PPL-SPEC-001696 */
 bool
 unify_long(Prolog_term_ref t, long l) {
   Prolog_term_ref t_l = Prolog_new_term_ref();
   return Prolog_put_long(t_l, l) && Prolog_unify(t, t_l);
 }
 
+/*! @satisfies PPL-SPEC-001695
+    @satisfies PPL-SPEC-001696 */
 bool
 unify_ulong(Prolog_term_ref t, unsigned long l) {
   Prolog_term_ref t_l = Prolog_new_term_ref();
@@ -1204,6 +1333,8 @@ build_grid_generator(Prolog_term_ref t, const char* where) {
   throw non_linear(t, where);
 }
 
+/*! @satisfies PPL-SPEC-001695
+    @satisfies PPL-SPEC-001696 */
 template <typename R>
 Prolog_term_ref
 get_homogeneous_expression(const R& r) {
@@ -1390,6 +1521,9 @@ grid_generator_term(const Grid_Generator& g) {
   return t;
 }
 
+/*! @satisfies PPL-SPEC-001496
+    @satisfies PPL-SPEC-001497
+    @satisfies PPL-SPEC-001699 */
 static Prolog_term_ref
 artificial_parameter_term(const PIP_Tree_Node::Artificial_Parameter& art) {
   Prolog_term_ref t = Prolog_new_term_ref();
@@ -1399,6 +1533,8 @@ artificial_parameter_term(const PIP_Tree_Node::Artificial_Parameter& art) {
   return t;
 }
 
+/*! @satisfies PPL-SPEC-001695
+    @satisfies PPL-SPEC-001696 */
 Variable
 term_to_Variable(Prolog_term_ref t, const char* where) {
   if (Prolog_is_compound(t)) {
@@ -1525,18 +1661,27 @@ term_to_pip_problem_control_parameter_value(Prolog_term_ref t,
   throw not_a_pip_problem_control_parameter_value(t, where);
 }
 
+/*! @satisfies PPL-SPEC-001700 */
 static bool Prolog_interface_initialized = false;
 
 namespace {
+/*! @satisfies PPL-SPEC-001699 */
 using PIP_Registry = PIP_Handle_Registry<PIP_Problem, PIP_Tree_Node>;
+/*! @satisfies PPL-SPEC-001699 */
 PIP_Registry pip_registry;
 #if defined(PPL_THREAD_SAFE) && PPL_THREAD_SAFE
+/*! @satisfies PPL-SPEC-001697
+    @satisfies PPL-SPEC-001698 */
 std::mutex interface_mutex;
 #endif
 } // namespace
 
+/*! @satisfies PPL-SPEC-001697
+    @satisfies PPL-SPEC-001698 */
 Domain_Handle_Registry domain_registry;
 
+/*! @satisfies PPL-SPEC-001697
+    @satisfies PPL-SPEC-001698 */
 Prolog_Interface_Lock::Prolog_Interface_Lock(bool require_initialized)
 #if defined(PPL_THREAD_SAFE) && PPL_THREAD_SAFE
   : lock_(interface_mutex)
@@ -1546,6 +1691,8 @@ Prolog_Interface_Lock::Prolog_Interface_Lock(bool require_initialized)
     throw std::invalid_argument("PPL Prolog interface is not initialized.");
 }
 
+/*! @satisfies PPL-SPEC-001695
+    @satisfies PPL-SPEC-001696 */
 void
 check_nil_terminating(Prolog_term_ref t, const char* where) {
   if (Prolog_get_nil(t))
@@ -1553,6 +1700,7 @@ check_nil_terminating(Prolog_term_ref t, const char* where) {
   throw not_a_nil_terminated_list(t, where);
 }
 
+/*! @satisfies PPL-SPEC-001644 */
 inline dimension_type
 max_representable_dimension(dimension_type d) {
   return
@@ -1622,6 +1770,8 @@ term_to_boundary(Prolog_term_ref t_b, Boundary_Kind kind,
   return true;
 }
 
+/*! @satisfies PPL-SPEC-001695
+    @satisfies PPL-SPEC-001696 */
 static Prolog_atom
 term_to_relation(Prolog_term_ref t, const char* where) {
   if (Prolog_is_atom(t)) {
@@ -1637,6 +1787,8 @@ term_to_relation(Prolog_term_ref t, const char* where) {
   throw not_a_relation(t, where);
 }
 
+/*! @satisfies PPL-SPEC-001695
+    @satisfies PPL-SPEC-001696 */
 Relation_Symbol
 term_to_relation_symbol(Prolog_term_ref t_r, const char* where) {
   Prolog_atom ra = term_to_relation(t_r, where);
@@ -1722,6 +1874,7 @@ term_to_complexity_class(Prolog_term_ref t, const char* where) {
 
 using namespace Parma_Polyhedra_Library::Interfaces::Prolog;
 
+/*! @satisfies PPL-SPEC-001578 */
 extern "C" Prolog_foreign_return_type
 ppl_version_major(Prolog_term_ref t_v) {
   try {
@@ -1731,6 +1884,7 @@ ppl_version_major(Prolog_term_ref t_v) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001578 */
 extern "C" Prolog_foreign_return_type
 ppl_version_minor(Prolog_term_ref t_v) {
   try {
@@ -1740,6 +1894,7 @@ ppl_version_minor(Prolog_term_ref t_v) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001578 */
 extern "C" Prolog_foreign_return_type
 ppl_version_revision(Prolog_term_ref t_v) {
   try {
@@ -1749,6 +1904,7 @@ ppl_version_revision(Prolog_term_ref t_v) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001578 */
 extern "C" Prolog_foreign_return_type
 ppl_version_beta(Prolog_term_ref t_v) {
   try {
@@ -1758,6 +1914,7 @@ ppl_version_beta(Prolog_term_ref t_v) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001578 */
 extern "C" Prolog_foreign_return_type
 ppl_version(Prolog_term_ref t_v) {
   try {
@@ -1769,6 +1926,7 @@ ppl_version(Prolog_term_ref t_v) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001578 */
 extern "C" Prolog_foreign_return_type
 ppl_banner(Prolog_term_ref t_b) {
   try {
@@ -1780,6 +1938,7 @@ ppl_banner(Prolog_term_ref t_b) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001644 */
 extern "C" Prolog_foreign_return_type
 ppl_max_space_dimension(Prolog_term_ref t_msd) {
   try {
@@ -1834,6 +1993,7 @@ ppl_finalize() {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-000034 */
 extern "C" Prolog_foreign_return_type
 ppl_set_rounding_for_PPL() {
   try {
@@ -1843,6 +2003,7 @@ ppl_set_rounding_for_PPL() {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-000034 */
 extern "C" Prolog_foreign_return_type
 ppl_restore_pre_PPL_rounding() {
   try {
@@ -1852,6 +2013,7 @@ ppl_restore_pre_PPL_rounding() {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-000503 */
 extern "C" Prolog_foreign_return_type
 ppl_irrational_precision(Prolog_term_ref t_p) {
   try {
@@ -1861,6 +2023,7 @@ ppl_irrational_precision(Prolog_term_ref t_p) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-000503 */
 extern "C" Prolog_foreign_return_type
 ppl_set_irrational_precision(Prolog_term_ref t_p) {
   try {
@@ -1872,6 +2035,7 @@ ppl_set_irrational_precision(Prolog_term_ref t_p) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 extern "C" Prolog_foreign_return_type
 ppl_set_timeout_exception_atom(Prolog_term_ref t_tea) {
   try {
@@ -1903,6 +2067,7 @@ ppl_set_timeout_exception_atom(Prolog_term_ref t_tea) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 extern "C" Prolog_foreign_return_type
 ppl_timeout_exception_atom(Prolog_term_ref t) {
   try {
@@ -1913,6 +2078,7 @@ ppl_timeout_exception_atom(Prolog_term_ref t) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 extern "C" Prolog_foreign_return_type
 ppl_set_timeout(Prolog_term_ref t_csecs) {
   try {
@@ -1935,6 +2101,7 @@ ppl_set_timeout(Prolog_term_ref t_csecs) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 extern "C" Prolog_foreign_return_type
 ppl_reset_timeout() {
   try {
@@ -1944,6 +2111,7 @@ ppl_reset_timeout() {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 extern "C" Prolog_foreign_return_type
 ppl_set_deterministic_timeout(Prolog_term_ref t_unscaled_weight,
                               Prolog_term_ref t_scale) {
@@ -1965,6 +2133,7 @@ ppl_set_deterministic_timeout(Prolog_term_ref t_unscaled_weight,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001696 */
 extern "C" Prolog_foreign_return_type
 ppl_reset_deterministic_timeout() {
   try {
@@ -1974,6 +2143,7 @@ ppl_reset_deterministic_timeout() {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-000041 */
 extern "C" Prolog_foreign_return_type
 ppl_Coefficient_bits(Prolog_term_ref t_bits) {
   try {
@@ -1983,6 +2153,7 @@ ppl_Coefficient_bits(Prolog_term_ref t_bits) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-000041 */
 extern "C" Prolog_foreign_return_type
 ppl_Coefficient_is_bounded() {
   try {
@@ -1992,6 +2163,7 @@ ppl_Coefficient_is_bounded() {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-000041 */
 extern "C" Prolog_foreign_return_type
 ppl_Coefficient_min(Prolog_term_ref t_min) {
   try {
@@ -2007,6 +2179,7 @@ ppl_Coefficient_min(Prolog_term_ref t_min) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-000041 */
 extern "C" Prolog_foreign_return_type
 ppl_Coefficient_max(Prolog_term_ref t_max) {
   try {
@@ -2037,6 +2210,10 @@ ppl_new_MIP_Problem_from_space_dimension
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001468
+    @satisfies PPL-SPEC-001469
+    @satisfies PPL-SPEC-001470
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_new_MIP_Problem(Prolog_term_ref t_nd,
                     Prolog_term_ref t_clist,
@@ -2068,6 +2245,10 @@ ppl_new_MIP_Problem(Prolog_term_ref t_nd,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001468
+    @satisfies PPL-SPEC-001469
+    @satisfies PPL-SPEC-001470
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_new_MIP_Problem_from_MIP_Problem(Prolog_term_ref t_mip_source,
                                      Prolog_term_ref t_mip) {
@@ -2084,6 +2265,9 @@ ppl_new_MIP_Problem_from_MIP_Problem(Prolog_term_ref t_mip_source,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001470
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_swap(Prolog_term_ref t_lhs, Prolog_term_ref t_rhs) {
   static const char* where = "ppl_MIP_Problem_swap/2";
@@ -2098,6 +2282,10 @@ ppl_MIP_Problem_swap(Prolog_term_ref t_lhs, Prolog_term_ref t_rhs) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001468
+    @satisfies PPL-SPEC-001469
+    @satisfies PPL-SPEC-001470
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_delete_MIP_Problem(Prolog_term_ref t_mip) {
   static const char* where = "ppl_delete_MIP_Problem/1";
@@ -2110,6 +2298,9 @@ ppl_delete_MIP_Problem(Prolog_term_ref t_mip) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001468
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_space_dimension(Prolog_term_ref t_mip, Prolog_term_ref t_sd) {
   static const char* where = "ppl_MIP_Problem_space_dimension/2";
@@ -2122,6 +2313,9 @@ ppl_MIP_Problem_space_dimension(Prolog_term_ref t_mip, Prolog_term_ref t_sd) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001473
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_integer_space_dimensions(Prolog_term_ref t_mip,
                                          Prolog_term_ref t_vlist) {
@@ -2144,6 +2338,9 @@ ppl_MIP_Problem_integer_space_dimensions(Prolog_term_ref t_mip,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001471
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_constraints(Prolog_term_ref t_mip,
                             Prolog_term_ref t_clist) {
@@ -2165,6 +2362,9 @@ ppl_MIP_Problem_constraints(Prolog_term_ref t_mip,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001471
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_objective_function(Prolog_term_ref t_mip,
                                    Prolog_term_ref t_le_expr) {
@@ -2182,6 +2382,9 @@ ppl_MIP_Problem_objective_function(Prolog_term_ref t_mip,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001471
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_optimization_mode(Prolog_term_ref t_mip,
                                   Prolog_term_ref t_opt) {
@@ -2200,6 +2403,9 @@ ppl_MIP_Problem_optimization_mode(Prolog_term_ref t_mip,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001470
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_clear(Prolog_term_ref t_mip) {
   static const char* where = "ppl_MIP_Problem_clear/1";
@@ -2213,6 +2419,9 @@ ppl_MIP_Problem_clear(Prolog_term_ref t_mip) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001472
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_add_space_dimensions_and_embed
 (Prolog_term_ref t_mip, Prolog_term_ref t_nnd) {
@@ -2229,6 +2438,9 @@ ppl_MIP_Problem_add_space_dimensions_and_embed
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001473
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_add_to_integer_space_dimensions(Prolog_term_ref t_mip,
                                                 Prolog_term_ref t_vlist) {
@@ -2257,6 +2469,9 @@ ppl_MIP_Problem_add_to_integer_space_dimensions(Prolog_term_ref t_mip,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001472
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_add_constraint(Prolog_term_ref t_mip, Prolog_term_ref t_c) {
   static const char* where = "ppl_MIP_Problem_add_constraint/2";
@@ -2270,6 +2485,9 @@ ppl_MIP_Problem_add_constraint(Prolog_term_ref t_mip, Prolog_term_ref t_c) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001472
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_add_constraints(Prolog_term_ref t_mip,
                                 Prolog_term_ref t_clist) {
@@ -2297,6 +2515,9 @@ ppl_MIP_Problem_add_constraints(Prolog_term_ref t_mip,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001474
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_set_objective_function(Prolog_term_ref t_mip,
                                        Prolog_term_ref t_le_expr) {
@@ -2311,6 +2532,9 @@ ppl_MIP_Problem_set_objective_function(Prolog_term_ref t_mip,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001474
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_set_optimization_mode(Prolog_term_ref t_mip,
                                       Prolog_term_ref t_opt) {
@@ -2328,6 +2552,9 @@ ppl_MIP_Problem_set_optimization_mode(Prolog_term_ref t_mip,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001480
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_set_control_parameter(Prolog_term_ref t_mip,
                                       Prolog_term_ref t_cp_value) {
@@ -2351,6 +2578,9 @@ ppl_MIP_Problem_set_control_parameter(Prolog_term_ref t_mip,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001480
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_get_control_parameter(Prolog_term_ref t_mip,
                                       Prolog_term_ref t_cp_name,
@@ -2388,6 +2618,9 @@ ppl_MIP_Problem_get_control_parameter(Prolog_term_ref t_mip,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001475
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_is_satisfiable(Prolog_term_ref t_mip) {
   static const char* where = "ppl_MIP_Problem_is_satisfiable/1";
@@ -2400,6 +2633,9 @@ ppl_MIP_Problem_is_satisfiable(Prolog_term_ref t_mip) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001476
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_solve(Prolog_term_ref t_mip, Prolog_term_ref t_status) {
   static const char* where = "ppl_MIP_Problem_solve/2";
@@ -2429,6 +2665,9 @@ ppl_MIP_Problem_solve(Prolog_term_ref t_mip, Prolog_term_ref t_status) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001478
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_feasible_point(Prolog_term_ref t_mip,
                                Prolog_term_ref t_g) {
@@ -2443,6 +2682,9 @@ ppl_MIP_Problem_feasible_point(Prolog_term_ref t_mip,
  CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001479
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_optimizing_point(Prolog_term_ref t_mip,
                                  Prolog_term_ref t_g) {
@@ -2457,6 +2699,9 @@ ppl_MIP_Problem_optimizing_point(Prolog_term_ref t_mip,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001479
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_optimal_value(Prolog_term_ref t_mip,
                               Prolog_term_ref t_n,
@@ -2475,6 +2720,9 @@ ppl_MIP_Problem_optimal_value(Prolog_term_ref t_mip,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001477
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_evaluate_objective_function(Prolog_term_ref t_mip,
                                             Prolog_term_ref t_g,
@@ -2494,6 +2742,9 @@ ppl_MIP_Problem_evaluate_objective_function(Prolog_term_ref t_mip,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001482
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_OK(Prolog_term_ref t_mip) {
   static const char* where = "ppl_MIP_Problem_OK/1";
@@ -2506,6 +2757,9 @@ ppl_MIP_Problem_OK(Prolog_term_ref t_mip) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001481
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001697 */
 extern "C" Prolog_foreign_return_type
 ppl_MIP_Problem_ascii_dump(Prolog_term_ref t_mip) {
   static const char* where = "ppl_MIP_Problem_ascii_dump/1";
@@ -2520,13 +2774,15 @@ ppl_MIP_Problem_ascii_dump(Prolog_term_ref t_mip) {
 
 namespace {
 
+/*! @satisfies PPL-SPEC-001699 */
 void require_pip_initialized() {
   if (!Prolog_interface_initialized)
     throw std::invalid_argument("PPL Prolog interface is not initialized.");
 }
 
-// Handle identifiers are engine integers, independent of Coefficient width.
-// Never fall back to coefficient conversion for an out-of-range integer.
+//! Handle identifiers are engine integers, independent of Coefficient width.
+//! Never fall back to coefficient conversion for an out-of-range integer.
+//! @satisfies PPL-SPEC-001699
 PIP_Registry::Id pip_handle_argument(Prolog_term_ref term, int argument,
                                      const char* where) {
   Prolog_term_ref part = Prolog_new_term_ref();
@@ -2537,6 +2793,7 @@ PIP_Registry::Id pip_handle_argument(Prolog_term_ref term, int argument,
   return static_cast<PIP_Registry::Id>(id);
 }
 
+/*! @satisfies PPL-SPEC-001699 */
 void check_pip_functor(Prolog_term_ref term, Prolog_atom expected,
                        size_t expected_arity, const char* where) {
   Prolog_atom name;
@@ -2547,11 +2804,13 @@ void check_pip_functor(Prolog_term_ref term, Prolog_atom expected,
     throw ppl_handle_mismatch(term, where);
 }
 
+/*! @satisfies PPL-SPEC-001699 */
 PIP_Registry::Owner& get_pip_owner(Prolog_term_ref term, const char* where) {
   check_pip_functor(term, a_pip_problem_handle, 1, where);
   return pip_registry.owner(pip_handle_argument(term, 1, where));
 }
 
+/*! @satisfies PPL-SPEC-001699 */
 Prolog_term_ref pip_id_term(PIP_Registry::Id id) {
   Prolog_term_ref term = Prolog_new_term_ref();
   if (!Prolog_put_ulong(term, id))
@@ -2559,6 +2818,7 @@ Prolog_term_ref pip_id_term(PIP_Registry::Id id) {
   return term;
 }
 
+/*! @satisfies PPL-SPEC-001699 */
 bool unify_new_pip(Prolog_term_ref term, std::unique_ptr<PIP_Problem> problem) {
   auto& owner = pip_registry.insert(std::move(problem));
   const auto id = owner.id;
@@ -2576,6 +2836,7 @@ bool unify_new_pip(Prolog_term_ref term, std::unique_ptr<PIP_Problem> problem) {
   return false;
 }
 
+/*! @satisfies PPL-SPEC-001699 */
 bool unify_pip_node(Prolog_term_ref term, PIP_Registry::Owner& owner,
                     const PIP_Tree_Node* node) {
   const auto id = pip_registry.publish(owner, node);
@@ -2587,11 +2848,13 @@ bool unify_pip_node(Prolog_term_ref term, PIP_Registry::Owner& owner,
   return Prolog_unify(term, result);
 }
 
+/*! @satisfies PPL-SPEC-001699 */
 struct PIP_Node_View {
   PIP_Registry::Owner* owner;
   const PIP_Tree_Node* node;
 };
 
+/*! @satisfies PPL-SPEC-001699 */
 PIP_Node_View pip_node(Prolog_term_ref term, const char* where,
                        bool allow_bottom = false) {
   check_pip_functor(term, a_pip_tree_handle, 3, where);
@@ -2608,6 +2871,8 @@ PIP_Node_View pip_node(Prolog_term_ref term, const char* where,
 
 namespace Parma_Polyhedra_Library::Interfaces::Prolog {
 
+/*! @satisfies PPL-SPEC-001697
+    @satisfies PPL-SPEC-001698 */
 Domain_Reference
 prolog_domain_reference(Prolog_term_ref term, const char* where) {
   if (!Prolog_is_compound(term)) throw ppl_handle_mismatch(term, where);
@@ -2624,12 +2889,16 @@ prolog_domain_reference(Prolog_term_ref term, const char* where) {
   throw ppl_handle_mismatch(term, where);
 }
 
+/*! @satisfies PPL-SPEC-001697
+    @satisfies PPL-SPEC-001698 */
 Domain_Handle_Registry::Id
 prolog_iterator_id(Prolog_term_ref term, const char* where) {
   check_pip_functor(term, a_domain_iterator, 1, where);
   return pip_handle_argument(term, 1, where);
 }
 
+/*! @satisfies PPL-SPEC-001697
+    @satisfies PPL-SPEC-001698 */
 Prolog_term_ref prolog_domain_term(Domain_Reference ref) {
   Prolog_term_ref term = Prolog_new_term_ref();
   int ok;
@@ -2642,6 +2911,8 @@ Prolog_term_ref prolog_domain_term(Domain_Reference ref) {
   return term;
 }
 
+/*! @satisfies PPL-SPEC-001697
+    @satisfies PPL-SPEC-001698 */
 Prolog_term_ref prolog_iterator_term(Domain_Handle_Registry::Id id) {
   Prolog_term_ref term = Prolog_new_term_ref();
   if (!Prolog_construct_compound(term, a_domain_iterator, pip_id_term(id)))
@@ -2649,10 +2920,14 @@ Prolog_term_ref prolog_iterator_term(Domain_Handle_Registry::Id id) {
   return term;
 }
 
+/*! @satisfies PPL-SPEC-001697
+    @satisfies PPL-SPEC-001698 */
 void erase_prolog_domain(Prolog_term_ref term, const char* where) {
   domain_registry.erase(prolog_domain_reference(term, where));
 }
 
+/*! @satisfies PPL-SPEC-001697
+    @satisfies PPL-SPEC-001698 */
 void prepare_prolog_domains(unsigned writable, bool stable,
                             std::initializer_list<Prolog_term_ref> terms,
                             const char* where) {
@@ -2676,6 +2951,8 @@ void prepare_prolog_domains(unsigned writable, bool stable,
   }
 }
 
+/*! @satisfies PPL-SPEC-001697
+    @satisfies PPL-SPEC-001698 */
 void require_prolog_iterator_owner(Prolog_term_ref term, Prolog_term_ref owner,
                                    const char* where) {
   auto id = prolog_iterator_id(term, where);
@@ -2692,6 +2969,9 @@ void require_prolog_iterator_owner(Prolog_term_ref term, Prolog_term_ref owner,
 
 } // namespace Parma_Polyhedra_Library::Interfaces::Prolog
 
+/*! @satisfies PPL-SPEC-001484
+    @satisfies PPL-SPEC-001485
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_new_PIP_Problem_from_space_dimension
 (Prolog_term_ref t_nd, Prolog_term_ref t_pip) {
@@ -2706,6 +2986,9 @@ ppl_new_PIP_Problem_from_space_dimension
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001484
+    @satisfies PPL-SPEC-001485
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_new_PIP_Problem(Prolog_term_ref t_dim,
                     Prolog_term_ref t_cs,
@@ -2744,6 +3027,9 @@ ppl_new_PIP_Problem(Prolog_term_ref t_dim,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001484
+    @satisfies PPL-SPEC-001485
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_new_PIP_Problem_from_PIP_Problem(Prolog_term_ref t_pip_source,
                                      Prolog_term_ref t_pip) {
@@ -2759,6 +3045,9 @@ ppl_new_PIP_Problem_from_PIP_Problem(Prolog_term_ref t_pip_source,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001485
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_swap(Prolog_term_ref t_lhs, Prolog_term_ref t_rhs) {
   static const char* where = "ppl_PIP_Problem_swap/2";
@@ -2776,6 +3065,9 @@ ppl_PIP_Problem_swap(Prolog_term_ref t_lhs, Prolog_term_ref t_rhs) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001484
+    @satisfies PPL-SPEC-001485
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_delete_PIP_Problem(Prolog_term_ref t_pip) {
   static const char* where = "ppl_delete_PIP_Problem/1";
@@ -2789,6 +3081,9 @@ ppl_delete_PIP_Problem(Prolog_term_ref t_pip) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001484
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_space_dimension(Prolog_term_ref t_pip, Prolog_term_ref t_sd) {
   static const char* where = "ppl_PIP_Problem_space_dimension/2";
@@ -2803,6 +3098,9 @@ ppl_PIP_Problem_space_dimension(Prolog_term_ref t_pip, Prolog_term_ref t_sd) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001487
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_parameter_space_dimensions(Prolog_term_ref t_pip,
                                            Prolog_term_ref t_vlist) {
@@ -2827,6 +3125,9 @@ ppl_PIP_Problem_parameter_space_dimensions(Prolog_term_ref t_pip,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001487
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_constraints(Prolog_term_ref t_pip,
                             Prolog_term_ref t_clist) {
@@ -2850,6 +3151,9 @@ ppl_PIP_Problem_constraints(Prolog_term_ref t_pip,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001485
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_clear(Prolog_term_ref t_pip) {
   static const char* where = "ppl_PIP_Problem_clear/1";
@@ -2865,6 +3169,9 @@ ppl_PIP_Problem_clear(Prolog_term_ref t_pip) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001486
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_add_space_dimensions_and_embed
 (Prolog_term_ref t_pip,
@@ -2886,6 +3193,9 @@ ppl_PIP_Problem_add_space_dimensions_and_embed
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001487
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_add_to_parameter_space_dimensions(Prolog_term_ref t_pip,
                                                   Prolog_term_ref t_vlist) {
@@ -2916,6 +3226,9 @@ ppl_PIP_Problem_add_to_parameter_space_dimensions(Prolog_term_ref t_pip,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001488
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_add_constraint(Prolog_term_ref t_pip, Prolog_term_ref t_c) {
   static const char* where = "ppl_PIP_Problem_add_constraint/2";
@@ -2932,6 +3245,9 @@ ppl_PIP_Problem_add_constraint(Prolog_term_ref t_pip, Prolog_term_ref t_c) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001488
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_add_constraints(Prolog_term_ref t_pip,
                                 Prolog_term_ref t_clist) {
@@ -2961,6 +3277,9 @@ ppl_PIP_Problem_add_constraints(Prolog_term_ref t_pip,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001491
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_get_control_parameter(Prolog_term_ref t_pip,
                                       Prolog_term_ref t_cp_name,
@@ -3018,6 +3337,9 @@ ppl_PIP_Problem_get_control_parameter(Prolog_term_ref t_pip,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001491
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_set_control_parameter(Prolog_term_ref t_pip,
                                       Prolog_term_ref t_cp_value) {
@@ -3049,6 +3371,9 @@ ppl_PIP_Problem_set_control_parameter(Prolog_term_ref t_pip,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001492
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_has_big_parameter_dimension(Prolog_term_ref t_pip,
                                             Prolog_term_ref t_d) {
@@ -3067,6 +3392,9 @@ ppl_PIP_Problem_has_big_parameter_dimension(Prolog_term_ref t_pip,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001492
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_set_big_parameter_dimension(Prolog_term_ref t_pip,
                                             Prolog_term_ref t_d) {
@@ -3084,6 +3412,9 @@ ppl_PIP_Problem_set_big_parameter_dimension(Prolog_term_ref t_pip,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001489
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_is_satisfiable(Prolog_term_ref t_pip) {
   static const char* where = "ppl_PIP_Problem_is_satisfiable/1";
@@ -3098,6 +3429,9 @@ ppl_PIP_Problem_is_satisfiable(Prolog_term_ref t_pip) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001489
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_solve(Prolog_term_ref t_pip, Prolog_term_ref t_status) {
   static const char* where = "ppl_PIP_Problem_solve/2";
@@ -3126,6 +3460,9 @@ ppl_PIP_Problem_solve(Prolog_term_ref t_pip, Prolog_term_ref t_status) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001490
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_solution(Prolog_term_ref t_pip,
                          Prolog_term_ref t_pip_tree) {
@@ -3142,6 +3479,9 @@ ppl_PIP_Problem_solution(Prolog_term_ref t_pip,
  CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001490
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_optimizing_solution(Prolog_term_ref t_pip,
                                     Prolog_term_ref t_pip_tree) {
@@ -3158,6 +3498,9 @@ ppl_PIP_Problem_optimizing_solution(Prolog_term_ref t_pip,
  CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001495
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_OK(Prolog_term_ref t_pip) {
   static const char* where = "ppl_PIP_Problem_OK/1";
@@ -3172,6 +3515,9 @@ ppl_PIP_Problem_OK(Prolog_term_ref t_pip) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001494
+    @satisfies PPL-SPEC-001696
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Problem_ascii_dump(Prolog_term_ref t_pip) {
   static const char* where = "ppl_PIP_Problem_ascii_dump/1";
@@ -3186,6 +3532,9 @@ ppl_PIP_Problem_ascii_dump(Prolog_term_ref t_pip) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001496
+    @satisfies PPL-SPEC-001497
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Tree_Node_constraints(Prolog_term_ref t_pip,
                               Prolog_term_ref t_cs) {
@@ -3209,6 +3558,9 @@ ppl_PIP_Tree_Node_constraints(Prolog_term_ref t_pip,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001496
+    @satisfies PPL-SPEC-001497
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Tree_Node_is_solution(Prolog_term_ref t_pip) {
   static const char* where = "ppl_PIP_Tree_Node_is_solution/1";
@@ -3225,6 +3577,9 @@ ppl_PIP_Tree_Node_is_solution(Prolog_term_ref t_pip) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001496
+    @satisfies PPL-SPEC-001497
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Tree_Node_is_decision(Prolog_term_ref t_pip) {
   static const char* where = "ppl_PIP_Tree_Node_is_decision/1";
@@ -3241,6 +3596,9 @@ ppl_PIP_Tree_Node_is_decision(Prolog_term_ref t_pip) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001496
+    @satisfies PPL-SPEC-001497
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Tree_Node_is_bottom(Prolog_term_ref t_pip) {
   static const char* where = "ppl_PIP_Tree_Node_is_bottom/1";
@@ -3258,6 +3616,9 @@ ppl_PIP_Tree_Node_is_bottom(Prolog_term_ref t_pip) {
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001496
+    @satisfies PPL-SPEC-001497
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Tree_Node_artificials(Prolog_term_ref t_tree_node,
                               Prolog_term_ref t_artlist) {
@@ -3284,6 +3645,9 @@ ppl_PIP_Tree_Node_artificials(Prolog_term_ref t_tree_node,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001496
+    @satisfies PPL-SPEC-001497
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Tree_Node_parametric_values(Prolog_term_ref t_pip,
                                             Prolog_term_ref t_var,
@@ -3303,6 +3667,9 @@ ppl_PIP_Tree_Node_parametric_values(Prolog_term_ref t_pip,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001496
+    @satisfies PPL-SPEC-001497
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Tree_Node_true_child(Prolog_term_ref t_pip,
                                      Prolog_term_ref t_ptree) {
@@ -3321,6 +3688,9 @@ ppl_PIP_Tree_Node_true_child(Prolog_term_ref t_pip,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001496
+    @satisfies PPL-SPEC-001497
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Tree_Node_false_child(Prolog_term_ref t_pip,
                                       Prolog_term_ref t_ptree) {
@@ -3339,6 +3709,9 @@ ppl_PIP_Tree_Node_false_child(Prolog_term_ref t_pip,
   CATCH_ALL;
 }
 
+/*! @satisfies PPL-SPEC-001496
+    @satisfies PPL-SPEC-001497
+    @satisfies PPL-SPEC-001699 */
 extern "C" Prolog_foreign_return_type
 ppl_PIP_Tree_Node_OK(Prolog_term_ref t_pip) {
   static const char* where = "ppl_PIP_Tree_Node_OK/1";

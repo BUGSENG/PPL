@@ -26,6 +26,7 @@ template <typename Problem, typename Node>
 class PIP_Handle_Registry {
 public:
   using Id = unsigned long;
+  /*! @satisfies PPL-SPEC-001699 */
   struct Owner {
     Id id;
     Id generation = 1;
@@ -34,23 +35,28 @@ public:
     std::map<Id, const Node*> nodes;
     std::map<const Node*, Id, std::less<const Node*>> node_ids;
 
+    /*! @satisfies PPL-SPEC-001699 */
     Owner(Id identity, std::unique_ptr<Problem> object)
       : id(identity), problem(std::move(object)) {
     }
   };
 
-  // A small limit exercises exhaustion without changing production arithmetic.
+  //! A small limit exercises exhaustion without changing production arithmetic.
+  //! @param limit Largest permitted identity, between one and LONG_MAX inclusive.
+  //! @satisfies PPL-SPEC-001699
   explicit PIP_Handle_Registry(Id limit = LONG_MAX) : limit_(limit) {
     if (limit == 0 || limit > static_cast<Id>(LONG_MAX))
       throw std::invalid_argument("Invalid PIP handle identity limit.");
   }
 
+  /*! @satisfies PPL-SPEC-001699 */
   Owner& insert(std::unique_ptr<Problem> problem) {
     if (!problem) throw std::invalid_argument("Null PIP problem.");
     const Id id = advance(last_owner_);
     return owners_.try_emplace(id, id, std::move(problem)).first->second;
   }
 
+  /*! @satisfies PPL-SPEC-001699 */
   Owner& owner(Id id) {
     auto i = owners_.find(id);
     if (i == owners_.end())
@@ -58,6 +64,7 @@ public:
     return i->second;
   }
 
+  /*! @satisfies PPL-SPEC-001699 */
   void erase(Id id) {
     auto i = owners_.find(id);
     if (i == owners_.end())
@@ -66,17 +73,20 @@ public:
     auto record = owners_.extract(i);
   }
 
+  /*! @satisfies PPL-SPEC-001699 */
   void clear_all() {
     // Do not reset last_owner_: old terms must not identify new allocations.
     auto retired = std::move(owners_);
     owners_.clear();
   }
 
+  /*! @satisfies PPL-SPEC-001699 */
   void invalidate(Owner& a) {
     check_generation(a);
     invalidate_unchecked(a);
   }
 
+  /*! @satisfies PPL-SPEC-001699 */
   void invalidate(Owner& a, Owner& b) {
     // Exhaustion must not invalidate only one side of an unperformed swap.
     check_generation(a);
@@ -85,6 +95,7 @@ public:
     if (&a != &b) invalidate_unchecked(b);
   }
 
+  /*! @satisfies PPL-SPEC-001699 */
   Id publish(Owner& owner, const Node* node) {
     if (node == nullptr) {
       owner.nodes.emplace(0, nullptr);
@@ -104,6 +115,7 @@ public:
     return id;
   }
 
+  /*! @satisfies PPL-SPEC-001699 */
   const Node* resolve(Id owner_id, Id generation, Id node_id) {
     Owner& record = owner(owner_id);
     if (record.generation != generation)
@@ -114,18 +126,22 @@ public:
     return node->second;
   }
 
+  /*! @satisfies PPL-SPEC-001699 */
   std::size_t size() const { return owners_.size(); }
 
 private:
+  /*! @satisfies PPL-SPEC-001699 */
   Id advance(Id& counter) const {
     if (counter == limit_)
       throw std::length_error("PPL Prolog PIP handle identities exhausted.");
     return ++counter;
   }
+  /*! @satisfies PPL-SPEC-001699 */
   void check_generation(const Owner& owner) const {
     if (owner.generation == limit_)
       throw std::length_error("PPL Prolog PIP handle generations exhausted.");
   }
+  /*! @satisfies PPL-SPEC-001699 */
   void invalidate_unchecked(Owner& owner) {
     ++owner.generation;
     owner.nodes.clear();

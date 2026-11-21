@@ -46,34 +46,41 @@ namespace Interfaces {
 
 namespace Prolog {
 
+/*! @satisfies PPL-SPEC-001696 */
 class internal_exception {
 private:
   Prolog_term_ref t;
   const char* w;
 
 public:
+  /*! @satisfies PPL-SPEC-001696 */
   internal_exception(Prolog_term_ref term, const char* where)
     : t(term),
       w(where) {
   }
 
+  /*! @satisfies PPL-SPEC-001696 */
   virtual ~internal_exception() {
   }
 
+  /*! @satisfies PPL-SPEC-001696 */
   virtual Prolog_term_ref term() const {
     return t;
   }
 
+  /*! @satisfies PPL-SPEC-001696 */
   virtual const char* where() const {
     return w;
   }
 };
 
+/*! @satisfies PPL-SPEC-001696 */
 class Prolog_unsigned_out_of_range : public internal_exception {
 private:
   unsigned long m;
 
 public:
+  /*! @satisfies PPL-SPEC-001696 */
   Prolog_unsigned_out_of_range(Prolog_term_ref term,
                                const char* where,
                                unsigned long max)
@@ -81,161 +88,204 @@ public:
       m(max) {
   }
 
+  /*! @satisfies PPL-SPEC-001696 */
   unsigned long max() const {
     return m;
   }
 };
 
+/*! @satisfies PPL-SPEC-001696 */
 class non_linear : public internal_exception {
 public:
+  /*! @satisfies PPL-SPEC-001696 */
   non_linear(Prolog_term_ref term, const char* where)
     : internal_exception(term, where) {
   }
 };
 
+/*! @satisfies PPL-SPEC-001696 */
 class not_an_integer : public internal_exception {
 public:
+  /*! @satisfies PPL-SPEC-001696 */
   not_an_integer(Prolog_term_ref term, const char* where)
     : internal_exception(term, where) {
   }
 };
 
+/*! @satisfies PPL-SPEC-001696 */
 class not_unsigned_integer : public internal_exception {
 public:
+  /*! @satisfies PPL-SPEC-001696 */
   not_unsigned_integer(Prolog_term_ref term, const char* where)
     : internal_exception(term, where) {
   }
 };
 
+/*! @satisfies PPL-SPEC-001696 */
 class not_a_boolean : public internal_exception {
 public:
+  /*! @satisfies PPL-SPEC-001696 */
   not_a_boolean(Prolog_term_ref term, const char* where)
     : internal_exception(term, where) {
   }
 };
 
+/*! @satisfies PPL-SPEC-001696 */
 class not_a_variable : public internal_exception {
 public:
+  /*! @satisfies PPL-SPEC-001696 */
   not_a_variable(Prolog_term_ref term, const char* where)
     : internal_exception(term, where) {
   }
 };
 
+/*! @satisfies PPL-SPEC-001696 */
 class not_an_optimization_mode : public internal_exception {
 public:
+  /*! @satisfies PPL-SPEC-001696 */
   not_an_optimization_mode(Prolog_term_ref term, const char* where)
     : internal_exception(term, where) {
   }
 };
 
+/*! @satisfies PPL-SPEC-001696 */
 class not_a_bounded_integer_type_width : public internal_exception {
 public:
+  /*! @satisfies PPL-SPEC-001696 */
   not_a_bounded_integer_type_width(Prolog_term_ref term, const char* where)
     : internal_exception(term, where) {
   }
 };
 
+/*! @satisfies PPL-SPEC-001696 */
 class not_a_bounded_integer_type_representation : public internal_exception {
 public:
+  /*! @satisfies PPL-SPEC-001696 */
   not_a_bounded_integer_type_representation(Prolog_term_ref term,
                                             const char* where)
     : internal_exception(term, where) {
   }
 };
 
+/*! @satisfies PPL-SPEC-001696 */
 class not_a_bounded_integer_type_overflow : public internal_exception {
 public:
+  /*! @satisfies PPL-SPEC-001696 */
   not_a_bounded_integer_type_overflow(Prolog_term_ref term, const char* where)
     : internal_exception(term, where) {
   }
 };
 
+/*! @satisfies PPL-SPEC-001696 */
 class not_a_complexity_class : public internal_exception {
 public:
+  /*! @satisfies PPL-SPEC-001696 */
   not_a_complexity_class(Prolog_term_ref term, const char* where)
     : internal_exception(term, where) {
   }
 };
 
+/*! @satisfies PPL-SPEC-001696 */
 class not_a_control_parameter_name : public internal_exception {
 public:
+  /*! @satisfies PPL-SPEC-001696 */
   not_a_control_parameter_name(Prolog_term_ref term, const char* where)
     : internal_exception(term, where) {
   }
 };
 
+/*! @satisfies PPL-SPEC-001696 */
 class not_a_control_parameter_value : public internal_exception {
 public:
+  /*! @satisfies PPL-SPEC-001696 */
   not_a_control_parameter_value(Prolog_term_ref term, const char* where)
     : internal_exception(term, where) {
   }
 };
 
+/*! @satisfies PPL-SPEC-001696 */
 class not_a_pip_problem_control_parameter_name : public internal_exception {
 public:
+  /*! @satisfies PPL-SPEC-001696 */
   not_a_pip_problem_control_parameter_name(Prolog_term_ref term, const char* where)
     : internal_exception(term, where) {
   }
 };
 
+/*! @satisfies PPL-SPEC-001696 */
 class not_a_pip_problem_control_parameter_value : public internal_exception {
 public:
+  /*! @satisfies PPL-SPEC-001696 */
   not_a_pip_problem_control_parameter_value(Prolog_term_ref term, const char* where)
     : internal_exception(term, where) {
   }
 };
 
+/*! @satisfies PPL-SPEC-001696 */
 class not_universe_or_empty : public internal_exception {
 public:
+  /*! @satisfies PPL-SPEC-001696 */
   not_universe_or_empty(Prolog_term_ref term, const char* where)
     : internal_exception(term, where) {
   }
 };
 
+/*! @satisfies PPL-SPEC-001696 */
 class not_a_relation : public internal_exception {
 public:
+  /*! @satisfies PPL-SPEC-001696 */
   not_a_relation(Prolog_term_ref term, const char* where)
     : internal_exception(term, where) {
   }
 };
 
+/*! @satisfies PPL-SPEC-001696 */
 class not_a_nil_terminated_list : public internal_exception {
 public:
+  /*! @satisfies PPL-SPEC-001696 */
   not_a_nil_terminated_list(Prolog_term_ref term, const char* where)
     : internal_exception(term, where) {
   }
 };
 
+/*! @satisfies PPL-SPEC-001696 */
 class PPL_integer_out_of_range {
 private:
   Parma_Polyhedra_Library::Coefficient n;
 
 public:
+  /*! @satisfies PPL-SPEC-001696 */
   PPL_integer_out_of_range(const Parma_Polyhedra_Library::Coefficient& value)
     : n(value) {
   }
 
+  /*! @satisfies PPL-SPEC-001696 */
   const Parma_Polyhedra_Library::Coefficient value() const {
     return n;
   }
 };
 
+/*! @satisfies PPL-SPEC-001696 */
 class ppl_handle_mismatch : public internal_exception {
 public:
+  /*! @satisfies PPL-SPEC-001696 */
   ppl_handle_mismatch(Prolog_term_ref term, const char* where)
     : internal_exception(term, where) {
   }
 };
 
+/*! @satisfies PPL-SPEC-001696 */
 class unknown_interface_error {
 private:
   const char* w;
 
 public:
+  /*! @satisfies PPL-SPEC-001696 */
   unknown_interface_error(const char* s)
     : w(s) {
   }
 
+  /*! @satisfies PPL-SPEC-001696 */
   const char* where() const {
     return w;
   }
@@ -325,6 +375,7 @@ extern Prolog_atom a_true;
 extern Prolog_atom a_false;
 
 
+/*! @satisfies PPL-SPEC-001700 */
 struct Prolog_Interface_Atom {
   Prolog_atom* p_atom;
   const char* name;
@@ -419,12 +470,15 @@ handle_exception(const std::exception& e);
 void
 handle_exception();
 
+/*! @satisfies PPL-SPEC-001696 */
 class timeout_exception
   : public Parma_Polyhedra_Library::Throwable {
 public:
+  /*! @satisfies PPL-SPEC-001696 */
   void throw_me() const {
     throw *this;
   }
+  /*! @satisfies PPL-SPEC-001696 */
   int priority() const {
     return 0;
   }
@@ -433,12 +487,15 @@ public:
 void
 handle_exception(const timeout_exception&);
 
+/*! @satisfies PPL-SPEC-001696 */
 class deterministic_timeout_exception
   : public Parma_Polyhedra_Library::Throwable {
 public:
+  /*! @satisfies PPL-SPEC-001696 */
   void throw_me() const {
     throw *this;
   }
+  /*! @satisfies PPL-SPEC-001696 */
   int priority() const {
     return 0;
   }
@@ -548,6 +605,7 @@ handle_exception(const deterministic_timeout_exception&);
 Prolog_term_ref
 variable_term(dimension_type varid);
 
+/*! @satisfies PPL-SPEC-001696 */
 template <typename U>
 U
 term_to_unsigned(Prolog_term_ref t, const char* where) {
@@ -601,7 +659,9 @@ term_to_bounded_integer_type_representation(Prolog_term_ref t,
 Prolog_atom
 term_to_bounded_integer_type_overflow(Prolog_term_ref t, const char* where);
 
-// The interface lock protects decoding through native use, including release.
+//! The interface lock protects decoding through native use, including release.
+//! @satisfies PPL-SPEC-001697
+//! @satisfies PPL-SPEC-001698
 class Prolog_Interface_Lock {
 public:
   explicit Prolog_Interface_Lock(bool require_initialized = true);
@@ -611,6 +671,8 @@ private:
 #endif
 };
 extern Domain_Handle_Registry domain_registry;
+/*! @satisfies PPL-SPEC-001697
+    @satisfies PPL-SPEC-001698 */
 using Domain_Reference = Domain_Handle_Registry::Reference;
 Domain_Reference prolog_domain_reference(Prolog_term_ref, const char*);
 Domain_Handle_Registry::Id prolog_iterator_id(Prolog_term_ref, const char*);
@@ -621,6 +683,8 @@ void prepare_prolog_domains(unsigned writable, bool stable,
 void erase_prolog_domain(Prolog_term_ref, const char*);
 void require_prolog_iterator_owner(Prolog_term_ref, Prolog_term_ref, const char*);
 
+/*! @satisfies PPL-SPEC-001697
+    @satisfies PPL-SPEC-001698 */
 template <typename T>
 using Prolog_Domain_Type = std::conditional_t<
   std::is_base_of_v<Polyhedron, std::remove_const_t<T>>, Polyhedron,
@@ -629,6 +693,8 @@ template <typename T> inline constexpr bool prolog_is_powerset = false;
 template <typename T>
 inline constexpr bool prolog_is_powerset<Pointset_Powerset<T>> = true;
 
+/*! @satisfies PPL-SPEC-001697
+    @satisfies PPL-SPEC-001698 */
 template <typename T> T* term_to_domain(Prolog_term_ref term, const char* where) {
   using D = Prolog_Domain_Type<T>;
   D* p = domain_registry.get<D>(prolog_domain_reference(term, where));
@@ -643,7 +709,9 @@ template <typename T> T* term_to_domain(Prolog_term_ref term, const char* where)
   return static_cast<T*>(p);
 }
 
-// Roll back new objects if any output unification fails or raises.
+//! Roll back new objects if any output unification fails or raises.
+//! @satisfies PPL-SPEC-001697
+//! @satisfies PPL-SPEC-001698
 template <typename T> class Prolog_Domain_Result {
   static_assert(!std::is_same_v<T, Polyhedron>,
                 "Retain the concrete polyhedron ownership type.");
@@ -651,15 +719,29 @@ template <typename T> class Prolog_Domain_Result {
   Domain_Handle_Registry::Id id_;
   bool keep_ = false;
 public:
+  /*! @satisfies PPL-SPEC-001697
+      @satisfies PPL-SPEC-001698 */
   explicit Prolog_Domain_Result(std::unique_ptr<T> pointer)
     : id_(domain_registry.insert_as<D>(std::move(pointer),
                                         prolog_is_powerset<D>)) { }
+  /*! @satisfies PPL-SPEC-001697
+      @satisfies PPL-SPEC-001698 */
   Prolog_Domain_Result(const Prolog_Domain_Result&) = delete;
+  /*! @satisfies PPL-SPEC-001697
+      @satisfies PPL-SPEC-001698 */
   Prolog_Domain_Result& operator=(const Prolog_Domain_Result&) = delete;
+  /*! @satisfies PPL-SPEC-001697
+      @satisfies PPL-SPEC-001698 */
   ~Prolog_Domain_Result() { if (!keep_) domain_registry.discard(id_); }
+  /*! @satisfies PPL-SPEC-001697
+      @satisfies PPL-SPEC-001698 */
   Prolog_term_ref term() const { return prolog_domain_term({id_}); }
+  /*! @satisfies PPL-SPEC-001697
+      @satisfies PPL-SPEC-001698 */
   void commit() { keep_ = true; }
 };
+/*! @satisfies PPL-SPEC-001697
+    @satisfies PPL-SPEC-001698 */
 template <typename T>
 bool unify_new_prolog_domain(Prolog_term_ref term, std::unique_ptr<T> pointer) {
   Prolog_Domain_Result<T> result(std::move(pointer));
@@ -667,10 +749,18 @@ bool unify_new_prolog_domain(Prolog_term_ref term, std::unique_ptr<T> pointer) {
   result.commit();
   return true;
 }
+/*! @satisfies PPL-SPEC-001697
+    @satisfies PPL-SPEC-001698 */
 template <typename T> bool unify_new_prolog_domain(Prolog_term_ref term, T* p) {
   return unify_new_prolog_domain(term, std::unique_ptr<T>(p));
 }
-// Keep concrete output types through allocation, registration and rollback.
+//! Keep concrete output types through allocation, registration and rollback.
+//! @param out_first Output term receiving the first registered domain handle.
+//! @param out_second Output term receiving the second registered domain handle.
+//! @param values Native results consumed by swapping them into owned storage.
+//! @return True if both handles unify; otherwise roll back their registrations.
+//! @satisfies PPL-SPEC-001697
+//! @satisfies PPL-SPEC-001698
 template <typename First, typename Second>
 bool unify_new_prolog_domain_pair(Prolog_term_ref out_first,
                                   Prolog_term_ref out_second,
@@ -687,9 +777,13 @@ bool unify_new_prolog_domain_pair(Prolog_term_ref out_first,
   first.commit(); second.commit();
   return true;
 }
+/*! @satisfies PPL-SPEC-001697
+    @satisfies PPL-SPEC-001698 */
 template <typename T> T* term_to_iterator(Prolog_term_ref term, const char* where) {
   return domain_registry.get_iterator<T>(prolog_iterator_id(term, where));
 }
+/*! @satisfies PPL-SPEC-001697
+    @satisfies PPL-SPEC-001698 */
 template <typename Set>
 Set* prolog_iterator_owner(Prolog_term_ref term, const char* where) {
   using It = typename Set::iterator;
@@ -697,6 +791,8 @@ Set* prolog_iterator_owner(Prolog_term_ref term, const char* where) {
                                       Domain_Handle_Registry::type<It>());
   return domain_registry.get<Set>({it.owner});
 }
+/*! @satisfies PPL-SPEC-001697
+    @satisfies PPL-SPEC-001698 */
 template <typename It>
 bool unify_new_prolog_iterator(Prolog_term_ref out, Domain_Handle_Registry::Id owner,
                                std::unique_ptr<It> pointer) {
@@ -708,6 +804,8 @@ bool unify_new_prolog_iterator(Prolog_term_ref out, Domain_Handle_Registry::Id o
   domain_registry.discard_iterator(id);
   return false;
 }
+/*! @satisfies PPL-SPEC-001697
+    @satisfies PPL-SPEC-001698 */
 template <typename T>
 bool unify_prolog_disjunct(Prolog_term_ref out, Domain_Handle_Registry::Id owner,
                            const T* pointer) {
