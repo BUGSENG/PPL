@@ -77,7 +77,7 @@ TESTS = check-gmp-include check-gmp-runtime check-java-tool-wrappers \
 check-ppl-fallbacks check-ppl-version check-ppl-config-path \
 check-ppl-prefix-flags check-distcheck-configure
 LOG_COMPILER = $(SHELL)
-TESTS_ENVIRONMENT = srcdir="$(srcdir)" SED="$(SED)" GREP="$(GREP)" \
+TESTS_ENVIRONMENT = MAKE="$(MAKE)" srcdir="$(srcdir)" SED="$(SED)" GREP="$(GREP)" \
   CC="$(CC)" CXX="$(CXX)" CPPFLAGS="$(CPPFLAGS)" \
   CFLAGS="$(CFLAGS)" CXXFLAGS="$(CXXFLAGS)" LDFLAGS="$(LDFLAGS)" \
   LIBS="$(LIBS)" GMP_TEST_CPPFLAGS="$(extra_includes)" \

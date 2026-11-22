@@ -42,9 +42,25 @@ AS_VAR_SET_IF([with_]ppl_gmp_option,
    esac
    ppl_distcheck_add_arg "--with-[]m4_translit(ppl_gmp_option, [_], [-])=$ppl_distcheck_value"])
 ])
-# Protect dollars from make expansion and hashes from make comments, even
-# when the caller supplied backslashes immediately before a hash.
+# Dollar escaping is shared by make implementations; hash-comment escaping
+# is not. Construct each literal hash in the shell after make has parsed the
+# assignment, so caller backslashes are never doubled or eaten by make.
 ppl_distcheck_configure_flags=$(printf '%s\n' "$ppl_distcheck_configure_flags" \
-  | $SED -e 's/\$/$$/g' -e 's/\(\\*\)#/\1\1\\#/g')
+  | $SED 's/\$/$$/g')
+ppl_distcheck_hash_quote="'\"\$\$(printf '\\043')\"'"
+ppl_distcheck_make_flags=
+while :; do
+  case $ppl_distcheck_configure_flags in
+    *'#'*)
+      ppl_distcheck_make_flags=$ppl_distcheck_make_flags${ppl_distcheck_configure_flags%%#*}$ppl_distcheck_hash_quote
+      ppl_distcheck_configure_flags=${ppl_distcheck_configure_flags#*#}
+      ;;
+    *)
+      ppl_distcheck_make_flags=$ppl_distcheck_make_flags$ppl_distcheck_configure_flags
+      break
+      ;;
+  esac
+done
+ppl_distcheck_configure_flags=$ppl_distcheck_make_flags
 AC_SUBST([ppl_distcheck_configure_flags])
 ])

@@ -90,13 +90,15 @@ with open(sys.argv[1], "a") as stream:
     environment = os.environ.copy()
     # Tests must not reuse the enclosing build's compiler/flag environment.
     for variable in ("CC", "CXX", "CFLAGS", "CXXFLAGS", "CPPFLAGS", "LDFLAGS",
-                     "LIBS", "CONFIG_SITE", "MAKEFLAGS", "MFLAGS"):
+                     "LIBS", "CONFIG_SITE", "MAKEFLAGS", "MFLAGS",
+                     "GNUMAKEFLAGS", "MAKEOVERRIDES"):
         environment.pop(variable, None)
     environment.update(CONFIG_SITE="/dev/null", PPL_TEST_PYTHON=sys.executable)
     run(["aclocal"], fixture, environment)
     run(["autoconf"], fixture, environment)
     run(["automake", "--add-missing", "--copy"], fixture, environment)
     make = os.environ.get("MAKE", "make")
+    print("distcheck configure make: " + repr(make), flush=True)
 
     def check(name, options, compilers, overrides=None):
         build = work / name
@@ -105,7 +107,7 @@ with open(sys.argv[1], "a") as stream:
         env = environment.copy()
         env.update(compilers, PPL_TEST_RECORD=str(record))
         flags = {
-            "CFLAGS": "-O1 -Dliteral='$cash#tag' -Dslash=\\# -Dtwo=\\\\#",
+            "CFLAGS": "-O1 -Dliteral='$cash#tag' -Dslash=\\# -Dtwo=\\\\#" + r" -Dhashes=## -Dthree=\\\# -Dfour=\\\\#" + " -Dsub='$(touch PPL_DISTCHECK_INJECTED)'",
             "CXXFLAGS": "-O0 -g -Dquote='quoted value'",
             "CPPFLAGS": "-I/include -Dliteral=$HOME -Dbrackets=[abc]",
             "LDFLAGS": "-L/library -Wl,-rpath,/library",
@@ -117,6 +119,8 @@ with open(sys.argv[1], "a") as stream:
         if overrides:
             command.append("DISTCHECK_CONFIGURE_FLAGS=" + overrides)
         output = run(command, build, env)
+        if any(work.rglob("PPL_DISTCHECK_INJECTED")):
+            raise RuntimeError("configure flags executed a shell command")
         if "archives ready for distribution" not in output:
             raise RuntimeError("distcheck did not complete: " + name)
         outer, nested = [json.loads(line) for line in record.read_text().splitlines()]
