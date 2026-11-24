@@ -24,7 +24,6 @@ BIBLIOGRAPHY: >>>
 BagnaraMPZ12IC | Section 3 and Section 4.3 (transition relations and imperative-loop encoding; author manuscript).
 <<<
 SOURCE: >>>
-https://www.cs.unipr.it/~bagnara/Papers/PDF/IC12.pdf: author manuscript of the journal article.
 src/termination_defs.hh: single-relation and paired-input coordinate conventions.
 src/termination_templates.hh: dimension validation, coordinate shifting, and conjunction of before and after constraints.
 tests/Polyhedron/termination1.cc and tests/Polyhedron/termination2.cc: ranking and transition-model tests.
@@ -57,7 +56,6 @@ BIBLIOGRAPHY: >>>
 BagnaraMPZ12IC | Section 3, Section 4.2 and Section 5 (ranking conditions and termination methods; author manuscript).
 <<<
 SOURCE: >>>
-https://www.cs.unipr.it/~bagnara/Papers/PDF/IC12.pdf: author manuscript of the journal article.
 src/termination_defs.hh: termination-test and witness-query return contracts explicitly describe unsuccessful tests as inconclusive.
 src/termination_templates.hh and src/termination.cc: ranking reductions.
 tests/Polyhedron/termination1.cc and tests/Polyhedron/termination2.cc: positive and unsuccessful synthesis cases.
@@ -92,7 +90,6 @@ BIBLIOGRAPHY: >>>
 BagnaraMPZ12IC | Section 4.2, Equations (16)-(17), and Section 5 (affine ranking witnesses; author manuscript).
 <<<
 SOURCE: >>>
-https://www.cs.unipr.it/~bagnara/Papers/PDF/IC12.pdf: author manuscript of the journal article.
 src/termination_defs.hh: witness coefficient ordering and the supported ranking-method contracts.
 src/termination.cc: ranking-witness extraction.
 tests/Polyhedron/termination1.cc: known ranking witnesses and spaces for independently described loop models.
@@ -125,7 +122,6 @@ BIBLIOGRAPHY: >>>
 BagnaraMPZ12IC | Section 4.2, Theorem 4.4 and Equations (16)-(20) (normalized coefficient spaces; author manuscript).
 <<<
 SOURCE: >>>
-https://www.cs.unipr.it/~bagnara/Papers/PDF/IC12.pdf: author manuscript of the journal article.
 src/termination_defs.hh: normalized all-ranking-functions contracts, unit decrease, rational-transition scope, empty-relation universe, and inconclusiveness.
 src/termination_templates.hh: preservation of strict constraints when deciding transition emptiness.
 tests/Polyhedron/termination1.cc and tests/Polyhedron/termination2.cc: ranking-space and emptiness cases.

@@ -10,10 +10,11 @@ See below for the copying conditions.
 
 Use C++20 for the C++ implementation and C18 for maintained production C code.
 Apply MISRA C++:2023 incorporating Technical Corrigendum 1 and MISRA C:2025
-within their documented project scopes, assessments and deviations. The C++20
-language baseline has an explicit deviation. The local conventions below
-supplement these requirements; apply them together with the relevant
-requirements and software specifications in [doc/requirements](doc/requirements/README.md).
+within their documented project scopes. Compliance is a goal for a future
+release and requires documented assessments and approved deviations, including
+an explicit deviation for the C++20 language baseline. Apply the local
+conventions below together with the relevant requirements and software
+specifications in [doc/requirements](doc/requirements/README.md).
 Assess generated code, tests, language bindings and independently licensed
 third-party material according to their respective scopes.
 

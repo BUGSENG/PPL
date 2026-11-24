@@ -90,11 +90,9 @@ the user manuals and API references by specifying preconditions,
 postconditions, exceptional behavior and other contractual obligations.
 See `doc/requirements/README.md` in the source distribution.
 
-The maintained production C++ implementation complies with MISRA C++:2023
-incorporating Technical Corrigendum 1. The maintained production C
-implementation uses C18 and complies with MISRA C:2025. Compliance is
-supported by documented scope, assessments and deviations, including an
-explicit language-baseline deviation for C++20.
+The maintained production implementation uses C++20 and C18. Compliance
+with MISRA C++:2023 incorporating Technical Corrigendum 1 and MISRA C:2025
+is a project goal for a future release.
 
 The PPL has an extensive suite of unit and regression tests, providing
 extensive statement, branch and modified condition/decision coverage

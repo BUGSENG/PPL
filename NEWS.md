@@ -18,11 +18,8 @@ improvements.
 
 - The library now uses C++20. Maintained production C code uses C18.
 
-- Maintained production C++ code complies with MISRA C++:2023 incorporating
-  Technical Corrigendum 1. Maintained production C code complies with
-  MISRA C:2025. Compliance is supported by documented scope, assessments
-  and deviations, including an explicit language-baseline deviation for
-  C++20.
+- Compliance with MISRA C++:2023 incorporating Technical Corrigendum 1 and
+  MISRA C:2025 is a project goal for a future release.
 
 - Full high-level requirements, low-level requirements and software
   specifications are provided, with traceability to implementation and

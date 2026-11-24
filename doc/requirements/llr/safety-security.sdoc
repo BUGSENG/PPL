@@ -5,6 +5,13 @@ TITLE: Safe and secure implementation and development
 IMPORT_FROM_FILE: @ppl
 
 [TEXT]
+TITLE: MISRA compliance and release scope
+STATEMENT: >>>
+The MISRA compliance obligations in [LINK: PPL-LLR-000411] and
+[LINK: PPL-LLR-000413] are targets for a future release.
+<<<
+
+[TEXT]
 TITLE: Production scope of the C and C++ baselines
 STATEMENT: >>>
 For [LINK: PPL-LLR-000410] through [LINK: PPL-LLR-000413], PPL-maintained production code
