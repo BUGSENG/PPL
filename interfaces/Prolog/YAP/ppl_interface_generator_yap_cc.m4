@@ -127,7 +127,7 @@ dnl
 m4_divert(1)dnl
 
 #define YAP_USER_C_PREDICATE(name, arity) \
- YAP_UserCPredicate(#name, reinterpret_cast<int(*)()>(yap_stub_##name), arity)
+ YAP_UserCPredicate(#name, yap_stub_##name, arity)
 
 extern "C" void
 init() {
