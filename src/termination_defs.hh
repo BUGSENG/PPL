@@ -158,8 +158,9 @@ public:
   after the update.
 
   \return
-  <CODE>true</CODE> if any loop approximated by \p pset definitely
-  terminates; <CODE>false</CODE> if the test is inconclusive.
+  A value of \c true certifies termination for every loop whose transitions
+  are contained in \p pset. A value of \c false is inconclusive about
+  termination.
   Failure to find an affine ranking function is inconclusive even when
   the input precisely describes the loop: termination may require a
   different kind of ranking function.
@@ -205,8 +206,9 @@ termination_test_MS(const PSET& pset);
   to different space dimensions in \p pset_before and \p pset_after.
 
   \return
-  <CODE>true</CODE> if any loop approximated by \p pset_before and
-  \p pset_after definitely terminates; <CODE>false</CODE> if the test is inconclusive.
+  A value of \c true certifies termination for every loop whose transitions
+  satisfy the aligned conjunction of \p pset_before and \p pset_after.
+  A value of \c false is inconclusive about termination.
   Failure to find an affine ranking function is inconclusive even when
   the inputs precisely describe the loop: termination may require a
   different kind of ranking function.
@@ -252,8 +254,9 @@ termination_test_MS_2(const PSET& pset_before, const PSET& pset_after);
   respectively.
 
   \return
-  <CODE>true</CODE> if any loop approximated by \p pset definitely
-  terminates; <CODE>false</CODE> if the test is inconclusive.
+  A value of \c true certifies termination for every loop whose transitions
+  are contained in \p pset. A value of \c false is inconclusive about
+  termination.
   Failure to find an affine ranking function is inconclusive even when
   the input precisely describes the loop: termination may require a
   different kind of ranking function.
@@ -308,8 +311,9 @@ one_affine_ranking_function_MS(const PSET& pset, Generator& mu);
   respectively.
 
   \return
-  <CODE>true</CODE> if any loop approximated by \p pset_before and
-  \p pset_after definitely terminates; <CODE>false</CODE> if the test is inconclusive.
+  A value of \c true certifies termination for every loop whose transitions
+  satisfy the aligned conjunction of \p pset_before and \p pset_after.
+  A value of \c false is inconclusive about termination.
   Failure to find an affine ranking function is inconclusive even when
   the inputs precisely describe the loop: termination may require a
   different kind of ranking function.
@@ -585,7 +589,8 @@ all_affine_quasi_ranking_functions_MS_2(const PSET& pset_before,
   \param pset
   The pointset operand.
   \return
-  \c true if the selected method proves termination; \c false otherwise.
+  A value of \c true certifies termination under the selected method's
+  assumptions. A value of \c false is inconclusive about termination.
 */
 /*!
   @satisfies PPL-SPEC-001466
@@ -606,7 +611,8 @@ termination_test_PR(const PSET& pset);
   \param pset_after
   The set describing states after the transition.
   \return
-  \c true if the selected method proves termination; \c false otherwise.
+  A value of \c true certifies termination under the selected method's
+  assumptions. A value of \c false is inconclusive about termination.
 */
 /*!
   @satisfies PPL-SPEC-001466
@@ -625,10 +631,12 @@ termination_test_PR_2(const PSET& pset_before, const PSET& pset_after);
   \param pset
   The pointset operand.
   \param mu
-  The linear form defining the ranking-function coefficients.
+  On success, a point encoding the affine ranking-function coefficients
+  in the same order as for one_affine_ranking_function_MS(). A normal
+  \c false result leaves \p mu unchanged.
   \return
-  \c true if an affine ranking function was found and stored; \c false
-  otherwise.
+  A value of \c true means an affine ranking function was found and stored.
+  A value of \c false is inconclusive about termination.
 */
 /*!
   @satisfies PPL-SPEC-001466
@@ -650,10 +658,12 @@ one_affine_ranking_function_PR(const PSET& pset, Generator& mu);
   \param pset_after
   The set describing states after the transition.
   \param mu
-  The linear form defining the ranking-function coefficients.
+  On success, a point encoding the affine ranking-function coefficients
+  in the same order as for one_affine_ranking_function_MS(). A normal
+  \c false result leaves \p mu unchanged.
   \return
-  \c true if an affine ranking function was found and stored; \c false
-  otherwise.
+  A value of \c true means an affine ranking function was found and stored.
+  A value of \c false is inconclusive about termination.
 */
 /*!
   @satisfies PPL-SPEC-001466

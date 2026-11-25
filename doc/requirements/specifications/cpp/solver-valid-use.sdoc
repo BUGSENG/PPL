@@ -59,9 +59,6 @@ RELATIONS:
   VALUE: PPL-LLR-000111
   ROLE: Specifies
 - TYPE: Parent
-  VALUE: PPL-LLR-000121
-  ROLE: Specifies
-- TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies
 - TYPE: Parent

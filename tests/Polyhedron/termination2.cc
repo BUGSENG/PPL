@@ -1192,7 +1192,9 @@ ranking_rejects_split_dimensions(Operation operation, Untouched untouched) {
     && ranking_rejects_split_dimensions_for<NNC_Polyhedron>(operation, untouched);
 }
 
-/* @verifies PPL-SPEC-001506 */
+/*! \brief Builds a countdown transition with its before-state guard.
+  @satisfies PPL-SPEC-001739 Constructs the complete guarded transition.
+*/
 C_Polyhedron
 ranking_valid_countdown_relation() {
   const Variable next(0), old(1);
@@ -1202,7 +1204,9 @@ ranking_valid_countdown_relation() {
   return relation;
 }
 
-/* @verifies PPL-SPEC-001506 */
+/*! \brief Builds the before-state guard for the countdown transition.
+  @satisfies PPL-SPEC-001739 Constructs the guard for the paired input.
+*/
 C_Polyhedron
 ranking_valid_countdown_before() {
   C_Polyhedron before(1);
@@ -1210,7 +1214,9 @@ ranking_valid_countdown_before() {
   return before;
 }
 
-/* @verifies PPL-SPEC-001506 */
+/*! \brief Builds the countdown update relation for the paired encoding.
+  @satisfies PPL-SPEC-001739 Constructs the update for the paired input.
+*/
 C_Polyhedron
 ranking_valid_countdown_after() {
   C_Polyhedron after(2);

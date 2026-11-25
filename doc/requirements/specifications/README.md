@@ -63,6 +63,7 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000032 | Explicit whole-library initialization and finalization |
 | PPL-SPEC-000033 | Thread initialization, default state and finalization |
 | PPL-SPEC-000034 | Rounding-state exchange during an initialized thread lifetime |
+| PPL-SPEC-001733 | Interruptible thread registration and request lifetime |
 
 ## C++ integral coefficients
 
@@ -174,6 +175,7 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000126 | Mapping a bound direction to the platform FPU encoding |
 | PPL-SPEC-000127 | Internal no-rounding-needed request and result checking |
 | PPL-SPEC-000128 | Exception classification of numerical result codes |
+| PPL-SPEC-001727 | Checked arithmetic specialization forwarding |
 
 ## C++ congruences and congruence systems
 
@@ -570,7 +572,7 @@ Software specifications define interface contracts and link to LLRs using
 | PPL-SPEC-000582 | Empty, default-element and fill construction |
 | PPL-SPEC-000583 | Implicit copies, moves and destruction preserve element ownership |
 | PPL-SPEC-000584 | Size, capacity, borrowed elements and iterator range |
-| PPL-SPEC-000585 | Reservation relocates by element swaps and preserves the sequence |
+| PPL-SPEC-000585 | Reservation transfers element owners and preserves the sequence |
 | PPL-SPEC-000586 | Resizing retains the prefix and initializes added elements |
 | PPL-SPEC-000587 | Appending copies the argument value and popping removes the suffix |
 | PPL-SPEC-000588 | Single-element erase preserves survivor order and ownership |
@@ -2415,11 +2417,11 @@ continued lines; keep the published macro bodies identical to the source.
 | Identifier | Interface contract |
 | --- | --- |
 | PPL-SPEC-001506 | Transition encoding and ranking interpretation |
-| PPL-SPEC-001507 | MS termination decisions |
+| PPL-SPEC-001507 | MS termination test outcomes |
 | PPL-SPEC-001508 | MS affine ranking witnesses |
 | PPL-SPEC-001509 | Normalized MS affine ranking spaces |
 | PPL-SPEC-001510 | MS affine quasi-ranking spaces |
-| PPL-SPEC-001511 | PR termination decisions |
+| PPL-SPEC-001511 | PR termination test outcomes |
 | PPL-SPEC-001512 | PR affine ranking witnesses |
 | PPL-SPEC-001513 | PR affine ranking spaces |
 
@@ -2606,7 +2608,7 @@ continued lines; keep the published macro bodies identical to the source.
 | [PPL-SPEC-001399](cpp/pointset-powerset-queries.sdoc) | Pointset-powerset empty and universe queries |
 | [PPL-SPEC-001400](cpp/pointset-powerset-queries.sdoc) | Affine dimension of a pointset powerset |
 | [PPL-SPEC-001401](cpp/pointset-powerset-queries.sdoc) | Pointset-powerset structural shape queries |
-| [PPL-SPEC-001402](cpp/pointset-powerset-queries.sdoc) | Structural pointset-powerset containments |
+| [PPL-SPEC-001402](cpp/pointset-powerset-queries.sdoc) | Pointset-powerset structural set relations |
 | [PPL-SPEC-001403](cpp/pointset-powerset-queries.sdoc) | Geometric powerset coverage and equality |
 | [PPL-SPEC-001404](cpp/pointset-powerset-queries.sdoc) | Pointset-powerset directional bound tests |
 | [PPL-SPEC-001405](cpp/pointset-powerset-queries.sdoc) | Pointset-powerset extrema and witnesses |
@@ -2877,6 +2879,7 @@ continued lines; keep the published macro bodies identical to the source.
 | [PPL-SPEC-001663](cpp/numerical-helpers.sdoc) | Native integer overflow primitives |
 | [PPL-SPEC-001708](cpp/numerical-helpers.sdoc) | Certified finite scalar embeddings |
 | [PPL-SPEC-001709](cpp/numerical-helpers.sdoc) | Integral constant representability and type selection |
+| [PPL-SPEC-001725](cpp/numerical-helpers.sdoc) | Configured native gradual-underflow environment probe |
 
 ## Native coefficient lifetime and scalar support adapters
 
@@ -2907,6 +2910,7 @@ continued lines; keep the published macro bodies identical to the source.
 | UID | Contract |
 | --- | --- |
 | [PPL-SPEC-001657](cpp/command-line-output.sdoc) | Native output pathname construction for polyhedral conversion |
+| [PPL-SPEC-001735](cpp/command-line-output.sdoc) | Conversion worker queue and shutdown protocol |
 
 ## C interface
 
@@ -3153,6 +3157,54 @@ complete-tree cursor in PPL-SPEC-001629.
 | [PPL-SPEC-001686](cpp/polyhedron-advanced-projection.sdoc) | Bounded coupled two-coordinate pair projection |
 | [PPL-SPEC-001687](cpp/polyhedron-advanced-projection.sdoc) | Exact one-dimensional continuous LP projection |
 
+## C++ extended checked arithmetic
+
+[C++ extended checked arithmetic](cpp/checked-extended-arithmetic.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001710 | Conversion of policy-admitted scalar special values |
+| PPL-SPEC-001711 | Unary and binary-scale transformations of scalar special values |
+| PPL-SPEC-001712 | Extended scalar binary arithmetic and enabled fault diagnosis |
+| PPL-SPEC-001713 | Nonfinite remainder operands and enabled modulus faults |
+| PPL-SPEC-001714 | Extended accumulated products and enabled fault diagnosis |
+| PPL-SPEC-001715 | Square-root special values and enabled negative-input diagnosis |
+
+## C++ extended interval arithmetic
+
+[C++ extended interval arithmetic](cpp/extended-interval-arithmetic.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001716 | Addition and subtraction of intervals admitting infinity points |
+| PPL-SPEC-001717 | Sign-stable extended interval products and quotients |
+| PPL-SPEC-001718 | Degenerate and singular extended interval products and quotients |
+
+## C++ polyhedral saturation refinement
+
+[C++ polyhedral saturation refinement](cpp/polyhedron-saturation.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001724 | Saturation subsumption planning and paired deletion |
+
+## Native verification support
+
+[Native verification support](cpp/verification-support.sdoc):
+
+| UID | Contract |
+| --- | --- |
+| PPL-SPEC-001719 | Verification diagnostic routing |
+| PPL-SPEC-001720 | Fatal test-process diagnostics |
+| PPL-SPEC-001721 | Test file opening and closing |
+| PPL-SPEC-001722 | Test user-CPU timing observations |
+| PPL-SPEC-001723 | Restricted foreign-runtime verification doubles |
+| PPL-SPEC-001726 | Compilation-only and unavailable-profile test drivers |
+| PPL-SPEC-001736 | Replacement allocation failure injection |
+| PPL-SPEC-001737 | Replacement allocation observations |
+| PPL-SPEC-001738 | Partial-function input and failure-scope fixtures |
+| PPL-SPEC-001739 | Equivalent one-coordinate ranking countdown fixtures |
+
 ## Foreign-language boundaries and external protocols
 
 - [Java coefficient, lifecycle, failure and ownership contracts](java/boundaries.sdoc).
@@ -3172,6 +3224,9 @@ complete-tree cursor in PPL-SPEC-001629.
 | [PPL-SPEC-001690](java/boundaries.sdoc) | Java native failure and pending-exception protocol |
 | [PPL-SPEC-001691](java/boundaries.sdoc) | Java owned wrappers and borrowed views |
 | [PPL-SPEC-001707](java/boundaries.sdoc) | Scoped JNI modified UTF-8 character release |
+| [PPL-SPEC-001728](java/boundaries.sdoc) | Java mathematical representations and operation options |
+| [PPL-SPEC-001729](java/boundaries.sdoc) | Java dimension limits and exact native counts |
+| [PPL-SPEC-001730](java/boundaries.sdoc) | Native Java floating-point environment lifetime |
 
 ## OCaml boundary contracts
 
@@ -3182,6 +3237,7 @@ complete-tree cursor in PPL-SPEC-001629.
 | [PPL-SPEC-001692](ocaml/boundaries.sdoc) | OCaml mathematical representation exchange |
 | [PPL-SPEC-001693](ocaml/boundaries.sdoc) | OCaml managed native ownership |
 | [PPL-SPEC-001694](ocaml/boundaries.sdoc) | OCaml native exception translation |
+| [PPL-SPEC-001731](ocaml/boundaries.sdoc) | OCaml operation-option correspondence |
 
 ## Prolog boundary contracts
 
@@ -3195,6 +3251,7 @@ complete-tree cursor in PPL-SPEC-001629.
 | [PPL-SPEC-001698](prolog/boundaries.sdoc) | Prolog powerset iterator and disjunct validity |
 | [PPL-SPEC-001699](prolog/boundaries.sdoc) | Prolog PIP owner and tree generations |
 | [PPL-SPEC-001700](prolog/boundaries.sdoc) | Prolog library lifecycle protocol |
+| [PPL-SPEC-001732](prolog/boundaries.sdoc) | Prolog operation-option correspondence |
 
 ## Build and distribution contracts
 
@@ -3215,3 +3272,4 @@ complete-tree cursor in PPL-SPEC-001629.
 | --- | --- |
 | [PPL-SPEC-001705](system/tools.sdoc) | MPS linear optimization command protocol |
 | [PPL-SPEC-001706](system/tools.sdoc) | Parametric integer solver command protocol |
+| [PPL-SPEC-001734](system/tools.sdoc) | Polyhedral conversion command protocol |

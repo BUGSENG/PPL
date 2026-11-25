@@ -934,9 +934,6 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000214
   ROLE: Specifies
-- TYPE: Parent
-  VALUE: PPL-LLR-000311
-  ROLE: Specifies
 
 [SW_SPEC]
 UID: PPL-SPEC-001555
@@ -1813,9 +1810,6 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000214
   ROLE: Specifies
-- TYPE: Parent
-  VALUE: PPL-LLR-000311
-  ROLE: Specifies
 
 [SW_SPEC]
 UID: PPL-SPEC-001556
@@ -1958,9 +1952,6 @@ RELATIONS:
   ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000214
-  ROLE: Specifies
-- TYPE: Parent
-  VALUE: PPL-LLR-000311
   ROLE: Specifies
 
 [SW_SPEC]
@@ -2656,9 +2647,6 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000214
   ROLE: Specifies
-- TYPE: Parent
-  VALUE: PPL-LLR-000311
-  ROLE: Specifies
 
 [SW_SPEC]
 UID: PPL-SPEC-001558
@@ -3112,9 +3100,6 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000214
   ROLE: Specifies
-- TYPE: Parent
-  VALUE: PPL-LLR-000311
-  ROLE: Specifies
 
 [SW_SPEC]
 UID: PPL-SPEC-001559
@@ -3387,9 +3372,6 @@ RELATIONS:
   ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000214
-  ROLE: Specifies
-- TYPE: Parent
-  VALUE: PPL-LLR-000311
   ROLE: Specifies
 
 [SW_SPEC]
@@ -3776,9 +3758,6 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000214
   ROLE: Specifies
-- TYPE: Parent
-  VALUE: PPL-LLR-000311
-  ROLE: Specifies
 
 [SW_SPEC]
 UID: PPL-SPEC-001561
@@ -3944,9 +3923,6 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000214
   ROLE: Specifies
-- TYPE: Parent
-  VALUE: PPL-LLR-000311
-  ROLE: Specifies
 
 [SW_SPEC]
 UID: PPL-SPEC-001562
@@ -4036,9 +4012,6 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000214
   ROLE: Specifies
-- TYPE: Parent
-  VALUE: PPL-LLR-000311
-  ROLE: Specifies
 
 [SW_SPEC]
 UID: PPL-SPEC-001563
@@ -4050,10 +4023,11 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: C
 VISIBILITY: Public
 STATEMENT: >>>
-Generated termination decisions and one/all-ranking families shall preserve the
-selected native MS/PR method, coordinate alignment, normalization and
-strictness conventions. A false decision or witness result shall remain
-inconclusive. Successful witnesses shall satisfy the native ranking
+Generated termination tests and one/all-ranking functions shall preserve the
+selected native MS/PR method, including the coordinate interpretation in
+[LINK: PPL-SPEC-001506], normalization and strictness conventions. A false
+test or witness result shall remain inconclusive about termination.
+Successful witnesses shall satisfy the native ranking
 obligations; all-ranking outputs shall represent the native coefficient space,
 including universe for empty transitions. Paired input dimensions and selected
 output types shall satisfy native and binding-generation dependencies.
@@ -4391,6 +4365,18 @@ SOURCE: >>>
 <<<
 RELATIONS:
 - TYPE: Parent
+  VALUE: PPL-LLR-000121
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000122
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000123
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000124
+  ROLE: Specifies
+- TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies
 - TYPE: Parent
@@ -4401,9 +4387,6 @@ RELATIONS:
   ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000214
-  ROLE: Specifies
-- TYPE: Parent
-  VALUE: PPL-LLR-000311
   ROLE: Specifies
 
 [SW_SPEC]
@@ -4529,9 +4512,6 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000214
   ROLE: Specifies
-- TYPE: Parent
-  VALUE: PPL-LLR-000311
-  ROLE: Specifies
 
 [SW_SPEC]
 UID: PPL-SPEC-001565
@@ -4590,7 +4570,4 @@ RELATIONS:
   ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000215
-  ROLE: Specifies
-- TYPE: Parent
-  VALUE: PPL-LLR-000311
   ROLE: Specifies

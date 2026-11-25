@@ -132,13 +132,21 @@ COMPONENT: TERMINATION_ANALYSIS
 APPLICABILITY: ALL
 VERIFICATION_METHODS: Test, Analysis, Review
 STATEMENT: >>>
-PPL shall provide termination analysis facilities that decide the existence of, or construct, linear ranking functions for the transition-relation classes admitted by the selected method.
+PPL shall provide termination analysis facilities that decide the existence of,
+or construct, affine ranking functions for the transition-relation classes
+admitted by the selected method. A ranking found within the method's stated
+scope shall certify termination. An unsuccessful ranking search shall leave
+termination inconclusive.
 <<<
 RATIONALE: >>>
 A termination claim must be justified by a ranking-function argument under the method's stated assumptions.
 <<<
 VERIFICATION_CRITERIA: >>>
-Review each method's accepted transition model and arithmetic assumptions; validate returned ranking functions against transition constraints and check positive and negative examples within the method's decision scope.
+Review each method's accepted transition model and arithmetic assumptions.
+Validate returned ranking functions against transition constraints. Check
+examples with and without an affine ranking in the method's decision scope,
+and check that an unsuccessful search is reported as inconclusive about
+termination.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraHZ08SCP | Whole work (background on the library's numerical abstractions and design).
@@ -155,7 +163,10 @@ COMPONENT: LIBRARY_WIDE
 APPLICABILITY: ALL
 VERIFICATION_METHODS: Test, Analysis, Review
 STATEMENT: >>>
-PPL shall make its numerical facilities available through its C++ interface and through the supported C, Java, OCaml and Prolog interfaces, preserving the declared semantics of the facilities exposed by each interface.
+PPL shall expose its numerical facilities through its C++ interface and expose
+selected facilities through the supported C, Java, OCaml and Prolog interfaces.
+Each interface shall preserve the declared semantics of the facilities it
+exposes.
 <<<
 RATIONALE: >>>
 Language-specific representations and error mechanisms must not silently change the numerical meaning of an exposed facility.

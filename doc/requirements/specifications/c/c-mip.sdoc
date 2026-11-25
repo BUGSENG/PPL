@@ -66,9 +66,6 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000214
   ROLE: Specifies
-- TYPE: Parent
-  VALUE: PPL-LLR-000311
-  ROLE: Specifies
 
 [SW_SPEC]
 UID: PPL-SPEC-001540
@@ -138,9 +135,6 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000214
   ROLE: Specifies
-- TYPE: Parent
-  VALUE: PPL-LLR-000311
-  ROLE: Specifies
 
 [SW_SPEC]
 UID: PPL-SPEC-001541
@@ -206,9 +200,6 @@ RELATIONS:
   ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000214
-  ROLE: Specifies
-- TYPE: Parent
-  VALUE: PPL-LLR-000311
   ROLE: Specifies
 
 [SW_SPEC]
@@ -288,9 +279,6 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000214
   ROLE: Specifies
-- TYPE: Parent
-  VALUE: PPL-LLR-000311
-  ROLE: Specifies
 
 [SW_SPEC]
 UID: PPL-SPEC-001543
@@ -349,7 +337,4 @@ RELATIONS:
   ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000214
-  ROLE: Specifies
-- TYPE: Parent
-  VALUE: PPL-LLR-000311
   ROLE: Specifies

@@ -64,6 +64,38 @@ def read_model(root):
     return nodes, children
 
 
+def check_parent_applicability(root, nodes):
+    """Reject a parent edge when its child and parent share no value in a facet."""
+    vocabulary = (root / "doc/requirements/model/vocabularies.sdoc").read_text()
+    facets = {
+        token: facet
+        for facet, section in enumerate(vocabulary.split("[TEXT]"))
+        for token in re.findall(r"^\* ([A-Z][A-Z0-9_]*)$", field(section, "STATEMENT"), re.M)
+    }
+    require(facets, "Empty applicability vocabulary")
+    contexts = {}
+    for uid, (_, record, _) in nodes.items():
+        applicability = field(record, "APPLICABILITY")
+        context = defaultdict(set)
+        if applicability and applicability != "ALL":
+            tokens = [token.strip() for token in applicability.split(",")]
+            require(len(tokens) == len(set(tokens)), uid + ": duplicate applicability token")
+            for token in tokens:
+                require(token in facets, uid + ": unknown applicability token " + token)
+                context[facets[token]].add(token)
+        contexts[uid] = context
+
+    for uid, (_, _, parents) in nodes.items():
+        child = contexts[uid]
+        for _, parent_uid, _ in parents:
+            parent = contexts[parent_uid]
+            for facet in child.keys() & parent.keys():
+                require(child[facet] & parent[facet],
+                        uid + ": no common applicability context with " + parent_uid
+                        + " (" + ", ".join(sorted(child[facet])) + " versus "
+                        + ", ".join(sorted(parent[facet])) + ")")
+
+
 def source_paths(root):
     suffixes = {".cc", ".hh", ".h", ".c", ".in", ".m4", ".java", ".ml", ".mli", ".pl", ".py", ".ac", ".am"}
     for directory in ("src", "tests", "interfaces", "demos", "m4", "utils"):
@@ -160,6 +192,7 @@ def main():
                         help="Native XML export; repeat for documented configurations")
     args = parser.parse_args()
     nodes, children = read_model(args.source_root)
+    check_parent_applicability(args.source_root, nodes)
     found = check_sources(args.source_root, nodes)
     counts = Counter(kind for kind, _, _ in nodes.values())
     print("Model:", dict(counts), "; source-linked specifications:", len(found))

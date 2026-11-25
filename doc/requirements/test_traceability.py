@@ -8,7 +8,7 @@ import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 
-from check_traceability import read_model, check_sources, check_xml
+from check_traceability import check_parent_applicability, check_sources, check_xml, read_model
 from doxygen_protocol_filter import filter_source
 
 
@@ -56,6 +56,35 @@ class TraceabilityGates(unittest.TestCase):
         self.assertEqual(children["PPL-LLR-900001"], {"PPL-SPEC-900001"})
         self.assertEqual(check_sources(self.root, nodes)["PPL-SPEC-900001"],
                          {"satisfies", "verifies"})
+
+    def test_parent_must_share_an_applicable_interface(self):
+        vocabulary = self.model.parent / "model/vocabularies.sdoc"
+        vocabulary.parent.mkdir()
+        vocabulary.write_text("""[TEXT]
+TITLE: Interface
+STATEMENT: >>>
+* IF_C
+* IF_CPP
+<<<
+[TEXT]
+TITLE: Coefficient
+STATEMENT: >>>
+* COEFF_MPZ
+* COEFF_NATIVE_I8
+<<<
+""")
+        model = MODEL.replace("UID: PPL-LLR-900001\n",
+                              "UID: PPL-LLR-900001\nAPPLICABILITY: IF_CPP\n")
+        for applicability in ("IF_C", "IF_C, IF_CPP, COEFF_MPZ"):
+            with self.subTest(applicability=applicability):
+                self.model.write_text(model.replace("UID: PPL-SPEC-900001\n",
+                    "UID: PPL-SPEC-900001\nAPPLICABILITY: " + applicability + "\n"))
+                nodes, _ = read_model(self.root)
+                if applicability == "IF_C":
+                    with self.assertRaisesRegex(ValueError, "no common applicability context"):
+                        check_parent_applicability(self.root, nodes)
+                else:
+                    check_parent_applicability(self.root, nodes)
 
     def test_non_specification_and_unknown_endpoints_are_rejected(self):
         nodes, _ = read_model(self.root)

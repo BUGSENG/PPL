@@ -21,7 +21,9 @@ VERIFICATION_CRITERIA: >>>
 For supported selections, inspect configuration results and actual compilation commands across the selected components, including generated native bindings, to establish C++20 mode for C++ compilation and C18 mode wherever C compilation is required. Check the required compiler and standard-library facilities, GMP C++ interface, compatibility and documented minimum version. Configuration tests reject unavailable required modes or facilities, missing GMP C++ support and insufficient GMP versions, without silently falling back to another language edition. Cross-compilation evidence distinguishes compile and link checks from checks requiring target execution; an unexecuted target check is not recorded as passed. Review the configuration's error reporting when a required prerequisite cannot be established.
 <<<
 SOURCE: >>>
-README.configure.md, Using the Right Version of GMP and Using the Right C and C++ Compilers; configure.ac, C++ language and GMP checks; m4/ac_check_cxx17.m4; m4/ac_check_gmp.m4.
+The sections “Using the Right Version of GMP” and “Using the Right C and C++
+Compilers” in ``README.configure.md``. The language-mode and GMP checks are in
+``configure.ac``, ``m4/ac_check_cxx20.m4`` and ``m4/ac_check_gmp.m4``.
 <<<
 COMMENT: >>>
 The documented GMP minimum is version 6.3.0. Cross-compilation does not by itself establish that the target library version matches the headers. Production-language obligations are defined by [LINK: PPL-LLR-000410] and [LINK: PPL-LLR-000412]; they do not automatically define an additional minimum client compilation-language promise. Verification covers compiler-mode selection, required-facility and GMP prerequisite checks, and their failure behavior. Inspection of configuration results, compilation commands and dependency evidence verifies those checks; optional-component prerequisites are covered by [LINK: PPL-LLR-000440].

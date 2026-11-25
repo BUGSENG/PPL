@@ -225,3 +225,179 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000216
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001736
+TITLE: Replacement allocation failure injection
+STATUS: IN_REVIEW
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+The fixture shall initialize its failure countdown to a disabled state.
+When a replacement allocation is attempted with a nonnegative countdown,
+the allocation path shall decrement it. An entry value of zero shall
+throw ``std::bad_alloc`` before requesting storage. An entry
+value below zero shall leave the countdown unchanged and permit the
+ordinary replacement allocation path. That path shall request the given
+byte count, or one byte for a zero-size request. It shall throw ``std::bad_alloc`` when allocation fails.
+Array allocation shall use the same path. A countdown observation shall
+return the current countdown. Clients shall serialize control and
+observation of the fixture.
+<<<
+INTERFACE: >>>
+``Test_Allocation::countdown``,
+``Test_Allocation::observed_countdown()`` and the replacement
+``operator new`` and ``operator new[]`` in
+``tests/throw_on_allocation.hh``.
+<<<
+RATIONALE: >>>
+A known failing allocation attempt lets the test exercise cleanup and
+recovery paths without relying on actual resource exhaustion.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect the initial state and follow negative, positive and zero entry values
+through the scalar path. Check array delegation and the zero-byte allocation
+and allocation-failure branches. Inspect the countdown read.
+<<<
+SOURCE: >>>
+``tests/throw_on_allocation.hh``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000457
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001737
+TITLE: Replacement allocation observations
+STATUS: IN_REVIEW
+COMPONENT: RUNTIME
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+The fixture shall initialize its allocation balance to zero. It shall
+increment the balance for each successful allocation through its replacement
+and decrement it for each nonnull pointer passed to its replacement
+deallocator. Sized and array forms shall use the same accounting path.
+A balance observation shall return the current balance. The balance measures
+only events that reach the replacements. Counts may include just one end
+of an allocation lifetime when interposition is incomplete.
+
+The summary shall start with a zero count and zero extrema. Given two
+balance observations, it shall ignore equal values. Otherwise it shall
+count the observation and update the minimum and maximum of the signed
+difference, later minus earlier, over all recorded nonzero differences.
+The fixture assumes serialized use and representable counts and differences.
+<<<
+INTERFACE: >>>
+``Test_Allocation::outstanding``,
+``Test_Allocation::observed_outstanding()``,
+``Test_Allocation::Balance_Observations`` and
+``Balance_Observations::record(long, long)``. The replacement
+allocation and deallocation entry points supply the measured events.
+<<<
+RATIONALE: >>>
+The test can distinguish an observed cleanup imbalance from an inference
+about every allocation in a process.
+<<<
+VERIFICATION_CRITERIA: >>>
+Follow successful and failed allocations, null and nonnull deallocation,
+and the delegates for array and sized operations. Inspect observation reads
+and check that equal, first nonzero, and subsequent positive or negative
+differences produce the stated count and extrema.
+<<<
+SOURCE: >>>
+``tests/throw_on_allocation.hh``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000457
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001738
+TITLE: Partial-function input and failure-scope fixtures
+STATUS: IN_REVIEW
+COMPONENT: CORE_DATA_STRUCTURES
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+The reference pair shall hold source and image coordinates as separate
+dimension indices. The population helper shall insert the supplied pairs
+in sequence using that coordinate order and the library operation's valid
+insertion preconditions. The allocation-failure scope shall set the
+requested countdown at entry and disable injection at destruction, including
+during exception unwinding. Callers shall use the failure scopes without
+copying or nesting them.
+<<<
+INTERFACE: >>>
+``Mapping``, ``populate`` and
+``Allocation_Failure`` in ``tests/partialfunction1.cc``.
+<<<
+RATIONALE: >>>
+Ordered setup fixes the tested insertion sequence. Disabling injection
+before the independent oracle runs keeps its own allocations outside the
+failure being checked.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect source-to-image insertion and the input iteration order. Follow
+normal and exceptional exits from the failure scope and locate where the
+test observes the map after injection has been disabled.
+<<<
+SOURCE: >>>
+``tests/partialfunction1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000457
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001739
+TITLE: Equivalent one-coordinate ranking countdown fixtures
+STATUS: IN_REVIEW
+COMPONENT: TERMINATION_ANALYSIS
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+The full fixture shall construct a two-dimensional closed polyhedron
+describing :math:`x \ge 0,\ x' = x - 1` with after-state coordinate
+:math:`x'` at index zero and before-state coordinate :math:`x`
+at index one. For the paired encoding, the guard fixture shall construct
+a one-dimensional closed polyhedron for :math:`x \ge 0` at index
+zero. The update fixture shall construct the two-dimensional closed
+polyhedron for :math:`x' = x - 1` in the same coordinate order as
+the full fixture. Their aligned conjunction shall equal the full fixture,
+using the coordinate interpretation in [LINK: PPL-SPEC-001506].
+<<<
+INTERFACE: >>>
+``ranking_valid_countdown_relation()``,
+``ranking_valid_countdown_before()`` and
+``ranking_valid_countdown_after()`` in
+``tests/Polyhedron/termination2.cc``.
+<<<
+RATIONALE: >>>
+Equivalent, explicit inputs let the tests validate the two entry points
+against the same reference transition.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect the dimensions, coordinate positions and constraints of each
+fixture. Check that lifting the one-dimensional guard onto the before-state
+coordinate of the update yields exactly the two-dimensional relation.
+<<<
+SOURCE: >>>
+``tests/Polyhedron/termination2.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000457
+  ROLE: Specifies

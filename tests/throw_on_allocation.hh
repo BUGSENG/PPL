@@ -28,8 +28,7 @@ namespace Test_Allocation {
 
 /*!
   \brief A negative value disables injection; zero fails the next allocation.
-  @verifies PPL-SPEC-000766
-  @verifies PPL-SPEC-000790
+  @satisfies PPL-SPEC-001736 Holds the number of allocation attempts before failure.
 */
 static long countdown = -1;
 /*!
@@ -37,57 +36,38 @@ static long countdown = -1;
     deletions. Shared-library binding can expose only one end of a lifetime:
     this observer is not a complete count of live storage or a leak/no-leak
     certificate.
-  @verifies PPL-SPEC-000766
-  @verifies PPL-SPEC-000790
+  @satisfies PPL-SPEC-001737 Holds the balance of observed replacement events.
 */
 static long outstanding = 0;
 
-/*!
-  @verifies PPL-SPEC-000367
-  @verifies PPL-SPEC-000536
-  @verifies PPL-SPEC-000603
-  @verifies PPL-SPEC-000604
-  @verifies PPL-SPEC-000623
-  @verifies PPL-SPEC-000624
-  @verifies PPL-SPEC-000660
-  @verifies PPL-SPEC-001484
+/*! \brief Reads the allocation balance through a volatile-qualified reference.
+  @satisfies PPL-SPEC-001737 Returns the current observed balance.
 */
 inline long
 observed_outstanding() {
   return static_cast<const volatile long&>(outstanding);
 }
 
-/*!
-  @verifies PPL-SPEC-000009
-  @verifies PPL-SPEC-000081
-  @verifies PPL-SPEC-000536
-  @verifies PPL-SPEC-000603
-  @verifies PPL-SPEC-000624
-  @verifies PPL-SPEC-000660
-  @verifies PPL-SPEC-000878
-  @verifies PPL-SPEC-001049
-  @verifies PPL-SPEC-001484
-  @verifies PPL-SPEC-001488
-  @verifies PPL-SPEC-001489
+/*! \brief Reads the failure countdown through a volatile-qualified reference.
+  @satisfies PPL-SPEC-001736 Returns the current countdown.
 */
 inline long
 observed_countdown() {
   return static_cast<const volatile long&>(countdown);
 }
 
-// Retain nonzero lifecycle observations without assuming uniform
-// interposition. The minimum and maximum describe only the nonzero raw
-// deltas.
-/*!
-  @verifies PPL-SPEC-001484
+/*! \brief
+  Summarizes the nonzero observed balance changes without assuming uniform
+  allocation interposition. The minimum and maximum describe those changes.
+  @satisfies PPL-SPEC-001737 Stores the count and extrema of nonzero differences.
 */
 struct Balance_Observations {
   long nonzero_count = 0;
   long minimum = 0;
   long maximum = 0;
 
-  /*!
-    @verifies PPL-SPEC-001484
+  /*! \brief Records the observed balance change when it is nonzero.
+    @satisfies PPL-SPEC-001737 Updates the summary for each nonzero difference.
   */
   void
   record(long before, long after) {
@@ -115,13 +95,12 @@ struct Balance_Observations {
 __attribute__((__noinline__))
 #endif
 /*!
-  \brief Track owned allocations and inject controlled matrix construction
-    failures.
-  \param size Logical number of entries in the reference object.
-  \return Borrowed position, value or control object selected by this
-    fixture.
-  @verifies PPL-SPEC-000766
-  @verifies PPL-SPEC-000790
+  \brief Allocates storage and counts successful allocations.
+  \param size The requested byte count. A zero request allocates one byte.
+  \return A pointer to the allocated storage.
+  \exception std::bad_alloc The allocation failed or failure was injected.
+  @satisfies PPL-SPEC-001736 Advances the countdown and injects the selected failure.
+  @satisfies PPL-SPEC-001737 Counts successful replacement allocations.
 */
 void*
 operator new(std::size_t size) {
@@ -160,11 +139,9 @@ operator delete[](void* p) noexcept {
 }
 
 /*!
-  \brief Track owned allocations and inject controlled matrix construction
-    failures.
-  \param p Borrowed address of the observed allocation or placement storage.
-  @verifies PPL-SPEC-000766
-  @verifies PPL-SPEC-000790
+  \brief Passes the block to the replacement deallocator.
+  \param p The pointer being deallocated, which may be null.
+  @satisfies PPL-SPEC-001737 Delegates sized scalar deallocation to the accounting path.
 */
 void
 operator delete(void* p, std::size_t) noexcept {
@@ -172,11 +149,9 @@ operator delete(void* p, std::size_t) noexcept {
 }
 
 /*!
-  \brief Track owned allocations and inject controlled matrix construction
-    failures.
-  \param p Borrowed address of the observed allocation or placement storage.
-  @verifies PPL-SPEC-000766
-  @verifies PPL-SPEC-000790
+  \brief Passes the block to the replacement deallocator.
+  \param p The pointer being deallocated, which may be null.
+  @satisfies PPL-SPEC-001737 Delegates sized array deallocation to the accounting path.
 */
 void
 operator delete[](void* p, std::size_t) noexcept {

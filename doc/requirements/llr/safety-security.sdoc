@@ -364,3 +364,38 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-HLR-000012
   ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000457
+TITLE: Fidelity of native verification fixtures
+STATUS: IN_REVIEW
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Analysis, Inspection
+STATEMENT: >>>
+Native verification fixtures used for failure injection or for constructing
+reference inputs shall set up the stated scenarios and describe their
+observations with the limits of the measurement mechanism. Where a failure
+is injected for a scoped check, the fixture shall disable subsequent
+injection before independent observations. Equivalent encodings of a
+reference input shall describe the same mathematical object.
+<<<
+RATIONALE: >>>
+Verification evidence depends on reproducible setup and a correct
+interpretation of what the test actually observes.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect fault controls and scoped cleanup, including exceptional exit.
+Check the meaning and limits of raw allocation observations. Compare
+fixture data, insertion order, dimensions and variable positions with
+the reference models specified for the tests.
+<<<
+COMMENT: >>>
+Software specification contracts cover the behavior of the support
+declarations. Separate test assertions provide verification evidence for
+the library operations exercised with those fixtures.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000012
+  ROLE: Refines

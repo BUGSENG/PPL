@@ -27,45 +27,39 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
-/*!
-  @verifies PPL-SPEC-000003
-  @verifies PPL-SPEC-000007
-  @verifies PPL-SPEC-000009
-  @verifies PPL-SPEC-000010
+/*! \brief A pair in the reference map.
+  @satisfies PPL-SPEC-001738 Stores the expected source and image coordinates.
 */
 struct Mapping {
   dimension_type source;
   dimension_type image;
 };
 
-// Injection surrounds the operation, never the independent observations.
-/*!
-  @verifies PPL-SPEC-000007
-  @verifies PPL-SPEC-000009
+/*! \brief
+  Enables allocation failure for the operation under test. Independent
+  observations run after the countdown has been disabled.
+  @satisfies PPL-SPEC-001738 Scopes the fault-injection countdown.
 */
 class Allocation_Failure {
 public:
-  /*!
-    @verifies PPL-SPEC-000007
-    @verifies PPL-SPEC-000009
+  /*! \brief Sets the allocation-failure countdown.
+    @satisfies PPL-SPEC-001738 Sets the requested countdown at scope entry.
   */
   explicit Allocation_Failure(long allocation) {
     Test_Allocation::countdown = allocation;
   }
 
   /*! \brief
-    Disable the allocation-failure countdown when the test scope ends.
-
-    @verifies PPL-SPEC-000007
-    @verifies PPL-SPEC-000009
+    Disables the allocation-failure countdown when the test scope ends.
+    @satisfies PPL-SPEC-001738 Disables injection when the scope ends.
   */
   ~Allocation_Failure() {
     Test_Allocation::countdown = -1;
   }
 };
 
-/*!
-  @verifies PPL-SPEC-000007
+/*! \brief Builds a test map from the reference pairs.
+  @satisfies PPL-SPEC-001738 Inserts each source-image pair in input order.
 */
 template <std::size_t N>
 void
