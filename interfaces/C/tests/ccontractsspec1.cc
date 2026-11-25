@@ -494,6 +494,55 @@ mixed_integer() {
   CHECK(count == 1);
 }
 
+/*! @verifies PPL-SPEC-001542 Checks unbounded and infeasible stored problems. */
+void
+mip_nonoptimal_outcomes() {
+  const Variable x(0);
+  HANDLE(MIP_Problem, problem);
+  OK(ppl_new_MIP_Problem_from_space_dimension(&problem.value, 1));
+  ppl_dimension_type integer_dimension = 0;
+  OK(ppl_MIP_Problem_add_to_integer_space_dimensions(
+    problem.value, &integer_dimension, 1));
+  auto objective = expression(x);
+  OK(ppl_MIP_Problem_set_objective_function(problem.value, objective.value));
+  OK(ppl_MIP_Problem_set_optimization_mode(
+    problem.value, PPL_OPTIMIZATION_MODE_MAXIMIZATION));
+
+  HANDLE(Constraint, lower);
+  OK(ppl_new_Constraint(&lower.value, objective.value,
+                        PPL_CONSTRAINT_TYPE_GREATER_OR_EQUAL));
+  OK(ppl_MIP_Problem_add_constraint(problem.value, lower.value));
+  CHECK(ppl_MIP_Problem_solve(problem.value) ==
+        PPL_MIP_PROBLEM_STATUS_UNBOUNDED);
+  CHECK(ppl_MIP_Problem_is_satisfiable(problem.value) == 1);
+  ppl_const_Generator_t feasible;
+  OK(ppl_MIP_Problem_feasible_point(problem.value, &feasible));
+  const Generator& witness = *to_const(feasible);
+  CHECK(witness.is_point());
+  CHECK(witness.coefficient(x) >= 0);
+  CHECK(witness.coefficient(x) % witness.divisor() == 0);
+
+  const Generator sentinel = point(2 * x);
+  const ppl_const_Generator_t unchanged = to_const(&sentinel);
+  ppl_const_Generator_t result = unchanged;
+  CHECK(ppl_MIP_Problem_optimizing_point(problem.value, &result) ==
+        PPL_ERROR_DOMAIN_ERROR);
+  CHECK(result == unchanged);
+
+  // The remaining real solution, x = 1/2, violates integrality.
+  auto half = expression(2 * x - 1);
+  HANDLE(Constraint, equality);
+  OK(ppl_new_Constraint(&equality.value, half.value,
+                        PPL_CONSTRAINT_TYPE_EQUAL));
+  OK(ppl_MIP_Problem_add_constraint(problem.value, equality.value));
+  CHECK(ppl_MIP_Problem_solve(problem.value) ==
+        PPL_MIP_PROBLEM_STATUS_UNFEASIBLE);
+  CHECK(ppl_MIP_Problem_is_satisfiable(problem.value) == 0);
+  CHECK(ppl_MIP_Problem_feasible_point(problem.value, &result) ==
+        PPL_ERROR_DOMAIN_ERROR);
+  CHECK(result == unchanged);
+}
+
 /* @verifies PPL-SPEC-001549
    @verifies PPL-SPEC-001550 */
 mpz_class
@@ -2019,8 +2068,6 @@ generated_operations() {
 }
 #endif
 
-/*! @verifies PPL-SPEC-001515 */
-
 /*! @verifies PPL-SPEC-001541
     @verifies PPL-SPEC-001540 */
 void mip_integral_strict_admission() {
@@ -2039,7 +2086,7 @@ void mip_integral_strict_admission() {
   CHECK(ppl_Constraint_type(stored) == PPL_CONSTRAINT_TYPE_GREATER_OR_EQUAL);
 }
 
-/* @verifies PPL-SPEC-001515 */
+/*! @verifies PPL-SPEC-001515 */
 void
 library_sessions() {
   // Keep a native client alive while the C interface owns its own session.
@@ -2069,6 +2116,7 @@ library_sessions() {
   descriptors();
   systems();
   mixed_integer();
+  mip_nonoptimal_outcomes();
   mip_integral_strict_admission();
   parametric_integer();
   selected_domains();

@@ -399,3 +399,42 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-HLR-000012
   ROLE: Refines
+
+[LLR]
+UID: PPL-LLR-000458
+TITLE: Reliability of native verification support
+STATUS: IN_REVIEW
+COMPONENT: LIBRARY_WIDE
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+STATEMENT: >>>
+Native verification support shall distinguish test results, fatal harness
+failures, unavailable tests and compilation-only checks. Diagnostic
+verbosity shall not change a test's result. File and timing helpers shall
+report setup or measurement failures through their declared failure paths.
+Timing observations shall identify the measured clock and its scope.
+Runtime doubles shall model only their declared operations. Numerical
+reference calculations shall derive the expected result independently of the
+library operation being assessed.
+<<<
+RATIONALE: >>>
+Verification evidence is meaningful only when its test outcomes, reference
+values and supporting observations have the stated interpretation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect the outcome and diagnostic paths, including unavailable facilities,
+file failures, clock failures and fatal process exits. Check the declared
+scope of each runtime double against its supported operations. Compare
+numerical reference calculations with explicit expected values at normal and
+boundary cases and inspect their independence from the tested operation.
+<<<
+SOURCE: >>>
+``tests/ppl_test.hh``, ``tests/ppl_test.cc``, ``tests/files.cc``,
+``utils/timings.cc``, ``tests/ocaml_integer_conversion1.cc``,
+``tests/swi_coefficient_conversion1.cc``, ``tests/Concrete_Expression/C_Expr.cc``
+and ``tests/Concrete_Expression/ibmroundoff1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-HLR-000012
+  ROLE: Refines

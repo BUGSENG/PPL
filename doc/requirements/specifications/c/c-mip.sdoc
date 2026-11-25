@@ -55,6 +55,9 @@ SOURCE: >>>
 <<<
 RELATIONS:
 - TYPE: Parent
+  VALUE: PPL-LLR-000101
+  ROLE: Specifies
+- TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies
 - TYPE: Parent
@@ -79,9 +82,10 @@ VISIBILITY: Public
 STATEMENT: >>>
 MIP queries shall report ambient dimension, integer-coordinate count/list,
 constraint count and optimization mode. Constraint-at-index and objective
-getters shall return borrowed const views of the original input problem;
-indexed constraints shall follow native insertion order and reject out-of-range
-indices. The caller shall supply output arrays large enough for the separately
+getters shall return borrowed const views of the stored problem. An admitted
+strict inequality shall appear as the equivalent closed row under the declared
+integrality restrictions. Indexed constraints shall follow native insertion
+order and reject out-of-range indices. The caller shall supply output arrays large enough for the separately
 queried count. Borrowed descriptors shall not be deleted or mutated and shall
 remain valid only under the accessor's owner-lifetime/invalidation rules.
 
@@ -123,6 +127,9 @@ SOURCE: >>>
 ``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000101
+  ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies
@@ -189,6 +196,12 @@ SOURCE: >>>
 ``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000101
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000104
+  ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies
@@ -267,6 +280,12 @@ SOURCE: >>>
 ``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000102
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000103
+  ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies

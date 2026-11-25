@@ -57,6 +57,9 @@ SOURCE: >>>
 <<<
 RELATIONS:
 - TYPE: Parent
+  VALUE: PPL-LLR-000111
+  ROLE: Specifies
+- TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies
 - TYPE: Parent
@@ -120,6 +123,9 @@ SOURCE: >>>
 ``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000111
+  ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies
@@ -186,6 +192,9 @@ SOURCE: >>>
 <<<
 RELATIONS:
 - TYPE: Parent
+  VALUE: PPL-LLR-000114
+  ROLE: Specifies
+- TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies
 - TYPE: Parent
@@ -246,6 +255,15 @@ SOURCE: >>>
 ``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000111
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000112
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000113
+  ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies
@@ -380,6 +398,9 @@ SOURCE: >>>
 <<<
 RELATIONS:
 - TYPE: Parent
+  VALUE: PPL-LLR-000112
+  ROLE: Specifies
+- TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies
 - TYPE: Parent
@@ -443,6 +464,9 @@ SOURCE: >>>
 ``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000112
+  ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies
@@ -523,6 +547,9 @@ SOURCE: >>>
 ``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000112
+  ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies

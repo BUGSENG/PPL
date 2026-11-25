@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001719
 TITLE: Verification diagnostic routing
-STATUS: APPROVED
+STATUS: IN_REVIEW
 COMPONENT: BUILD_DISTRIBUTION
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Analysis, Inspection
@@ -40,13 +40,13 @@ SOURCE: >>>
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: PPL-LLR-000216
+  VALUE: PPL-LLR-000458
   ROLE: Specifies
 
 [SW_SPEC]
 UID: PPL-SPEC-001720
 TITLE: Fatal test-process diagnostics
-STATUS: APPROVED
+STATUS: IN_REVIEW
 COMPONENT: BUILD_DISTRIBUTION
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Analysis, Inspection
@@ -74,13 +74,13 @@ SOURCE: >>>
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: PPL-LLR-000216
+  VALUE: PPL-LLR-000458
   ROLE: Specifies
 
 [SW_SPEC]
 UID: PPL-SPEC-001721
 TITLE: Test file opening and closing
-STATUS: APPROVED
+STATUS: IN_REVIEW
 COMPONENT: BUILD_DISTRIBUTION
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Analysis, Inspection
@@ -108,13 +108,13 @@ SOURCE: >>>
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: PPL-LLR-000216
+  VALUE: PPL-LLR-000458
   ROLE: Specifies
 
 [SW_SPEC]
 UID: PPL-SPEC-001722
 TITLE: Test user-CPU timing observations
-STATUS: APPROVED
+STATUS: IN_REVIEW
 COMPONENT: BUILD_DISTRIBUTION
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Analysis, Inspection
@@ -145,13 +145,13 @@ SOURCE: >>>
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: PPL-LLR-000216
+  VALUE: PPL-LLR-000458
   ROLE: Specifies
 
 [SW_SPEC]
 UID: PPL-SPEC-001723
 TITLE: Restricted foreign-runtime verification doubles
-STATUS: APPROVED
+STATUS: IN_REVIEW
 COMPONENT: BUILD_DISTRIBUTION
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -188,13 +188,13 @@ SOURCE: >>>
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: PPL-LLR-000216
+  VALUE: PPL-LLR-000458
   ROLE: Specifies
 
 [SW_SPEC]
 UID: PPL-SPEC-001726
 TITLE: Compilation-only and unavailable-profile test drivers
-STATUS: APPROVED
+STATUS: IN_REVIEW
 COMPONENT: BUILD_DISTRIBUTION
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Analysis, Inspection
@@ -223,7 +223,7 @@ SOURCE: >>>
 <<<
 RELATIONS:
 - TYPE: Parent
-  VALUE: PPL-LLR-000216
+  VALUE: PPL-LLR-000458
   ROLE: Specifies
 
 [SW_SPEC]
@@ -400,4 +400,54 @@ SOURCE: >>>
 RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000457
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001740
+TITLE: IBM hexadecimal rounding reference fixture
+STATUS: IN_REVIEW
+COMPONENT: EXPRESSION_ANALYSIS
+APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+The reference quantizer shall model normalized hexadecimal rounding toward
+zero with six or fourteen stored fraction digits and a radix-16 exponent in
+the range -64 through 63. It shall use exact rational arithmetic. A magnitude
+below the smallest normalized value, :math:`16^{-65}`, shall map to zero.
+Other inputs shall be within the modeled exponent range. Scaling by a power
+of 16 and truncating the magnitude to the selected number of hexadecimal
+digits shall preserve the sign of a nonzero result.
+
+The fixture shall supply the two input intervals and the associated coordinates
+of each reference to the target-adapted linearizer. It shall decline constant
+and integer-expression queries. Given a bounded affine form with finite
+endpoints, the comparison shall evaluate its two coordinate contributions
+using exact rational conversions of the stored endpoints and check containment
+of the reference result. The reference quantizer shall not invoke the
+linearization operation being verified.
+<<<
+INTERFACE: >>>
+The internal ``ITV`` and ``Form`` aliases, ``power16``, ``exact``,
+``hfp_round``, ``Oracle`` and ``encloses`` in
+``tests/Concrete_Expression/ibmroundoff1.cc``.
+<<<
+RATIONALE: >>>
+A reference independent of the linearizer can distinguish observed enclosure
+from an expected result derived with the same error in the implementation.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare reference results with literal expectations for both precisions,
+truncation of both signs, the smallest normalized magnitude and underflow.
+Inspect exact rational conversion, coordinate association, and interval
+evaluation for positive and negative inputs. Confirm that the PPL arithmetic
+tests use the quantizer's result to check the returned form.
+<<<
+SOURCE: >>>
+``tests/Concrete_Expression/ibmroundoff1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000458
   ROLE: Specifies

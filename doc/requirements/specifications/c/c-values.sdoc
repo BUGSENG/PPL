@@ -16,12 +16,13 @@ VISIBILITY: Public
 STATEMENT: >>>
 Coefficient creation shall produce independent caller-owned zero, GMP-integer
 or copied values. Assignment and conversion to or from initialized ``mpz_t``
-objects shall preserve the mathematical integer for every admitted value;
-bounded-coefficient overflow shall report the checked failure category.
+objects shall preserve the mathematical integer for every admitted value.
+For checked coefficient profiles, conversion from GMP with an out-of-range
+value shall report ``PPL_ARITHMETIC_OVERFLOW``.
 Deletion shall release owned coefficients. The boundedness predicate shall
 identify the configured coefficient representation. Minimum/maximum queries
 shall assign bounds and return true for bounded coefficients, and return false
-without requiring finite bounds for unbounded coefficients. ``OK`` shall report
+without modifying the output for unbounded coefficients. ``OK`` shall report
 the coefficient representation's admitted validity.
 
 The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
@@ -62,6 +63,9 @@ SOURCE: >>>
 ``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000002
+  ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies
@@ -144,6 +148,12 @@ SOURCE: >>>
 <<<
 RELATIONS:
 - TYPE: Parent
+  VALUE: PPL-LLR-000011
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000012
+  ROLE: Specifies
+- TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies
 - TYPE: Parent
@@ -205,6 +215,12 @@ SOURCE: >>>
 <<<
 RELATIONS:
 - TYPE: Parent
+  VALUE: PPL-LLR-000011
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000012
+  ROLE: Specifies
+- TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies
 - TYPE: Parent
@@ -232,9 +248,9 @@ representing the supplied affine expression compared with zero using the
 requested supported relation, including strict relations. Dedicated
 zero-dimensional constructors shall provide the corresponding native canonical
 objects. Copying and assignment shall preserve native value and dimension;
-deletion shall release owned storage. Invalid kinds, undefined divisors and
-dimension/size violations designated by the native operation shall be reported
-through the C failure protocol.
+deletion shall release owned storage. An unsupported relation code
+shall report ``PPL_ERROR_INVALID_ARGUMENT``. Native dimension and size
+failures shall be translated by the C failure protocol.
 
 The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
 apply.
@@ -268,6 +284,9 @@ SOURCE: >>>
 <<<
 RELATIONS:
 - TYPE: Parent
+  VALUE: PPL-LLR-000013
+  ROLE: Specifies
+- TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies
 - TYPE: Parent
@@ -290,12 +309,11 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: C
 VISIBILITY: Public
 STATEMENT: >>>
-Queries shall report the native ``Constraint`` type, dimension, coefficients,
-constant, modulus or divisor where applicable. Predicates and validity queries
-shall return boolean outcomes. Coefficient outputs shall assign existing
-writable coefficient objects. A type-dependent query shall require the native
-descriptor kind for which it is defined; supported domain and index failures
-shall be translated.
+Queries shall report the native ``Constraint`` relation type, dimension,
+variable coefficients and inhomogeneous term. Validity queries shall return
+a boolean outcome. Coefficient and inhomogeneous-term outputs shall assign
+existing writable coefficient objects. Native argument failures shall be
+translated.
 
 The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
 apply.
@@ -327,6 +345,9 @@ SOURCE: >>>
 ``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000013
+  ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies
@@ -392,6 +413,9 @@ SOURCE: >>>
 <<<
 RELATIONS:
 - TYPE: Parent
+  VALUE: PPL-LLR-000015
+  ROLE: Specifies
+- TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies
 - TYPE: Parent
@@ -414,12 +438,12 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: C
 VISIBILITY: Public
 STATEMENT: >>>
-Queries shall report the native ``Generator`` type, dimension, coefficients,
-constant, modulus or divisor where applicable. Predicates and validity queries
-shall return boolean outcomes. Coefficient outputs shall assign existing
-writable coefficient objects. A type-dependent query shall require the native
-descriptor kind for which it is defined; supported domain and index failures
-shall be translated.
+Queries shall report the native ``Generator`` kind, dimension and variable
+coefficients. Divisor queries shall report the native divisor for a point
+or closure point and shall report ``PPL_ERROR_INVALID_ARGUMENT`` for a line
+or ray. Validity queries shall return a boolean outcome. Coefficient and
+divisor outputs shall assign existing writable coefficient objects. Native
+argument failures shall be translated.
 
 The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
 apply.
@@ -452,6 +476,9 @@ SOURCE: >>>
 <<<
 RELATIONS:
 - TYPE: Parent
+  VALUE: PPL-LLR-000015
+  ROLE: Specifies
+- TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies
 - TYPE: Parent
@@ -479,9 +506,8 @@ representing the supplied affine expression and modulus, with modulus zero
 denoting equality and native normalization of nonzero moduli. Dedicated
 zero-dimensional constructors shall provide the corresponding native canonical
 objects. Copying and assignment shall preserve native value and dimension;
-deletion shall release owned storage. Invalid kinds, undefined divisors and
-dimension/size violations designated by the native operation shall be reported
-through the C failure protocol.
+deletion shall release owned storage. Native dimension and size
+failures shall be translated by the C failure protocol.
 
 The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
 apply.
@@ -515,6 +541,9 @@ SOURCE: >>>
 <<<
 RELATIONS:
 - TYPE: Parent
+  VALUE: PPL-LLR-000014
+  ROLE: Specifies
+- TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies
 - TYPE: Parent
@@ -537,12 +566,11 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: C
 VISIBILITY: Public
 STATEMENT: >>>
-Queries shall report the native ``Congruence`` type, dimension, coefficients,
-constant, modulus or divisor where applicable. Predicates and validity queries
-shall return boolean outcomes. Coefficient outputs shall assign existing
-writable coefficient objects. A type-dependent query shall require the native
-descriptor kind for which it is defined; supported domain and index failures
-shall be translated.
+Queries shall report the native ``Congruence`` dimension, variable
+coefficients, inhomogeneous term and modulus. Validity queries shall return a
+boolean outcome. Coefficient, inhomogeneous-term and modulus outputs shall
+assign existing writable coefficient objects. Native argument failures shall
+be translated.
 
 The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
 apply.
@@ -574,6 +602,9 @@ SOURCE: >>>
 ``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000014
+  ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies
@@ -640,6 +671,9 @@ SOURCE: >>>
 <<<
 RELATIONS:
 - TYPE: Parent
+  VALUE: PPL-LLR-000015
+  ROLE: Specifies
+- TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies
 - TYPE: Parent
@@ -662,12 +696,12 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: C
 VISIBILITY: Public
 STATEMENT: >>>
-Queries shall report the native ``Grid_Generator`` type, dimension,
-coefficients, constant, modulus or divisor where applicable. Predicates and
-validity queries shall return boolean outcomes. Coefficient outputs shall
-assign existing writable coefficient objects. A type-dependent query shall
-require the native descriptor kind for which it is defined; supported domain
-and index failures shall be translated.
+Queries shall report the native ``Grid_Generator`` kind, dimension and
+variable coefficients. Divisor queries shall report the native divisor for
+a point or parameter and shall report ``PPL_ERROR_INVALID_ARGUMENT`` for a
+line. Validity queries shall return a boolean outcome. Coefficient and
+divisor outputs shall assign existing writable coefficient objects. Native
+argument failures shall be translated.
 
 The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
 apply.
@@ -701,6 +735,9 @@ SOURCE: >>>
 ``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000015
+  ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies

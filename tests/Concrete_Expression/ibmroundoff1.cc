@@ -10,33 +10,12 @@ Distributed under the GNU Affero General Public License, version 3 only. */
 
 namespace {
 
-/*!
-  @verifies PPL-SPEC-000991
-  @verifies PPL-SPEC-000994
-  @verifies PPL-SPEC-000997
-  @verifies PPL-SPEC-001005
-  @verifies PPL-SPEC-001008
-  @verifies PPL-SPEC-001594
-*/
+/*! @satisfies PPL-SPEC-001740 */
 using ITV = FP_Interval;
-/*!
-  @verifies PPL-SPEC-000991
-  @verifies PPL-SPEC-000994
-  @verifies PPL-SPEC-000997
-  @verifies PPL-SPEC-001005
-  @verifies PPL-SPEC-001008
-  @verifies PPL-SPEC-001594
-*/
+/*! @satisfies PPL-SPEC-001740 */
 using Form = Linear_Form<ITV>;
 
-/*!
-  @verifies PPL-SPEC-000991
-  @verifies PPL-SPEC-000994
-  @verifies PPL-SPEC-000997
-  @verifies PPL-SPEC-001005
-  @verifies PPL-SPEC-001008
-  @verifies PPL-SPEC-001594
-*/
+/*! @satisfies PPL-SPEC-001740 */
 mpq_class
 power16(int exponent) {
   mpq_class result(1);
@@ -48,14 +27,7 @@ power16(int exponent) {
   return result;
 }
 
-/*!
-  @verifies PPL-SPEC-000991
-  @verifies PPL-SPEC-000994
-  @verifies PPL-SPEC-000997
-  @verifies PPL-SPEC-001005
-  @verifies PPL-SPEC-001008
-  @verifies PPL-SPEC-001594
-*/
+/*! @satisfies PPL-SPEC-001740 */
 mpq_class
 exact(ITV::boundary_type value) {
   mpq_class result;
@@ -68,14 +40,7 @@ exact(ITV::boundary_type value) {
 // on exponent underflow with the interruption disabled (mask bit zero).
 // IBM HLASM's normalized ranges and
 // z/Architecture Principles of Operation specify these characteristics.
-/*!
-  @verifies PPL-SPEC-000991
-  @verifies PPL-SPEC-000994
-  @verifies PPL-SPEC-000997
-  @verifies PPL-SPEC-001005
-  @verifies PPL-SPEC-001008
-  @verifies PPL-SPEC-001594
-*/
+/*! @satisfies PPL-SPEC-001740 */
 mpq_class
 hfp_round(const mpq_class& value, unsigned digits) {
   const bool negative = value < 0;
@@ -101,47 +66,37 @@ hfp_round(const mpq_class& value, unsigned digits) {
   return negative ? -result : result;
 }
 
-/* @verifies PPL-SPEC-000991
-   @verifies PPL-SPEC-000994
-   @verifies PPL-SPEC-000997
-   @verifies PPL-SPEC-001005
-   @verifies PPL-SPEC-001008
-   @verifies PPL-SPEC-001594 */
+/*! @satisfies PPL-SPEC-001740 */
 class Oracle final : public FP_Oracle<C_Expr, ITV> {
 public:
   Box<ITV> store;
 
-  /* @verifies PPL-SPEC-000991
-     @verifies PPL-SPEC-000994
-     @verifies PPL-SPEC-000997
-     @verifies PPL-SPEC-001005
-     @verifies PPL-SPEC-001008
-     @verifies PPL-SPEC-001594 */
+  /*! @satisfies PPL-SPEC-001740 */
   Oracle() : store(2) {
   }
 
-  /* @verifies PPL-SPEC-000986 */
+  /*! @satisfies PPL-SPEC-001740 */
   bool
   get_interval(dimension_type dim, ITV& result) const override {
     result = store.get_interval(Variable(dim));
     return true;
   }
 
-  /* @verifies PPL-SPEC-000986 */
+  /*! @satisfies PPL-SPEC-001740 */
   bool
   get_fp_constant_value(const Floating_Point_Constant<C_Expr>&,
                         ITV&) const override {
     return false;
   }
 
-  /* @verifies PPL-SPEC-000986 */
+  /*! @satisfies PPL-SPEC-001740 */
   bool
   get_integer_expr_value(const Concrete_Expression<C_Expr>&,
                          ITV&) const override {
     return false;
   }
 
-  /* @verifies PPL-SPEC-000987 */
+  /*! @satisfies PPL-SPEC-001740 */
   bool
   get_associated_dimensions(const Approximable_Reference<C_Expr>& expr,
                             std::set<dimension_type>& result) const override {
@@ -150,14 +105,7 @@ public:
   }
 };
 
-/*!
-  @verifies PPL-SPEC-000991
-  @verifies PPL-SPEC-000994
-  @verifies PPL-SPEC-000997
-  @verifies PPL-SPEC-001005
-  @verifies PPL-SPEC-001008
-  @verifies PPL-SPEC-001594
-*/
+/*! @satisfies PPL-SPEC-001740 */
 bool
 encloses(const Form& form, const mpq_class& x, const mpq_class& y,
          const mpq_class& expected) {
@@ -183,7 +131,6 @@ encloses(const Form& form, const mpq_class& x, const mpq_class& y,
   @verifies PPL-SPEC-000997
   @verifies PPL-SPEC-001005
   @verifies PPL-SPEC-001008
-  @verifies PPL-SPEC-001594
 */
 template <typename Format>
 bool
@@ -234,7 +181,6 @@ check(bool divide, const mpq_class& x, const mpq_class& y, unsigned digits,
   @verifies PPL-SPEC-000997
   @verifies PPL-SPEC-001005
   @verifies PPL-SPEC-001008
-  @verifies PPL-SPEC-001594
 */
 template <typename Format>
 bool
@@ -259,44 +205,34 @@ arithmetic(unsigned digits, bool concrete) {
   return fpu_get_rounding_direction() == rounding;
 }
 
-/*!
-  \brief Check specification oracle.
-  \return True when the stated verification or condition succeeds.
-  @verifies PPL-SPEC-000991
-  @verifies PPL-SPEC-000994
-  @verifies PPL-SPEC-000997
-  @verifies PPL-SPEC-001005
-  @verifies PPL-SPEC-001008
-  @verifies PPL-SPEC-001594
-*/
+/*! @verifies PPL-SPEC-001740 Checks reference quantization and underflow. */
 bool
 specification_oracle() {
   return hfp_round(mpq_class(1, 16) + power16(-6) / 64, 6) ==
            mpq_class(1, 16) &&
+         hfp_round(-mpq_class(1, 16) - power16(-14) / 64, 14) ==
+           -mpq_class(1, 16) &&
          hfp_round(power16(-65) / 16, 6) == 0 &&
          hfp_round(power16(-65) / 16, 14) == 0 &&
          hfp_round(power16(-65), 6) == power16(-65) &&
          hfp_round(power16(-65), 14) == power16(-65);
 }
 
-/*! @verifies PPL-SPEC-000991
-    @verifies PPL-SPEC-000994
-    @verifies PPL-SPEC-000997 Checks concrete IBM_SINGLE rounding against
-   independent hexadecimal quantization. */
-/*! @verifies PPL-SPEC-001005
-    @verifies PPL-SPEC-001008 Exercises the owning floating-expression
-   interface.
-    @verifies PPL-SPEC-001594 */
+/*!
+  @verifies PPL-SPEC-000991 Compares target-adapted arithmetic with the reference.
+  @verifies PPL-SPEC-000994 Exercises addition in the short format.
+  @verifies PPL-SPEC-000997 Exercises division in the short format.
+  @verifies PPL-SPEC-001005 Checks the owning sum against the same reference.
+  @verifies PPL-SPEC-001008 Checks the owning quotient against the same reference.
+*/
 bool
 short_arithmetic() {
   return arithmetic<float_ibm_single>(6, true) &&
          arithmetic<float_ibm_single>(6, false);
 }
 
-/*! @verifies PPL-SPEC-001005
-    @verifies PPL-SPEC-001008 Exercises the owning floating-expression
-   interface.
-    @verifies PPL-SPEC-001594 */
+/*! @verifies PPL-SPEC-001005 Checks the owning sum in the long format.
+    @verifies PPL-SPEC-001008 Checks the owning quotient in the long format. */
 bool
 long_arithmetic() {
   return arithmetic<float_ibm_double>(14, false);

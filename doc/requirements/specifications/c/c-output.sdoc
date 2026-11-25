@@ -63,9 +63,6 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000203
   ROLE: Specifies
-- TYPE: Parent
-  VALUE: PPL-LLR-000214
-  ROLE: Specifies
 
 [SW_SPEC]
 UID: PPL-SPEC-001520
@@ -122,9 +119,6 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000203
   ROLE: Specifies
-- TYPE: Parent
-  VALUE: PPL-LLR-000214
-  ROLE: Specifies
 
 [SW_SPEC]
 UID: PPL-SPEC-001521
@@ -179,9 +173,6 @@ RELATIONS:
   ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000203
-  ROLE: Specifies
-- TYPE: Parent
-  VALUE: PPL-LLR-000214
   ROLE: Specifies
 
 [SW_SPEC]

@@ -16,8 +16,9 @@ VISIBILITY: Public
 STATEMENT: >>>
 The ``Constraint_System`` functions shall construct independent empty, copied,
 single-element or dedicated canonical native systems as exposed. Insertion
-shall copy the supplied element with the native system's topology and dimension
-rules. Assignment, clear and deletion shall have the native value and ownership
+shall copy the supplied constraint with the native system's topology and
+dimension rules. The represented condition after insertion shall be the
+conjunction of the previous condition and the inserted constraint. Assignment, clear and deletion shall have the native value and ownership
 effects. Dimension, emptiness and validity queries shall expose the native
 result. Begin/end operations shall position caller-owned iterators in the live
 system; dereferenced elements shall remain borrowed from that system and shall
@@ -67,6 +68,9 @@ SOURCE: >>>
 ``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000013
+  ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies
@@ -167,8 +171,9 @@ VISIBILITY: Public
 STATEMENT: >>>
 The ``Congruence_System`` functions shall construct independent empty, copied,
 single-element or dedicated canonical native systems as exposed. Insertion
-shall copy the supplied element with the native system's topology and dimension
-rules. Assignment, clear and deletion shall have the native value and ownership
+shall copy the supplied congruence with the native system's dimension rules.
+The represented condition after insertion shall be the conjunction of the
+previous condition and the inserted congruence. Assignment, clear and deletion shall have the native value and ownership
 effects. Dimension, emptiness and validity queries shall expose the native
 result. Begin/end operations shall position caller-owned iterators in the live
 system; dereferenced elements shall remain borrowed from that system and shall
@@ -216,6 +221,9 @@ SOURCE: >>>
 ``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000014
+  ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies

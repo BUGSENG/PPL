@@ -3204,6 +3204,7 @@ complete-tree cursor in PPL-SPEC-001629.
 | PPL-SPEC-001737 | Replacement allocation observations |
 | PPL-SPEC-001738 | Partial-function input and failure-scope fixtures |
 | PPL-SPEC-001739 | Equivalent one-coordinate ranking countdown fixtures |
+| PPL-SPEC-001740 | IBM hexadecimal rounding reference fixture |
 
 ## Foreign-language boundaries and external protocols
 

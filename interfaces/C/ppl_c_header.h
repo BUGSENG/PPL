@@ -5538,12 +5538,9 @@ PPL_PROTO((ppl_const_MIP_Problem_t mip, ppl_const_Generator_t g,
   \param mip
   The borrowed handle to the input object.
   \param pg
-  The borrowed handle to the input object.
+  Writable address for the borrowed point handle.
   \return
-  The non-null result is borrowed from \p mip and must not be modified or
-  deleted. Further solution-computing calls may invalidate it, even if \p
-  mip is const; see \ref C_MIP_Borrowed_Handles. If no feasible point
-  exists, an error is returned. On failure, \p *pg is unchanged.
+  Zero on success or a negative error code on failure.
 */
 int
 ppl_MIP_Problem_feasible_point PPL_PROTO((ppl_const_MIP_Problem_t mip,
@@ -5563,12 +5560,9 @@ ppl_MIP_Problem_feasible_point PPL_PROTO((ppl_const_MIP_Problem_t mip,
   \param mip
   The borrowed handle to the input object.
   \param pg
-  The borrowed handle to the input object.
+  Writable address for the borrowed point handle.
   \return
-  The non-null result is borrowed from \p mip and must not be modified or
-  deleted. Further solution-computing calls may invalidate it, even if \p
-  mip is const; see \ref C_MIP_Borrowed_Handles. If no optimizing point
-  exists, an error is returned. On failure, \p *pg is unchanged.
+  Zero on success or a negative error code on failure.
 */
 int
 ppl_MIP_Problem_optimizing_point PPL_PROTO((ppl_const_MIP_Problem_t mip,
@@ -5588,7 +5582,7 @@ ppl_MIP_Problem_optimizing_point PPL_PROTO((ppl_const_MIP_Problem_t mip,
   @satisfies PPL-SPEC-001542
 
   \return
-  The optimal value for \p mip.
+  Zero on success or a negative error code on failure.
 */
 int
 ppl_MIP_Problem_optimal_value
