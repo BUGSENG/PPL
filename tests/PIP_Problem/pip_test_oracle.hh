@@ -32,8 +32,7 @@ using namespace Parma_Polyhedra_Library;
 // Tree expressions and artificial parameters may have working values beyond
 // the library coefficient range. Keep the independent mathematical evaluator
 // in GMP throughout, including floor division and branch predicates.
-/* @verifies PPL-SPEC-001496
-   @verifies PPL-SPEC-001503 */
+/*! @satisfies PPL-SPEC-001744 */
 inline mpz_class
 affine_value(const Linear_Expression& expression,
              const std::vector<mpz_class>& values,
@@ -53,8 +52,7 @@ affine_value(const Linear_Expression& expression,
   return result;
 }
 
-/* @verifies PPL-SPEC-001496
-   @verifies PPL-SPEC-001503 */
+/*! @satisfies PPL-SPEC-001744 */
 inline bool
 evaluate_exact(const PIP_Tree_Node* node, std::vector<mpz_class> values,
                 const Variables_Set& original_parameters,
@@ -102,8 +100,7 @@ evaluate_exact(const PIP_Tree_Node* node, std::vector<mpz_class> values,
 
 // Retain the coefficient-answer interface where the requested results fit;
 // callers can also request GMP answers without imposing that extra range.
-/* @verifies PPL-SPEC-001496
-   @verifies PPL-SPEC-001503 */
+/*! @satisfies PPL-SPEC-001744 */
 template <typename Answer>
 inline bool
 evaluate(const PIP_Tree_Node* node, std::vector<Coefficient> original_values,
@@ -125,12 +122,7 @@ evaluate(const PIP_Tree_Node* node, std::vector<Coefficient> original_values,
   return true;
 }
 
-/*!
-  @verifies PPL-SPEC-001484
-  @verifies PPL-SPEC-001487
-  @verifies PPL-SPEC-001488
-  @verifies PPL-SPEC-001489
-*/
+/*! @satisfies PPL-SPEC-001744 */
 template <typename Answer>
 inline bool
 evaluate(const PIP_Tree_Node* node, std::vector<Coefficient> original_values,
@@ -144,9 +136,7 @@ evaluate(const PIP_Tree_Node* node, std::vector<Coefficient> original_values,
 
 // All standard integer cut strategies and both pivot choices, with both
 // input row representations and both insertion orders.
-/*!
-  @verifies PPL-SPEC-001489
-*/
+/*! @satisfies PPL-SPEC-001744 */
 template <typename Test>
 inline bool
 for_all_modes(Test test) {

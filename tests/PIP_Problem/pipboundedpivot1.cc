@@ -23,7 +23,10 @@ namespace {
 // independent of pivot choice, tableau denominators and generated cuts.
 /*!
   @verifies PPL-SPEC-001489
+  @verifies PPL-SPEC-001490
   @verifies PPL-SPEC-001491
+  @verifies PPL-SPEC-001496
+  @verifies PPL-SPEC-001503
 */
 bool
 check_family(Coefficient_traits::const_reference a, bool equality,

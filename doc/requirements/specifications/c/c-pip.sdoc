@@ -217,11 +217,13 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: C
 VISIBILITY: Public
 STATEMENT: >>>
-PIP satisfiability and solve shall return native boolean/status outcomes.
-Solution accessors shall return a borrowed root owned by the problem, or null
-as a successful result for infeasibility. The solution shall retain native
-nonnegative-integer, initial-context and lexicographic semantics. Tree handles
-shall not be modified or deleted. Operations that compute or replace
+PIP satisfiability and solve shall return native boolean/status outcomes in
+the selected mode, including the big-parameter convention in
+[LINK: PPL-LLR-000111]. Solution accessors shall return a borrowed root
+owned by the problem, or null as a successful result for infeasibility in
+that mode. The solution shall retain native nonnegative-integer,
+initial-context and lexicographic semantics within the declared assignment
+scope. Tree handles shall not be modified or deleted. Operations that compute or replace
 problem/tree state may invalidate them; documented read-only traversal and
 metadata queries shall remain permitted. Failed access shall preserve its
 output handle.
@@ -288,10 +290,10 @@ LANGUAGE: C
 VISIBILITY: Public
 STATEMENT: >>>
 PIP cutting/pivot controls and big-parameter selection shall forward native
-admission, stored values and asymptotic interpretation. Native validity and
-memory results shall be returned or assigned without changing their meaning. A
-big parameter shall remain an admitted parameter coordinate; it shall not be
-interpreted as an arbitrary finite numeric bound.
+admission and stored values. A designated big parameter shall remain an
+admitted parameter coordinate and shall select the asymptotic interpretation
+in [LINK: PPL-LLR-000111]. Native validity and memory results shall be returned
+or assigned without changing their meaning.
 
 The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
 apply.
@@ -327,6 +329,9 @@ SOURCE: >>>
 ``interfaces/C/tests/ccontractsspec1.cc``.
 <<<
 RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000111
+  ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000133
   ROLE: Specifies

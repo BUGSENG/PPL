@@ -161,7 +161,12 @@ zero_faces_respect_context_and_big_parameters() {
         problem.is_satisfiable() != feasible || !problem.OK()) {
       return false;
     }
-    // Big-parameter trees have asymptotic, rather than arbitrary finite, use.
+    if ((problem.solution() != nullptr) != feasible ||
+        (problem.optimizing_solution() != nullptr) != feasible) {
+      return false;
+    }
+    // When p is big, the finite feasible point x = p = 0 is outside the
+    // sign assumptions. The q designation has no effect on this row.
     if (scenario == 4 || scenario == 5) {
       continue;
     }

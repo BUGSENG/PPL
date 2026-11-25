@@ -14,13 +14,15 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
-A completed ``solve`` shall return ``UNFEASIBLE_PIP_PROBLEM`` exactly
-when no admissible nonnegative parameter assignment has a feasible decision
-tuple; otherwise it shall return ``OPTIMIZED_PIP_PROBLEM`` and retain a solution
-tree. ``is_satisfiable`` shall solve as needed and report that same global
-existence property. An infeasible subregion of a partly feasible context shall
-not imply global infeasibility. Repeated queries may reuse current state
-without changing the mathematical result.
+A completed ``solve`` shall return ``UNFEASIBLE_PIP_PROBLEM`` for infeasibility
+and ``OPTIMIZED_PIP_PROBLEM`` with a retained tree otherwise. With no big
+parameter, infeasibility shall mean that no assignment in the initial context
+has a feasible nonnegative integer decision tuple. With a big parameter, the
+status shall reflect the sign decisions in [LINK: PPL-SPEC-001492].
+``is_satisfiable`` shall solve as needed and return true exactly for the
+optimized status. An infeasible subregion of a partly feasible context shall
+not imply global infeasibility in ordinary mode. Repeated queries may reuse
+current state without changing the mathematical result.
 
 Integer compatibility checks used to determine feasibility shall follow
 [LINK: PPL-SPEC-001741].
@@ -50,7 +52,9 @@ RATIONALE: >>>
 Every nonempty subset of nonnegative integer tuples has a lexicographic minimum; partly feasible contexts still require symbolic solutions.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check global and partial feasibility, empty initial contexts, zero coordinates, all parameters, repeated queries and independently enumerated contexts.
+Check global and partial feasibility, empty initial contexts, zero coordinates,
+all parameters, repeated queries and independently enumerated contexts. Check
+a feasible zero face excluded by the big-parameter sign decisions.
 Compare fresh ordinary initialization and post-pivot incremental updates against
 literal optima and bounded integer enumeration, including sparse dimension gaps,
 strict rows and coefficients larger than a native machine word.
@@ -109,9 +113,10 @@ LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
 Both accessors shall solve a pending problem as needed and return a
-borrowed const tree describing its current lexicographic optima. Global
-infeasibility shall return a null tree. Trees shall be interpreted only under
-nonnegative original parameter assignments satisfying the initial context.
+borrowed const tree describing its current lexicographic optima. Infeasibility
+in the selected solve mode shall return a null tree. Interpret a returned
+tree only at assignments satisfying the initial context and, if a big
+parameter is designated, the sign assumptions in [LINK: PPL-SPEC-001492].
 On such assignments, every reached feasible leaf shall provide the least
 decision tuple; a missing branch or a failed leaf guard shall denote
 infeasibility for that context subset. Mutation, replacement, destruction or a
@@ -241,7 +246,8 @@ return its index, or ``not_a_dimension()`` when none is selected. In symbolic
 sign decisions, a nonzero coefficient of this parameter shall dominate the
 remaining expression. This convention shall represent an arbitrarily large
 parameter; concrete finite assignments shall be interpreted only where the
-result's asymptotic sign conditions hold.
+result's asymptotic sign conditions hold, accounting for the values of
+artificial parameters. See [LINK: PPL-LLR-000111].
 
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.

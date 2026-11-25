@@ -3207,6 +3207,9 @@ complete-tree cursor in PPL-SPEC-001629.
 | PPL-SPEC-001739 | Equivalent one-coordinate ranking countdown fixtures |
 | PPL-SPEC-001740 | IBM hexadecimal rounding reference fixture |
 | PPL-SPEC-001742 | Parametric compatibility verification fixtures |
+| PPL-SPEC-001743 | Exact reference calculations for bounded MIP tests |
+| PPL-SPEC-001744 | Exact PIP tree interpretation in tests |
+| PPL-SPEC-001745 | MIP regression fixture coefficient-profile handling |
 
 ## Foreign-language boundaries and external protocols
 

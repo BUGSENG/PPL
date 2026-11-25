@@ -44,6 +44,12 @@ package parma_polyhedra_library;
   to take non-negative integer values, so that there is no need
   to specify non-negativity constraints.
 
+  The native solver treats a designated big parameter as arbitrarily large.
+  Infeasibility under those sign assumptions can coexist with feasibility at
+  smaller finite values. To interpret a solution tree at a finite assignment,
+  satisfy the initial context and the sign assumptions made for the big
+  parameter.
+
   The class provides support for the (incremental) solution of the
   PIP problem based on variations of the revised simplex method and
   on Gomory cut generation techniques.
@@ -368,7 +374,8 @@ public class PIP_Problem extends PPL_Object {
     //! Checks satisfiability of \p this.
     /*!
       \return
-      <CODE>true</CODE> if and only if the PIP problem is satisfiable.
+      <CODE>true</CODE> exactly when the solver returns the optimized
+      status in the selected mode.
     */
     public native boolean is_satisfiable();
 
@@ -377,10 +384,9 @@ public class PIP_Problem extends PPL_Object {
       Solves the PIP problem, returning an exit status.
 
       \return
-      <CODE>UNFEASIBLE_PIP_PROBLEM</CODE> if the PIP problem
-      is not satisfiable;
-      <CODE>OPTIMIZED_PIP_PROBLEM</CODE> if the PIP problem
-      admits an optimal solution.
+      <CODE>UNFEASIBLE_PIP_PROBLEM</CODE> for infeasibility in the selected
+      mode, or <CODE>OPTIMIZED_PIP_PROBLEM</CODE> when the solver produces an
+      optimal solution tree.
     */
     public native PIP_Problem_Status solve();
 

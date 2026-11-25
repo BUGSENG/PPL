@@ -18,10 +18,11 @@ A problem shall interpret every coordinate as a nonnegative integer.
 Selected parameter coordinates shall be fixed by a parameter assignment;
 remaining coordinates shall be decision variables ordered by increasing
 original index. Constraints mentioning only parameters shall restrict the
-initial context. For every assignment in that context, a completed solver
-result shall describe the lexicographically least feasible decision tuple,
-or its absence. A strict integer inequality shall have its ordinary integer
-meaning; it shall not be replaced by a weak inequality with the same boundary.
+initial context. For every assignment in the scope defined by
+[LINK: PPL-LLR-000111], a completed solver result shall describe the
+lexicographically least feasible decision tuple or its absence. A designated
+big parameter shall follow [LINK: PPL-SPEC-001492]. A strict integer inequality
+shall use the strict comparison on integer values.
 
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.

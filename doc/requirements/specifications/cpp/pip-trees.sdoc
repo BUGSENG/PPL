@@ -14,18 +14,18 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
-A returned tree shall be interpreted in the original problem's parameter
-context. At each node, local artificial parameters shall be introduced in
-stored order after all original coordinates and inherited artificial
-parameters. An artificial parameter :math:`a=\lfloor e/d\rfloor` shall use
+A returned tree shall be interpreted at parameter assignments in the scope
+defined by [LINK: PPL-LLR-000111]. At each node, local artificial parameters
+shall be introduced in stored order after all original coordinates and
+inherited artificial parameters. An artificial parameter :math:`a=\lfloor e/d\rfloor` shall use
 mathematical floor, including for negative numerators. Its expression shall
 refer only to original parameters and earlier artificial parameters in scope.
 
 A decision's true branch shall require all local guards; its false branch,
 when present, shall require the complement of its single guard. A solution
 leaf shall require its own guards in addition to the path context. Missing
-branches and failed leaf guards shall mean infeasibility. Interpretations
-outside the original initial context shall not be required.
+branches and failed leaf guards shall mean infeasibility within that result's
+scope.
 
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.

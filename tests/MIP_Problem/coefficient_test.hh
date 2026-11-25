@@ -30,9 +30,8 @@ namespace MIP_Coefficient_Test {
 
     GMP coefficients are borrowed and must remain alive during use. Bounded
     coefficients produce an independent \c mpz_class before any arithmetic.
-*/
-/*!
-  @verifies PPL-SPEC-001479
+
+  @satisfies PPL-SPEC-001743
 */
 inline decltype(auto)
 integer(Parma_Polyhedra_Library::Coefficient_traits::const_reference value) {
@@ -52,7 +51,7 @@ integer(Parma_Polyhedra_Library::Coefficient_traits::const_reference value) {
     overflow. Wider profiles preserve every result and exception. A narrower
     native profile is reported as skipped before invoking the fixture.
 
-  @verifies PPL-SPEC-001476
+  @satisfies PPL-SPEC-001745
 */
 template <unsigned Required_Bits, typename Test>
 auto

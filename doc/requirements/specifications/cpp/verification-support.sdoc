@@ -7,7 +7,7 @@ IMPORT_FROM_FILE: @ppl
 [SW_SPEC]
 UID: PPL-SPEC-001719
 TITLE: Verification diagnostic routing
-STATUS: IN_REVIEW
+STATUS: APPROVED
 COMPONENT: BUILD_DISTRIBUTION
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Analysis, Inspection
@@ -46,7 +46,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001720
 TITLE: Fatal test-process diagnostics
-STATUS: IN_REVIEW
+STATUS: APPROVED
 COMPONENT: BUILD_DISTRIBUTION
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Analysis, Inspection
@@ -80,7 +80,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001721
 TITLE: Test file opening and closing
-STATUS: IN_REVIEW
+STATUS: APPROVED
 COMPONENT: BUILD_DISTRIBUTION
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Analysis, Inspection
@@ -114,7 +114,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001722
 TITLE: Test user-CPU timing observations
-STATUS: IN_REVIEW
+STATUS: APPROVED
 COMPONENT: BUILD_DISTRIBUTION
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Analysis, Inspection
@@ -151,7 +151,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001723
 TITLE: Restricted foreign-runtime verification doubles
-STATUS: IN_REVIEW
+STATUS: APPROVED
 COMPONENT: BUILD_DISTRIBUTION
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -194,7 +194,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001726
 TITLE: Compilation-only and unavailable-profile test drivers
-STATUS: IN_REVIEW
+STATUS: APPROVED
 COMPONENT: BUILD_DISTRIBUTION
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Analysis, Inspection
@@ -229,7 +229,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001736
 TITLE: Replacement allocation failure injection
-STATUS: IN_REVIEW
+STATUS: APPROVED
 COMPONENT: RUNTIME
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Analysis, Inspection
@@ -273,7 +273,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001737
 TITLE: Replacement allocation observations
-STATUS: IN_REVIEW
+STATUS: APPROVED
 COMPONENT: RUNTIME
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Analysis, Inspection
@@ -322,7 +322,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001738
 TITLE: Partial-function input and failure-scope fixtures
-STATUS: IN_REVIEW
+STATUS: APPROVED
 COMPONENT: CORE_DATA_STRUCTURES
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Analysis, Inspection
@@ -362,7 +362,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001739
 TITLE: Equivalent one-coordinate ranking countdown fixtures
-STATUS: IN_REVIEW
+STATUS: APPROVED
 COMPONENT: TERMINATION_ANALYSIS
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Analysis, Inspection
@@ -405,7 +405,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001740
 TITLE: IBM hexadecimal rounding reference fixture
-STATUS: IN_REVIEW
+STATUS: APPROVED
 COMPONENT: EXPRESSION_ANALYSIS
 APPLICABILITY: IF_CPP, NATIVE_FP_AVAILABLE
 VERIFICATION_METHODS: Test, Analysis, Inspection
@@ -455,7 +455,7 @@ RELATIONS:
 [SW_SPEC]
 UID: PPL-SPEC-001742
 TITLE: Parametric compatibility verification fixtures
-STATUS: IN_REVIEW
+STATUS: APPROVED
 COMPONENT: PIP_SOLVER
 APPLICABILITY: IF_CPP
 VERIFICATION_METHODS: Analysis, Inspection
@@ -504,4 +504,152 @@ SOURCE: >>>
 RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000457
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001743
+TITLE: Exact reference calculations for bounded MIP tests
+STATUS: APPROVED
+COMPONENT: MIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+The model helpers shall supply the same affine rows, bounds, integer
+coordinates and objectives used by their comparison tests. Reference
+feasibility and objective values shall be computed with exact rational
+arithmetic independently of the MIP solver. Enumerate the admitted integer
+coordinates over the models' finite bounds. For a continuous coordinate
+remaining after the other coordinates are fixed, derive its closed feasible
+interval and test its endpoints. For the bounded real half-plane models,
+examine intersections of nonparallel boundary lines and retain only feasible
+points. In the integer and mixed half-plane cases, enumerate the bounded
+integer coordinates and use the corresponding feasible interval endpoints
+when a coordinate remains continuous.
+
+A reference result shall distinguish absence of a feasible point from a
+feasible exact extremum. The coefficient adapters shall supply exact integer
+or rational values for the comparisons. An adapter that returns a conversion
+status shall indicate whether the conversion is exact. A borrowed GMP value
+shall be used only while its coefficient remains live.
+<<<
+INTERFACE: >>>
+The private model, row, exact arithmetic and oracle helpers in
+``tests/MIP_Problem/enumeratedmodels1.cc`` and
+``MIP_Coefficient_Test::integer`` in
+``tests/MIP_Problem/coefficient_test.hh``.
+<<<
+RATIONALE: >>>
+Independently derived feasibility and optimum values allow the tests to
+check the solver's statuses and witnesses without using solver arithmetic
+as the expected result.
+<<<
+VERIFICATION_CRITERIA: >>>
+Review equivalence of the scalar inequalities and solver inputs for each
+family, including the parity cut and coordinate padding. Check that the
+integer bounds, interval endpoints and real vertices cover every family's
+possible feasibility and extremum outcomes. Inspect exact coefficient
+conversion and confirm the reference does not call the MIP solver.
+<<<
+SOURCE: >>>
+``tests/MIP_Problem/enumeratedmodels1.cc`` and
+``tests/MIP_Problem/coefficient_test.hh``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000458
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001744
+TITLE: Exact PIP tree interpretation in tests
+STATUS: APPROVED
+COMPONENT: PIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+The interpreter shall take a live solution tree and supplied finite
+parameter values in the scope of that tree. It shall read the native guards,
+artificial-parameter definitions and leaf expressions and evaluate them with
+unbounded integer arithmetic. It shall append artificial parameters in
+introduction order using mathematical floor with a positive denominator.
+It shall require referenced coordinates to be in scope and refuse to
+interpret an original decision coordinate as a parameter.
+
+A decision shall select its true child only when all local guards hold.
+A missing node or failed solution guard shall yield false. A feasible
+solution node shall yield one value per requested decision coordinate in
+the supplied order. The coefficient-input adapter shall convert to GMP
+before evaluation and shall require a result representable by the requested
+answer type. The mode fixture shall call the supplied test with both input
+representations, both insertion orders and every supported cutting and
+pivot choice, stopping if the test returns false.
+<<<
+INTERFACE: >>>
+``PIP_Test_Oracle::affine_value``, ``evaluate_exact``, ``evaluate`` and
+``for_all_modes`` in ``tests/PIP_Problem/pip_test_oracle.hh``.
+<<<
+RATIONALE: >>>
+The test observer must interpret returned trees with exact arithmetic even
+when the stored coefficient type is bounded. Separate solver assertions
+compare those interpreted results with expected tuples and feasibility.
+<<<
+VERIFICATION_CRITERIA: >>>
+Inspect the artificial scope and floor calculation, guard tests, branch
+selection and result order. Check the distinction between evaluation in
+GMP and conversion of an admitted answer. Inspect the discrete modes
+passed to the callback and the propagation of a false test result.
+<<<
+SOURCE: >>>
+``tests/PIP_Problem/pip_test_oracle.hh``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000458
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001745
+TITLE: MIP regression fixture coefficient-profile handling
+STATUS: APPROVED
+COMPONENT: BUILD_DISTRIBUTION
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+A regression fixture shall have a stated coefficient width for completion.
+GMP and bounded profiles meeting that width shall propagate the callback's
+Boolean result and exceptions. A narrower checked profile shall preserve a
+returned Boolean result and propagate exceptions other than arithmetic
+overflow. It may report an allowed arithmetic overflow with the corresponding
+diagnostic. A narrower native profile shall record a skip before the fixture
+callback is invoked. These paths shall retain the distinction between a
+completed solver result, a checked overflow and a skipped native fixture.
+<<<
+INTERFACE: >>>
+``MIP_Coefficient_Test::coefficient_case`` and
+``DO_TEST_COEFFICIENT_PROFILE`` in
+``tests/MIP_Problem/coefficient_test.hh``.
+<<<
+RATIONALE: >>>
+A test completion profile limits the expected arithmetic range without
+converting a wrong numerical result into a successful regression check.
+<<<
+VERIFICATION_CRITERIA: >>>
+Exercise false and true callbacks, an overflow and an unrelated exception.
+Verify callback invocation in the supported and checked cases and its absence
+for native profiles below the declared width. Inspect diagnostic and harness
+reporting paths.
+<<<
+SOURCE: >>>
+``tests/MIP_Problem/coefficient_test.hh`` and
+``tests/MIP_Problem/enumeratedmodels1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000458
   ROLE: Specifies

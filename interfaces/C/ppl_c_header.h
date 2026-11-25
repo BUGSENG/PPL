@@ -5979,6 +5979,12 @@ PPL_PROTO((ppl_PIP_Problem_t pip, ppl_dimension_type ds[], size_t n));
 
 /*! \relates ppl_PIP_Problem_tag \brief
   Sets the big parameter dimension of PIP problem \p pip to \p d.
+
+  The native solver treats this parameter as arbitrarily large. A finite
+  substitution into a returned tree must satisfy the initial context and
+  the sign assumptions made using the big parameter. An infeasible status
+  under those assumptions can coexist with a feasible finite substitution
+  outside them.
   @satisfies PPL-SPEC-001548
 
   \param pip
@@ -6030,27 +6036,27 @@ ppl_PIP_Problem_add_constraints PPL_PROTO((ppl_PIP_Problem_t pip,
 /*@{*/
 
 /*! \relates ppl_PIP_Problem_tag \brief
-  Returns a positive integer if \p pip is satisfiable and an optimal
-  solution can be found; returns 0 otherwise.
+  Tests feasibility in the selected mode, including any big-parameter
+  sign assumptions.
   @satisfies PPL-SPEC-001547
 
   \param pip
   The borrowed handle to the input object.
   \return
-  A positive integer if \p pip is satisfiable and an optimal solution can be
-  found; returns 0 otherwise.
+  A positive integer for the optimized status, zero for the infeasible
+  status, or a negative error code on failure.
 */
 int
 ppl_PIP_Problem_is_satisfiable PPL_PROTO((ppl_const_PIP_Problem_t pip));
 
 /*! \relates ppl_PIP_Problem_tag \brief
-  Solves the PIP problem \p pip, returning an exit status.
+  Solves the PIP problem \p pip in the selected mode.
 
   \return
-  <CODE>PPL_PIP_PROBLEM_STATUS_UNFEASIBLE</CODE> if the PIP problem
-  is not satisfiable;
-  <CODE>PPL_PIP_PROBLEM_STATUS_OPTIMIZED</CODE> if the PIP problem
-  admits an optimal solution.
+  <CODE>PPL_PIP_PROBLEM_STATUS_UNFEASIBLE</CODE> for infeasibility in
+  the selected mode, <CODE>PPL_PIP_PROBLEM_STATUS_OPTIMIZED</CODE>
+  when the solver produces an optimal solution tree, or a negative
+  error code on failure.
   @satisfies PPL-SPEC-001547
 
   \param pip
@@ -6062,9 +6068,9 @@ ppl_PIP_Problem_solve PPL_PROTO((ppl_const_PIP_Problem_t pip));
 /*! \relates ppl_PIP_Problem_tag \brief
   Writes to \p pip_tree a solution for \p pip, if it exists.
 
-  Writes a null handle if no solution exists.  A non-null result is
-  borrowed from \p pip; neither it nor any part of its tree may be
-  modified or deleted.  Traversal is permitted while the tree remains
+  Writes a null handle for the infeasible status in the selected mode.
+  A non-null result is borrowed from \p pip. Neither it nor any part
+  of its tree may be modified or deleted.  Traversal is permitted while the tree remains
   valid; see \ref C_PIP_Borrowed_Handles for invalidation rules.
   On failure, \p *pip_tree is unchanged.
   @satisfies PPL-SPEC-001547
@@ -6072,7 +6078,7 @@ ppl_PIP_Problem_solve PPL_PROTO((ppl_const_PIP_Problem_t pip));
   \param pip
   The borrowed handle to the input object.
   \param pip_tree
-  The borrowed handle to the input object.
+  Writable address for the borrowed solution-tree handle.
   \return
   Zero on success; a negative error code on failure.
 */
@@ -6083,9 +6089,9 @@ ppl_PIP_Problem_solution PPL_PROTO((ppl_const_PIP_Problem_t pip,
 /*! \relates ppl_PIP_Problem_tag \brief
   Writes to \p pip_tree an optimizing solution for \p pip, if it exists.
 
-  Writes a null handle if no solution exists.  A non-null result is
-  borrowed from \p pip; neither it nor any part of its tree may be
-  modified or deleted.  Traversal is permitted while the tree remains
+  Writes a null handle for the infeasible status in the selected mode.
+  A non-null result is borrowed from \p pip. Neither it nor any part
+  of its tree may be modified or deleted.  Traversal is permitted while the tree remains
   valid; see \ref C_PIP_Borrowed_Handles for invalidation rules.
   On failure, \p *pip_tree is unchanged.
   @satisfies PPL-SPEC-001547
@@ -6093,7 +6099,7 @@ ppl_PIP_Problem_solution PPL_PROTO((ppl_const_PIP_Problem_t pip,
   \param pip
   The borrowed handle to the input object.
   \param pip_tree
-  The borrowed handle to the input object.
+  Writable address for the borrowed solution-tree handle.
   \return
   Zero on success; a negative error code on failure.
 */

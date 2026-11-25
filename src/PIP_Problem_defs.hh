@@ -232,10 +232,12 @@ void swap(PIP_Problem& x, PIP_Problem& y) noexcept;
   \code
   PIP_Problem_Status status = pip.solve();
   \endcode
-  where the returned \c status indicates if the problem has been optimized
-  or if it is unfeasible for any possible configuration of the parameter
-  values. The resolution process is also started if an attempt is made
-  to get its solution, as follows:
+  The returned \c status indicates whether the problem is optimized or
+  infeasible. Without a big parameter, infeasibility excludes every
+  assignment satisfying the initial context. With a big parameter, it
+  excludes solutions under the solver's asymptotic sign assumptions.
+  A finite assignment outside those assumptions can still be feasible.
+  The resolution process also starts if the caller requests the solution:
   \code
   const PIP_Tree_Node* node = pip.solution();
   \endcode
@@ -281,8 +283,10 @@ void swap(PIP_Problem& x, PIP_Problem& y) noexcept;
   The caller must first check that the parameter assignment satisfies
   the initial context (including non-negativity). The solution tree is
   computed under this assumption and may omit constraints implied by
-  that context; its guards and parametric values do not describe
-  assignments outside the initial context.
+  the context. If a big parameter is designated, the concrete assignment
+  must also satisfy the sign assumptions used when treating that parameter
+  as arbitrarily large, including after evaluating artificial parameters.
+  The guards and parametric values are guaranteed within this scope.
   \par
   The coding of the spanning process can be done as follows.
   First, the root of the PIP solution tree is retrieved:
@@ -780,16 +784,18 @@ public:
     Decides whether any admitted parameter assignment has a feasible
     decision tuple.
 
-    Solve pending constraints as needed. True is a global existence result,
-    not feasibility for every parameter assignment; a partially feasible
-    context can contain infeasible branches. Numerical, resource and
-    cancellation failures are not successful mathematical conclusions.
+    Solve pending constraints as needed and report whether the problem is
+    optimized. Without a big parameter, true means that some assignment in
+    the initial context admits a feasible decision tuple. With a designated
+    big parameter, the result follows the asymptotic sign assumptions of
+    set_big_parameter_dimension(). Numerical, resource and cancellation
+    failures are not successful mathematical conclusions.
 
     @satisfies PPL-SPEC-001489
 
     \return
-    \c true if any admitted parameter assignment has a feasible decision
-    tuple; \c false otherwise.
+    \c true for the optimized status and \c false for the infeasible status
+    in the selected mode.
   */
   bool is_satisfiable() const;
 
@@ -797,8 +803,8 @@ public:
     Optimizes the PIP problem.
 
     \return
-    A PIP_Problem_Status flag indicating the outcome of the optimization
-    attempt (unfeasible or optimized problem).
+    The infeasible or optimized status in the selected mode, using the
+    same feasibility semantics as is_satisfiable().
   */
   /*!
     @satisfies PPL-SPEC-001489
@@ -810,21 +816,17 @@ public:
     Borrows the current context-relative lexicographic optimum tree, solving
     if needed.
 
-    Return null for global infeasibility. Under nonnegative parameter
-    assignments satisfying the initial context, a reached feasible leaf
-    supplies the least decision tuple; a missing branch or failed local
-    guard means infeasibility for that subcontext. Mutation, replacement,
-    destruction or a cache-replacing query can invalidate the tree and
-    derived views.
+    At nonnegative parameter assignments satisfying the initial context
+    and any big-parameter sign assumptions, a feasible leaf supplies
+    the least decision tuple. A missing branch or failed local guard means
+    infeasibility for those assignments. Mutation, replacement, destruction
+    or a cache-replacing query can invalidate the tree and derived views.
 
     @satisfies PPL-SPEC-001490
 
     \return
-    Null for global infeasibility. Under nonnegative parameter assignments
-    satisfying the initial context, a reached feasible leaf supplies the
-    least decision tuple; a missing branch or failed local guard means
-    infeasibility for that subcontext. Mutation, replacement, destruction or
-    a cache-replacing query can invalidate the tree and derived views.
+    A borrowed solution tree for the optimized status, or null for the
+    infeasible status in the selected mode.
   */
   PIP_Tree solution() const;
 
@@ -832,11 +834,8 @@ public:
     Borrows the current context-relative lexicographic optimum tree, solving
     if needed.
 
-    This accessor has the same solution meaning as solution(). Return null
-    for global infeasibility. Interpret the tree only in the original
-    parameter context; missing branches or failed leaf guards denote local
-    infeasibility. Retain no borrowed tree view across owner mutation,
-    replacement or destruction.
+    This accessor uses the same assignment scope, infeasibility and
+    borrowing rules as solution().
 
     @satisfies PPL-SPEC-001490
 
@@ -1031,7 +1030,9 @@ public:
     Reject a nonparameter or an already processed coordinate. Its nonzero
     coefficient dominates the remaining expression during symbolic sign
     tests. This models an arbitrarily large parameter; finite assignments
-    must satisfy the resulting asymptotic sign conditions.
+    must satisfy the initial context and the resulting asymptotic sign
+    conditions, accounting for artificial-parameter values. The associated
+    solve and satisfiability results use these sign assumptions.
 
     @satisfies PPL-SPEC-001492
 

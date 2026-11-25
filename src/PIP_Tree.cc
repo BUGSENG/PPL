@@ -2795,7 +2795,8 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
   return check_mapping_invariants();
 }
 
-/* @satisfies PPL-SPEC-001489 */
+/* @satisfies PPL-SPEC-001489
+   @satisfies PPL-SPEC-001492 */
 PIP_Solution_Node::Row_Sign
 PIP_Solution_Node::row_sign(const Row& x,
                             const dimension_type big_parameter_dimension) {

@@ -919,11 +919,17 @@ with no feasible solution.
    ppl_delete_PIP_Problem(PIP).
 \endcode
 
+<P>When a big parameter is designated, the native solver treats it as
+arbitrarily large. The satisfiability and solve predicates then follow those
+sign assumptions. A finite parameter assignment used to interpret a returned
+tree must satisfy the initial context and those assumptions. Infeasibility
+in the big-parameter mode can coexist with a feasible finite assignment
+outside that scope.
+
 <P><CODE>
   ppl_PIP_Problem_is_satisfiable(+Handle)
 </CODE><BR>
-  <EM>Succeeds if and only if the PIP Problem referenced by
-  <CODE>Handle</CODE> is satisfiable.</EM>
+  <EM>Succeeds exactly for the optimized status in the selected mode.</EM>
 
 <P><CODE>
   ppl_PIP_Problem_solve(+Handle, ?PIP_Problem_Status)
@@ -931,8 +937,8 @@ with no feasible solution.
   <EM>Solves the PIP problem  referenced by
   <CODE>Handle</CODE> and unifies <CODE>PIP_Problem_Status</CODE>
   with:
-  <CODE>unfeasible</CODE>, if the PIP problem is not satisfiable;
-  <CODE>optimized</CODE>, if the PIP problem admits an optimal solution.</EM>
+  <CODE>unfeasible</CODE> for infeasibility in the selected mode, or
+  <CODE>optimized</CODE> when the solver produces an optimal solution tree.</EM>
 
 <P>PIP problem and tree handles are opaque typed terms checked by an
 owner/generation registry. Their predicate names, arities and modes are
@@ -977,14 +983,14 @@ parametric value from a node of the wrong kind raises
 </CODE><BR>
   <EM>Solves the PIP problem referenced by <CODE>Handle</CODE> and
   unifies <CODE>PIP_Tree_Node</CODE> with a handle to its solution tree,
-  or a handle representing bottom if no solution exists.</EM>
+  or a handle representing bottom for the infeasible status in the selected mode.</EM>
 
 <P><CODE>
   ppl_PIP_Problem_optimizing_solution(+Handle, ?PIP_Tree_Node)
 </CODE><BR>
   <EM>Solves the PIP problem referenced by <CODE>Handle</CODE> and
   unifies <CODE>PIP_Tree_Node</CODE> with a handle to its optimizing solution
-  tree, or a handle representing bottom if no solution exists.</EM>
+  tree, or a handle representing bottom for the infeasible status in the selected mode.</EM>
 
 <P><CODE>
   ppl_PIP_Problem_has_big_parameter_dimension(+Handle, ?Dimension_Type)

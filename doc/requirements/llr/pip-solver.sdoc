@@ -12,13 +12,28 @@ COMPONENT: PIP_SOLVER
 APPLICABILITY: ALL
 VERIFICATION_METHODS: Test, Analysis
 STATEMENT: >>>
-The parametric integer solver shall interpret problem variables and parameters as nonnegative integers. Constraints involving problem variables shall restrict feasible solutions; constraints involving only parameters shall restrict the initial context. For every parameter assignment in that context, optimization shall seek the lexicographically least feasible variable tuple in the documented variable order.
+The parametric integer solver shall interpret problem variables and parameters
+as nonnegative integers. Constraints involving problem variables shall restrict
+feasible solutions. Constraints involving only parameters shall restrict the
+initial context. Without a big parameter, optimization shall seek the
+lexicographically least feasible variable tuple in the documented variable
+order for every assignment in that context.
+
+When a big parameter is designated, the sign decisions that assume it is
+arbitrarily large shall take the sign of its nonzero coefficient without
+considering the remaining terms. A finite parameter assignment shall be
+within the result's scope only when it satisfies the initial context and the
+signs assumed in those decisions, with artificial parameters evaluated in
+their introduction order.
 <<<
 RATIONALE: >>>
 Parametric optimization requires a precise distinction between decision variables, parameters, and the parameter assignments for which a result is meaningful.
 <<<
 VERIFICATION_CRITERIA: >>>
-Enumerate bounded nonnegative parameter and variable assignments independently and compare the resulting feasibility and lexicographic minima with the computed solution. Cover parameter-only constraints, mixed constraints, strict inequalities, no parameters, and unused dimensions. Evaluate solution results only within the initial context and check that this validity precondition is explicit in the contract.
+Enumerate bounded nonnegative parameter and variable assignments independently and compare the resulting feasibility and lexicographic minima with the computed solution. Cover parameter-only constraints, mixed constraints, strict inequalities, no parameters, and unused dimensions. Evaluate solution results only for assignments in their declared scope.
+Distinguish a context with feasible small parameter values from its big-parameter
+result. Evaluate big-parameter trees on assignments that satisfy both the
+initial context and the assumed signs.
 <<<
 BIBLIOGRAPHY: >>>
 Feautrier88 | Whole work; journal background on exact parametric lexicographic integer programming.
@@ -26,6 +41,7 @@ Feautrier88 | Whole work; journal background on exact parametric lexicographic i
 SOURCE: >>>
 src/PIP_Problem_defs.hh: class overview, implicit nonnegativity, initial context, lexicographic optimization, and solution-tree spanning preconditions.
 tests/PIP_Problem/boundedcontexts1.cc and tests/PIP_Problem/contextrefinement1.cc: bounded independent context and solution checks.
+tests/PIP_Problem/zerofaces1.cc and tests/PIP_Problem/pipproblem2.cc: big-parameter status and solution checks.
 <<<
 COMMENT: >>>
 Verification covers parametric problem construction, parameter contexts and lexicographic coordinate ordering. Verification independently enumerates bounded contexts and solutions; it does not replace the general mathematical argument. Successful mathematical results assume valid inputs, documented caller preconditions, and arithmetic representable under the selected configuration; resource or arithmetic failures are not successful results.
@@ -43,13 +59,13 @@ COMPONENT: PIP_SOLVER
 APPLICABILITY: ALL
 VERIFICATION_METHODS: Test, Analysis
 STATEMENT: >>>
-For valid problem data satisfying the optimization operation's stated input and computational-arithmetic preconditions, each solution tree returned by a successfully completed optimization shall, for every parameter assignment satisfying the initial context, identify either the lexicographically least feasible variable tuple or the absence of a feasible tuple. Its decision guards, solution-node guards and scoped artificial parameters shall together preserve this meaning. An absent branch or a failing solution-node guard in such a tree shall denote infeasibility in the corresponding context subset.
+For valid problem data satisfying the optimization operation's stated input and computational-arithmetic preconditions, each solution tree returned by a successfully completed optimization shall, for every parameter assignment in the scope defined by [LINK: PPL-LLR-000111], identify either the lexicographically least feasible variable tuple or the absence of a feasible tuple. Its decision guards, solution-node guards and scoped artificial parameters shall together preserve this meaning. An absent branch or a failing solution-node guard in such a tree shall denote infeasibility in the corresponding subset of those assignments.
 <<<
 RATIONALE: >>>
 A symbolic result must preserve both feasible and infeasible parameter regions rather than merely provide values for selected examples. This guarantee applies to completed optimization within its declared input and computational-arithmetic scope; neither a returned status nor unchecked completion alone establishes that scope.
 <<<
 VERIFICATION_CRITERIA: >>>
-Establish the optimization operation's stated input and computational-arithmetic preconditions for the assessed results. Traverse returned trees under independently enumerated parameter assignments satisfying the initial context, evaluating artificial parameters with the documented integer-division convention. Compare every accepted tuple and every infeasible branch against bounded enumeration. Include negative artificial-parameter numerators, missing false branches, and guards implied by the initial context. Unchecked completion alone does not establish the arithmetic preconditions.
+Establish the optimization operation's stated input and computational-arithmetic preconditions for the assessed results. Traverse returned trees under independently enumerated parameter assignments in the scope of [LINK: PPL-LLR-000111], evaluating artificial parameters with the documented integer-division convention. Compare every accepted tuple and every infeasible branch against bounded enumeration. Include negative artificial-parameter numerators, missing false branches, and guards implied by the initial context. Unchecked completion alone does not establish the arithmetic preconditions.
 <<<
 BIBLIOGRAPHY: >>>
 Feautrier88 | Whole work; background on symbolic piecewise solutions, not a source for tree-interface details.
@@ -60,7 +76,7 @@ src/PIP_Tree_defs.hh: artificial-parameter and node contracts.
 tests/PIP_Problem/contextrefinement1.cc: independent tree evaluation and literal bounded models.
 <<<
 COMMENT: >>>
-Verification covers returned parametric trees, guard evaluation, artificial-parameter scope and solution extraction. The normative contracts make the delegated optimization preconditions precise and preserve the required tree meaning for every parameter assignment in the initial context. Verification compares the feasible and infeasible regions with independent models within that scope.
+Verification covers returned parametric trees, guard evaluation, artificial-parameter scope and solution extraction. The normative contracts make the delegated optimization preconditions precise and preserve the required tree meaning over the admitted assignments, including the applicable big-parameter signs. Verification compares the feasible and infeasible regions with independent models within that scope.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -75,18 +91,27 @@ COMPONENT: PIP_SOLVER
 APPLICABILITY: ALL
 VERIFICATION_METHODS: Test, Analysis
 STATEMENT: >>>
-When a parametric optimization request completes successfully within the configured arithmetic preconditions, it shall report global infeasibility only if no parameter assignment in the initial context admits a feasible variable tuple. Otherwise it shall provide a solution tree describing feasible assignments and their lexicographic optima. A globally infeasible problem shall have an empty solution tree.
+For an ordinary parametric problem, a completed optimization request shall
+report infeasibility exactly when no assignment in the initial context admits a
+feasible variable tuple. When a big parameter is designated, the status shall
+reflect the asymptotic sign decisions under [LINK: PPL-LLR-000111].
+Infeasibility in that mode shall exclude solutions within those assumptions.
+Finite assignments outside them may still have feasible tuples. For both
+modes, the infeasible status shall have an empty solution tree. An optimized
+result shall have a solution tree with the meaning specified in
+[LINK: PPL-LLR-000112]. The configured arithmetic preconditions shall apply.
 <<<
 RATIONALE: >>>
 Global infeasibility must not be confused with infeasibility for only part of the parameter context.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check completely infeasible contexts, partially feasible contexts, and unconstrained nonnegative problems. Compare status with independent bounded context enumeration and verify that an empty tree occurs exactly for globally infeasible completed cases. Include a feasible context with infeasible subregions.
+Check completely infeasible contexts, partially feasible contexts, and unconstrained nonnegative problems. Compare status with independent bounded context enumeration and verify that an empty tree occurs exactly for globally infeasible completed cases. Include a feasible context with infeasible subregions and a problem with a feasible finite tuple excluded by the big-parameter convention.
 <<<
 SOURCE: >>>
 src/PIP_Problem_defs.hh: optimization status and solution-access contracts, and the distinction between empty trees and absent context branches.
 src/PIP_Problem_types.hh: solver outcome meanings.
 tests/PIP_Problem/pipproblem1.cc and tests/PIP_Problem/boundedcontexts1.cc: solver status and context cases.
+tests/PIP_Problem/zerofaces1.cc: ordinary and big-parameter outcomes on the same feasible zero face.
 <<<
 COMMENT: >>>
 Verification covers completed parametric solver status and solution availability. Verification distinguishes global infeasibility from infeasible subregions of a partly feasible parameter context. Successful mathematical results assume valid inputs, documented caller preconditions, and arithmetic representable under the selected configuration; resource or arithmetic failures are not successful results.

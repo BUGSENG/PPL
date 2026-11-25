@@ -494,8 +494,11 @@ val ppl_PIP_Problem_add_constraint:
 val ppl_PIP_Problem_add_constraints:
   pip_problem -> constraint_system -> unit
 
-(** Tests feasibility of the native parametric integer problem. A solving
-    query without an intervening update preserves existing tree views. *)
+(** Returns true exactly for the native optimized status in the selected
+    mode. A designated big parameter is treated as arbitrarily large.
+    Infeasibility in that mode may coexist with feasibility at finite values
+    outside the solver's sign assumptions. A solving query without an
+    intervening update preserves existing tree views. *)
 val ppl_PIP_Problem_is_satisfiable:
   pip_problem -> bool
 
@@ -506,14 +509,15 @@ val ppl_PIP_Problem_solve:
   pip_problem -> pip_problem_status
 
 (** Returns a checked borrowed root of the native solution tree, retaining the
-    owner. A bottom handle denotes no solution. Observe the lifetime rules of
-    [pip_tree_node]. *)
+    owner. A bottom handle denotes infeasibility in the selected mode.
+    A finite assignment used to interpret a tree must satisfy the initial
+    context and any big-parameter sign assumptions. Observe the lifetime
+    rules of [pip_tree_node]. *)
 val ppl_PIP_Problem_solution:
   pip_problem -> pip_tree_node
 
 (** Returns a checked borrowed root of the lexicographically optimizing
-    solution tree, retaining the owner. A bottom handle denotes no solution.
-    Observe [pip_tree_node] lifetimes. *)
+    tree with the assignment scope and lifetime of [ppl_PIP_Problem_solution]. *)
 val ppl_PIP_Problem_optimizing_solution:
   pip_problem -> pip_tree_node
 

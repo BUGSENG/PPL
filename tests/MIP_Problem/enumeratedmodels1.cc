@@ -27,36 +27,12 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
-/*!
-  @verifies PPL-SPEC-001466
-  @verifies PPL-SPEC-001467
-  @verifies PPL-SPEC-001473
-  @verifies PPL-SPEC-001475
-  @verifies PPL-SPEC-001476
-  @verifies PPL-SPEC-001479
-  @verifies PPL-SPEC-001480
-*/
+/*! @satisfies PPL-SPEC-001743 */
 using Values = std::array<mpq_class, 4>;
-/*!
-  @verifies PPL-SPEC-001466
-  @verifies PPL-SPEC-001467
-  @verifies PPL-SPEC-001473
-  @verifies PPL-SPEC-001475
-  @verifies PPL-SPEC-001476
-  @verifies PPL-SPEC-001479
-  @verifies PPL-SPEC-001480
-*/
+/*! @satisfies PPL-SPEC-001743 */
 using Weights = std::array<int, 5>;
 
-/*!
-  @verifies PPL-SPEC-001466
-  @verifies PPL-SPEC-001467
-  @verifies PPL-SPEC-001473
-  @verifies PPL-SPEC-001475
-  @verifies PPL-SPEC-001476
-  @verifies PPL-SPEC-001479
-  @verifies PPL-SPEC-001480
-*/
+/*! @satisfies PPL-SPEC-001743 */
 mpq_class
 ratio(int numerator, int denominator) {
   mpq_class result(numerator, denominator);
@@ -64,15 +40,7 @@ ratio(int numerator, int denominator) {
   return result;
 }
 
-/*!
-  @verifies PPL-SPEC-001466
-  @verifies PPL-SPEC-001467
-  @verifies PPL-SPEC-001473
-  @verifies PPL-SPEC-001475
-  @verifies PPL-SPEC-001476
-  @verifies PPL-SPEC-001479
-  @verifies PPL-SPEC-001480
-*/
+/*! @satisfies PPL-SPEC-001743 */
 enum class Model {
   ODD_CYCLE,
   SET_PACKING,
@@ -86,15 +54,7 @@ enum class Model {
   MIXED_WINDOW
 };
 
-/*!
-  @verifies PPL-SPEC-001466
-  @verifies PPL-SPEC-001467
-  @verifies PPL-SPEC-001473
-  @verifies PPL-SPEC-001475
-  @verifies PPL-SPEC-001476
-  @verifies PPL-SPEC-001479
-  @verifies PPL-SPEC-001480
-*/
+/*! @satisfies PPL-SPEC-001743 */
 int
 lower(Model model) {
   return model == Model::SIGNED_BALANCE ? -2
@@ -102,15 +62,7 @@ lower(Model model) {
                                         : 0;
 }
 
-/*!
-  @verifies PPL-SPEC-001466
-  @verifies PPL-SPEC-001467
-  @verifies PPL-SPEC-001473
-  @verifies PPL-SPEC-001475
-  @verifies PPL-SPEC-001476
-  @verifies PPL-SPEC-001479
-  @verifies PPL-SPEC-001480
-*/
+/*! @satisfies PPL-SPEC-001743 */
 int
 upper(Model model) {
   return model == Model::ODD_CYCLE || model == Model::SET_PACKING ||
@@ -124,15 +76,7 @@ upper(Model model) {
 
 // Scalar predicates are evaluated directly over exact rationals. They do not
 // inspect PPL constraints, its tableau, branch choices or selected vertices.
-/*!
-  @verifies PPL-SPEC-001466
-  @verifies PPL-SPEC-001467
-  @verifies PPL-SPEC-001473
-  @verifies PPL-SPEC-001475
-  @verifies PPL-SPEC-001476
-  @verifies PPL-SPEC-001479
-  @verifies PPL-SPEC-001480
-*/
+/*! @satisfies PPL-SPEC-001743 */
 bool
 admitted(Model model, const Values& v, bool cut) {
   const auto& a = v.at(0);
@@ -165,15 +109,7 @@ admitted(Model model, const Values& v, bool cut) {
   return false;
 }
 
-/*!
-  @verifies PPL-SPEC-001466
-  @verifies PPL-SPEC-001467
-  @verifies PPL-SPEC-001473
-  @verifies PPL-SPEC-001475
-  @verifies PPL-SPEC-001476
-  @verifies PPL-SPEC-001479
-  @verifies PPL-SPEC-001480
-*/
+/*! @satisfies PPL-SPEC-001743 */
 Constraint_System
 rows(Model model) {
   const Variable a(0), b(1), c(2), d(3);
@@ -243,15 +179,7 @@ rows(Model model) {
   return result;
 }
 
-/*!
-  @verifies PPL-SPEC-001466
-  @verifies PPL-SPEC-001467
-  @verifies PPL-SPEC-001473
-  @verifies PPL-SPEC-001475
-  @verifies PPL-SPEC-001476
-  @verifies PPL-SPEC-001479
-  @verifies PPL-SPEC-001480
-*/
+/*! @satisfies PPL-SPEC-001743 */
 mpq_class
 objective(const Values& values, const Weights& weights) {
   mpq_class result(weights.at(4));
@@ -261,22 +189,13 @@ objective(const Values& values, const Weights& weights) {
   return result;
 }
 
-/* @verifies PPL-SPEC-001476
-   @verifies PPL-SPEC-001480 */
+/*! @satisfies PPL-SPEC-001743 */
 struct Oracle {
   bool feasible = false;
   mpq_class value;
 };
 
-/*!
-  @verifies PPL-SPEC-001466
-  @verifies PPL-SPEC-001467
-  @verifies PPL-SPEC-001473
-  @verifies PPL-SPEC-001475
-  @verifies PPL-SPEC-001476
-  @verifies PPL-SPEC-001479
-  @verifies PPL-SPEC-001480
-*/
+/*! @satisfies PPL-SPEC-001743 */
 void
 consider(Oracle& result, const Values& values, const Weights& weights,
          Optimization_Mode mode) {
@@ -291,15 +210,7 @@ consider(Oracle& result, const Values& values, const Weights& weights,
 // The four integer-coordinate bounds make this enumeration complete.
 // For the two mixed models, fixing a,b,c leaves the exact closed interval
 // below for d. A linear function attains an extremum at an endpoint.
-/*!
-  @verifies PPL-SPEC-001466
-  @verifies PPL-SPEC-001467
-  @verifies PPL-SPEC-001473
-  @verifies PPL-SPEC-001475
-  @verifies PPL-SPEC-001476
-  @verifies PPL-SPEC-001479
-  @verifies PPL-SPEC-001480
-*/
+/*! @satisfies PPL-SPEC-001743 */
 Oracle
 exact_oracle(Model model, const Weights& weights, Optimization_Mode mode,
              bool cut, bool fourth_integer) {
@@ -344,13 +255,11 @@ exact_oracle(Model model, const Weights& weights, Optimization_Mode mode,
 }
 
 /*!
-  @verifies PPL-SPEC-001466
-  @verifies PPL-SPEC-001467
-  @verifies PPL-SPEC-001473
   @verifies PPL-SPEC-001475
   @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001477
   @verifies PPL-SPEC-001479
-  @verifies PPL-SPEC-001480
+  @verifies PPL-SPEC-001482
 */
 bool
 check_result(MIP_Problem& problem, Model model, const Weights& weights,
@@ -584,30 +493,17 @@ mixed_two_sided_window_endpoints() {
 // only the 25 points in [-2,2]^2. Extra PPL coordinates are unconstrained and
 // absent from the objective, so they cannot affect feasibility or the
 // optimum.
-/* @verifies PPL-SPEC-001476
-   @verifies PPL-SPEC-001480 */
+/*! @satisfies PPL-SPEC-001743 */
 struct Plane_Row {
   int a, b, c;
 };
 
-/*!
-  @verifies PPL-SPEC-001476
-  @verifies PPL-SPEC-001479
-  @verifies PPL-SPEC-001480
-*/
+/*! @satisfies PPL-SPEC-001743 */
 using Plane_Point = std::array<mpq_class, 2>;
-/*!
-  @verifies PPL-SPEC-001476
-  @verifies PPL-SPEC-001479
-  @verifies PPL-SPEC-001480
-*/
+/*! @satisfies PPL-SPEC-001743 */
 using Plane_Objective = std::array<int, 3>;
 
-/*!
-  @verifies PPL-SPEC-001476
-  @verifies PPL-SPEC-001479
-  @verifies PPL-SPEC-001480
-*/
+/*! @satisfies PPL-SPEC-001743 */
 std::vector<Plane_Row>
 plane_rows(unsigned family, int c) {
   std::vector<Plane_Row> result = {
@@ -662,11 +558,7 @@ plane_rows(unsigned family, int c) {
   return result;
 }
 
-/*!
-  @verifies PPL-SPEC-001476
-  @verifies PPL-SPEC-001479
-  @verifies PPL-SPEC-001480
-*/
+/*! @satisfies PPL-SPEC-001743 */
 mpq_class
 plane_ratio(int n, int d) {
   if (d < 0) {
@@ -676,11 +568,7 @@ plane_ratio(int n, int d) {
   return ratio(n, d);
 }
 
-/*!
-  @verifies PPL-SPEC-001476
-  @verifies PPL-SPEC-001479
-  @verifies PPL-SPEC-001480
-*/
+/*! @satisfies PPL-SPEC-001743 */
 bool
 plane_admitted(const std::vector<Plane_Row>& rows, const Plane_Point& p) {
   for (const auto& r : rows) {
@@ -691,22 +579,14 @@ plane_admitted(const std::vector<Plane_Row>& rows, const Plane_Point& p) {
   return true;
 }
 
-/*!
-  @verifies PPL-SPEC-001476
-  @verifies PPL-SPEC-001479
-  @verifies PPL-SPEC-001480
-*/
+/*! @satisfies PPL-SPEC-001743 */
 mpq_class
 plane_value(const Plane_Point& p, const Plane_Objective& objective) {
   return objective.at(0) * p.at(0) + objective.at(1) * p.at(1) +
          objective.at(2);
 }
 
-/*!
-  @verifies PPL-SPEC-001476
-  @verifies PPL-SPEC-001479
-  @verifies PPL-SPEC-001480
-*/
+/*! @satisfies PPL-SPEC-001743 */
 Oracle
 plane_oracle(const std::vector<Plane_Row>& rows, unsigned integer_mask,
              const Plane_Objective& objective, Optimization_Mode mode) {
@@ -773,20 +653,18 @@ plane_oracle(const std::vector<Plane_Row>& rows, unsigned integer_mask,
   return result;
 }
 
-/*!
-  @verifies PPL-SPEC-001476
-  @verifies PPL-SPEC-001479
-  @verifies PPL-SPEC-001480
-*/
+/*! @satisfies PPL-SPEC-001743 */
 bool
 plane_coefficient(mpq_class& out, const Coefficient& value) {
   return assign_r(out, value, ROUND_NOT_NEEDED) == V_EQ;
 }
 
 /*!
+  @verifies PPL-SPEC-001475
   @verifies PPL-SPEC-001476
+  @verifies PPL-SPEC-001477
   @verifies PPL-SPEC-001479
-  @verifies PPL-SPEC-001480
+  @verifies PPL-SPEC-001482
 */
 bool
 check_plane_result(MIP_Problem& problem, const std::vector<Plane_Row>& rows,
@@ -997,8 +875,7 @@ axis_cuts_preserve_mixed_integer_pricing_answers() {
     only a narrower checked profile admits an overflow exception. Native
     fixtures below their completion width must not invoke their callback.
 
-  @verifies PPL-SPEC-001476
-  @verifies PPL-SPEC-001480
+  @verifies PPL-SPEC-001745
 */
 bool
 coefficient_profile_preserves_test_outcomes() {
