@@ -478,6 +478,8 @@ protected:
     exceeds coefficient storage. Client exceptions propagate unchanged;
     failures do not establish a mathematical result or promise rollback.
 
+    @satisfies PPL-SPEC-001741
+
     \param s
     The parameter-context matrix tested and reduced in place for integer
     feasibility.
@@ -495,6 +497,8 @@ protected:
     in-place feasibility testing. Row capacity need not match matrix
     capacity. Preserve both sources; require admitted coefficient
     arithmetic, dimensions and lifetimes.
+
+    @satisfies PPL-SPEC-001741
 
     \param context
     The context in which the operation is evaluated.

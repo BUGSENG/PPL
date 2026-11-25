@@ -37,15 +37,14 @@ namespace {
   Exceptions release this frame's storage and preserve every source value.
   Client abandonment exceptions propagate unchanged.
 
-  @satisfies PPL-SPEC-001489
-  @satisfies PPL-SPEC-001491
+  @satisfies PPL-SPEC-001741
 */
 class Exact_Compatibility_Context {
   using Row = std::vector<mpq_class>;
   /*!
     \brief Implements exact replay pivots and integrality cuts for the
       original parametric compatibility context.
-    @satisfies PPL-SPEC-001489
+    @satisfies PPL-SPEC-001741
   */
   struct Pivot {
     dimension_type row;
@@ -60,7 +59,7 @@ public:
       import.
     \param extra Optional additional compatibility inequality; null adds
       none.
-    @satisfies PPL-SPEC-001489
+    @satisfies PPL-SPEC-001741
   */
   Exact_Compatibility_Context(const Matrix<PIP_Tree_Node::Row>& context,
                                const PIP_Tree_Node::Row* extra)
@@ -86,7 +85,7 @@ public:
     \brief Implements exact replay pivots and integrality cuts for the
       original parametric compatibility context.
     \return True exactly when the specified predicate holds.
-    @satisfies PPL-SPEC-001489
+    @satisfies PPL-SPEC-001741
   */
   bool feasible() {
     if (columns_ == 0) return true;
@@ -116,7 +115,7 @@ private:
       original parametric compatibility context.
     \param source Source row or descriptor retained under the selected
       transfer/copy contract.
-    @satisfies PPL-SPEC-001489
+    @satisfies PPL-SPEC-001741
   */
   void import_row(const PIP_Tree_Node::Row& source) {
     maybe_abandon();
@@ -141,7 +140,7 @@ private:
     \param cost_b Rational cost scale for the second candidate column.
     \return A negative value, zero or a positive value according to the
       scaled lexicographic column order.
-    @satisfies PPL-SPEC-001489
+    @satisfies PPL-SPEC-001741
   */
   int compare_columns(const Pivot& a, const Pivot& b,
                        const mpq_class& cost_a,
@@ -171,7 +170,7 @@ private:
       original parametric compatibility context.
     \param selected Receives the next admissible pivot.
     \return True when an admissible pivot was found and written to selected.
-    @satisfies PPL-SPEC-001489
+    @satisfies PPL-SPEC-001741
   */
   bool find_pivot(Pivot& selected) const {
     const mpq_class one(1);
@@ -201,7 +200,7 @@ private:
       original parametric compatibility context.
     \param source Index of the fractional source row used to construct the
       cut.
-    @satisfies PPL-SPEC-001489
+    @satisfies PPL-SPEC-001741
   */
   void append_cut(dimension_type source) {
     // Complete the new row before growing vectors can invalidate references.
@@ -227,7 +226,7 @@ private:
     \brief Implements exact replay pivots and integrality cuts for the
       original parametric compatibility context.
     \param selected Admissible pivot to install in the exact tableau.
-    @satisfies PPL-SPEC-001489
+    @satisfies PPL-SPEC-001741
   */
   void pivot(const Pivot& selected) {
     const dimension_type pi = selected.row, pj = selected.column;
@@ -271,6 +270,7 @@ private:
 
 } // namespace
 
+/*! @satisfies PPL-SPEC-001741 */
 bool
 PIP_Implementation::exact_compatibility_check(
     const Matrix<PIP_Tree_Node::Row>& context,

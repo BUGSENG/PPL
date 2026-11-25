@@ -21,14 +21,12 @@ namespace {
 using PIP_Implementation::Compatibility_Workspace;
 using PIP_Implementation::compatibility_check;
 /*!
-  @verifies PPL-SPEC-001489
-  @verifies PPL-SPEC-001491
+  @satisfies PPL-SPEC-001742
 */
 typedef PIP_Tree_Node::Row Row;
 
 /*!
-  @verifies PPL-SPEC-001489
-  @verifies PPL-SPEC-001491
+  @satisfies PPL-SPEC-001742
 */
 template <typename T>
 std::string dump(const T& x) {
@@ -38,8 +36,7 @@ std::string dump(const T& x) {
 }
 
 /*!
-  @verifies PPL-SPEC-001489
-  @verifies PPL-SPEC-001491
+  @satisfies PPL-SPEC-001742
 */
 Row row(dimension_type columns, int constant, dimension_type index,
         int coefficient, dimension_type capacity, bool zeroes = false) {
@@ -53,8 +50,7 @@ Row row(dimension_type columns, int constant, dimension_type index,
 }
 
 /*!
-  @verifies PPL-SPEC-001489
-  @verifies PPL-SPEC-001491
+  @satisfies PPL-SPEC-001742
 */
 Matrix<Row> context(dimension_type columns, dimension_type extra,
                     bool zeroes = false) {
@@ -68,8 +64,7 @@ Matrix<Row> context(dimension_type columns, dimension_type extra,
   return result;
 }
 
-/*! @verifies PPL-SPEC-001489 */
-/*! @verifies PPL-SPEC-001491 */
+/*! @verifies PPL-SPEC-001741 */
 bool alternating_integer_answers_preserve_sources_and_dimensions() {
   Compatibility_Workspace workspace;
   for (bool zeroes : {false, true}) {
@@ -89,7 +84,7 @@ bool alternating_integer_answers_preserve_sources_and_dimensions() {
   return true;
 }
 
-/*! @verifies PPL-SPEC-001489 */
+/*! @verifies PPL-SPEC-001741 */
 bool restore_reuses_live_coefficient_objects_instead_of_copy_assignment() {
   Compatibility_Workspace workspace;
   Matrix<Row> first(1, 4), second(1, 4);
@@ -126,31 +121,31 @@ bool restore_reuses_live_coefficient_objects_instead_of_copy_assignment() {
 }
 
 /*!
-  @verifies PPL-SPEC-001489
+  @satisfies PPL-SPEC-001742
 */
 struct Interrupted : std::exception {};
 /*!
-  @verifies PPL-SPEC-001489
+  @satisfies PPL-SPEC-001742
 */
 long checkpoints = 0;
 /*!
-  @verifies PPL-SPEC-001489
+  @satisfies PPL-SPEC-001742
 */
 long remaining = -1;
 /*!
-  @verifies PPL-SPEC-001489
+  @satisfies PPL-SPEC-001742
 */
 void checkpoint() {
   ++checkpoints;
   if (remaining >= 0 && remaining-- == 0) throw Interrupted();
 }
 /*!
-  @verifies PPL-SPEC-001489
+  @satisfies PPL-SPEC-001742
 */
 struct Hook {
   void (*saved)();
   /*!
-    @verifies PPL-SPEC-001489
+    @satisfies PPL-SPEC-001742
   */
   explicit Hook(void (*f)()) : saved(Weightwatch_Traits::check_function) {
     Weightwatch_Traits::check_function = f;
@@ -158,12 +153,12 @@ struct Hook {
   /*! \brief
     Restore the weightwatch hook and disable the test failure countdown.
 
-    @verifies PPL-SPEC-001489
+    @satisfies PPL-SPEC-001742
   */
   ~Hook() { Weightwatch_Traits::check_function = saved; remaining = -1; }
 };
 
-/*! @verifies PPL-SPEC-001489 */
+/*! @verifies PPL-SPEC-001741 */
 bool cancellation_at_each_simplex_checkpoint_allows_same_workspace_retry() {
   Matrix<Row> ctx = context(3, 1);
   Row extra = row(3, 3, 1, -2, 13);
@@ -192,27 +187,27 @@ bool cancellation_at_each_simplex_checkpoint_allows_same_workspace_retry() {
 }
 
 /*!
-  @verifies PPL-SPEC-001489
+  @satisfies PPL-SPEC-001742
 */
 Compatibility_Workspace* nested_workspace = nullptr;
 /*!
-  @verifies PPL-SPEC-001489
+  @satisfies PPL-SPEC-001742
 */
 const Matrix<Row>* nested_context = nullptr;
 /*!
-  @verifies PPL-SPEC-001489
+  @satisfies PPL-SPEC-001742
 */
 const Row* nested_row = nullptr;
 /*!
-  @verifies PPL-SPEC-001489
+  @satisfies PPL-SPEC-001742
 */
 bool inside_hook = false;
 /*!
-  @verifies PPL-SPEC-001489
+  @satisfies PPL-SPEC-001742
 */
 bool nested_ok = true;
 /*!
-  @verifies PPL-SPEC-001489
+  @satisfies PPL-SPEC-001742
 */
 void nested_checkpoint() {
   if (inside_hook) return;
@@ -224,7 +219,7 @@ void nested_checkpoint() {
   inside_hook = false;
 }
 
-/*! @verifies PPL-SPEC-001489 */
+/*! @verifies PPL-SPEC-001741 */
 bool nested_compatibility_calls_do_not_borrow_an_active_workspace() {
   Matrix<Row> inner = context(6, 3), outer = context(3, 0);
   Row inner_extra = row(6, 4, 1, -2, 17);
@@ -242,7 +237,7 @@ bool nested_compatibility_calls_do_not_borrow_an_active_workspace() {
     && inner_storage.tableau.OK() && outer_storage.tableau.OK();
 }
 
-/*! @verifies PPL-SPEC-001489 */
+/*! @verifies PPL-SPEC-001741 */
 bool allocation_failures_preserve_sources_and_allow_reuse() {
   const Matrix<Row> ctx = context(12, 1);
   const Row extra = row(12, 3, 1, -2, 13);
@@ -277,7 +272,7 @@ bool allocation_failures_preserve_sources_and_allow_reuse() {
 }
 
 #ifdef PPL_CHECKED_INTEGERS
-/*! @verifies PPL-SPEC-001489 */
+/*! @verifies PPL-SPEC-001741 */
 bool unbounded_context_replay_keeps_sources_and_allows_small_retry() {
   using Raw = std::remove_cv_t<std::remove_reference_t<
     decltype(raw_value(std::declval<const Coefficient&>()))>>;
@@ -299,8 +294,8 @@ bool unbounded_context_replay_keeps_sources_and_allows_small_retry() {
 }
 #endif
 
-/*! @verifies PPL-SPEC-001489 Checks complete primitive pivot rows before
-    admission, exact rational feasibility and retry across changing layouts. */
+/*! @verifies PPL-SPEC-001741 Checks reduced pivot rows, integer
+    feasibility and retry across changing layouts. */
 bool normalized_pivot_rows_admit_only_their_final_coefficients() {
   unsigned bits = 64;
 #if defined(PPL_CHECKED_INTEGERS) || defined(PPL_NATIVE_INTEGERS)

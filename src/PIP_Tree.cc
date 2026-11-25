@@ -2841,13 +2841,11 @@ namespace {
 // is harmless to the simplex predicates, which inspect coefficient values.
 // This also preserves admitted bounded-coefficient assignment semantics.
 /*!
-  \brief Performs exact parametric tableau row updates, compatibility pivots
-    and integral cuts without substituting rational feasibility for integer
-    feasibility.
+  \brief Restores one working row from the supplied source.
   \param target Destination row receiving the copied coefficients.
   \param source Source row or descriptor retained under the selected
     transfer/copy contract.
-  @satisfies PPL-SPEC-001489
+  @satisfies PPL-SPEC-001741
 */
 void
 copy_compatibility_row(PIP_Tree_Node::Row& target,
@@ -2863,12 +2861,10 @@ copy_compatibility_row(PIP_Tree_Node::Row& target,
 }
 
 /*!
-  \brief Performs exact parametric tableau row updates, compatibility pivots
-    and integral cuts without substituting rational feasibility for integer
-    feasibility.
+  \brief Resizes and clears one working row.
   \param row Row resized and cleared in place.
   \param columns Number of coefficients in the cleared row.
-  @satisfies PPL-SPEC-001489
+  @satisfies PPL-SPEC-001741
 */
 void
 zero_compatibility_row(PIP_Tree_Node::Row& row, dimension_type columns) {
@@ -2880,6 +2876,7 @@ zero_compatibility_row(PIP_Tree_Node::Row& row, dimension_type columns) {
 
 } // namespace
 
+/*! @satisfies PPL-SPEC-001741 */
 void
 PIP_Implementation::Compatibility_Workspace
 ::add_zero_row(Matrix<Row>& target) {
@@ -2893,6 +2890,7 @@ PIP_Implementation::Compatibility_Workspace
   recycled_rows.pop_back();
 }
 
+/*! @satisfies PPL-SPEC-001741 */
 void
 PIP_Implementation::Compatibility_Workspace
 ::load_context(const Matrix<Row>& context, const Row* extra) {
@@ -2928,6 +2926,7 @@ PIP_Implementation::Compatibility_Workspace
   PPL_ASSERT(tableau.OK());
 }
 
+/*! @satisfies PPL-SPEC-001741 */
 bool
 PIP_Implementation::compatibility_check(const Matrix<PIP_Tree_Node::Row>& context,
                                         const PIP_Tree_Node::Row& row,
@@ -2945,14 +2944,14 @@ PIP_Implementation::compatibility_check(const Matrix<PIP_Tree_Node::Row>& contex
 #endif
 }
 
-/* @satisfies PPL-SPEC-001489 */
+/* @satisfies PPL-SPEC-001741 */
 bool
 PIP_Tree_Node::compatibility_check(const Matrix<Row>& context, const Row& row) {
   PIP_Implementation::Compatibility_Workspace workspace;
   return PIP_Implementation::compatibility_check(context, row, workspace);
 }
 
-/* @satisfies PPL-SPEC-001489 */
+/* @satisfies PPL-SPEC-001741 */
 bool
 PIP_Tree_Node::compatibility_check(Matrix<Row>& s) {
   PIP_Implementation::Compatibility_Workspace workspace;
@@ -3217,6 +3216,7 @@ compatibility_pivot_row(PIP_Tree_Node::Row& row, Coefficient& scaling,
 } // namespace
 #endif
 
+/*! @satisfies PPL-SPEC-001741 */
 bool
 PIP_Implementation::compatibility_check(Matrix<PIP_Tree_Node::Row>& s,
                                         Compatibility_Workspace& workspace) {

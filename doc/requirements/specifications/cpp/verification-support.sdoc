@@ -451,3 +451,57 @@ RELATIONS:
 - TYPE: Parent
   VALUE: PPL-LLR-000458
   ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001742
+TITLE: Parametric compatibility verification fixtures
+STATUS: IN_REVIEW
+COMPONENT: PIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+The row and matrix fixtures shall preserve supplied constants, coordinate
+coefficients and logical widths when constructing variants with different
+capacities or explicit stored zeroes. The symmetric-equation fixture shall
+encode each supplied equation by both signs of its row. The protected test
+accessors shall expose the existing compatibility overloads without solving
+a public problem. Snapshot comparisons shall serialize source rows or compare
+their logical contents as appropriate to the test.
+
+A scoped hook shall restore the preceding checkpoint callback on exit,
+including exceptional exit. The indexed interruption fixtures shall count
+calls and interrupt at the selected checkpoint. A one-shot client overflow
+shall disable further callback invocation before throwing. A nested call
+shall use the supplied inner workspace, context and row and shall suppress
+recursive reentry of that same hook.
+
+The public-problem setup used with the zero-coordinate cases shall preserve
+the specified variable order, parameter identities and input-row meanings
+across variations of representation and insertion order. It shall set the
+selected solver controls before the assertions evaluate the public result.
+<<<
+INTERFACE: >>>
+Private compatibility accessors, coordinate and row setup, observation
+helpers and checkpoint hooks in the three test files below.
+<<<
+RATIONALE: >>>
+The tests rely on controlled variations of the same mathematical context
+and a repeatable distinction between library failure and fixture injection.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare constructed rows and parameter sets with the stated inputs.
+Inspect snapshot observers, the scoped callback lifetime and interruption
+and recursion paths. Review the separate test assertions that determine
+library results under [LINK: PPL-SPEC-001741].
+<<<
+SOURCE: >>>
+``tests/PIP_Problem/compatibilityworkspace1.cc``,
+``tests/PIP_Problem/exactcontexts1.cc`` and
+``tests/PIP_Problem/compatibilityzero1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000457
+  ROLE: Specifies

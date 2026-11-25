@@ -22,20 +22,8 @@ existence property. An infeasible subregion of a partly feasible context shall
 not imply global infeasibility. Repeated queries may reuse current state
 without changing the mathematical result.
 
-Bounded-coefficient compatibility pivots shall evaluate complete rational rows
-exactly and cancel the common positive factor of their numerators and
-denominator before an otherwise unrepresentable update is admitted. Proven
-representable pivots and integer rows with an integral pivot ratio may be
-updated directly. If a reduced working numerator or denominator is unrepresentable, the
-Boolean compatibility query shall replay the original context in owned
-unbounded rational storage. It shall enforce integrality of the original
-unknowns using cuts; rational feasibility alone shall not establish integer
-feasibility. Replay shall preserve source rows and shall catch only its own
-working-range signal. Allocation failures and client abandonment exceptions,
-including client overflow exceptions, shall propagate without a second attempt.
-This replay shall not widen stored public solution-tree coefficients. Pivot selection
-shall compare complete products exactly without admitting comparison-only
-products as stored coefficients.
+Integer compatibility checks used to determine feasibility shall follow
+[LINK: PPL-SPEC-001741].
 
 Ordinary bounded-coefficient simplex pivots shall preserve the shared rational
 tableau across both its variable and parameter numerator matrices. When direct
@@ -66,12 +54,7 @@ Check global and partial feasibility, empty initial contexts, zero coordinates, 
 Compare fresh ordinary initialization and post-pivot incremental updates against
 literal optima and bounded integer enumeration, including sparse dimension gaps,
 strict rows and coefficients larger than a native machine word.
-Exercise absent and explicitly stored zero coordinates during compatibility
-pivots, with independently bounded integer blocks and differing physical
-row capacities. Exercise owned compatibility scratch across feasible and
-infeasible queries, changing row/column counts, nested active calls and retries
-after cancellation, allocation failure and unbounded working-row replay. Confirm
-that original contexts and candidate rows retain their complete stored form.
+Assess the context-feasibility kernels separately under [LINK: PPL-SPEC-001741].
 Check determinant-minus-one equality and inequality families with literal
 solutions (1,1) and (0,2), including coefficients whose products exceed a machine
 word, both representations, both input orders and every cutting/pivot mode.
@@ -81,21 +64,13 @@ ceilings for 16 and 32 unknowns, with compatible upper bounds, across both
 representations, input orders and every cut and pivot strategy.
 Check independent GMP arithmetic for working-score multiplication, self aliasing
 and wide values; use a coupled ceiling example to force an oversized score.
-Check a pivot whose unreduced products exceed the stored range while its whole
-primitive row fits, using a literal feasible witness and an independently
-contradictory context. Check exact ordering and ties against literal optima.
-Use nonsingular symmetric equations with literal integral and half-integral
-solutions, exhaustive bounded integer models, and a one-shot client overflow
-exception. Interrupt every checkpoint of both native/replay and direct exact
-contexts, including fractional infeasible contexts; preserve sources and
-retry with the same workspace after each interruption. Evaluate symbolic
+Check exact ordering and ties against literal optima. Evaluate symbolic
 trees with independent unbounded integers.
 <<<
 SOURCE: >>>
 ``src/Exact_Arithmetic.hh``;
+``src/PIP_Tree.cc``;
 ``src/PIP_Problem.cc``; ``src/PIP_Problem_defs.hh``; ``src/PIP_Problem_inlines.hh``; ``src/PIP_Problem_templates.hh``; ``src/PIP_Problem_types.hh``; ``tests/PIP_Problem/boundedcontexts1.cc``; ``tests/PIP_Problem/persistenceadmission1.cc``; ``tests/PIP_Problem/pipproblem1.cc``; ``tests/PIP_Problem/zerofaces1.cc``;
-``src/PIP_Tree.cc``; ``src/PIP_Exact_Compatibility.cc``;
-``tests/PIP_Problem/exactcontexts1.cc``;
 ``tests/pipcolumnsspec1.cc``;
 ``tests/PIP_Problem/contextrefinement1.cc``;
 ``tests/PIP_Problem/initialtableau1.cc``.
@@ -104,8 +79,6 @@ SOURCE: >>>
 ``tests/PIP_Problem/compatibilitysingleton1.cc``;
 ``tests/PIP_Problem/pipdivisibility1.cc``;
 ``tests/PIP_Problem/compatibilityzero1.cc``;
-``src/PIP_Compatibility.hh``;
-``tests/PIP_Problem/compatibilityworkspace1.cc``.
 ``tests/PIP_Problem/pipboundedpivot1.cc``;
 <<<
 RELATIONS:
@@ -141,8 +114,9 @@ infeasibility shall return a null tree. Trees shall be interpreted only under
 nonnegative original parameter assignments satisfying the initial context.
 On such assignments, every reached feasible leaf shall provide the least
 decision tuple; a missing branch or a failed leaf guard shall denote
-infeasibility for that context subset. Mutation, replacement or destruction of
-the owning problem may invalidate the returned tree and all derived views.
+infeasibility for that context subset. Mutation, replacement, destruction or a
+cache-replacing query on the owning problem may invalidate the tree and its
+derived views.
 
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.
@@ -167,8 +141,6 @@ SOURCE: >>>
 ``tests/PIP_Problem/compatibilitysingleton1.cc``;
 ``tests/PIP_Problem/pipdivisibility1.cc``;
 ``tests/PIP_Problem/compatibilityzero1.cc``;
-``src/PIP_Compatibility.hh``;
-``tests/PIP_Problem/compatibilityworkspace1.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -207,9 +179,7 @@ while completed solutions shall retain the same context-relative meaning.
 The maximum-column heuristic shall compare candidate pivot updates by stored
 row order, then constant/original/artificial parameter column order. These
 comparisons shall retain exact ordering and ties when intermediate two- or
-three-factor products exceed the bounded coefficient range. Internal context
-replay shall preserve reconstructed original-variable lexicographic column
-order and shall retain the integrality condition in [LINK: PPL-SPEC-001489].
+three-factor products exceed the bounded coefficient range.
 
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.
@@ -235,9 +205,6 @@ SOURCE: >>>
 ``tests/PIP_Problem/compatibilitycandidates1.cc``;
 ``tests/PIP_Problem/pipdivisibility1.cc``;
 ``tests/PIP_Problem/compatibilityzero1.cc``;
-``src/PIP_Compatibility.hh``; ``src/PIP_Exact_Compatibility.cc``;
-``tests/PIP_Problem/exactcontexts1.cc``;
-``tests/PIP_Problem/compatibilityworkspace1.cc``.
 ``tests/PIP_Problem/pipboundedpivot1.cc``;
 <<<
 RELATIONS:
@@ -311,4 +278,96 @@ RELATIONS:
   ROLE: Specifies
 - TYPE: Parent
   VALUE: PPL-LLR-000311
+  ROLE: Specifies
+
+[SW_SPEC]
+UID: PPL-SPEC-001741
+TITLE: Integer feasibility of parametric compatibility contexts
+STATUS: APPROVED
+COMPONENT: PIP_SOLVER
+APPLICABILITY: IF_CPP
+VERIFICATION_METHODS: Test, Analysis, Inspection
+LANGUAGE: CPP
+VISIBILITY: Internal
+STATEMENT: >>>
+A native context shall include a constant column. Each row shall denote an
+inequality whose constant is in column zero and whose remaining coefficients
+multiply nonnegative integer coordinates. The affine row value shall be
+required to be nonnegative.
+The additional row, when supplied, shall have the same logical width and
+shall be conjoined with the context. A completed query shall return true
+exactly when that system has a nonnegative integer solution. A rational
+solution that fails an integrality constraint shall not justify true.
+Explicitly stored zeroes and differing physical row capacities shall not alter
+the result.
+
+The const-input entry points shall preserve the context and any additional
+row. The destructive entry point may modify and extend its working tableau.
+A compatibility workspace shall own its scratch storage and shall be
+noncopyable. Nested queries shall use distinct workspaces. Restoring a context shall replace the logical
+rows, including zeroing retained coordinates absent from the source. Reuse
+may retain inactive row allocations and sparse entries holding zero. After
+failure or interruption, another query shall rebuild or reinitialize the
+scratch state before relying on it.
+
+When direct bounded arithmetic has not been proved representable, complete
+rational pivot rows shall be evaluated exactly and the common positive
+factor of their numerators and denominator shall be cancelled before
+admission. Comparison-only products shall retain exact order without
+requiring them to fit a stored coefficient. When a reduced numerator or
+denominator cannot be stored, the protected entry points and the workspace
+overload accepting a const context and an additional row shall replay the
+original unchanged context in owned unbounded rational working storage. Replay shall preserve reconstructed original-variable column order
+and enforce integer feasibility of those variables using cuts. It shall not
+widen the public solution-tree coefficient type.
+
+Only the internal working-range condition shall trigger replay. Allocation
+failures and client abandonment exceptions, including client overflow
+exceptions, shall propagate. Scratch from an unsuccessful query shall not
+establish any feasibility result.
+<<<
+INTERFACE: >>>
+Protected ``PIP_Tree_Node::compatibility_check`` overloads and the private
+``PIP_Implementation::Compatibility_Workspace``, ``compatibility_check``
+and ``exact_compatibility_check`` declarations in ``src/PIP_Compatibility.hh``.
+The lower-level mutable overload used by the workspace operates on admitted
+working storage and may signal that exact replay is needed.
+<<<
+RATIONALE: >>>
+Branch and guard pruning depends on integer feasibility of the original
+parameter context. Ownership and replay must preserve its meaning and the
+caller's interruption behavior.
+<<<
+VERIFICATION_CRITERIA: >>>
+Compare the answers with complete bounded integer enumeration and literal
+integral and half-integral solutions. Use changing dimensions, stored
+zeroes and varying row capacities. Compare the input rows before and after
+both native checks and replay. Check reuse of live slots after restoration
+and zeroing of recycled rows. Exercise pivot reduction across the coefficient
+boundary and retry the same workspace after allocation and checkpoint
+failures. Check that a client overflow is propagated once and that nested
+calls use independent scratch.
+<<<
+SOURCE: >>>
+``src/PIP_Tree_defs.hh``, ``src/PIP_Tree.cc``,
+``src/PIP_Compatibility.hh``, ``src/PIP_Exact_Compatibility.cc``,
+``tests/PIP_Problem/compatibilityworkspace1.cc``,
+``tests/PIP_Problem/exactcontexts1.cc`` and
+``tests/PIP_Problem/compatibilityzero1.cc``.
+<<<
+RELATIONS:
+- TYPE: Parent
+  VALUE: PPL-LLR-000111
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000112
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000133
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000134
+  ROLE: Specifies
+- TYPE: Parent
+  VALUE: PPL-LLR-000301
   ROLE: Specifies

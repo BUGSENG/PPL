@@ -226,7 +226,8 @@ borrowed point satisfying every constraint and selected integrality condition.
 It shall be available for feasible unbounded as well as bounded problems.
 An infeasible problem shall raise ``std::domain_error``. The returned point
 need not optimize the objective, and no particular feasible point shall be
-selected by this contract.
+selected by this contract. Mutation, destruction or a cache-replacing query
+on the owning problem may invalidate the borrowed point.
 
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.
@@ -276,7 +277,9 @@ feasible point attaining the current optimum. ``optimal_value`` shall assign
 rational outputs with positive denominator whose ratio is that objective value.
 Both operations shall raise ``std::domain_error`` for infeasible or unbounded
 problems. No particular optimizing point or reduced fraction shall be promised
-when several representations are possible.
+when several representations are possible. Mutation, destruction or a
+cache-replacing query on the owning problem may invalidate the borrowed
+optimizing point.
 
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.

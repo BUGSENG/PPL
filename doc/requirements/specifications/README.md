@@ -2388,6 +2388,7 @@ continued lines; keep the published macro bodies identical to the source.
 | PPL-SPEC-001490 | Parametric solution-tree access |
 | PPL-SPEC-001491 | Parametric cutting and pivot controls |
 | PPL-SPEC-001492 | Parametric big-parameter designation |
+| PPL-SPEC-001741 | Integer feasibility of parametric compatibility contexts |
 
 [Pip persistence](cpp/pip-persistence.sdoc):
 
@@ -3205,6 +3206,7 @@ complete-tree cursor in PPL-SPEC-001629.
 | PPL-SPEC-001738 | Partial-function input and failure-scope fixtures |
 | PPL-SPEC-001739 | Equivalent one-coordinate ranking countdown fixtures |
 | PPL-SPEC-001740 | IBM hexadecimal rounding reference fixture |
+| PPL-SPEC-001742 | Parametric compatibility verification fixtures |
 
 ## Foreign-language boundaries and external protocols
 

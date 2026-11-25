@@ -29,19 +29,19 @@ namespace {
 // and no production API/friend hook is added. The public problem API cannot
 // prescribe stored sparse zeroes or the physical capacities of context rows.
 /*!
-  @verifies PPL-SPEC-001489
+  @satisfies PPL-SPEC-001742
 */
 struct Compatibility_Access : PIP_Tree_Node {
   using PIP_Tree_Node::compatibility_check;
 };
 
 /*!
-  @verifies PPL-SPEC-001489
+  @satisfies PPL-SPEC-001742
 */
 typedef PIP_Tree_Node::Row Row;
 
 /*!
-  @verifies PPL-SPEC-001489
+  @satisfies PPL-SPEC-001742
 */
 Row
 context_row(const std::array<int, 3>& coefficients, dimension_type capacity,
@@ -56,6 +56,7 @@ context_row(const std::array<int, 3>& coefficients, dimension_type capacity,
 }
 
 #if !PPL_USE_SPARSE_MATRIX
+/*! @satisfies PPL-SPEC-001742 */
 bool
 has_capacity(const Row& row, dimension_type capacity) {
   // The public row accounting includes coefficient-owned GMP storage.
@@ -69,7 +70,7 @@ has_capacity(const Row& row, dimension_type capacity) {
 }
 #endif
 
-/*! @verifies PPL-SPEC-001489 */
+/*! @verifies PPL-SPEC-001741 */
 bool
 stored_and_absent_zero_context_rows_keep_integer_feasibility() {
   // Every variable is implicitly nonnegative. 3<=2p<=4 and3<=2q<=4
@@ -110,46 +111,32 @@ stored_and_absent_zero_context_rows_keep_integer_feasibility() {
 }
 
 /*!
-  @verifies PPL-SPEC-001489
-  @verifies PPL-SPEC-001490
-  @verifies PPL-SPEC-001491
+  @satisfies PPL-SPEC-001742
 */
 const Variable x(0);
 /*!
-  @verifies PPL-SPEC-001489
-  @verifies PPL-SPEC-001490
-  @verifies PPL-SPEC-001491
+  @satisfies PPL-SPEC-001742
 */
 const Variable p(1);
 /*!
-  @verifies PPL-SPEC-001489
-  @verifies PPL-SPEC-001490
-  @verifies PPL-SPEC-001491
+  @satisfies PPL-SPEC-001742
 */
 const Variable y(2);
 /*!
-  @verifies PPL-SPEC-001489
-  @verifies PPL-SPEC-001490
-  @verifies PPL-SPEC-001491
+  @satisfies PPL-SPEC-001742
 */
 const Variable q(3);
 /*!
-  @verifies PPL-SPEC-001489
-  @verifies PPL-SPEC-001490
-  @verifies PPL-SPEC-001491
+  @satisfies PPL-SPEC-001742
 */
 const Variable z(4);
 /*!
-  @verifies PPL-SPEC-001489
-  @verifies PPL-SPEC-001490
-  @verifies PPL-SPEC-001491
+  @satisfies PPL-SPEC-001742
 */
 const Variable r(5);
 
 /*!
-  @verifies PPL-SPEC-001489
-  @verifies PPL-SPEC-001490
-  @verifies PPL-SPEC-001491
+  @satisfies PPL-SPEC-001742
 */
 Variables_Set
 parameters(bool three) {
@@ -162,7 +149,7 @@ parameters(bool three) {
   return result;
 }
 
-/* @verifies PPL-SPEC-001489 */
+/*! @satisfies PPL-SPEC-001742 */
 template <typename Cutting, typename Pivot>
 PIP_Problem
 problem(const std::vector<Constraint>& rows, bool three,
@@ -193,9 +180,8 @@ problem(const std::vector<Constraint>& rows, bool three,
 }
 
 /*!
-  @verifies PPL-SPEC-001489
-  @verifies PPL-SPEC-001490
-  @verifies PPL-SPEC-001491
+  @verifies PPL-SPEC-001496
+  @verifies PPL-SPEC-001503
 */
 bool
 point(const PIP_Tree_Node* tree, const Coefficient& pv,

@@ -25,23 +25,20 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 /*!
-  @verifies PPL-SPEC-001489
-  @verifies PPL-SPEC-001491
+  @satisfies PPL-SPEC-001742
 */
 using Row = PIP_Tree_Node::Row;
 using PIP_Implementation::Compatibility_Workspace;
 using PIP_Implementation::compatibility_check;
 using PIP_Implementation::exact_compatibility_check;
 
-/* @verifies PPL-SPEC-001489
-   @verifies PPL-SPEC-001491 */
+/*! @satisfies PPL-SPEC-001742 */
 struct Compatibility_Access : PIP_Tree_Node {
   using PIP_Tree_Node::compatibility_check;
 };
 
 /*!
-  @verifies PPL-SPEC-001489
-  @verifies PPL-SPEC-001491
+  @satisfies PPL-SPEC-001742
 */
 Coefficient wide_coefficient(bool odd) {
   unsigned bits = 128;
@@ -55,8 +52,7 @@ Coefficient wide_coefficient(bool odd) {
 }
 
 /*!
-  @verifies PPL-SPEC-001489
-  @verifies PPL-SPEC-001491
+  @satisfies PPL-SPEC-001742
 */
 Matrix<Row> equations(Coefficient_traits::const_reference a,
                        Coefficient_traits::const_reference rhs) {
@@ -68,8 +64,7 @@ Matrix<Row> equations(Coefficient_traits::const_reference a,
   return result;
 }
 
-/*! @verifies PPL-SPEC-001489
-    @verifies PPL-SPEC-001491 */
+/*! @verifies PPL-SPEC-001741 */
 bool symmetric_equations_have_the_literal_integral_unit_solution() {
   const Coefficient a(wide_coefficient(false));
   const Matrix<Row> input(equations(a, a+3)), saved(input);
@@ -87,8 +82,7 @@ bool symmetric_equations_have_the_literal_integral_unit_solution() {
     && !compatibility_check(input, impossible, workspace) && input == saved;
 }
 
-/*! @verifies PPL-SPEC-001489
-    @verifies PPL-SPEC-001491 */
+/*! @verifies PPL-SPEC-001741 */
 bool symmetric_half_integer_equations_are_not_integer_feasible() {
   const Coefficient a(wide_coefficient(true));
   const Matrix<Row> input(equations(a, (a+3)/2)), saved(input);
@@ -101,8 +95,7 @@ bool symmetric_half_integer_equations_are_not_integer_feasible() {
     && input == saved && workspace.tableau.OK();
 }
 
-/*! @verifies PPL-SPEC-001489
-    @verifies PPL-SPEC-001491 */
+/*! @verifies PPL-SPEC-001741 */
 bool exact_contexts_match_exhaustive_bounded_integer_models() {
   Compatibility_Workspace workspace;
   for (int a = 1; a <= 6; ++a) {
@@ -132,11 +125,11 @@ bool exact_contexts_match_exhaustive_bounded_integer_models() {
 }
 
 /*!
-  @verifies PPL-SPEC-001489
+  @satisfies PPL-SPEC-001742
 */
 long callbacks = 0;
 /*!
-  @verifies PPL-SPEC-001489
+  @satisfies PPL-SPEC-001742
 */
 void client_overflow() {
   ++callbacks;
@@ -146,12 +139,12 @@ void client_overflow() {
   throw std::overflow_error("client requested stop");
 }
 /*!
-  @verifies PPL-SPEC-001489
+  @satisfies PPL-SPEC-001742
 */
 struct Hook {
   void (*saved)();
   /*!
-    @verifies PPL-SPEC-001489
+    @satisfies PPL-SPEC-001742
   */
   explicit Hook(void (*fn)()) : saved(Weightwatch_Traits::check_function) {
     Weightwatch_Traits::check_function = fn;
@@ -159,12 +152,12 @@ struct Hook {
   /*! \brief
     Restore the weightwatch hook saved before installing this test callback.
 
-    @verifies PPL-SPEC-001489
+    @satisfies PPL-SPEC-001742
   */
   ~Hook() { Weightwatch_Traits::check_function = saved; }
 };
 
-/*! @verifies PPL-SPEC-001489 */
+/*! @verifies PPL-SPEC-001741 */
 bool client_overflow_exceptions_propagate_without_a_second_attempt() {
   const Coefficient a(wide_coefficient(false));
   const Matrix<Row> input(equations(a, a+3)), saved(input);
@@ -187,16 +180,16 @@ bool client_overflow_exceptions_propagate_without_a_second_attempt() {
 
 
 /*!
-  @verifies PPL-SPEC-001489
+  @satisfies PPL-SPEC-001742
 */
 struct Checkpoint_Stop {};
 /*!
-  @verifies PPL-SPEC-001489
+  @satisfies PPL-SPEC-001742
 */
 long stop_at = 0;
 
 /*!
-  @verifies PPL-SPEC-001489
+  @satisfies PPL-SPEC-001742
 */
 void
 stop_at_checkpoint() {
@@ -204,7 +197,7 @@ stop_at_checkpoint() {
   if (callbacks == stop_at) throw Checkpoint_Stop();
 }
 
-/*! @verifies PPL-SPEC-001489 */
+/*! @verifies PPL-SPEC-001741 */
 bool
 every_context_checkpoint_preserves_sources_and_allows_retry() {
   Compatibility_Workspace workspace;
