@@ -79,7 +79,6 @@ ppl-config.sed \
 ppl.lsm.in \
 README.md \
 NEWS.md \
-TODO.md \
 BUGS.md \
 CREDITS.md \
 ChangeLog_2001-2008 \

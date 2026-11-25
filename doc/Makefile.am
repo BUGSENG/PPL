@@ -935,7 +935,7 @@ install-txt:
 	  $(INSTALL_DATA) "$$file" "$(DESTDIR)$(txtdir)/`basename $$file`"; \
 	done
 	$(AM_V_at)for file in BUGS.md COPYING CREDITS.md ChangeLog NEWS.md README.md README.configure.md \
-	    README.packaging.md TODO.md ; do \
+	    README.packaging.md; do \
 	  $(INSTALL_DATA) "$(srcdir)/../$$file" "$(DESTDIR)$(txtdir)/$$file"; \
 	done
 
@@ -948,7 +948,7 @@ uninstall-txt:
 	  rm -f "$(DESTDIR)$(txtdir)/$$file"; \
 	done
 	$(AM_V_at)for file in BUGS.md COPYING CREDITS.md ChangeLog NEWS.md README.md README.configure.md \
-	    README.packaging.md TODO.md ; do \
+	    README.packaging.md; do \
 	  rm -f "$(DESTDIR)$(txtdir)/$$file"; \
 	done
 

@@ -64,10 +64,11 @@ for scenario in enabled disabled explicit absent; do
       run_make install-html install-pdf install-ps
     fi
     for name in BUGS.md COPYING CREDITS.md ChangeLog NEWS.md README.md \
-        README.configure.md README.packaging.md TODO.md agpl.txt gpl.txt \
+        README.configure.md README.packaging.md agpl.txt gpl.txt \
         fdl.txt README.doc.md; do
       test -f "$stage/share/doc/ppl/$name"
     done
+    test ! -e "$stage/share/doc/ppl/TODO.md"
     if test "$scenario" = enabled || test "$scenario" = explicit; then
       test -f "$stage/share/doc/ppl/manual-html/index.html"
       test -f "$stage/share/doc/ppl/manual-html/ocamldoc/index.html"

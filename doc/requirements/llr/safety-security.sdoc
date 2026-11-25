@@ -301,6 +301,8 @@ COMPONENT: LIBRARY_WIDE
 APPLICABILITY: ALL
 VERIFICATION_METHODS: Analysis, Inspection, Review
 STATEMENT: >>>
+Release applicability: deferred beyond PPL 2.0.
+
 PPL-maintained production C++ code shall comply with MISRA C++:2023 incorporating Technical Corrigendum 1. Use of the C++20 language baseline shall be covered by an explicit documented language-baseline deviation satisfying [LINK: PPL-LLR-000405]. Compliance shall include the associated compliance provisions and assessment at the analysis scopes prescribed by the guidelines. Any other deviations shall also satisfy [LINK: PPL-LLR-000405], and conformance evidence shall satisfy [LINK: PPL-LLR-000406].
 <<<
 RATIONALE: >>>
@@ -349,6 +351,8 @@ COMPONENT: LIBRARY_WIDE
 APPLICABILITY: ALL
 VERIFICATION_METHODS: Analysis, Inspection, Review
 STATEMENT: >>>
+Release applicability: deferred beyond PPL 2.0.
+
 PPL-maintained production C code shall comply with MISRA C:2025. Compliance shall include the associated compliance provisions and assessment at the analysis scopes prescribed by the guidelines. Any deviations shall satisfy [LINK: PPL-LLR-000405], and conformance evidence shall satisfy [LINK: PPL-LLR-000406].
 <<<
 RATIONALE: >>>
