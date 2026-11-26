@@ -89,7 +89,7 @@ my @dirs;
 
 unless (GetOptions("I=s" => \@dirs) && @ARGV == 1) {
     print STDERR "Usage: $0 [-I dir]... file\n";
-    exit;
+    exit 1;
 }
 my $file = $ARGV[0];
 

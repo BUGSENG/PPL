@@ -21,8 +21,10 @@
 # For the most up-to-date information see the Parma Polyhedra Library
 # site: https://bugseng.com/ppl .
 
+set -e
+
 ___BEGIN_OF_FILE___() {
-  rm -f $1
+  rm -f -- "$1"
   cat > /dev/null
 }
 
@@ -30,4 +32,4 @@ ___END_OF_FILE___() {
     :
 }
 
-. $1
+. "$1"

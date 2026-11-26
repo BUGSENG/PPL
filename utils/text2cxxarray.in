@@ -29,17 +29,19 @@ eval 'case $# in 0) exec @PERL@ -S "$0";; *) exec @PERL@ -S "$0" "$@";; esac'
 use Getopt::Long;
 
 sub usage {
-	print STDERR <<EOF;
+    my ($status) = @_;
+    my $output = $status ? *STDERR : *STDOUT;
+    print {$output} <<EOF;
 Convert ASCII text into the declaration of a C++ array.
 Usage: text2cxxarray [OPTIONS] [FILE ...]
   [FILE ...]                  ASCII text file(s) to convert.
 
   [OPTIONS]
     --name=NAME               Use NAME as the array name.
-    --definition              Emit a defining declaration.
+    --decl-only               Emit only the declaration (default: emit a definition).
     -h, --help                Display this help message.
 EOF
-        exit 1;
+    exit $status;
 }
 
 my $array_name = "a";
@@ -48,8 +50,8 @@ my $decl_only = 0;
 GetOptions(
 	'name=s'    => \$array_name,
 	'decl-only' => \$decl_only,
-	'help|h'    => \&usage,
-) || usage();
+	'help|h'    => sub { usage(0); },
+) || usage(1);
 
 my @lines = <>;
 my $size = @lines + 1;
@@ -61,7 +63,7 @@ print "[$size]";
 if (! $decl_only) {
     print " = {\n";
     foreach (@lines) {
-        chop;
+        chomp;
         s/\\/\\\\/g;
         s/\t/\\t/g;
         s/\"/\\"/g;

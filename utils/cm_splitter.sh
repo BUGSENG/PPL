@@ -21,12 +21,14 @@
 # For the most up-to-date information see the Parma Polyhedra Library
 # site: https://bugseng.com/ppl .
 
+set -e
+
 ___BEGIN_OF_FILE___() {
-  cat >> $1
+  cat >> "$1"
 }
 
 ___END_OF_FILE___() {
     :
 }
 
-. $1
+. "$1"
