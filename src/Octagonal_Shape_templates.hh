@@ -5987,20 +5987,17 @@ Octagonal_Shape<T>::simplify_using_context_assign(const Octagonal_Shape& y) {
       }
     }
   }
-  if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
-                || std::numeric_limits<coefficient_type_base>::is_bounded
-                || std::numeric_limits<coefficient_type_base>::is_integer) {
-    // All bounds of a complete original-X basis have been considered.
-    // Rounded YY caches can miss the sufficient native containment test,
-    // but YY and target now represent the same exact intersection.
-    if (res_num_non_redundant < x_num_non_redundant) {
-      res.reset_strongly_closed();
-      x.m_swap(res);
-    }
-    return bool_result;
+  // All bounds of a complete original-X basis have been considered.
+  // The incrementally closed YY can miss the sufficient containment test
+  // (incremental_strong_closure_assign() is not complete when the updated
+  // variable is related to two or more other variables), but YY and target
+  // now represent the same intersection: every skipped bound of X was
+  // implied by a valid bound of YY.
+  if (res_num_non_redundant < x_num_non_redundant) {
+    res.reset_strongly_closed();
+    x.m_swap(res);
   }
-  // This point should be unreachable for unbounded rational arithmetic.
-  PPL_UNREACHABLE;
+  return bool_result;
 }
 
 template <typename T>

@@ -51,6 +51,33 @@ check_context_simplification(TOctagonal_Shape x, const TOctagonal_Shape& y,
 }
 
 /*!
+  @verifies PPL-SPEC-001176 Checks an exact intersection whose closure
+  needs a bound implied by constraints from both operands.
+*/
+bool
+exact_context_simplification_preserves_implied_bound() {
+  const Variable A(0), B(1), C(2);
+  Constraint_System input;
+  input.insert(C <= 3);
+  input.insert(3*A - 3*B >= 5);
+  input.insert(C >= -4);
+  input.insert(A <= 2);
+  input.insert(2*B - 2*C >= -5);
+  Octagonal_Shape<mpq_class> shape(input);
+  Octagonal_Shape<mpq_class> context(3);
+  context.add_constraint(C >= 1);
+  const Octagonal_Shape<mpq_class> saved_context(context);
+
+  C_Polyhedron expected(input);
+  expected.add_constraint(C >= 1);
+  const bool intersects = shape.simplify_using_context_assign(context);
+  C_Polyhedron actual(shape);
+  actual.add_constraint(C >= 1);
+  return intersects && shape.OK() && context == saved_context
+    && actual == expected;
+}
+
+/*!
     @verifies PPL-SPEC-001176
 */
 bool
@@ -812,6 +839,7 @@ context_simplification_preserves_high_coordinate_intersections() {
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(exact_context_simplification_preserves_implied_bound);
   DO_TEST(context_simplification_preserves_high_coordinate_intersections);
   DO_TEST(empty_positive_dimension_with_universe_context);
   DO_TEST(disjoint_translated_square_needs_one_separating_halfspace);
