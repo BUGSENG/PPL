@@ -3916,6 +3916,8 @@ PPL::Polyhedron::time_elapse_assign(const Polyhedron& y) {
   // At this point both generator systems are up-to-date,
   // possibly containing pending generators.
   Generator_System gs = y.gen_sys;
+  // Rows are rewritten below: sortedness inherited from y.gen_sys is lost.
+  gs.set_sorted(false);
   const dimension_type old_gs_num_rows = gs.num_rows();
   dimension_type gs_num_rows = old_gs_num_rows;
 

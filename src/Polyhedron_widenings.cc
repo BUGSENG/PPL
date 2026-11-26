@@ -856,7 +856,7 @@ PPL::Polyhedron::BHRZ03_widening_assign(const Polyhedron& y, unsigned* tp) {
   PPL_ASSERT_HEAVY(x.OK(true));
 
   // The H79 widening is always stabilizing.
-  PPL_ASSERT(y_cert.is_stabilizing(x));
+  PPL_ASSERT_HEAVY(y_cert.is_stabilizing(x));
 }
 
 void
