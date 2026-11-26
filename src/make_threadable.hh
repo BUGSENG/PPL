@@ -145,10 +145,13 @@ make_interruptible(Function f) {
   obtained by the <code>make_interruptible</code> helper.
 
   If \c true is returned, then the request to interrupt the thread
-  was successfully recorded. In this case, interruption is not immediate:
-  the thread will either complete normally in a limitd time or,
-  if it entered an expensive computation path, will be interrupted
-  by calling method <code>throw_me()</code> of object \p throwable.
+  was successfully recorded. At an abandonment checkpoint, a non-null
+  request takes precedence over a request set directly through
+  \c abandon_expensive_computations. Passing a null pointer withdraws the
+  registration's request. The request is also removed when the callable
+  returns or unwinds. Keep a supplied object alive until the target can
+  no longer refer to it, for example by joining the thread before destroying
+  the object.
 */
 /*! @satisfies PPL-SPEC-001733 */
 bool

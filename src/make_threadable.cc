@@ -32,11 +32,11 @@ namespace Parma_Polyhedra_Library {
 
 namespace Implementation {
 
-// A map associating each thread id to the corresponding (thread local)
-// abandon_type object. This is populated (by the Abandon_Init RAII helper)
-// when an Interruptible object starts/ends execution.
-// Note: this map is really meant to be a single global object:
-// thus, we provide a mutex to guarantee thread-safe access.
+/*! @satisfies PPL-SPEC-001733 */
+PPL_TLS constinit abandon_type interruptible_request(nullptr);
+
+// Map each registered thread to its thread-local interruption request.
+// The mutex serializes registration, publication and removal.
 /*! @satisfies PPL-SPEC-001733 */
 typedef std::map<std::thread::id, abandon_type*> Abandon_Ptr_Map;
 /*! @satisfies PPL-SPEC-001733 */
@@ -46,16 +46,15 @@ std::mutex abandon_ptrs_mutex;
 
 /*! @satisfies PPL-SPEC-001733 */
 Abandon_Init::Abandon_Init() {
-  // Register the address of the *current* thread (TLS) abandon object.
   std::lock_guard<std::mutex> guard(abandon_ptrs_mutex);
-  abandon_ptrs[std::this_thread::get_id()] = &abandon_expensive_computations;
+  abandon_ptrs[std::this_thread::get_id()] = &interruptible_request;
 }
 
 /*! @satisfies PPL-SPEC-001733 */
 Abandon_Init::~Abandon_Init() {
-  // Unregister the address of the *current* thread (TLS) abandon object.
   std::lock_guard<std::mutex> guard(abandon_ptrs_mutex);
   abandon_ptrs.erase(std::this_thread::get_id());
+  interruptible_request = nullptr;
 }
 
 } // namespace Implementation

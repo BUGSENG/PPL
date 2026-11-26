@@ -49,6 +49,15 @@ during a PPL operation or retain dependent numerical objects beyond their
 initialized lifetime. Changing one worker's formatter or precision does not
 change another worker's settings.
 
+Use `make_interruptible` in place of a worker's explicit `Thread_Init` guard
+to accept requests from `interrupt_thread`. A pending request takes precedence
+over the worker's directly set abandonment request at a checkpoint. Passing
+null to `interrupt_thread` withdraws the registration's request. Returning
+or unwinding from the wrapped callable also withdraws it. Keep a supplied
+`Throwable` alive until the worker can no longer use it, for example until
+joining the worker. A direct request remains subject to its caller's lifetime
+and cleanup obligations.
+
 For C clients, follow the documented `ppl_thread_initialize()` and
 `ppl_thread_finalize()` protocol. Signal-based C wall-clock timeouts are
 unavailable in a thread-safe build: `ppl_set_timeout()` reports

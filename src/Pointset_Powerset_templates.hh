@@ -286,8 +286,8 @@ Pointset_Powerset<PSET>::concatenate_assign(const Pointset_Powerset& y) {
       new_x.sequence.push_back(zi);
     }
     ++xi;
-    if ((abandon_expensive_computations != nullptr)
-        && (xi != x_end) && (y_begin != y_end)) {
+    if (xi != x_end && y_begin != y_end
+        && Implementation::abandonment_request() != nullptr) {
       maybe_abandon();
     }
   }

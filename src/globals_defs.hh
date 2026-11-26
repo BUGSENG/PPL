@@ -371,6 +371,16 @@ typedef const Throwable* volatile abandon_type;
 /*! @satisfies PPL-SPEC-000869 Retains a borrowed persistent request in the configured thread-specific slot. */
 extern PPL_TLS abandon_type abandon_expensive_computations;
 
+#ifdef PPL_THREAD_SAFE
+namespace Implementation {
+
+// Requests published through interrupt_thread() belong to its registration.
+/*! @satisfies PPL-SPEC-001733 */
+extern PPL_TLS constinit abandon_type interruptible_request;
+
+} // namespace Implementation
+#endif // defined(PPL_THREAD_SAFE)
+
 #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
 /*! \brief
   If the pointer abandon_expensive_computations is found

@@ -412,11 +412,13 @@ VISIBILITY: Internal
 STATEMENT: >>>
 Outside [LINK: PPL-SPEC-000868], ``maybe_abandon()`` shall first
 invoke the nonnull computational-weight checking hook. If that action
-returns, it shall read the current caller-owned abandonment slot and
-invoke a nonnull object's const ``throw_me()`` action. This later read
-shall observe admitted serial request changes made by the hook. A
-throwing hook shall propagate its exception and prevent the later action
-for that invocation; a throwing request action shall likewise propagate.
+returns, it shall select the current registration-scoped request in a
+thread-safe build [LINK: PPL-SPEC-001733], if one is present, or read the
+current caller-owned abandonment slot. It shall invoke the selected
+nonnull object's const ``throw_me()`` action. The read shall observe admitted
+serial request changes made by the hook. A throwing hook shall propagate its
+exception and prevent the later action for that invocation. A throwing request
+action shall likewise propagate.
 Neither path shall clear a request, undo callback effects or take
 ownership of its object. A null hook/request shall be skipped. The
 checkpoint shall not promise a fixed elapsed-time interruption bound.
@@ -438,6 +440,7 @@ Use exact event logs for null/present hook/request combinations, hook publicatio
 <<<
 SOURCE: >>>
 ``src/globals_defs.hh``; ``src/globals_inlines.hh``; ``src/globals.cc``;
+``src/make_threadable.cc``; ``tests/Polyhedron/threadsafe2.cc``;
 ``src/thread_safe.hh``; ``tests/weightwatchspec1.cc``;
 ``tests/weightwatchlegacy1.cc``; ``tests/Polyhedron/weightwatch1.cc``; ``tests/MIP_Problem/mipproblem2.cc``.
 <<<

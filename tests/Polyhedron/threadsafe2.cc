@@ -162,6 +162,7 @@ private:
 
 /*! @verifies PPL-SPEC-001733 */
 struct Requested_Interruption {
+  const Throwable* source;
 };
 
 /*! @verifies PPL-SPEC-000033 */
@@ -172,31 +173,63 @@ struct Lifecycle_Exception {
 struct Lifecycle_Throwable : public Throwable {
   /*! @verifies PPL-SPEC-001733 */
   void throw_me() const override {
-    throw Requested_Interruption();
+    throw Requested_Interruption{this};
   }
+};
+
+enum class Request_Handling {
+  UNDELIVERED,
+  DELIVERED,
+  WITHDRAWN
 };
 
 /*! @verifies PPL-SPEC-001733 */
 bool
-registered_interrupt_is_delivered_after_a_synchronized_request() {
+check_interrupt_request_lifetime(Request_Handling handling,
+                                 const Throwable& registered_request,
+                                 const Throwable* direct_request) {
   std::promise<void> entered;
   std::future<void> ready = entered.get_future();
   std::promise<void> release;
   std::future<void> released = release.get_future();
   std::promise<bool> outcome;
   std::future<bool> result = outcome.get_future();
-  Lifecycle_Throwable throwable;
   std::thread worker([&]() {
     bool callback_started = false;
     try {
+      abandon_expensive_computations = direct_request;
       auto callback = make_interruptible([&]() {
         callback_started = true;
         entered.set_value();
         released.get();
-        maybe_abandon();
-        return false;
+        if (handling != Request_Handling::UNDELIVERED) {
+          maybe_abandon();
+        }
       });
-      outcome.set_value(callback());
+      const Throwable* delivered = nullptr;
+      try {
+        callback();
+      }
+      catch (const Requested_Interruption& e) {
+        delivered = e.source;
+      }
+      const bool direct_request_preserved
+        = abandon_expensive_computations == direct_request;
+      if (direct_request) {
+        abandon_expensive_computations = nullptr;
+      }
+
+      // The same thread enters a new registration and reaches a checkpoint.
+      // Both request objects are still alive if the first request survived.
+      make_interruptible(maybe_abandon)();
+      const Throwable* expected = nullptr;
+      if (handling == Request_Handling::DELIVERED) {
+        expected = &registered_request;
+      }
+      else if (handling == Request_Handling::WITHDRAWN) {
+        expected = direct_request;
+      }
+      outcome.set_value(direct_request_preserved && delivered == expected);
     }
     catch (...) {
       const std::exception_ptr error = std::current_exception();
@@ -209,16 +242,38 @@ registered_interrupt_is_delivered_after_a_synchronized_request() {
   {
     Release_And_Join lifetime(worker, release);
     ready.get();
-    requested = interrupt_thread(worker, &throwable);
+    requested = interrupt_thread(worker, &registered_request);
+    if (handling == Request_Handling::WITHDRAWN) {
+      requested = interrupt_thread(worker, nullptr) && requested;
+    }
   }
-  bool caught = false;
   try {
-    (void) result.get();
+    return result.get() && requested;
   }
   catch (const Requested_Interruption&) {
-    caught = true;
+    return false;
   }
-  return requested && caught;
+}
+
+/*! @verifies PPL-SPEC-001733 */
+bool
+registered_interrupt_is_retired_on_return_and_unwinding() {
+  Lifecycle_Throwable request;
+  return check_interrupt_request_lifetime(Request_Handling::UNDELIVERED,
+                                          request, nullptr)
+    && check_interrupt_request_lifetime(Request_Handling::DELIVERED,
+                                         request, nullptr);
+}
+
+/*! @verifies PPL-SPEC-001733 */
+bool
+registered_interrupt_preserves_direct_requests() {
+  Lifecycle_Throwable registered_request;
+  Lifecycle_Throwable direct_request;
+  return check_interrupt_request_lifetime(Request_Handling::DELIVERED,
+                                          registered_request, &direct_request)
+    && check_interrupt_request_lifetime(Request_Handling::WITHDRAWN,
+                                         registered_request, &registered_request);
 }
 
 /*! @verifies PPL-SPEC-001733 */
@@ -370,7 +425,8 @@ threadable_restores_worker_rounding_after_return_and_exception() {
 
 BEGIN_MAIN
   DO_TEST(interruption_propagates_worker_exception_through_future);
-  DO_TEST(registered_interrupt_is_delivered_after_a_synchronized_request);
+  DO_TEST(registered_interrupt_is_retired_on_return_and_unwinding);
+  DO_TEST(registered_interrupt_preserves_direct_requests);
   DO_TEST(unregistered_default_and_joined_threads_reject_interrupt_requests);
   DO_TEST(exception_unwinding_unregisters_before_the_worker_thread_exits);
   DO_TEST(normal_return_unregisters_before_the_worker_thread_exits);

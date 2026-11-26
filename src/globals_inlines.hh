@@ -90,6 +90,21 @@ Weightwatch_Traits::from_delta(Threshold& threshold, const Delta& delta) {
   threshold = weight + delta;
 }
 
+namespace Implementation {
+
+/*! @satisfies PPL-SPEC-000870 */
+inline const Throwable*
+abandonment_request() {
+#ifdef PPL_THREAD_SAFE
+  if (const Throwable* const request = interruptible_request) {
+    return request;
+  }
+#endif // defined(PPL_THREAD_SAFE)
+  return abandon_expensive_computations;
+}
+
+} // namespace Implementation
+
 /*!
   @satisfies PPL-SPEC-000868
     @satisfies PPL-SPEC-000870 Skips assertions, dispatches the current hook, then reads the borrowed request. */
@@ -115,7 +130,7 @@ maybe_abandon() {
     Weightwatch_Traits::check_function();
   }
 #endif // !defined(PPL_THREAD_SAFE)
-  if (const Throwable* const p = abandon_expensive_computations) {
+  if (const Throwable* const p = Implementation::abandonment_request()) {
     p->throw_me();
   }
 }

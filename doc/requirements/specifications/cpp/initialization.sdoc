@@ -406,10 +406,12 @@ shall not overlap another PPL thread-initialization lifetime on the same thread.
 
 ``interrupt_thread`` shall serialize lookup against registration and removal.
 It shall return false when the supplied thread has no active registration.
-Otherwise it shall store the supplied request in that thread's abandonment
-state and return true. Acceptance does not guarantee that a checkpoint will
-occur before normal completion. At an abandonment checkpoint the requested
-``Throwable`` follows [LINK: PPL-SPEC-000869]. A non-null supplied object remains
+Otherwise it shall replace the thread's registration-scoped request and return
+true. A null request withdraws that request. Unregistering shall also withdraw
+the request. Both operations shall leave the separate caller-owned slot in
+[LINK: PPL-SPEC-000869] intact. Acceptance does not guarantee that a checkpoint
+will occur before normal completion. At an abandonment checkpoint the requested
+``Throwable`` follows [LINK: PPL-SPEC-000870]. A non-null supplied object remains
 caller-owned and shall outlive all possible accesses by the target thread;
 requesters shall synchronize its lifetime and any concurrent calls themselves.
 The registry and its mutex shall remain alive until all registered calls and
@@ -438,8 +440,10 @@ A cancellation request refers to another thread's thread-local state, whose addr
 VERIFICATION_CRITERIA: >>>
 Use synchronized workers to check accepted requests, rejection for default,
 unregistered and joined threads, exception-unwinding removal and a second
-lifetime without a stale request. Keep the Throwable alive until join. Inspect
-mutex coverage, destruction order and request delivery at native checkpoints.
+lifetime without a stale request. Check that retracting a registration request
+and ending the registration preserve a separately published request. Keep the
+Throwable alive until join. Inspect mutex coverage, destruction order and
+request delivery at native checkpoints.
 <<<
 SOURCE: >>>
 ``src/make_threadable.hh``; ``src/make_threadable.cc``;
