@@ -94,7 +94,10 @@ exact_half_assign(Checked_Number<Raw, Policy>& to,
     const Raw value = from.raw_value();
     constexpr Raw twice_min = Raw(2) * std::numeric_limits<Raw>::min();
     if (std::fabs(value) < twice_min) {
-      if constexpr (std::numeric_limits<Raw>::has_denorm == std::denorm_present) {
+      // std::numeric_limits<>::has_denorm is deprecated in C++23:
+      // denorm_min() equals min() when the format has no subnormal values.
+      if constexpr (std::numeric_limits<Raw>::denorm_min()
+                    < std::numeric_limits<Raw>::min()) {
         constexpr Raw quantum = Raw(2) * std::numeric_limits<Raw>::denorm_min();
         if (std::fmod(value, quantum) != 0) {
           return false;
@@ -3502,8 +3505,12 @@ Octagonal_Shape<T>::relation_with(const Congruence& cg) const {
   if (num_vars == 0) {
     return constant_relation(le.inhomogeneous_term(), modulus);
   }
-  const N& neg_lower = matrix[i ^ 1][j ^ 1];
-  const N& upper = matrix[i][j];
+  // Name the row proxies: binding a reference to an element reached
+  // through a temporary proxy triggers GCC's -Wdangling-reference.
+  typename OR_Matrix<N>::const_row_reference_type neg_lower_row = matrix[i ^ 1];
+  typename OR_Matrix<N>::const_row_reference_type upper_row = matrix[i];
+  const N& neg_lower = neg_lower_row[j ^ 1];
+  const N& upper = upper_row[j];
   if (is_plus_infinity(neg_lower) || is_plus_infinity(upper)) {
     return Poly_Con_Relation::strictly_intersects();
   }
