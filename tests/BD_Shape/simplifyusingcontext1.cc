@@ -465,8 +465,13 @@ bd_precision_boundary_empty_input_separators_preserve_exact_meet_for() {
     mpq_class scale = 1;
     for (int bit = 0; bit < std::numeric_limits<Raw>::digits; ++bit)
       scale *= 2;
+    // Compare through GMP: a bounded Coefficient converts to int64_t, which
+    // is long long on some platforms, and GMP's C++ operators do not take it.
+    mpz_class coefficient_max;
+    assign_r(coefficient_max, std::numeric_limits<Coefficient>::max(),
+             ROUND_NOT_NEEDED);
     if (std::numeric_limits<Coefficient>::is_bounded
-        && scale + 1 > std::numeric_limits<Coefficient>::max()) {
+        && scale + 1 > coefficient_max) {
       nout << "precision boundary unavailable in bounded Coefficient type\n";
       return true;
     }

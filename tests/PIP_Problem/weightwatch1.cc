@@ -216,5 +216,5 @@ large_parameterized_problem_finishes_within_weight_budget() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F64(large_parameterized_problem_finishes_within_weight_budget);
+  DO_TEST_F32(large_parameterized_problem_finishes_within_weight_budget);
 END_MAIN

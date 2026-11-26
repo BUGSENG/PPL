@@ -988,7 +988,7 @@ BEGIN_MAIN
   DO_TEST(cut_and_complementary_hull_rebuild_original_strip);
   DO_TEST(tight_dyadic_cycle_becomes_empty_after_edge_tightening);
 #if PPL_SUPPORTED_DOUBLE
-  DO_TEST_F64(binary64_potential_boundary_preserves_exact_chain_facets);
+  DO_TEST_F32(binary64_potential_boundary_preserves_exact_chain_facets);
 #endif // PPL_SUPPORTED_DOUBLE
   DO_TEST(rounded_equality_class_export_keeps_the_tighter_later_lower_representative);
   DO_TEST(reflected_equality_class_export_keeps_the_tighter_later_upper_representative);

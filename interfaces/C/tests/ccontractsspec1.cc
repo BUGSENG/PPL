@@ -98,11 +98,13 @@ expression(const Linear_Expression& expected) {
   OK(ppl_new_Linear_Expression_with_dimension(&result.value,
                                               expected.space_dimension()));
   for (dimension_type i = 0; i < expected.space_dimension(); ++i) {
-    mpz_class z(expected.coefficient(Variable(i)));
+    mpz_class z;
+    assign_r(z, expected.coefficient(Variable(i)), ROUND_NOT_NEEDED);
     OK(ppl_assign_Coefficient_from_mpz_t(c.value, z.get_mpz_t()));
     OK(ppl_Linear_Expression_add_to_coefficient(result.value, i, c.value));
   }
-  mpz_class z(expected.inhomogeneous_term());
+  mpz_class z;
+  assign_r(z, expected.inhomogeneous_term(), ROUND_NOT_NEEDED);
   OK(ppl_assign_Coefficient_from_mpz_t(c.value, z.get_mpz_t()));
   OK(ppl_Linear_Expression_add_to_inhomogeneous(result.value, c.value));
   return result;
@@ -617,9 +619,12 @@ evaluate_tree(ppl_const_PIP_Tree_Node_t node, std::vector<mpz_class> values) {
   OK(ppl_PIP_Tree_Node_get_constraints(node, &guards));
   bool admitted = true;
   for (const auto& guard : *to_const(guards)) {
-    mpz_class value(guard.inhomogeneous_term());
+    mpz_class value;
+    assign_r(value, guard.inhomogeneous_term(), ROUND_NOT_NEEDED);
     for (dimension_type j = 0; j < guard.space_dimension(); ++j) {
-      value += mpz_class(guard.coefficient(Variable(j))) * values[j];
+      mpz_class coefficient;
+      assign_r(coefficient, guard.coefficient(Variable(j)), ROUND_NOT_NEEDED);
+      value += coefficient * values[j];
     }
     admitted = admitted && (guard.is_equality()            ? value == 0
                             : guard.is_strict_inequality() ? value > 0

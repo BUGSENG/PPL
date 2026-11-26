@@ -207,6 +207,6 @@ random_polytope_minimization_preserves_expected_counts() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F64(random_point_hulls_remain_nonempty);
+  DO_TEST_F32(random_point_hulls_remain_nonempty);
   DO_TEST_F64(random_polytope_minimization_preserves_expected_counts);
 END_MAIN
