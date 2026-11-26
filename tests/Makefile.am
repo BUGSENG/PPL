@@ -1992,6 +1992,7 @@ check_PROGRAMS += bitrowunioncount1
 bitrowunioncount1_SOURCES = bitrowunioncount1.cc
 bitrowunioncount1_LDADD = $(fpu1_LDADD)
 
+if ENABLE_STATIC
 TESTS += generatorconstructionallocationsspec1
 check_PROGRAMS += generatorconstructionallocationsspec1
 generatorconstructionallocationsspec1_SOURCES = \
@@ -2000,6 +2001,7 @@ generatorconstructionallocationsspec1_SOURCES = \
   boxsetoracle.hh boxallocationfixture.hh
 generatorconstructionallocationsspec1_LDADD = $(float1_LDADD)
 generatorconstructionallocationsspec1_LDFLAGS = -static
+endif ENABLE_STATIC
 
 EXTRA_DIST += README.md
 
