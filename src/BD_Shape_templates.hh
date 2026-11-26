@@ -7661,6 +7661,10 @@ BD_Shape<T>::generalized_affine_preimage(const Linear_Expression& lhs,
       for (dimension_type i = lhs_vars.size(); i-- > 0; ) {
         forget_all_dbm_constraints(lhs_vars[i].id() + 1);
       }
+      // Shortest-path closure is preserved, but not reduction.
+      if (marked_shortest_path_reduced()) {
+        reset_shortest_path_reduced();
+      }
     }
     else {
 

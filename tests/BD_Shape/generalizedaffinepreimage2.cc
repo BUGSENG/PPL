@@ -57,6 +57,34 @@ equality_preimage_preserves_independent_fractional_bounds() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001116 Checks minimized constraints after an
+  expression preimage forgets coordinates of an already reduced shape.
+*/
+bool
+cached_reduction_does_not_constrain_forgotten_coordinates() {
+  const Variable A(0), B(1), C(2);
+  BD_Shape<mpq_class> shape(3);
+  shape.add_constraint(3*C - 3*A >= 4);
+  shape.add_constraint(B - C >= 5);
+  shape.add_constraint(3*A <= 2);
+  // Force shortest-path reduction before forgetting B and C.
+  (void) shape.minimized_constraints();
+  shape.generalized_affine_preimage(B + C + 1, LESS_OR_EQUAL,
+                                    Linear_Expression(2));
+
+  // At fixed A the minimum of B+C+1 is attained at C=A+4/3
+  // and B=C+5. Thus every A <= -10/3 has a successor, regardless
+  // of the old B and C. The result may overapproximate this preimage.
+  C_Polyhedron exact(3);
+  exact.add_constraint(3*A <= -10);
+  C_Polyhedron frame(3);
+  frame.add_constraint(3*A <= 2);
+  const C_Polyhedron minimized(shape.minimized_constraints());
+  return shape.OK() && minimized.space_dimension() == 3
+    && minimized.contains(exact) && frame.contains(minimized);
+}
+
 /*! @verifies PPL-SPEC-001116 */
 bool
 constant_lower_update_meets_upper_bounded_poststate() {
@@ -1039,6 +1067,7 @@ bd_matrix_successive_overwrite_projection() {
 
 
 BEGIN_MAIN
+  DO_TEST(cached_reduction_does_not_constrain_forgotten_coordinates);
   DO_TEST(equality_preimage_preserves_independent_fractional_bounds);
   DO_TEST(constant_lower_update_meets_upper_bounded_poststate);
   DO_TEST(equality_preimage_preserves_hidden_empty_coordinate);
