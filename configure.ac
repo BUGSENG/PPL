@@ -73,9 +73,6 @@ AC_SUBST(PPL_VERSION_BETA)
 # Generate a configuration header file.
 AC_CONFIG_HEADERS([config.h])
 
-ISODATE=`date +%Y-%m-%d`
-AC_SUBST(ISODATE)
-
 AH_TOP([
 /* BEGIN ppl-config.h */
 
@@ -2170,7 +2167,6 @@ AC_SUBST(required_instantiations_ocaml_cxx_sources)
 AC_SUBST(required_instantiations_ocaml_cxx_objects)
 
 AC_CONFIG_FILES(Makefile
-                ppl.lsm
                 src/Makefile
                 src/version.hh
                 src/ppl-config.cc

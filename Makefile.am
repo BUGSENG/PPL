@@ -76,7 +76,6 @@ COPYING.FDL-1.3 \
 ppl-config.h \
 ppl-config.h.in \
 ppl_config.sed \
-ppl.lsm.in \
 README.md \
 NEWS.md \
 BUGS.md \
