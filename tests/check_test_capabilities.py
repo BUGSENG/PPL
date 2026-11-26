@@ -397,17 +397,23 @@ elif args[0] == 'check':
     sys.exit(int(os.environ['PPL_PROFILE_STATUS']))
 elif args[0] != 'clean':
     raise AssertionError(args)
+if args[-1] == os.environ['PPL_PROFILE_FAIL_TARGET']:
+    sys.exit(7)
 ''')
-        for scope, status, checker in itertools.product(
-                ('BD_Shape', 'Box', 'Concrete_Expression', 'Octagonal_Shape'),
-                (0, 1), ('UNSET', '', 'env CHECKER_TOKEN=a b')):
+        scopes = ('BD_Shape', 'Box', 'Concrete_Expression', 'Octagonal_Shape')
+
+        def run_profile(scope, status=0, checker='UNSET', fail_target='', dirty=False):
             log = work / 'calls.jsonl'
             if log.exists():
                 log.unlink()
+            marker = work / 'dirty_marker'
+            if dirty:
+                marker.touch()
             env = dict(os.environ, MAKE='./fake-make',
                        PPL_PROFILE_PYTHON=sys.executable,
                        PPL_PROFILE_STUB=str(stub), PPL_PROFILE_LOG=str(log),
                        PPL_PROFILE_STATUS=str(status), PPL_PROFILE_CHECKER=checker,
+                       PPL_PROFILE_FAIL_TARGET=fail_target,
                        PPL_BD_COMPILE_EVIDENCE='0',
                        PPL_PROFILE_INSTANCES=(
                            'IEEE754_SINGLE/IEEE754_DOUBLE IEEE754_DOUBLE/IEEE754_QUAD'
@@ -417,14 +423,34 @@ elif args[0] != 'clean':
                 env['CHECKER'] = checker
             result = subprocess.run(['sh', str(root/'tests'/scope/'run_tests')],
                                     cwd=work, env=env, capture_output=True, text=True)
-            assert result.returncode == status, (scope, status, checker, result)
-            calls = log.read_text().splitlines()
-            assert len(calls) == (2 if status == 0 else 1), (scope, calls)
-            # A failed profile intentionally leaves its marker. This private
-            # fixture owns it, and the next case must not inherit its state.
-            marker = work / 'dirty_marker'
-            if marker.exists():
+            calls = log.read_text().splitlines() if log.exists() else []
+            # A failed profile can leave its marker for the next actual run.
+            # Each fixture starts independently.
+            dirty_after = marker.exists()
+            if dirty_after:
                 marker.unlink()
+            return result, calls, dirty_after
+
+        for scope, status, checker in itertools.product(
+                scopes, (0, 1), ('UNSET', '', 'env CHECKER_TOKEN=a b')):
+            result, calls, dirty_after = run_profile(scope, status, checker)
+            assert result.returncode == status, (scope, status, checker, result)
+            assert len(calls) == (2 if status == 0 else 1), (scope, calls)
+            assert dirty_after == (status != 0), (scope, status, dirty_after)
+
+        # A failed query can emit a partial list. In that case no test should
+        # run, even though the query produced nonempty output.
+        for scope in scopes:
+            for target, dirty, expected_checks, expected_dirty in (
+                    ('print_INSTANCES', False, 0, False),
+                    ('print_check_PROGRAMS', False, 0, False),
+                    ('clean', True, 0, True),
+                    ('clean', False, 1, True)):
+                result, calls, dirty_after = run_profile(
+                    scope, fail_target=target, dirty=dirty)
+                assert result.returncode == 7, (scope, target, dirty, result)
+                assert len(calls) == expected_checks, (scope, target, dirty, calls)
+                assert dirty_after == expected_dirty, (scope, target, dirty, dirty_after)
 
 
 def main():

@@ -46,17 +46,20 @@ check_profile() {
   fi
 }
 
-instances=`MAKEFLAGS='' $MAKE -s print_INSTANCES`
+instances=$(MAKEFLAGS='' $MAKE -s print_INSTANCES) || exit $?
 
-check_PROGRAMS=`MAKEFLAGS='' $MAKE -s print_check_PROGRAMS`
+check_PROGRAMS=$(MAKEFLAGS='' $MAKE -s print_check_PROGRAMS) || exit $?
 
 for instance in $instances
 do
   echo "**************************** " $instance " ****************************"
   eval xfail_tests='"$'$instance'_XFAIL_TESTS"'
-  [ -f dirty_marker ] && $MAKE clean
-  touch dirty_marker
+  if test -f dirty_marker; then
+    $MAKE clean || exit $?
+  fi
+  touch dirty_marker || exit $?
   check_profile TESTS="$check_PROGRAMS" TEST_CPPFLAGS="-DOCTAGONAL_SHAPE_INSTANCE=$instance" XFAIL_TESTS=$xfail_tests || exit 1
-  $MAKE clean && rm dirty_marker
+  $MAKE clean || exit $?
+  rm dirty_marker || exit $?
 done
 exit 0

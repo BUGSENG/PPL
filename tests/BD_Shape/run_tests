@@ -46,19 +46,22 @@ check_profile() {
   fi
 }
 
-instances=`MAKEFLAGS='' $MAKE -s print_INSTANCES`
+instances=$(MAKEFLAGS='' $MAKE -s print_INSTANCES) || exit $?
 
-check_PROGRAMS=`MAKEFLAGS='' $MAKE -s print_check_PROGRAMS`
+check_PROGRAMS=$(MAKEFLAGS='' $MAKE -s print_check_PROGRAMS) || exit $?
 
 for instance in $instances
 do
   echo "**************************** " $instance " ****************************"
   eval xfail_tests='"$'$instance'_XFAIL_TESTS"'
-  [ -f dirty_marker ] && $MAKE clean
-  touch dirty_marker
+  if test -f dirty_marker; then
+    $MAKE clean || exit $?
+  fi
+  touch dirty_marker || exit $?
   if test "${PPL_BD_COMPILE_EVIDENCE-no}" = yes; then
     # Remove only this selected diagnostic target's stale intermediates.
-    rm -f frequency1.ii frequency1.s frequency1-frequency1.ii frequency1-frequency1.s
+    rm -f frequency1.ii frequency1.s \
+      frequency1-frequency1.ii frequency1-frequency1.s || exit $?
   fi
   if ! check_profile TESTS="$check_PROGRAMS" TEST_CPPFLAGS="-DBD_SHAPE_INSTANCE=$instance" XFAIL_TESTS=$xfail_tests; then
     echo "BD_Shape profile failed: $instance"
@@ -86,6 +89,7 @@ do
     # Preserve the driver's original failure result even if evidence is absent.
     exit 1
   fi
-  $MAKE clean && rm dirty_marker
+  $MAKE clean || exit $?
+  rm dirty_marker || exit $?
 done
 exit 0
