@@ -6,9 +6,9 @@ include $(top_srcdir)/tests/configured_tools.am
 
 # Preserve Automake's logs and result handling, while making the PPL noisy
 # flags visible on the terminal after each test completes.
-LOG_DRIVER = AWK="$(AWK)" $(SHELL) "$(top_srcdir)/tests/ppl_capability_driver" \
+LOG_DRIVER = AWK="$(AWK)" $(SHELL) "$(top_srcdir)/tests/ppl_capability_driver.sh" \
   "$(top_srcdir)/tests" "$(subdir)" \
   '@PPL_CXX_VECTOR_UNWIND_RESULT@' '@PPL_CXX_NEW_INTERPOSITION_RESULT@' \
-  '$(EXEEXT)' $(SHELL) "$(top_srcdir)/tests/ppl_test_driver" \
+  '$(EXEEXT)' $(SHELL) "$(top_srcdir)/tests/ppl_test_driver.sh" \
   $(SHELL) "$(top_srcdir)/test-driver"
 TEST_LOG_DRIVER = $(LOG_DRIVER)

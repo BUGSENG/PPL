@@ -88,8 +88,8 @@ LIBPPL_C_LT_AGE =      0
 
 if HAVE_PERL
 
-ppl_c.h: ppl_c_header.h ppl_c_version.h ppl_c_domains.h Makefile $(top_builddir)/utils/build_header
-	$(AM_V_GEN)$(top_builddir)/utils/build_header \
+ppl_c.h: ppl_c_header.h ppl_c_version.h ppl_c_domains.h Makefile $(top_builddir)/utils/build_header.pl
+	$(AM_V_GEN)$(top_builddir)/utils/build_header.pl \
 		-I $(top_builddir)/interfaces/C -I $(top_srcdir)/src \
 		$(top_srcdir)/interfaces/C/ppl_c_header.h >$@
 
@@ -268,8 +268,8 @@ ppl_c_version.h
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces ppl_interface_instantiations.m4
 
-$(top_builddir)/utils/build_header:
-	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/utils build_header
+$(top_builddir)/utils/build_header.pl:
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/utils build_header.pl
 
 # A selection of these files, which depends on the configure options,
 # is built by the `ppl_c_implementation_domains.cc.stamp' target.

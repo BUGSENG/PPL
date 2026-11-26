@@ -40,7 +40,7 @@ check () {
   expected_result=$1
   platform=$2
   description=$3
-  if "${CONFIG_SHELL-/bin/sh}" "$srcdir/check_output" \
+  if "${CONFIG_SHELL-/bin/sh}" "$srcdir/check_output.sh" \
        expected obtained statuses "$platform" >diagnostics 2>&1; then
     result=pass
   else

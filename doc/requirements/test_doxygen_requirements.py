@@ -24,7 +24,7 @@ import tempfile
 import unittest
 
 PERL = sys.argv.pop(1) if len(sys.argv) > 1 else "perl"
-GENERATOR = Path(__file__).resolve().parents[1] / "requirements-to-doxygen"
+GENERATOR = Path(__file__).resolve().parents[1] / "requirements_to_doxygen.pl"
 
 
 class RequirementRegistry(unittest.TestCase):

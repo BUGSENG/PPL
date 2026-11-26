@@ -93,7 +93,7 @@ chmod +x "$workdir/mock producer"
 check () {
   expectation=$1
   shift
-  if "${CONFIG_SHELL-/bin/sh}" "$PPL_LCDD_SRCDIR/check_examples" \
+  if "${CONFIG_SHELL-/bin/sh}" "$PPL_LCDD_SRCDIR/check_examples.sh" \
       "$workdir/mock producer" "$LCDD_MOCK_MODE" "$workdir/input files" \
       "$workdir/expected digests" "$workdir/obtained digests" \
       "$workdir/tough examples" "$@" >"$workdir/diagnostics" 2>&1; then
@@ -165,7 +165,7 @@ exit 29
 EOF
 chmod +x "$workdir/failing digest"
 LCDD_MOCK_CASE=good
-if "${CONFIG_SHELL-/bin/sh}" "$PPL_LCDD_SRCDIR/check_examples" \
+if "${CONFIG_SHELL-/bin/sh}" "$PPL_LCDD_SRCDIR/check_examples.sh" \
     "$workdir/mock producer" directory "$workdir/input files" \
     "$workdir/expected digests" "$workdir/obtained digests" \
     "$workdir/tough examples" "$workdir/failing digest" \

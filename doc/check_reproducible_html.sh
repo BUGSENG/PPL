@@ -15,8 +15,8 @@ if ! command -v "$PERL" >/dev/null 2>&1; then
   echo "Perl is unavailable"
   exit 77
 fi
-navigation_tool=`cd "$srcdir" && pwd`/fix-html-navigation
-doxygen_wrapper=`cd "$srcdir" && pwd`/run-doxygen
+navigation_tool=`cd "$srcdir" && pwd`/fix_html_navigation.pl
+doxygen_wrapper=`cd "$srcdir" && pwd`/run_doxygen.sh
 work=reproducible-html-$$
 mkdir "$work"
 trap 'rm -rf "$work"' 0

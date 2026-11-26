@@ -120,16 +120,16 @@ upperboundifexact1 \
 wrap1 \
 writebdshape1
 
-# This will be overridden by the `run_tests' script.
+# This will be overridden by the `run_tests.sh' script.
 TEST_CPPFLAGS=-DBD_SHAPE_INSTANCE=mpq_class
 
-dist_check_SCRIPTS = run_tests
+dist_check_SCRIPTS = run_tests.sh
 
 TESTS = run_tests.stamp
 
 .PHONY: run_tests.stamp
-run_tests.stamp: run_tests
-	+$(AM_V_at)MAKE="$(MAKE)" PPL_BD_COMPILE_EVIDENCE="@PPL_BD_COMPILE_EVIDENCE@" $(srcdir)/run_tests
+run_tests.stamp: run_tests.sh
+	+$(AM_V_at)MAKE="$(MAKE)" PPL_BD_COMPILE_EVIDENCE="@PPL_BD_COMPILE_EVIDENCE@" $(srcdir)/run_tests.sh
 	$(AM_V_at)echo "true" >run_tests.stamp
 	$(AM_V_at)chmod +x run_tests.stamp
 
@@ -157,7 +157,7 @@ int16_t \
 int32_t \
 int64_t
 
-# These lists are read by run_tests; stdout must contain only their values.
+# These lists are read by run_tests.sh; stdout must contain only their values.
 print_check_PROGRAMS:
 	$(AM_V_at)echo $(check_PROGRAMS)
 

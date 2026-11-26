@@ -39,7 +39,7 @@ git -C "$script_dir" log --no-merges --pretty=medium --date=default \
 if [ -f "$output" ]; then
     cp -p "$output" "$temporary/ChangeLog.new"
 fi
-perl "$script_dir/git2cl" < "$temporary/git.log" > "$temporary/ChangeLog.new"
+perl "$script_dir/git2cl.pl" < "$temporary/git.log" > "$temporary/ChangeLog.new"
 if [ ! -s "$temporary/ChangeLog.new" ]; then
     printf 'The revision range produced no ChangeLog entries: %s\n' "$1" >&2
     exit 1

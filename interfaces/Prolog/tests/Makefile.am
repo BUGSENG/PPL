@@ -42,8 +42,8 @@ schedule.clpq
 CLPQ_TESTS = $(CLPQ_TESTS_NONSTRICT) $(CLPQ_TESTS_STRICT)
 
 EXTRA_DIST = \
-check_test_bodies.awk check_test_bodies_test \
-select_test_driver.awk check_test_driver_selector legacy_test_driver.am \
+check_test_bodies.awk check_test_bodies_test.sh \
+select_test_driver.awk check_test_driver_selector.sh legacy_test_driver.am \
 generated_test_driver.am \
 expected_pchk_common expected_pchk_common_int8 \
 clpq.pl script_clpq \
@@ -69,10 +69,10 @@ check-local: ensure-generated-tests pl_check_selected.pl check-generated-test-bo
 
 .PHONY: check-generated-test-bodies check-legacy-test-selector
 check-generated-test-bodies:
-	$(AM_V_at)$(ppl_shell) $(srcdir)/check_test_bodies_test "$(AWK)" $(srcdir)/check_test_bodies.awk
+	$(AM_V_at)$(ppl_shell) $(srcdir)/check_test_bodies_test.sh "$(AWK)" $(srcdir)/check_test_bodies.awk
 
 check-legacy-test-selector:
-	$(AM_V_at)$(ppl_shell) $(srcdir)/check_test_driver_selector "$(AWK)" $(srcdir)
+	$(AM_V_at)$(ppl_shell) $(srcdir)/check_test_driver_selector.sh "$(AWK)" $(srcdir)
 
 if USE_NATIVE_INTEGERS
 test_coefficient_kind = native

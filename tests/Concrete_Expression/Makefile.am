@@ -84,7 +84,7 @@ TESTS = run_tests.stamp
 endif SUPPORTED_SOME_FLOATING_POINT_TYPE
 
 
-# This will be overridden by the `run_tests' script.
+# This will be overridden by the `run_tests.sh' script.
 if SUPPORTED_FLOAT
 FLOAT_FLAGS = \
 -DANALYZER_FP_FORMAT=float -DANALYZED_FP_FORMAT=IEEE754_SINGLE
@@ -102,11 +102,11 @@ endif
 
 TEST_CPPFLAGS = $(FLOAT_FLAGS) $(DOUBLE_FLAGS) $(LONG_DOUBLE_FLAGS)
 
-dist_check_SCRIPTS = run_tests
+dist_check_SCRIPTS = run_tests.sh
 
 .PHONY: run_tests.stamp
-run_tests.stamp: run_tests
-	+$(AM_V_at)MAKE="$(MAKE)" $(srcdir)/run_tests
+run_tests.stamp: run_tests.sh
+	+$(AM_V_at)MAKE="$(MAKE)" $(srcdir)/run_tests.sh
 	$(AM_V_at)echo "true" >run_tests.stamp
 	$(AM_V_at)chmod +x run_tests.stamp
 
@@ -136,7 +136,7 @@ $(FLOAT_INSTANCES) \
 $(DOUBLE_INSTANCES) \
 $(LONG_DOUBLE_INSTANCES)
 
-# These lists are read by run_tests; stdout must contain only their values.
+# These lists are read by run_tests.sh; stdout must contain only their values.
 print_check_PROGRAMS:
 	$(AM_V_at)echo $(check_PROGRAMS)
 

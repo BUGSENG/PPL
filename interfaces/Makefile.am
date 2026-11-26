@@ -60,10 +60,10 @@ interfaced_polyhedra.hh \
 marked_pointers.hh
 
 EXTRA_DIST = \
-check_instantiations \
-check_generator_capabilities \
-check_composite_constructors \
-check_new_operations \
+check_instantiations.sh \
+check_generator_capabilities.sh \
+check_composite_constructors.sh \
+check_new_operations.sh \
 ppl_interface_generator_common.m4 \
 ppl_interface_generator_common_dat.m4 \
 ppl_interface_generator_common_procedure_generators.m4 \
@@ -71,16 +71,16 @@ ppl_interface_generator_copyright
 
 check-local:
 	$(AM_V_at)if test -n "$(C_SUBDIR)$(JAVA_SUBDIR)$(OCAML_SUBDIR)$(PROLOG_SUBDIR)"; then \
-	  $(ppl_shell) "$(srcdir)/check_instantiations" \
+	  $(ppl_shell) "$(srcdir)/check_instantiations.sh" \
 	    "$(top_srcdir)" "$(top_builddir)" "$(M4)" && \
 	  $(ppl_configured_grep_environment) \
-	  $(ppl_shell) "$(srcdir)/check_generator_capabilities" \
+	  $(ppl_shell) "$(srcdir)/check_generator_capabilities.sh" \
 	    "$(top_srcdir)" "$(top_builddir)" "$(M4)" && \
 	  $(ppl_configured_grep_environment) \
-	  $(ppl_shell) "$(srcdir)/check_composite_constructors" \
+	  $(ppl_shell) "$(srcdir)/check_composite_constructors.sh" \
 	    "$(top_srcdir)" "$(top_builddir)" "$(M4)" && \
 	  $(ppl_configured_grep_environment) \
-	  $(ppl_shell) "$(srcdir)/check_new_operations" \
+	  $(ppl_shell) "$(srcdir)/check_new_operations.sh" \
 	    "$(top_srcdir)" "$(top_builddir)" "$(M4)"; \
 	fi
 
@@ -144,14 +144,14 @@ installcheck-local:
 	PPL_INSTALLED_VERSION="$(VERSION)" \
 	PPL_INSTALLED_SHARED="$(installed_shared)" \
 	PPL_INSTALLED_CXX="$(installed_cxx)" \
-	PPL_INSTALLED_PKG_TEST="$(abs_srcdir)/check-installed-pkgconfig.py" \
+	PPL_INSTALLED_PKG_TEST="$(abs_srcdir)/check_installed_pkgconfig.py" \
 	PKG_CONFIG="$(PKG_CONFIG)" PYTHON3="$(PYTHON3)" \
 	PPL_INSTALLED_INCLUDES="@extra_includes@" \
 	PPL_INSTALLED_LIBS="@extra_libraries@ @PPL_CXX_LIBS@ $(LIBS)" \
 	PPL_INSTALLED_ZARITH_DIR="@zarith_dir@" \
 	PPL_INSTALLED_OCAML_LIBDIR="$(DESTDIR)@ocaml_libdir@" \
 	PPL_INSTALLED_OCAML_SHARED="$(installed_ocaml_shared)" \
-	PPL_INSTALLED_OCAML_TEST="$(abs_srcdir)/OCaml/check-installed" \
+	PPL_INSTALLED_OCAML_TEST="$(abs_srcdir)/OCaml/check_installed.sh" \
 	SHELL="$(SHELL)" \
 	CC="$(CC)" CXX="$(CXX)" CPPFLAGS="$(CPPFLAGS)" \
 	CFLAGS="$(CFLAGS)" CXXFLAGS="$(CXXFLAGS)" LDFLAGS="$(LDFLAGS)" \
@@ -159,6 +159,6 @@ installcheck-local:
 	OCAMLOPT="$(OCAMLOPT)" OCAML="$(OCAML)" OCAMLFIND="$(OCAMLFIND)" \
 	CIAOC="$(CIAOC)" GPLC="$(GPLC)" SWI_PROLOG="$(SWI_PROLOG)" \
 	XSB_PROLOG="$(XSB_PROLOG)" YAP_PROLOG="$(YAP_PROLOG)" \
-	  $(ppl_shell) "$(srcdir)/check-installed" $(installed_interfaces)
+	  $(ppl_shell) "$(srcdir)/check_installed.sh" $(installed_interfaces)
 
-EXTRA_DIST += check-installed check-installed-pkgconfig.py
+EXTRA_DIST += check_installed.sh check_installed_pkgconfig.py

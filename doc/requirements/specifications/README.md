@@ -2149,7 +2149,7 @@ establish that a specification is missing.
 6. Finish static navigation using the same finalizer as the API manuals:
 
    ```sh
-   perl /path/to/source/doc/fix-html-navigation /path/to/doxygen/output/html
+   perl /path/to/source/doc/fix_html_navigation.pl /path/to/doxygen/output/html
    ```
 
    Move the preserved `requirements.native.html` diagnostic page outside the

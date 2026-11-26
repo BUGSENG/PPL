@@ -33,7 +33,7 @@ sub usage {
     my $output = $status ? *STDERR : *STDOUT;
     print {$output} <<EOF;
 Convert ASCII text into the declaration of a C++ array.
-Usage: text2cxxarray [OPTIONS] [FILE ...]
+Usage: text2cxxarray.pl [OPTIONS] [FILE ...]
   [FILE ...]                  ASCII text file(s) to convert.
 
   [OPTIONS]

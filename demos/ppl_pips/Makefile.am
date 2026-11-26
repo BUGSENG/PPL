@@ -21,6 +21,10 @@
 
 include $(top_srcdir)/tests/test_driver.am
 
+TEST_EXTENSIONS = .sh
+SH_LOG_COMPILER = $(SHELL)
+SH_LOG_DRIVER = $(LOG_DRIVER)
+
 SUBDIRS = examples
 
 
@@ -80,8 +84,8 @@ endif HAVE_PPL_PIPS_ISL
 
 ppl_pips_LDADD += @extra_libraries@
 
-TESTS = check_parser check_cpu check_semantics check_pips_captures
-TESTS += check_piplib_examples
+TESTS = check_parser.sh check_cpu.sh check_semantics.sh check_pips_captures.sh
+TESTS += check_piplib_examples.sh
 TESTS += check_output_cache
 
 if HAVE_PPL_PIPS_ISL
@@ -101,12 +105,12 @@ dist_man_MANS = \
 ppl_pips.1
 
 EXTRA_DIST = \
-check_parser \
-check_cpu \
-check_semantics \
-check_pips_captures \
-check_examples \
-check_examples_harness \
+check_parser.sh \
+check_cpu.sh \
+check_semantics.sh \
+check_pips_captures.sh \
+check_examples.sh \
+check_examples_harness.sh \
 regressions/context.pip \
 regressions/context.dat \
 regressions/context.expected \
@@ -190,7 +194,7 @@ expected_int64_a
 
 if HAVE_MD5SUM
 
-TESTS += check_examples_harness
+TESTS += check_examples_harness.sh
 
 COEFFICIENT_MNEMONIC = @coefficient_mnemonic@
 
@@ -218,7 +222,7 @@ if USE_NATIVE_INTEGERS
 else !USE_NATIVE_INTEGERS
 	$(AM_V_at): >tough_examples
 endif !USE_NATIVE_INTEGERS
-	PPL_PIPS_CHECKER="$(CHECKER)" $(ppl_shell) "$(srcdir)/check_examples" \
+	PPL_PIPS_CHECKER="$(CHECKER)" $(ppl_shell) "$(srcdir)/check_examples.sh" \
 	  "$(abs_builddir)/ppl_pips$(EXEEXT)" "$(abs_srcdir)/examples" \
 	  "$(EXPECTED)" "$(abs_builddir)/obtained" \
 	  "$(abs_builddir)/tough_examples" $(TEXT_MD5SUM)
@@ -238,7 +242,7 @@ $(top_builddir)/src/libppl.la:
 
 # Additional attributed upstream fixtures; external PIPLib is not needed.
 EXTRA_DIST += \
-check_piplib_examples \
+check_piplib_examples.sh \
 regressions/piplib/LICENSE.piplib \
 regressions/piplib/inventory.json \
 regressions/piplib/NOTICE \

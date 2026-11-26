@@ -5,7 +5,7 @@
 # Do not replace LOG_COMPILER: OCaml, Perl and compile-only tests have their
 # own interpreters. Keep their complete command, environment and checker.
 if test "$#" -lt 10; then
-  echo "ppl_capability_driver: missing driver parameters" >&2
+  echo "ppl_capability_driver.sh: missing driver parameters" >&2
   exit 99
 fi
 source_tests=$1
@@ -37,7 +37,7 @@ parse_options () {
   return 1
 }
 parse_options "$@" && test -n "$name" || {
-  echo "ppl_capability_driver: invalid Automake driver options" >&2
+  echo "ppl_capability_driver.sh: invalid Automake driver options" >&2
   exit 99
 }
 # Automake's test name can contain its source-directory prefix. The scope
@@ -55,7 +55,7 @@ done
 shift
 commands=$(($# - options))
 test "$commands" -gt 0 || exit 99
-set -- "$@" -- "$driver_shell" "$source_tests/ppl_test_capabilities" \
+set -- "$@" -- "$driver_shell" "$source_tests/ppl_test_capabilities.sh" \
   "$unwind" "$allocation" "$source_tests/test-capabilities.tsv" "$identity" --
 n=$commands
 while test "$n" -gt 0; do

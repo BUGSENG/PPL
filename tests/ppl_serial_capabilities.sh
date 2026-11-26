@@ -13,5 +13,5 @@ for program do :; done
 name=${program##*/}
 if test -n "$exeext"; then name=${name%"$exeext"}; fi
 source_tests=${manifest%/*}
-exec "$driver_shell" "$source_tests/ppl_test_capabilities" \
+exec "$driver_shell" "$source_tests/ppl_test_capabilities.sh" \
   "$unwind" "$allocation" "$manifest" "$scope/$name" -- "$@"

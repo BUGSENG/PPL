@@ -193,7 +193,7 @@ not remove links or fabricate source-line destinations.
 To check existing manuals without modifying them, run from any directory:
 
 ```
-perl /path/to/ppl/doc/fix-html-navigation --check /path/to/manual-html
+perl /path/to/ppl/doc/fix_html_navigation.pl --check /path/to/manual-html
 ```
 
 External URLs and navigation assembled by JavaScript are outside this check.

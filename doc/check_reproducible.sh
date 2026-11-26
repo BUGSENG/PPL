@@ -13,7 +13,7 @@ if test "${DOC_TAR-no}" = no || ! command -v gzip >/dev/null 2>&1; then
   echo "GNU tar or gzip is unavailable"
   exit 77
 fi
-archive_script=`cd "$srcdir" && pwd`/make-archive
+archive_script=`cd "$srcdir" && pwd`/make_archive.sh
 work=reproducible-docs-$$
 mkdir "$work"
 trap 'rm -rf "$work"' 0

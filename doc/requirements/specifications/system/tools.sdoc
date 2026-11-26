@@ -45,7 +45,7 @@ VERIFICATION_CRITERIA: >>>
 Check literal infeasible/unbounded/optimal LP and MIP cases, column-only bounds, fractional objective constants and row permutations. Compare batch/incremental and serial/worker outcomes. Exercise exact certificates, invalid certificates, fallback and supported input/failure modes.
 <<<
 SOURCE: >>>
-``demos/ppl_lpsol/ppl_lpsol.c``; ``demos/ppl_lpsol/exact_lp.c``; ``demos/ppl_lpsol/check_bounds_test``; ``demos/ppl_lpsol/check_objective_test``; ``demos/ppl_lpsol/exactlp1.c``.
+``demos/ppl_lpsol/ppl_lpsol.c``; ``demos/ppl_lpsol/exact_lp.c``; ``demos/ppl_lpsol/check_bounds_test.sh``; ``demos/ppl_lpsol/check_objective_test.sh``; ``demos/ppl_lpsol/exactlp1.c``.
 <<<
 COMMENT: >>>
 LANGUAGE is omitted because this is a language-neutral external protocol and artifact contract; it contains no implementation-language source.
@@ -98,7 +98,7 @@ VERIFICATION_CRITERIA: >>>
 Check both parsers, context and equality handling, concrete parameter instances, infeasible leaves and literal expected trees. Check malformed/truncated input, reference mismatch and output isolation, parser bounds, benchmark mode and checking-disabled diagnostics.
 <<<
 SOURCE: >>>
-``demos/ppl_pips/ppl_pips.cc``; ``demos/ppl_pips/ppl_pips_check.cc``; ``demos/ppl_pips/check_parser``; ``demos/ppl_pips/check_semantics``; ``demos/ppl_pips/check_pips_captures``; ``demos/ppl_pips/check_piplib_examples``.
+``demos/ppl_pips/ppl_pips.cc``; ``demos/ppl_pips/ppl_pips_check.cc``; ``demos/ppl_pips/check_parser.sh``; ``demos/ppl_pips/check_semantics.sh``; ``demos/ppl_pips/check_pips_captures.sh``; ``demos/ppl_pips/check_piplib_examples.sh``.
 <<<
 COMMENT: >>>
 LANGUAGE is omitted because this is a language-neutral external protocol and artifact contract; it contains no implementation-language source.
@@ -157,8 +157,8 @@ output errors and supported resource interruption. Check named and stdin output
 paths and supported serial/reference and threaded execution modes.
 <<<
 SOURCE: >>>
-``demos/ppl_lcdd/ppl_lcdd.cc``; ``demos/ppl_lcdd/check_named_output``;
-``demos/ppl_lcdd/check_stdin_output``; ``demos/ppl_lcdd/check_examples``.
+``demos/ppl_lcdd/ppl_lcdd.cc``; ``demos/ppl_lcdd/check_named_output.sh``;
+``demos/ppl_lcdd/check_stdin_output.sh``; ``demos/ppl_lcdd/check_examples.sh``.
 <<<
 COMMENT: >>>
 LANGUAGE is omitted because this contract specifies a command protocol rather than an implementation-language interface.

@@ -5,14 +5,14 @@
 # paths to the native module. Neither form embeds a build root or DESTDIR.
 nodist_noinst_DATA = $(prolog_loader)
 
-$(prolog_loader): $(srcdir)/$(prolog_loader).in $(prolog_loader_library) Makefile $(srcdir)/../make-loader
-	$(AM_V_GEN)$(SHELL) "$(srcdir)/../make-loader" "$(srcdir)/$(prolog_loader).in" \
+$(prolog_loader): $(srcdir)/$(prolog_loader).in $(prolog_loader_library) Makefile $(srcdir)/../make_loader.sh
+	$(AM_V_GEN)$(SHELL) "$(srcdir)/../make_loader.sh" "$(srcdir)/$(prolog_loader).in" \
 	  "$(abs_builddir)" "$(abs_builddir)/.libs" "$(prolog_loader_library)" >$@.tmp \
 	  && mv $@.tmp $@ || { rm -f $@.tmp; exit 1; }
 
 install-data-local: $(prolog_loader_library)
 	$(AM_V_at)$(MKDIR_P) "$(DESTDIR)$(pkgdatadir)"
-	$(AM_V_at)$(SHELL) "$(srcdir)/../make-loader" "$(srcdir)/$(prolog_loader).in" \
+	$(AM_V_at)$(SHELL) "$(srcdir)/../make_loader.sh" "$(srcdir)/$(prolog_loader).in" \
 	  "$(pkgdatadir)" "$(pkglibdir)" "$(prolog_loader_library)" >$(prolog_loader).install-tmp \
 	  && $(INSTALL_DATA) "$(prolog_loader).install-tmp" "$(DESTDIR)$(pkgdatadir)/$(prolog_loader)" \
 	  && rm -f "$(prolog_loader).install-tmp" \

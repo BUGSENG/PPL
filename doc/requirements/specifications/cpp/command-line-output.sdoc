@@ -45,7 +45,7 @@ conversion, in default and explicit output directories.
 SOURCE: >>>
 ``demos/ppl_lcdd/ppl_lcdd.cc``;
 ``demos/ppl_lcdd/outputnamespec1.cc``;
-``demos/ppl_lcdd/check_named_output``.
+``demos/ppl_lcdd/check_named_output.sh``.
 <<<
 RELATIONS:
 - TYPE: Parent

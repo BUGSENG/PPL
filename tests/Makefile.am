@@ -72,7 +72,7 @@ TESTS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   intervalsetsspec1 intervalrefinementspec1 nativeintegerdyadicspec1 nativeintegerfunctionspec1 thresholdwatcherspec1 thresholdwatcherlegacy1 weightwatchspec1 weightwatchlegacy1 \
   atomicwatchdogspec1 \
   swi_coefficient_conversion1 \
-  swi_coefficient_conversion_legacy check_noisy_driver
+  swi_coefficient_conversion_legacy check_noisy_driver.sh
 check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   cstreambuf1 longdouble1 \
   initialization1 initialization2 expressiontype1 version1 pendinglist1 \
@@ -105,7 +105,9 @@ check_PROGRAMS = fpu1 fpu_c_main float1 coefficient1 coefficient2 coefficient4 \
   atomicwatchdogspec1 \
   swi_coefficient_conversion1 \
   swi_coefficient_conversion_legacy
-TEST_EXTENSIONS = .pl .cc .py
+TEST_EXTENSIONS = .pl .cc .py .sh
+SH_LOG_COMPILER = $(SHELL)
+SH_LOG_DRIVER = $(LOG_DRIVER)
 if HAVE_PYTHON3
 TESTS += nodiscard1.cc check_test_capabilities.py
 PY_LOG_COMPILER = $(PYTHON3)
@@ -423,7 +425,7 @@ Random_Number_Generator_defs.hh \
 Random_Number_Generator_inlines.hh \
 Random_Number_Generator_types.hh
 
-EXTRA_DIST += rationalreference.hh generatorconstructionfixture.hh coordinatemappingfixture.hh valgrind_suppressions check_noisy_driver ppl_test_driver git2cl1.pl \
+EXTRA_DIST += rationalreference.hh generatorconstructionfixture.hh coordinatemappingfixture.hh valgrind_suppressions check_noisy_driver.sh ppl_test_driver.sh git2cl1.pl \
   $(top_srcdir)/test-driver partialfunction3.cc coordinates1.cc coefficient3.cc \
   linearexpressionpublic1.cc constraintpublic1.cc congruencepublic1.cc \
   generatorpublic1.cc gridgeneratorpublic1.cc numericpublic1.cc thresholdwatcherpublic1.cc watchdogpublic1.cc \
@@ -1519,8 +1521,8 @@ polyhedronconstraintconversionfailure1_LDADD = $(float1_LDADD)
 polyhedronconstraintconversionfailure1_LDFLAGS = -static
 endif ENABLE_STATIC
 
-TESTS += requirementslinks1
-EXTRA_DIST += requirementslinks1
+TESTS += requirementslinks1.sh
+EXTRA_DIST += requirementslinks1.sh
 
 TESTS += octagonalshapecoordinatesspec1
 check_PROGRAMS += octagonalshapecoordinatesspec1
@@ -2042,8 +2044,8 @@ integeroverflowportable1_SOURCES = integeroverflowspec1.cc
 integeroverflowportable1_CPPFLAGS = $(AM_CPPFLAGS) -DPPL_DISABLE_INTEGER_OVERFLOW_BUILTINS
 integeroverflowportable1_LDADD = @extra_libraries@
 
-EXTRA_DIST += ppl_test_capabilities test_capabilities.am \
-  ppl_capability_driver ppl_serial_capabilities test-capabilities.tsv \
+EXTRA_DIST += ppl_test_capabilities.sh test_capabilities.am \
+  ppl_capability_driver.sh ppl_serial_capabilities.sh test-capabilities.tsv \
   check_test_capabilities.py
 
 TESTS += rationalreference1

@@ -48,7 +48,7 @@ class GenerateBibliography(unittest.TestCase):
         self.source.write_text('@article{Paper, title={Example}, year={2026}}\n')
         self.output = self.cwd / 'papers with spaces.dox'
         self.output.write_text('PREVIOUS OUTPUT\n')
-        for name in ['generate_dox_biblio', 'generate_dox_biblio.sed']:
+        for name in ['generate_dox_biblio.sh', 'generate_dox_biblio.sed']:
             shutil.copyfile(HERE / name, self.tools / name)
         converter = self.bin / 'bibtex2html'
         converter.write_text('#!' + sys.executable + '\n' +
@@ -63,7 +63,7 @@ class GenerateBibliography(unittest.TestCase):
                         PYTHONDONTWRITEBYTECODE='1')
 
     def run_helper(self):
-        result = subprocess.run(['/bin/sh', str(self.tools / 'generate_dox_biblio'), str(self.source)],
+        result = subprocess.run(['/bin/sh', str(self.tools / 'generate_dox_biblio.sh'), str(self.source)],
                                 cwd=self.cwd, env=self.env, text=True, capture_output=True)
         self.assertEqual(list(self.cwd.glob('.ppl-dox-biblio.*')), [])
         return result

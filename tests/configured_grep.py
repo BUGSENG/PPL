@@ -215,7 +215,7 @@ def audit(root, documentation=True):
     issues = []
     for path in source_files(root):
         name = path.relative_to(root).as_posix()
-        if not documentation and (name.startswith("doc/") or name == "devtools/generate_dox_biblio"):
+        if not documentation and (name.startswith("doc/") or name == "devtools/generate_dox_biblio.sh"):
             continue
         if (name in UPSTREAM or not path.is_file() or path.is_symlink()
                 or path.name in {"configure", "aclocal.m4", "libtool"}
@@ -228,7 +228,7 @@ def audit(root, documentation=True):
             text = raw.decode("utf-8")
         except UnicodeDecodeError:
             continue
-        if SHELL.match(text) or name == "demos/ppl_lpsol/lpsol_test_functions":
+        if SHELL.match(text) or name == "demos/ppl_lpsol/lpsol_test_functions.sh":
             found = shell_calls(text)
         elif path.suffix in (".m4", ".am") or name == "configure.ac":
             found = template_calls(text)

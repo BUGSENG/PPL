@@ -1,2 +1,6 @@
+build_header.pl
+text2cxxarray.pl
+
+# Outputs from builds before the utility names changed.
 build_header
 text2cxxarray

@@ -43,7 +43,7 @@ EXTRA_DIST = \
 $(interface_generator_files) \
 $(ml_source_files) \
 OCaml_interface.dox \
-README.ocaml.md META.in check-installed
+README.ocaml.md META.in check_installed.sh
 
 ocamldir = @ocaml_libdir@/ppl
 ocamlstubdir = @ocaml_libdir@/stublibs

@@ -43,7 +43,7 @@ VERIFICATION_CRITERIA: >>>
 Configure and compile from a clean source archive, inspect effective language modes and GMP checks, and reject an unusable compiler and missing GMP selection. Inspect cross-execution branches separately; check quoted/prefixed compiler flags through the registered prefix regression.
 <<<
 SOURCE: >>>
-``configure.ac``; ``m4/ac_check_cxx20.m4``; ``m4/ac_check_gmp.m4``; ``m4/check-ppl-prefix-flags``; ``tests/build_contracts.py``.
+``configure.ac``; ``m4/ac_check_cxx20.m4``; ``m4/ac_check_gmp.m4``; ``m4/check_ppl_prefix_flags.sh``; ``tests/build_contracts.py``.
 <<<
 COMMENT: >>>
 LANGUAGE is omitted because this is a language-neutral external protocol and artifact contract; it contains no implementation-language source.
@@ -142,7 +142,7 @@ VERIFICATION_CRITERIA: >>>
 Install into an isolated prefix, compile/load registered installed clients, check version/configuration/instantiation information and inspect paths for source/build dependencies. Check selected static/shared artifacts, staging and removal separately.
 <<<
 SOURCE: >>>
-``src/Makefile.am``; ``interfaces/Makefile.am``; language-interface Makefiles; ``src/ppl-config.cc.in``; ``interfaces/check-installed``; ``interfaces/check-installed-pkgconfig.py``; ``tests/build_contracts.py``.
+``src/Makefile.am``; ``interfaces/Makefile.am``; language-interface Makefiles; ``src/ppl-config.cc.in``; ``interfaces/check_installed.sh``; ``interfaces/check_installed_pkgconfig.py``; ``tests/build_contracts.py``.
 <<<
 COMMENT: >>>
 LANGUAGE is omitted because this is a language-neutral external protocol and artifact contract; it contains no implementation-language source.

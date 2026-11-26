@@ -118,7 +118,7 @@ PERL
 open my $out, '>', shift or die $!;
 print {$out} ('\\doxylink{classExample_member}{Example}' x 1000), "\n";
 PERL
-"$PERL" "$source_dir/fix-latex-manual" "$work/manual"
+"$PERL" "$source_dir/fix_latex_manual.pl" "$work/manual"
 "$PERL" - "$work/manual" <<'PERL'
 use strict; use warnings;
 my $dir = shift;
@@ -206,7 +206,7 @@ index($refman, '\renewcommand{\theindex}{\pploriginalindex\phantomsection') >= 0
     or die "OCaml index anchor is outside its own page\n";
 PERL
 cp -R "$work/manual" "$work/once"
-"$PERL" "$source_dir/fix-latex-manual" "$work/manual"
+"$PERL" "$source_dir/fix_latex_manual.pl" "$work/manual"
 diff -r "$work/once" "$work/manual"
 
 # Invalid and escaping inputs must fail before any file is changed.
@@ -226,7 +226,7 @@ EOF
     unbalanced) printf '\\hyperlink{target}{unclosed\n' >"$work/$invalid/refman.tex" ;;
   esac
   cp "$work/$invalid/refman.tex" "$work/original"
-  if "$PERL" "$source_dir/fix-latex-manual" "$work/$invalid" >"$work/error" 2>&1; then
+  if "$PERL" "$source_dir/fix_latex_manual.pl" "$work/$invalid" >"$work/error" 2>&1; then
     echo "Invalid LaTeX input accepted: $invalid" >&2
     exit 1
   fi

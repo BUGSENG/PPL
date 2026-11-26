@@ -144,8 +144,8 @@ def inventory():
 # its non-injection branches still execute, so do not gate the entire test on
 # executable replacement-new interposition.
 JNI = {
-    'interfaces/Java/tests/check-jni-utf-chars.sh': 'jni_utf_chars_test.cc',
-    'interfaces/Java/tests/check-native-publication.sh': 'jni_native_publication_test.cc',
+    'interfaces/Java/tests/check_jni_utf_chars.sh': 'jni_utf_chars_test.cc',
+    'interfaces/Java/tests/check_native_publication.sh': 'jni_native_publication_test.cc',
 }
 
 def requirements():
@@ -178,7 +178,7 @@ def verify_scope(scope):
     if serial:
         if re.search(r'^TESTS_ENVIRONMENT\s*=', text, re.M):
             raise AssertionError('serial TESTS_ENVIRONMENT overrides gate: ' + scope)
-        runner = root / scope / 'run_tests'
+        runner = root / scope / 'run_tests.sh'
         if runner.is_file() and 'TESTS_ENVIRONMENT=' in runner.read_text():
             raise AssertionError('recursive profile overrides capability gate: ' + scope)
 
@@ -210,9 +210,9 @@ def verify_wiring(rows):
     driver = (root / 'tests/test_driver.am').read_text()
     if 'AWK="$(AWK)"' not in driver or 'AWK="$(AWK)"' not in (root/'tests/test_capabilities.am').read_text():
         raise AssertionError('configured awk was not forwarded to capability gates')
-    if 'tests/ppl_capability_driver' not in driver:
+    if 'tests/ppl_capability_driver.sh' not in driver:
         raise AssertionError('common parallel driver bypasses capabilities')
-    if 'tests/ppl_serial_capabilities' not in (root / 'tests/test_capabilities.am').read_text():
+    if 'tests/ppl_serial_capabilities.sh' not in (root / 'tests/test_capabilities.am').read_text():
         raise AssertionError('common serial driver bypasses capabilities')
     # This interpreter is required by OCaml; the outer LOG_DRIVER must retain it.
     ocaml = (root / 'interfaces/OCaml/tests/Makefile.am').read_text()
@@ -222,9 +222,9 @@ def verify_wiring(rows):
 
 def run_regressions():
     global root
-    helper = root / 'tests/ppl_test_capabilities'
-    adapter = root / 'tests/ppl_capability_driver'
-    serial = root / 'tests/ppl_serial_capabilities'
+    helper = root / 'tests/ppl_test_capabilities.sh'
+    adapter = root / 'tests/ppl_capability_driver.sh'
+    serial = root / 'tests/ppl_serial_capabilities.sh'
     with tempfile.TemporaryDirectory(prefix='ppl capabilities ') as tmp:
         work = Path(tmp)
         table = work / 'test-capabilities.tsv'
@@ -288,10 +288,10 @@ def run_regressions():
                         else 'XFAIL' if xfail == 'yes' else 'FAIL')
             # The source-tests directory contains the production guard and
             # fixture manifest; the driver must not drop its child interpreter.
-            for name in ('ppl_test_capabilities','ppl_test_driver'):
+            for name in ('ppl_test_capabilities.sh','ppl_test_driver.sh'):
                 (work/name).write_bytes((root/'tests'/name).read_bytes())
             command = ['sh', str(adapter), str(work), scope, u, a, '.exe',
-                       'sh', str(work/'ppl_test_driver'), 'sh', str(root/'test-driver'),
+                       'sh', str(work/'ppl_test_driver.sh'), 'sh', str(root/'test-driver'),
                        '--test-name', 'same.exe', '--log-file', str(work/'test log'),
                        '--trs-file', str(work/'test.trs'), '--expect-failure', xfail,
                        '--color-tests', 'no', '--enable-hard-errors', 'yes',
@@ -352,7 +352,7 @@ def run_regressions():
                 raise AssertionError('serial environment override was not detected')
             am.write_text('AUTOMAKE_OPTIONS = serial-tests\n'
                           'include $(top_srcdir)/tests/test_capabilities.am\n')
-            (root/'tests/new/run_tests').write_text('make check TESTS_ENVIRONMENT=override\n')
+            (root/'tests/new/run_tests.sh').write_text('make check TESTS_ENVIRONMENT=override\n')
             try:
                 verify_scope('tests/new')
             except AssertionError:
@@ -421,7 +421,7 @@ if args[-1] == os.environ['PPL_PROFILE_FAIL_TARGET']:
             env.pop('CHECKER', None)
             if checker != 'UNSET':
                 env['CHECKER'] = checker
-            result = subprocess.run(['sh', str(root/'tests'/scope/'run_tests')],
+            result = subprocess.run(['sh', str(root/'tests'/scope/'run_tests.sh')],
                                     cwd=work, env=env, capture_output=True, text=True)
             calls = log.read_text().splitlines() if log.exists() else []
             # A failed profile can leave its marker for the next actual run.

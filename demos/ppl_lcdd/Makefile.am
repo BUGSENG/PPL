@@ -21,6 +21,10 @@
 
 include $(top_srcdir)/tests/test_driver.am
 
+TEST_EXTENSIONS = .sh
+SH_LOG_COMPILER = $(SHELL)
+SH_LOG_DRIVER = $(LOG_DRIVER)
+
 SUBDIRS = examples
 
 AM_CPPFLAGS = \
@@ -32,7 +36,7 @@ AM_CPPFLAGS = \
 bin_PROGRAMS = ppl_lcdd
 
 check_PROGRAMS =
-TESTS = check_named_output check_stdin_output
+TESTS = check_named_output.sh check_stdin_output.sh
 
 if THREAD_SAFE
 
@@ -94,7 +98,7 @@ polka_lcdd_limits_SOURCES = ppl_lcdd.cc
 polka_lcdd_limits_CPPFLAGS = $(polka_lcdd_CPPFLAGS) -DPPL_POLKA_MAX_ROWS=7
 polka_lcdd_limits_LDADD = $(polka_lcdd_LDADD)
 
-TESTS += check_polka_backend
+TESTS += check_polka_backend.sh
 
 endif BUILD_POLKA_LCDD
 
@@ -109,17 +113,17 @@ $(top_builddir)/utils/libppl_utils.a \
 $(POLYLIB_LIBS) \
 @extra_libraries@
 
-TESTS += check_polylib_backend
+TESTS += check_polylib_backend.sh
 
 endif BUILD_POLYLIB_LCDD
 
 EXTRA_DIST = \
-check_named_output \
-check_stdin_output \
-check_polylib_backend \
-check_polka_backend \
-check_examples \
-check_examples_harness \
+check_named_output.sh \
+check_stdin_output.sh \
+check_polylib_backend.sh \
+check_polka_backend.sh \
+check_examples.sh \
+check_examples_harness.sh \
 expected_mpz \
 expected_mpz_a \
 expected_int8 \
@@ -133,7 +137,7 @@ expected_int64_a
 
 if HAVE_MD5SUM
 
-TESTS += check_examples_harness
+TESTS += check_examples_harness.sh
 
 COEFFICIENT_MNEMONIC = @coefficient_mnemonic@
 
@@ -190,7 +194,7 @@ if USE_NATIVE_INTEGERS
 	$(AM_V_at)$(SED) -n 's/  overflow  -$$//p' \
 	  "$(srcdir)/expected_int8_a" >>tough_examples
 endif USE_NATIVE_INTEGERS
-	$(ppl_shell) "$(srcdir)/check_examples" \
+	$(ppl_shell) "$(srcdir)/check_examples.sh" \
 	  "$(abs_builddir)/ppl_lcdd$(EXEEXT)" "$(PPL_LCDD_MODE)" \
 	  "$(abs_srcdir)/examples" "$(EXPECTED)" \
 	  "$(abs_builddir)/obtained" "$(abs_builddir)/tough_examples" \

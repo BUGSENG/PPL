@@ -2,7 +2,7 @@
 # Distributed under the GNU Affero General Public License, version 3 only.
 # Automake serial-tests uses TESTS_ENVIRONMENT, not LOG_COMPILER. The gate
 # preserves the complete CHECKER command and its final test pathname.
-ppl_serial_capabilities = $(SHELL) "$(top_srcdir)/tests/ppl_serial_capabilities" $(SHELL) \
+ppl_serial_capabilities = $(SHELL) "$(top_srcdir)/tests/ppl_serial_capabilities.sh" $(SHELL) \
   '@PPL_CXX_VECTOR_UNWIND_RESULT@' '@PPL_CXX_NEW_INTERPOSITION_RESULT@' \
   "$(top_srcdir)/tests/test-capabilities.tsv" "$(subdir)" "$(EXEEXT)" --
 TESTS_ENVIRONMENT = $(ppl_configured_grep_environment) AWK="$(AWK)" \

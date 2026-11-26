@@ -226,7 +226,8 @@ The `Makefile.am` files list the sources and tests in each directory.
 In a Git checkout, use `git ls-files` to inspect the tracked files.
 Release archives also contain generated build files; see
 [README.configure.md](README.configure.md) for bootstrap, configuration
-and documentation instructions.
+and documentation instructions. The [developer tools guide](devtools/README.md)
+explains how to run the optional maintainer tools.
 
 ---
 

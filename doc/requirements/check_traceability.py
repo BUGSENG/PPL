@@ -97,7 +97,7 @@ def check_parent_applicability(root, nodes):
 
 
 def source_paths(root):
-    suffixes = {".cc", ".hh", ".h", ".c", ".in", ".m4", ".java", ".ml", ".mli", ".pl", ".py", ".ac", ".am"}
+    suffixes = {".cc", ".hh", ".h", ".c", ".in", ".m4", ".java", ".ml", ".mli", ".pl", ".py", ".sh", ".ac", ".am"}
     for directory in ("src", "tests", "interfaces", "demos", "m4", "utils"):
         for path in sorted((root / directory).rglob("*")):
             if path.is_file() and (path.suffix in suffixes or not path.suffix):

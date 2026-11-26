@@ -44,8 +44,8 @@ ppl_java_tests_common
 # we need to include them to invoke the Automake Java build system.
 EXTRA_DIST = \
 $(interface_generator_files) \
-check-jni-utf-chars.sh check-native-publication.sh \
-check-test-schemas \
+check_jni_utf_chars.sh check_native_publication.sh \
+check_test_schemas.sh \
 Test_Executor.java \
 Termination_test1.java \
 Linear_Expression_test1.java \
@@ -73,13 +73,13 @@ if ENABLE_SHARED
 AM_CPPFLAGS = @JNIFLAGS@ -I$(srcdir)/../jni
 
 check_PROGRAMS = unsignedlimits1 jni_rounding1
-TESTS = unsignedlimits1 jni_rounding1 check-jni-utf-chars.sh check-native-publication.sh
+TESTS = unsignedlimits1 jni_rounding1 check_jni_utf_chars.sh check_native_publication.sh
 SH_LOG_COMPILER = $(SHELL)
 SH_LOG_DRIVER = $(LOG_DRIVER)
 # Keep class and native-module prerequisites visible to the parent make,
 # including direct check-TESTS and parallel test-log requests.
-check-jni-utf-chars.log: libjni_utf_chars_test.la classcheck.stamp
-check-native-publication.log: libjni_native_publication_test.la classcheck.stamp
+check_jni_utf_chars.log: libjni_utf_chars_test.la classcheck.stamp
+check_native_publication.log: libjni_native_publication_test.la classcheck.stamp
 unsignedlimits1_SOURCES = unsignedlimits1.cc
 jni_rounding1_SOURCES = jni_rounding1.cc
 jni_rounding1_CPPFLAGS = $(AM_CPPFLAGS) \
@@ -252,6 +252,6 @@ $(top_builddir)/interfaces/ppl_interface_instantiations.m4:
 
 .PHONY: check-test-schemas-local check-jni-utf-chars check-native-publication
 check-test-schemas-local:
-	$(AM_V_at)$(ppl_shell) "$(srcdir)/check-test-schemas" "$(srcdir)/ppl_interface_generator_java_test_java_code.m4" \
+	$(AM_V_at)$(ppl_shell) "$(srcdir)/check_test_schemas.sh" "$(srcdir)/ppl_interface_generator_java_test_java_code.m4" \
 	  "$(top_srcdir)/interfaces/ppl_interface_generator_common_procedure_generators.m4" \
 	  "$(srcdir)/../ppl_interface_generator_java_procedure_generators.m4"

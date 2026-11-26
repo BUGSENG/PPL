@@ -12,7 +12,7 @@ if ! command -v "$PERL" >/dev/null 2>&1; then
   echo 'Perl is unavailable'
   exit 77
 fi
-tool=$srcdir/fix-html-navigation
+tool=$srcdir/fix_html_navigation.pl
 work=html-navigation-$$
 mkdir "$work"
 trap 'rm -rf "$work"' 0

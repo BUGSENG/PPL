@@ -192,18 +192,18 @@ check_PROGRAMS = $(TESTS) $(BUGS)
 
 BUGS =
 
-EXTRA_DIST = check_domain_dependencies
+EXTRA_DIST = check_domain_dependencies.sh
 
 # Pass the compiler and its flags as separate arguments, as for a normal
 # compilation, so the script also works with compiler wrappers.
 # Each case supplies its own PPL headers instead of the configured domains.
 check-local:
-	$(AM_V_at)$(ppl_shell) "$(srcdir)/check_domain_dependencies" \
+	$(AM_V_at)$(ppl_shell) "$(srcdir)/check_domain_dependencies.sh" \
 	  "$(top_srcdir)" "$(top_builddir)" "$(M4)" \
 	  $(CC) $(DEFS) $(DEFAULT_INCLUDES) @extra_includes@ $(CPPFLAGS) \
 	  $(AM_CFLAGS) $(CFLAGS)
 if GCC
-	$(AM_V_at)$(ppl_shell) "$(srcdir)/check_domain_dependencies" \
+	$(AM_V_at)$(ppl_shell) "$(srcdir)/check_domain_dependencies.sh" \
 	  "$(top_srcdir)" "$(top_builddir)" "$(M4)" \
 	  $(CC) $(DEFS) $(DEFAULT_INCLUDES) @extra_includes@ $(CPPFLAGS) \
 	  $(AM_CFLAGS) $(CFLAGS) $(legacy_c_client_flags)

@@ -3,7 +3,7 @@
 # Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
 # Distributed under the GNU Affero General Public License, version 3 only.
 if test "$#" -lt 6 || test "$5" != --; then
-  echo "ppl_test_capabilities: expected unwind allocation manifest test-id -- command [args]" >&2
+  echo "ppl_test_capabilities.sh: expected unwind allocation manifest test-id -- command [args]" >&2
   exit 99
 fi
 unwind=$1

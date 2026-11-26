@@ -35,7 +35,7 @@ warning. `--disable-documentation` suppresses automatic export; an explicit
 in source distributions independently of tool availability.
 
 HTML API manual generation indexes specification IDs and titles directly from the
-StrictDoc sources using `doc/requirements-to-doxygen`. This supplies Doxygen's
+StrictDoc sources using `doc/requirements_to_doxygen.pl`. This supplies Doxygen's
 native requirement references for software specifications only, without maintaining
 a second specification list. HLRs and LLRs remain available in a separate
 navigation index, linked through StrictDoc's stable UID resolver; they are not

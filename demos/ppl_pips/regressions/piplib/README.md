@@ -69,7 +69,7 @@ the lexicographic integer minimum agree over the complete initial parameter
 context. These are additive output fixtures, separate from the historical
 example checksums. No pre-existing input, reference or expectation changes.
 
-check_piplib_examples always solves the 16 fixtures and compares the default
+check_piplib_examples.sh always solves the 16 fixtures and compares the default
 output. If optional ISL support is configured, it also checks all six cutting
 and pivot strategies against the independent references. The script needs
 neither PIPLib nor Python nor PIPS at test time. Large coefficients make this

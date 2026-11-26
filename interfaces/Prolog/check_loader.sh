@@ -10,7 +10,7 @@ printf '%s\n' '@PPL_RELATIVE_MODULE@' >"$work/template"
 check() {
   from=$1 to=$2 module=$3 expected=$4
   printf "dlname='%s'\n" "$module" >"$work/module.la"
-  "$SHELL" "$srcdir/make-loader" "$work/template" "$from" "$to" "$work/module.la" >"$work/result"
+  "$SHELL" "$srcdir/make_loader.sh" "$work/template" "$from" "$to" "$work/module.la" >"$work/result"
   printf '%s\n' "$expected" >"$work/expected"
   cmp "$work/result" "$work/expected"
 }
@@ -21,10 +21,10 @@ check /ppl /ppl same.so same.so
 check / /a/b module.so a/b/module.so
 check /a/share/ppl "/a/lib odd's & files/ppl" libppl.so "../../lib odd''s & files/ppl/libppl.so"
 printf "dlname=''\n" >"$work/module.la"
-if "$SHELL" "$srcdir/make-loader" "$work/template" /a /b "$work/module.la" >"$work/result" 2>"$work/error"; then
+if "$SHELL" "$srcdir/make_loader.sh" "$work/template" /a /b "$work/module.la" >"$work/result" 2>"$work/error"; then
   echo 'Static-only archive accepted as a shared module' >&2; exit 1
 fi
 printf "dlname='module.so'\n" >"$work/module.la"
-if "$SHELL" "$srcdir/make-loader" "$work/template" relative /b "$work/module.la" >"$work/result" 2>"$work/error"; then
+if "$SHELL" "$srcdir/make_loader.sh" "$work/template" relative /b "$work/module.la" >"$work/result" 2>"$work/error"; then
   echo 'Relative installation directory accepted' >&2; exit 1
 fi

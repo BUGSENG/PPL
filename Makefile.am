@@ -38,11 +38,11 @@ ppl-config.h
 dist_noinst_HEADERS = \
 instchk.hh
 
-ppl-config.h: config.h $(srcdir)/ppl-config.sed
-	$(AM_V_GEN)$(SED) -f $(srcdir)/ppl-config.sed config.h >$@
+ppl-config.h: config.h $(srcdir)/ppl_config.sed
+	$(AM_V_GEN)$(SED) -f $(srcdir)/ppl_config.sed config.h >$@
 
-ppl-config.h.in: $(srcdir)/config.h.in $(srcdir)/ppl-config.sed
-	$(AM_V_GEN)$(SED) -f $(srcdir)/ppl-config.sed $(srcdir)/config.h.in >$@
+ppl-config.h.in: $(srcdir)/config.h.in $(srcdir)/ppl_config.sed
+	$(AM_V_GEN)$(SED) -f $(srcdir)/ppl_config.sed $(srcdir)/config.h.in >$@
 
 # Automake puts caller-supplied DISTCHECK_CONFIGURE_FLAGS after these defaults.
 AM_DISTCHECK_CONFIGURE_FLAGS = \
@@ -75,7 +75,7 @@ COPYING.LGPL-3 \
 COPYING.FDL-1.3 \
 ppl-config.h \
 ppl-config.h.in \
-ppl-config.sed \
+ppl_config.sed \
 ppl.lsm.in \
 README.md \
 NEWS.md \
@@ -90,11 +90,12 @@ README.packaging.md \
 README.solaris.md \
 patches/gmp-6.3.0-relocation.patch \
 STANDARDS.md \
-devtools/coverage \
-devtools/git2cl \
-devtools/check_coverage
+devtools/README.md \
+devtools/coverage.sh \
+devtools/git2cl.pl \
+devtools/check_coverage.sh
 
-EXTRA_DIST += devtools/build-standalone-polka devtools/standalone-polka-c.patch
+EXTRA_DIST += devtools/build_standalone_polka.sh devtools/standalone-polka-c.patch
 
 DISTCLEANFILES = \
 ppl-config.h
@@ -112,20 +113,20 @@ coverage_environment = \
 # Keep fixture profiles separate from any enclosing coverage collection.
 check-local:
 	$(AM_V_at)LLVM_COV="$(LLVM_COV)" LLVM_PROFDATA="$(LLVM_PROFDATA)" AR="$(AR)" \
-	  $(ppl_shell) "$(abs_srcdir)/devtools/check_coverage" \
+	  $(ppl_shell) "$(abs_srcdir)/devtools/check_coverage.sh" \
 	  "$(abs_srcdir)" "$(abs_builddir)" c \
 	  $(CC) $(CPPFLAGS) $(CFLAGS) $(LDFLAGS)
 	$(AM_V_at)LLVM_COV="$(LLVM_COV)" LLVM_PROFDATA="$(LLVM_PROFDATA)" AR="$(AR)" \
-	  $(ppl_shell) "$(abs_srcdir)/devtools/check_coverage" \
+	  $(ppl_shell) "$(abs_srcdir)/devtools/check_coverage.sh" \
 	  "$(abs_srcdir)" "$(abs_builddir)" c++ \
 	  $(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS)
 
 coverage:
-	+$(AM_V_at)$(coverage_environment) $(ppl_shell) "$(abs_srcdir)/devtools/coverage" \
+	+$(AM_V_at)$(coverage_environment) $(ppl_shell) "$(abs_srcdir)/devtools/coverage.sh" \
 	  run "$(abs_builddir)" "$(abs_srcdir)" $(MAKE) $(AM_MAKEFLAGS)
 
 coverage-report:
-	$(AM_V_at)$(coverage_environment) $(ppl_shell) "$(abs_srcdir)/devtools/coverage" \
+	$(AM_V_at)$(coverage_environment) $(ppl_shell) "$(abs_srcdir)/devtools/coverage.sh" \
 	  report "$(abs_builddir)" "$(abs_srcdir)"
 
 else !MCDC_COVERAGE_ENABLED
@@ -136,7 +137,7 @@ endif !MCDC_COVERAGE_ENABLED
 
 # Also allow cleanup after reconfiguring with coverage disabled.
 coverage-clean:
-	$(AM_V_at)$(ppl_shell) "$(abs_srcdir)/devtools/coverage" \
+	$(AM_V_at)$(ppl_shell) "$(abs_srcdir)/devtools/coverage.sh" \
 	  clean "$(abs_builddir)" "$(abs_srcdir)"
 
 distclean-local: coverage-clean
@@ -145,15 +146,15 @@ EXTRA_DIST += README.thread-safe.md
 
 EXTRA_DIST += README.interfaced-boxes.md
 
-EXTRA_DIST += devtools/check-numerical-profiles
+EXTRA_DIST += devtools/check_numerical_profiles.py
 
 # Explicit opt-in native PIP comparison tools; no default build dependency.
 EXTRA_DIST += \
   devtools/pip-benchmarks/README.md \
   devtools/pip-benchmarks/phase_driver.cc \
   devtools/pip-benchmarks/canonical_parser.hh \
-  devtools/pip-benchmarks/build \
-  devtools/pip-benchmarks/check \
+  devtools/pip-benchmarks/build.py \
+  devtools/pip-benchmarks/check.py \
   devtools/pip-benchmarks/test_native.cc
 
 # Archive verification is separate from check to avoid recursive dist checks.
@@ -167,12 +168,13 @@ check-build-contracts:
 endif HAVE_PYTHON3
 
 # Catch unconfigured matcher calls before they reach a less permissive host.
-TESTS = tests/check_configured_grep
-LOG_COMPILER = $(SHELL)
+TESTS = tests/check_configured_grep.sh
+TEST_EXTENSIONS = .sh
+SH_LOG_COMPILER = $(SHELL)
 TESTS_ENVIRONMENT = PYTHON3="$(PYTHON3)" \
   PPL_GREP_SOURCE_ROOT="$(abs_top_srcdir)" \
   PPL_GREP_CHECK_DOCUMENTATION="$(ppl_grep_check_documentation)"
-EXTRA_DIST += tests/check_configured_grep tests/configured_grep.py \
+EXTRA_DIST += tests/check_configured_grep.sh tests/configured_grep.py \
   tests/configured_tools.am
 
 if BUILD_DOCUMENTATION

@@ -1,5 +1,5 @@
 #!/usr/bin/perl
-# Regression tests for devtools/git2cl parsing and formatting.
+# Regression tests for devtools/git2cl.pl parsing and formatting.
 # Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
 # This file is part of the Parma Polyhedra Library (PPL).
 # Distributed under the GNU Affero General Public License, version 3 only.
@@ -16,7 +16,7 @@ use Symbol qw(gensym);
 use Test::More;
 use Text::Tabs qw(expand);
 
-my $converter = shift @ARGV || "$FindBin::Bin/../devtools/git2cl";
+my $converter = shift @ARGV || "$FindBin::Bin/../devtools/git2cl.pl";
 die "Unexpected arguments\n" if @ARGV;
 local $ENV{LC_ALL} = 'C';
 
@@ -160,7 +160,7 @@ is_deeply([sort @overwide_tokens], [sort ($long_path, $long_uri)],
 
 # The wrapper is a maintainer tool and is only present in a Git checkout.
 SKIP: {
-    my $wrapper = "$FindBin::Bin/../devtools/update_ChangeLog";
+    my $wrapper = "$FindBin::Bin/../devtools/update_ChangeLog.sh";
     skip 'ChangeLog wrapper is absent from this source archive', 1
         unless -f $wrapper;
 
@@ -171,8 +171,8 @@ SKIP: {
         my $bin = "$sandbox/bin";
         my $output = "$sandbox/output";
         make_path($tools, $bin, $output);
-        copy($wrapper, "$tools/update_ChangeLog") or die "Cannot copy wrapper: $!\n";
-        copy($converter, "$tools/git2cl") or die "Cannot copy converter: $!\n";
+        copy($wrapper, "$tools/update_ChangeLog.sh") or die "Cannot copy wrapper: $!\n";
+        copy($converter, "$tools/git2cl.pl") or die "Cannot copy converter: $!\n";
 
         open my $fixture, '>', "$sandbox/log" or die $!;
         print {$fixture} $second or die $!;
@@ -201,13 +201,13 @@ FAKE_GIT
         local $ENV{PPL_CHANGELOG_TEST_LOG} = "$sandbox/log";
         local $ENV{PPL_CHANGELOG_TEST_GIT_STATUS} = 0;
 
-        my $generate = sub { system('/bin/sh', "$tools/update_ChangeLog", 'release..HEAD') };
+        my $generate = sub { system('/bin/sh', "$tools/update_ChangeLog.sh", 'release..HEAD') };
         my $generated = sub {
             open my $file, '<', 'ChangeLog.new' or die $!;
             local $/;
             return <$file>;
         };
-        is($generate->(), 0, 'runs from outside the source tree without git2cl on PATH');
+        is($generate->(), 0, 'runs from outside the source tree without git2cl.pl on PATH');
         is($generated->(), $second_output, 'publishes the sibling converter output');
 
         $ENV{PPL_CHANGELOG_TEST_GIT_STATUS} = 7;
@@ -220,7 +220,7 @@ FAKE_GIT
         is($generated->(), $second_output, 'empty range preserves the preceding result');
 
         $ENV{PPL_CHANGELOG_TEST_LOG} = "$sandbox/log";
-        open my $broken, '>', "$tools/git2cl" or die $!;
+        open my $broken, '>', "$tools/git2cl.pl" or die $!;
         print {$broken} "print qq(partial output\\n); exit 9;\n" or die $!;
         close $broken or die $!;
         isnt($generate->(), 0, 'propagates converter failure after partial output');

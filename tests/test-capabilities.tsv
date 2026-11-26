@@ -15,8 +15,8 @@ interfaces/C/tests/cerrorsspec1	yes	yes
 interfaces/C/tests/deterministictimeouts1	yes	no
 interfaces/C/tests/formatted_output	no	no
 interfaces/C/tests/ownership_allocations	yes	yes
-interfaces/Java/tests/check-jni-utf-chars.sh	yes	no
-interfaces/Java/tests/check-native-publication.sh	yes	no
+interfaces/Java/tests/check_jni_utf_chars.sh	yes	no
+interfaces/Java/tests/check_native_publication.sh	yes	no
 interfaces/Java/tests/jni_rounding1	yes	no
 interfaces/Java/tests/unsignedlimits1	yes	no
 interfaces/Prolog/SWI/pl_clpq	no	no

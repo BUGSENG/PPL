@@ -67,16 +67,17 @@ ppl_cxx_test_capabilities.m4 \
 ppl_distcheck.m4
 
 EXTRA_DIST = $(m4macros) $(m4data_DATA) \
-check-java-tools check-java-tool-wrappers check-gmp-include check-gmp-runtime \
-check-ppl-fallbacks check-ppl-version check-ppl-config-path \
-check-ppl-prefix-flags
+check_java_tools.sh check_java_tool_wrappers.sh check_gmp_include.sh check_gmp_runtime.sh \
+check_ppl_fallbacks.sh check_ppl_version.sh check_ppl_config_path.sh \
+check_ppl_prefix_flags.sh
 
-EXTRA_DIST += check-distcheck-configure
+EXTRA_DIST += check_distcheck_configure.sh
 
-TESTS = check-gmp-include check-gmp-runtime check-java-tool-wrappers \
-check-ppl-fallbacks check-ppl-version check-ppl-config-path \
-check-ppl-prefix-flags check-distcheck-configure
-LOG_COMPILER = $(SHELL)
+TESTS = check_gmp_include.sh check_gmp_runtime.sh check_java_tool_wrappers.sh \
+check_ppl_fallbacks.sh check_ppl_version.sh check_ppl_config_path.sh \
+check_ppl_prefix_flags.sh check_distcheck_configure.sh
+TEST_EXTENSIONS = .sh
+SH_LOG_COMPILER = $(SHELL)
 TESTS_ENVIRONMENT = MAKE="$(MAKE)" srcdir="$(srcdir)" SED="$(SED)" GREP="$(GREP)" \
   CC="$(CC)" CXX="$(CXX)" CPPFLAGS="$(CPPFLAGS)" \
   CFLAGS="$(CFLAGS)" CXXFLAGS="$(CXXFLAGS)" LDFLAGS="$(LDFLAGS)" \
@@ -85,6 +86,6 @@ TESTS_ENVIRONMENT = MAKE="$(MAKE)" srcdir="$(srcdir)" SED="$(SED)" GREP="$(GREP)
   GMP_TEST_LIBTOOL="$(abs_top_builddir)/libtool" PYTHON3="$(PYTHON3)"
 
 if BUILD_JAVA_INTERFACE
-TESTS += check-java-tools
+TESTS += check_java_tools.sh
 TESTS_ENVIRONMENT += JAVA="$(JAVA)" JAVAC="$(JAVAC)"
 endif BUILD_JAVA_INTERFACE

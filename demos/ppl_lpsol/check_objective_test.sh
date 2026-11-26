@@ -26,7 +26,7 @@ trap 'rm -rf "$workdir"' 0
 trap 'exit 1' 1 2 3 15
 LC_ALL=C
 export LC_ALL
-. "${srcdir:-.}/lpsol_test_functions"
+. "${srcdir:-.}/lpsol_test_functions.sh"
 lpsol_init || exit 1
 checks=plain
 if $FGREP '  -c,' "$workdir/help" >/dev/null; then

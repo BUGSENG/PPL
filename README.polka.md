@@ -25,7 +25,7 @@ NewPolka interface is a different API and is not used by this tool.
 Download the pinned archive separately, then run from the PPL source tree:
 
 ```
-sh devtools/build-standalone-polka \
+sh devtools/build_standalone_polka.sh \
   /path/to/lutin.v2.71.15.tgz /new/private/build-directory \
   /private/polka-prefix /path/to/gmp-prefix
 ```

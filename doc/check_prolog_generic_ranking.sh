@@ -10,14 +10,14 @@ export LC_ALL
 : "${GREP:=grep}"
 : "${SHELL:=/bin/sh}"
 source_dir=$(cd "${srcdir:?}/.." && pwd)
-work_dir="${abs_builddir:?}/check-prolog-generic-ranking.$$"
+work_dir="${abs_builddir:?}/check_prolog_generic_ranking.sh.$$"
 (umask 077 && mkdir "$work_dir") || exit 1
 trap 'rm -rf "$work_dir"' 0
 trap 'exit 1' 1 2 3 15
 # Preserve the configured-manual capability checks for all six selections.
 # The normal three-argument interface invocation never generates manuals.
 mkdir "$work_dir/interfaces"
-for checker in check_instantiations check_generator_capabilities check_new_operations; do
+for checker in check_instantiations.sh check_generator_capabilities.sh check_new_operations.sh; do
   "$SHELL" "$source_dir/interfaces/$checker" \
     "$source_dir" "$work_dir" "$M4" --check-documentation
 done

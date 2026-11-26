@@ -602,42 +602,42 @@ EXTRA_DIST = Init_internal.hh ppl_header.hh ppl-config.cc.in version.hh.in
 
 if HAVE_PERL
 
-ppl.hh:	$(top_builddir)/ppl-config.h version.hh ppl_header.hh ppl_include_files.hh $(INCLUDE_FILES) $(NESTED_INCLUDE_FILES) Makefile $(top_builddir)/utils/build_header
-	$(AM_V_GEN)$(top_builddir)/utils/build_header \
+ppl.hh:	$(top_builddir)/ppl-config.h version.hh ppl_header.hh ppl_include_files.hh $(INCLUDE_FILES) $(NESTED_INCLUDE_FILES) Makefile $(top_builddir)/utils/build_header.pl
+	$(AM_V_GEN)$(top_builddir)/utils/build_header.pl \
 		-I $(top_builddir) -I $(top_builddir)/src \
 		$(top_srcdir)/src/ppl_header.hh >$@
 
-BUGS.hh: $(top_builddir)/utils/text2cxxarray $(top_srcdir)/BUGS.md
+BUGS.hh: $(top_builddir)/utils/text2cxxarray.pl $(top_srcdir)/BUGS.md
 	$(AM_V_GEN)echo "#ifndef PPL_BUGS_hh" >$@
 	$(AM_V_at)echo "#define PPL_BUGS_hh 1" >>$@
-	$(AM_V_at)$(top_builddir)/utils/text2cxxarray --name=BUGS_array --decl-only \
+	$(AM_V_at)$(top_builddir)/utils/text2cxxarray.pl --name=BUGS_array --decl-only \
 		$(top_srcdir)/BUGS.md >>$@
 	$(AM_V_at)echo "#endif // !defined(PPL_BUGS_hh)" >>$@
-BUGS.cc: $(top_builddir)/utils/text2cxxarray $(top_srcdir)/BUGS.md BUGS.hh
+BUGS.cc: $(top_builddir)/utils/text2cxxarray.pl $(top_srcdir)/BUGS.md BUGS.hh
 	$(AM_V_GEN)echo "#include \"BUGS.hh\"" >$@
-	$(AM_V_at)$(top_builddir)/utils/text2cxxarray --name=BUGS_array \
+	$(AM_V_at)$(top_builddir)/utils/text2cxxarray.pl --name=BUGS_array \
 		$(top_srcdir)/BUGS.md >>$@
 
-COPYING.hh: $(top_builddir)/utils/text2cxxarray $(top_srcdir)/COPYING
+COPYING.hh: $(top_builddir)/utils/text2cxxarray.pl $(top_srcdir)/COPYING
 	$(AM_V_GEN)echo "#ifndef PPL_COPYING_hh" >$@
 	$(AM_V_at)echo "#define PPL_COPYING_hh 1" >>$@
-	$(AM_V_at)$(top_builddir)/utils/text2cxxarray --name=COPYING_array --decl-only \
+	$(AM_V_at)$(top_builddir)/utils/text2cxxarray.pl --name=COPYING_array --decl-only \
 		$(top_srcdir)/COPYING >>$@
 	$(AM_V_at)echo "#endif // !defined(PPL_COPYING_hh)" >>$@
-COPYING.cc: $(top_builddir)/utils/text2cxxarray $(top_srcdir)/COPYING COPYING.hh
+COPYING.cc: $(top_builddir)/utils/text2cxxarray.pl $(top_srcdir)/COPYING COPYING.hh
 	$(AM_V_GEN)echo "#include \"COPYING.hh\"" >$@
-	$(AM_V_at)$(top_builddir)/utils/text2cxxarray --name=COPYING_array \
+	$(AM_V_at)$(top_builddir)/utils/text2cxxarray.pl --name=COPYING_array \
 		$(top_srcdir)/COPYING >>$@
 
-CREDITS.hh: $(top_builddir)/utils/text2cxxarray $(top_srcdir)/CREDITS.md
+CREDITS.hh: $(top_builddir)/utils/text2cxxarray.pl $(top_srcdir)/CREDITS.md
 	$(AM_V_GEN)echo "#ifndef PPL_CREDITS_hh" >$@
 	$(AM_V_at)echo "#define PPL_CREDITS_hh 1" >>$@
-	$(AM_V_at)$(top_builddir)/utils/text2cxxarray --name=CREDITS_array --decl-only \
+	$(AM_V_at)$(top_builddir)/utils/text2cxxarray.pl --name=CREDITS_array --decl-only \
 		$(top_srcdir)/CREDITS.md >>$@
 	$(AM_V_at)echo "#endif // !defined(PPL_CREDITS_hh)" >>$@
-CREDITS.cc: $(top_builddir)/utils/text2cxxarray $(top_srcdir)/CREDITS.md CREDITS.hh
+CREDITS.cc: $(top_builddir)/utils/text2cxxarray.pl $(top_srcdir)/CREDITS.md CREDITS.hh
 	$(AM_V_GEN)echo "#include \"CREDITS.hh\"" >$@
-	$(AM_V_at)$(top_builddir)/utils/text2cxxarray --name=CREDITS_array \
+	$(AM_V_at)$(top_builddir)/utils/text2cxxarray.pl --name=CREDITS_array \
 		$(top_srcdir)/CREDITS.md >>$@
 
 else !HAVE_PERL
@@ -711,11 +711,11 @@ dist-hook:
 
 CLEANFILES = $(BUILT_SOURCES)
 
-$(top_builddir)/utils/build_header:
-	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/utils build_header
+$(top_builddir)/utils/build_header.pl:
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/utils build_header.pl
 
-$(top_builddir)/utils/text2cxxarray:
-	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/utils text2cxxarray
+$(top_builddir)/utils/text2cxxarray.pl:
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/utils text2cxxarray.pl
 
 $(top_builddir)/ppl-config.h:
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir) ppl-config.h

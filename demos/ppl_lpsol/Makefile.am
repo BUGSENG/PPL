@@ -21,21 +21,25 @@
 
 include $(top_srcdir)/tests/test_driver.am
 
+TEST_EXTENSIONS = .sh
+SH_LOG_COMPILER = $(SHELL)
+SH_LOG_DRIVER = $(LOG_DRIVER)
+
 SUBDIRS = examples
 
 EXTRA_DIST = \
 ppl_lpsol.c \
-check_output \
-lpsol_test_functions \
-run_lpsol \
-skip_legacy_mps \
-check_output_test \
-check_options_test \
-check_incremental_test \
-check_quiet_test \
-check_objective_test \
-check_bounds_test \
-check_worker_output_test \
+check_output.sh \
+lpsol_test_functions.sh \
+run_lpsol.sh \
+skip_legacy_mps.sh \
+check_output_test.sh \
+check_options_test.sh \
+check_incremental_test.sh \
+check_quiet_test.sh \
+check_objective_test.sh \
+check_bounds_test.sh \
+check_worker_output_test.sh \
 expected_mpz \
 expected_mpz_a \
 expected_int8 \
@@ -79,10 +83,10 @@ $(top_builddir)/src/libppl.la \
 @extra_libraries@
 
 check_PROGRAMS = timings1 timings1_noassert memory1 outputname1 outputname1_windows exactlp1
-TESTS = $(check_PROGRAMS) check_output_test check_options_test \
-check_incremental_test check_quiet_test check_objective_test check_bounds_test
+TESTS = $(check_PROGRAMS) check_output_test.sh check_options_test.sh \
+check_incremental_test.sh check_quiet_test.sh check_objective_test.sh check_bounds_test.sh
 if THREAD_SAFE
-TESTS += check_worker_output_test
+TESTS += check_worker_output_test.sh
 endif THREAD_SAFE
 outputname1_SOURCES = outputname1.c output_name.h
 outputname1_CFLAGS = $(ppl_lpsol_CFLAGS)
@@ -212,8 +216,8 @@ modglob.mps
 # NOTE: use exact steepest-edge pricing (-p1) instead float-based one.
 # This has an efficiency penalty, but it guarantees deterministic
 # results across different architectures.
-SIMPLEX = $(SHELL) $(srcdir)/run_lpsol ./ppl_lpsol$(EXEEXT) obtained -s -p1 $(CHECK_OPTION)
-SIMPLEX_NOCHECK = $(SHELL) $(srcdir)/run_lpsol ./ppl_lpsol$(EXEEXT) obtained -s -p1
+SIMPLEX = $(SHELL) $(srcdir)/run_lpsol.sh ./ppl_lpsol$(EXEEXT) obtained -s -p1 $(CHECK_OPTION)
+SIMPLEX_NOCHECK = $(SHELL) $(srcdir)/run_lpsol.sh ./ppl_lpsol$(EXEEXT) obtained -s -p1
 ECHO_SIMPLEX = echo "***" ./ppl_lpsol$(EXEEXT) -s -p1 $(CHECK_OPTION) -oobtained
 ECHO_SIMPLEX_NOCHECK = echo "***" ./ppl_lpsol$(EXEEXT) -s -p1 -oobtained
 
@@ -221,7 +225,7 @@ ECHO_SIMPLEX_NOCHECK = echo "***" ./ppl_lpsol$(EXEEXT) -s -p1 -oobtained
 RECORD_STATUS = status=$$?; echo $$status >>obtained_status || exit 1
 
 if USE_NATIVE_INTEGERS
-TESTS += skip_legacy_mps
+TESTS += skip_legacy_mps.sh
 else !USE_NATIVE_INTEGERS
 
 check-local: ppl_lpsol$(EXEEXT)
@@ -278,7 +282,7 @@ check-local: ppl_lpsol$(EXEEXT)
 	  $(FGREP) $$file individually_checked_problems >/dev/null 2>&1 && continue; \
 	  $(FGREP) $$file tough_examples >/dev/null 2>&1 && continue; \
 	  echo "*** ppl_lpsol -e -r $$m -oobtained $$file" >>obtained; \
-	  $(ppl_shell) $(srcdir)/run_lpsol ./ppl_lpsol$(EXEEXT) obtained -e -r $(CHECK_OPTION) $$m $$path >/dev/null; $(RECORD_STATUS); \
+	  $(ppl_shell) $(srcdir)/run_lpsol.sh ./ppl_lpsol$(EXEEXT) obtained -e -r $(CHECK_OPTION) $$m $$path >/dev/null; $(RECORD_STATUS); \
 	done
 	$(AM_V_at)$(ECHO_SIMPLEX_NOCHECK) "-r -m -c0.00000000518 boeing1.mps" >>obtained
 	$(AM_V_at)LC_ALL=C $(SIMPLEX_NOCHECK) -r -m -c0.00000000518 $(srcdir)/examples/boeing1.mps >/dev/null; $(RECORD_STATUS)
@@ -305,7 +309,7 @@ check-local: ppl_lpsol$(EXEEXT)
 	$(AM_V_at)LC_ALL=C $(SIMPLEX_NOCHECK) -r -M -c0.0290 $(srcdir)/examples/modglob.mps >/dev/null; $(RECORD_STATUS)
 	$(AM_V_at)$(ECHO_SIMPLEX) "-n modglob.mps" >>obtained
 	$(AM_V_at)LC_ALL=C $(SIMPLEX) -n $(srcdir)/examples/modglob.mps >/dev/null; $(RECORD_STATUS)
-	$(AM_V_at)AWK="$(AWK)" SED="$(SED)" $(ppl_shell) $(srcdir)/check_output \
+	$(AM_V_at)AWK="$(AWK)" SED="$(SED)" $(ppl_shell) $(srcdir)/check_output.sh \
 	  $(srcdir)/$(EXPECTED) obtained obtained_status "$(host_os)"
 
 endif !USE_NATIVE_INTEGERS

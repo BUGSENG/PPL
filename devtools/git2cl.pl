@@ -3,7 +3,7 @@
 # Copyright (C) 2007, 2008 Simon Josefsson <simon@josefsson.org>
 # Copyright (C) 2007 Luis Mondesi <lemsx1@gmail.com>
 #
-# Filter: git log --pretty=medium --numstat --summary | git2cl
+# Filter: git log --pretty=medium --numstat --summary | git2cl.pl
 # When stdin is a terminal, git2cl reads Git history itself.
 #
 # The original log wrapping code was derived from the cvs2cl tool:

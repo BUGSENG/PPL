@@ -30,14 +30,14 @@ timings.hh \
 timings.cc
 
 dist_noinst_SCRIPTS = \
-build_header.in \
-text2cxxarray.in \
+build_header.pl.in \
+text2cxxarray.pl.in \
 cm_cleaner.sh \
 cm_splitter.sh
 
 noinst_SCRIPTS = \
-build_header \
-text2cxxarray
+build_header.pl \
+text2cxxarray.pl
 
 # Even if the scripts listed in noinst_SCRIPTS are not distributed
 # (only the corresponding *.in files are), we need them to actually
@@ -51,14 +51,14 @@ do not modify; modify the .in file instead.
 do_subst = $(SED) -e 's,[@]PERL[@],$(PERL),g' \
 	-e 's,[@]generated_automatically[@],$(generated_automatically),g'
 
-build_header: build_header.in
-	$(AM_V_GEN)$(do_subst) < $(srcdir)/build_header.in > build_header
-	$(AM_V_at)chmod +x build_header
+build_header.pl: build_header.pl.in
+	$(AM_V_GEN)$(do_subst) < $(srcdir)/build_header.pl.in > build_header.pl
+	$(AM_V_at)chmod +x build_header.pl
 
-text2cxxarray: text2cxxarray.in
-	$(AM_V_GEN)$(do_subst) < $(srcdir)/text2cxxarray.in > text2cxxarray
-	$(AM_V_at)chmod +x text2cxxarray
+text2cxxarray.pl: text2cxxarray.pl.in
+	$(AM_V_GEN)$(do_subst) < $(srcdir)/text2cxxarray.pl.in > text2cxxarray.pl
+	$(AM_V_at)chmod +x text2cxxarray.pl
 
 CLEANFILES = $(noinst_SCRIPTS)
 
-EXTRA_DIST = escape-c-string.sed escape-pc-path.sed
+EXTRA_DIST = escape_c_string.sed escape_pc_path.sed

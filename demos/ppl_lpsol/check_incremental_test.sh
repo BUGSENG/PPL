@@ -21,7 +21,7 @@ trap 'rm -rf "$workdir"' 0
 trap 'exit 1' 1 2 3 15
 LC_ALL=C
 export LC_ALL
-. "${srcdir:-.}/lpsol_test_functions"
+. "${srcdir:-.}/lpsol_test_functions.sh"
 lpsol_init || exit 1
 
 # With x,y >= 0 and x+y <= 1, maximize 2x+y at (1,0), with value 2.

@@ -57,6 +57,13 @@ class TraceabilityGates(unittest.TestCase):
         self.assertEqual(check_sources(self.root, nodes)["PPL-SPEC-900001"],
                          {"satisfies", "verifies"})
 
+    def test_shell_verification_endpoint_is_discovered(self):
+        self.test.unlink()
+        (self.root / "tests/check.sh").write_text("# @verifies PPL-SPEC-900001\n")
+        nodes, _ = read_model(self.root)
+        self.assertEqual(check_sources(self.root, nodes)["PPL-SPEC-900001"],
+                         {"satisfies", "verifies"})
+
     def test_parent_must_share_an_applicable_interface(self):
         vocabulary = self.model.parent / "model/vocabularies.sdoc"
         vocabulary.parent.mkdir()

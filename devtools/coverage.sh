@@ -209,7 +209,7 @@ if test "$mode" = run; then
     printf '%s' "$1" | sed "s/'/'\\\\''/g"
     printf "'"
   }
-  checker="/bin/sh $(shell_quote "$source_dir/devtools/coverage") capture"
+  checker="/bin/sh $(shell_quote "$source_dir/devtools/coverage.sh") capture"
   check_status=0
   (cd "$build_dir" && "$@" check "CHECKER=$checker") || check_status=$?
   collect_remaining

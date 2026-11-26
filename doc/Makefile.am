@@ -35,18 +35,19 @@ psdir = $(docdir)
 txtdir = $(docdir)
 
 DOXYGEN = doxygen
-RUN_DOXYGEN = PERL="$(PERL)" $(SHELL) $(srcdir)/run-doxygen "$(DOXYGEN)"
+RUN_DOXYGEN = PERL="$(PERL)" $(SHELL) $(srcdir)/run_doxygen.sh "$(DOXYGEN)"
 
 SUBDIRS =
 TESTS =
 
 if BUILD_DOCUMENTATION
 SUBDIRS += requirements
-TESTS += check-reproducible check-html-navigation check-documentation-source check-doxygen-version check-install-manuals
-TESTS += check-manual-failures check-latex-manual check-prolog-generic-ranking
-TESTS += check-reproducible-pdf check-reproducible-html check-parallel-html-archive
+TESTS += check_reproducible.sh check_html_navigation.sh check_documentation_source.sh check_doxygen_version.sh check_install_manuals.sh
+TESTS += check_manual_failures.sh check_latex_manual.sh check_prolog_generic_ranking.sh
+TESTS += check_reproducible_pdf.sh check_reproducible_html.sh check_parallel_html_archive.sh
 endif BUILD_DOCUMENTATION
-LOG_COMPILER = $(SHELL)
+TEST_EXTENSIONS = .sh
+SH_LOG_COMPILER = $(SHELL)
 TESTS_ENVIRONMENT = DOC_TAR="$(DOC_TAR)" SHELL="$(SHELL)" \
 M4="$(M4)" GREP="$(GREP)" EGREP="$(EGREP)" \
 srcdir="$(srcdir)" abs_builddir="$(abs_builddir)" MAKE="$(MAKE)" DOXYGEN="$(DOXYGEN)" PERL="$(PERL)" INSTALL_MANUALS="@install_manuals@" \
@@ -1009,24 +1010,24 @@ else !HAVE_PYTHON3
 requirement_trace_check = :
 endif !HAVE_PYTHON3
 
-requirements.dox: $(requirement_registry_inputs) $(srcdir)/requirements-to-doxygen \
+requirements.dox: $(requirement_registry_inputs) $(srcdir)/requirements_to_doxygen.pl \
 $(srcdir)/requirements/check_traceability.py
 	$(AM_V_at)$(requirement_trace_check)
 	$(AM_V_GEN)tmp="$@.$$$$.tmp"; \
-	  $(PERL) $(srcdir)/requirements-to-doxygen $(requirement_registry_inputs) >"$$tmp" \
+	  $(PERL) $(srcdir)/requirements_to_doxygen.pl $(requirement_registry_inputs) >"$$tmp" \
 	  && mv -f "$$tmp" "$@" || { rm -f "$$tmp"; exit 1; }
 
-$(HTML_DIRS) $(doxygen_latex_dirs): $(srcdir)/run-doxygen requirements.dox
+$(HTML_DIRS) $(doxygen_latex_dirs): $(srcdir)/run_doxygen.sh requirements.dox
 $(HTML_DIRS) $(doxygen_latex_dirs): | doxygen-source doxygen-build
-$(filter-out user.latex-dir devref.latex-dir,$(doxygen_latex_dirs)): $(srcdir)/interfaces-latex.sed
-$(filter-out $(USER_CORE_HTML_DIR) $(DEVREF_CORE_HTML_DIR),$(HTML_DIRS)): $(srcdir)/interfaces-html.sed
+$(filter-out user.latex-dir devref.latex-dir,$(doxygen_latex_dirs)): $(srcdir)/interfaces_latex.sed
+$(filter-out $(USER_CORE_HTML_DIR) $(DEVREF_CORE_HTML_DIR),$(HTML_DIRS)): $(srcdir)/interfaces_html.sed
 
 # Fix only evidenced Doxygen metadata defects, then reject broken local links.
-HTML_NAVIGATION = $(PERL) $(srcdir)/fix-html-navigation
-$(HTML_DIRS): $(srcdir)/fix-html-navigation
+HTML_NAVIGATION = $(PERL) $(srcdir)/fix_html_navigation.pl
+$(HTML_DIRS): $(srcdir)/fix_html_navigation.pl
 
-LATEX_MANUAL = $(PERL) $(srcdir)/fix-latex-manual
-user.latex-dir devref.latex-dir: $(srcdir)/fix-latex-manual
+LATEX_MANUAL = $(PERL) $(srcdir)/fix_latex_manual.pl
+user.latex-dir devref.latex-dir: $(srcdir)/fix_latex_manual.pl
 
 .SECONDARY: $(LATEX_DIRS)
 
@@ -1062,8 +1063,8 @@ $(DEVREF_CORE_HTML_DIR): devref.doxyconf-html $(filter-out $(pdf_manual_headers)
 
 ##### Configuration Independent Language Interface Targets #####
 
-SED_HTML_OPTION = -f $(srcdir)/interfaces-html.sed
-SED_LATEX_OPTION = -f $(srcdir)/interfaces-latex.sed
+SED_HTML_OPTION = -f $(srcdir)/interfaces_html.sed
+SED_LATEX_OPTION = -f $(srcdir)/interfaces_latex.sed
 
 SED_USER_HTML_OPTION = $(SED_HTML_OPTION) \
 -e 's|<PPL_SED_TAGFILES>|ppl-user-@VERSION@-html.tag=../ppl-user-@VERSION@-html|'
@@ -1115,7 +1116,7 @@ SED_C_OPTION = $(SED_C_NAMESPACE_OPTION) \
 
 user-c-interface.latex-dir devref-c-interface.latex-dir \
 user-configured-c-interface.latex-dir devref-configured-c-interface.latex-dir: \
-$(srcdir)/fix-latex-manual $(srcdir)/ppl-manual.sty
+$(srcdir)/fix_latex_manual.pl $(srcdir)/ppl-manual.sty
 
 SED_C_INPUT_USER = \
 $(DOX_LICENSE_INPUT) \
@@ -1189,7 +1190,7 @@ $(filter-out $(pdf_manual_headers),$(USER_C_INTERFACE_STUFF)) $(USER_CORE_HTML_D
 	$(AM_V_at)$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
 ppl-devref-c-interface-@VERSION@-html: \
-$(srcdir)/publish-documentation-source \
+$(srcdir)/publish_documentation_source.pl \
 devref-language-interface.doxyconf \
 $(filter-out $(pdf_manual_headers),$(DEVREF_C_INTERFACE_STUFF)) $(DEVREF_CORE_HTML_DIR)
 	$(AM_V_GEN)rm -rf $@
@@ -1201,7 +1202,7 @@ $(filter-out $(pdf_manual_headers),$(DEVREF_C_INTERFACE_STUFF)) $(DEVREF_CORE_HT
 	    devref-language-interface.doxyconf \
 	    > Doxyfile.devref-c-interface-html
 	$(AM_V_at)$(TEX_ENV) $(RUN_DOXYGEN) Doxyfile.devref-c-interface-html || { rm -rf "$@"; exit 1; }
-	$(AM_V_at)$(PERL) $(srcdir)/publish-documentation-source \
+	$(AM_V_at)$(PERL) $(srcdir)/publish_documentation_source.pl \
 	    $(srcdir)/../interfaces/C/C_interface.dox "$@/C__interface_8dox_source.html"
 	$(AM_V_at)$(HTML_NAVIGATION) "$@" || { rm -rf "$@"; exit 1; }
 
@@ -1242,7 +1243,7 @@ doxygen-source/interfaces/Prolog/ppl_prolog_common.cc
 
 user-prolog-interface.latex-dir devref-prolog-interface.latex-dir \
 user-configured-prolog-interface.latex-dir devref-configured-prolog-interface.latex-dir: \
-$(srcdir)/fix-latex-manual $(srcdir)/ppl-manual.sty
+$(srcdir)/fix_latex_manual.pl $(srcdir)/ppl-manual.sty
 
 user-prolog-interface.latex-dir: \
 user-language-interface.doxyconf \
@@ -1350,7 +1351,7 @@ OCAMLDOC_LATEX_OPTIONS = \
 
 user-ocaml-interface.latex-dir devref-ocaml-interface.latex-dir \
 user-configured-ocaml-interface.latex-dir devref-configured-ocaml-interface.latex-dir: \
-$(srcdir)/fix-latex-manual $(srcdir)/ppl-manual.sty
+$(srcdir)/fix_latex_manual.pl $(srcdir)/ppl-manual.sty
 
 user-ocaml-interface.latex-dir: \
 user-language-interface.doxyconf \
@@ -1450,7 +1451,7 @@ SED_JAVA_OPTION = $(SED_JAVA_NAMESPACE_OPTION) \
 
 user-java-interface.latex-dir devref-java-interface.latex-dir \
 user-configured-java-interface.latex-dir devref-configured-java-interface.latex-dir: \
-$(srcdir)/fix-latex-manual $(srcdir)/ppl-manual.sty
+$(srcdir)/fix_latex_manual.pl $(srcdir)/ppl-manual.sty
 
 SED_JAVA_INPUT_USER = \
 $(DOX_LICENSE_INPUT) \
@@ -1561,7 +1562,7 @@ $(wildcard $(srcdir)/../interfaces/ppl_interface_generator_common*.m4) \
 $(srcdir)/../interfaces/ppl_interface_generator_copyright \
 $(srcdir)/../interfaces/C/ppl_c_header.h \
 $(srcdir)/../interfaces/C/ppl_c_version.h.in \
-$(srcdir)/../utils/build_header.in \
+$(srcdir)/../utils/build_header.pl.in \
 $(top_builddir)/interfaces/C/Makefile \
 $(top_builddir)/interfaces/C/ppl_c_version.h \
 $(top_builddir)/interfaces/ppl_interface_instantiations.m4
@@ -1575,7 +1576,7 @@ configured-c-inputs.stamp: $(configured_c_generator_inputs)
 	  rm -f $(top_builddir)/interfaces/C/ppl_c_implementation_domains.hh \
 	    $(top_builddir)/interfaces/C/ppl_c_implementation_domains.cc.stamp; \
 	fi
-	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/utils build_header
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/utils build_header.pl
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/interfaces/C \
 	  ppl_c.h ppl_c_implementation_domains.hh ppl_c_implementation_domains.cc.stamp
 	$(AM_V_at)touch $@
@@ -2131,46 +2132,46 @@ endif BUILD_DOCUMENTATION
 # recursive archive build cannot race another consumer of the same HTML tree.
 
 manual_source_inputs = $(addprefix $(srcdir)/,$(filter-out $(pdf_manual_headers) ../src/ppl_include_files.hh,$(1)))
-manual_registry_sources = $(requirement_registry_inputs) $(srcdir)/requirements-to-doxygen \
-$(srcdir)/run-doxygen $(srcdir)/fix-html-navigation $(srcdir)/Makefile.am $(top_srcdir)/configure.ac
+manual_registry_sources = $(requirement_registry_inputs) $(srcdir)/requirements_to_doxygen.pl \
+$(srcdir)/run_doxygen.sh $(srcdir)/fix_html_navigation.pl $(srcdir)/Makefile.am $(top_srcdir)/configure.ac
 
 $(USER_CORE_HTML_MANUAL): $(core_html_render_dependency) $(srcdir)/user.doxyconf-html.in \
 $(call manual_source_inputs,$(USER_CORE_STUFF)) $(wildcard $(PPL_SOURCE_FILES)) \
-$(srcdir)/../src/Makefile.am $(manual_registry_sources) $(srcdir)/make-archive
+$(srcdir)/../src/Makefile.am $(manual_registry_sources) $(srcdir)/make_archive.sh
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) $(USER_CORE_HTML_DIR)
-	$(AM_V_at)$(ppl_shell) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_CORE_HTML_DIR)" "$@"
+	$(AM_V_at)$(ppl_shell) $(srcdir)/make_archive.sh "$(DOC_TAR)" "$(USER_CORE_HTML_DIR)" "$@"
 
 $(USER_C_INTERFACE_HTML_MANUAL): $(c_html_render_dependency) $(USER_CORE_HTML_MANUAL) \
 $(srcdir)/user-language-interface.doxyconf.in $(call manual_source_inputs,$(USER_C_INTERFACE_STUFF)) \
-$(manual_registry_sources) $(srcdir)/interfaces-html.sed $(srcdir)/make-archive
+$(manual_registry_sources) $(srcdir)/interfaces_html.sed $(srcdir)/make_archive.sh
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) $(USER_C_INTERFACE_HTML_DIR)
-	$(AM_V_at)$(ppl_shell) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_C_INTERFACE_HTML_DIR)" "$@"
+	$(AM_V_at)$(ppl_shell) $(srcdir)/make_archive.sh "$(DOC_TAR)" "$(USER_C_INTERFACE_HTML_DIR)" "$@"
 
 $(USER_PROLOG_INTERFACE_HTML_MANUAL): $(prolog_html_render_dependency) $(USER_CORE_HTML_MANUAL) \
 $(srcdir)/user-language-interface.doxyconf.in $(call manual_source_inputs,$(USER_PROLOG_INTERFACE_STUFF)) \
-$(manual_registry_sources) $(srcdir)/interfaces-html.sed $(srcdir)/make-archive
+$(manual_registry_sources) $(srcdir)/interfaces_html.sed $(srcdir)/make_archive.sh
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) $(USER_PROLOG_INTERFACE_HTML_DIR)
-	$(AM_V_at)$(ppl_shell) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_PROLOG_INTERFACE_HTML_DIR)" "$@"
+	$(AM_V_at)$(ppl_shell) $(srcdir)/make_archive.sh "$(DOC_TAR)" "$(USER_PROLOG_INTERFACE_HTML_DIR)" "$@"
 
 $(USER_OCAML_INTERFACE_HTML_MANUAL): $(ocaml_html_render_dependency) $(USER_CORE_HTML_MANUAL) \
 $(srcdir)/user-language-interface.doxyconf.in $(call manual_source_inputs,$(USER_OCAML_INTERFACE_STUFF)) \
-$(manual_registry_sources) $(srcdir)/interfaces-html.sed $(srcdir)/make-archive
+$(manual_registry_sources) $(srcdir)/interfaces_html.sed $(srcdir)/make_archive.sh
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) $(USER_OCAML_INTERFACE_HTML_DIR)
-	$(AM_V_at)$(ppl_shell) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_OCAML_INTERFACE_HTML_DIR)" "$@"
+	$(AM_V_at)$(ppl_shell) $(srcdir)/make_archive.sh "$(DOC_TAR)" "$(USER_OCAML_INTERFACE_HTML_DIR)" "$@"
 
 $(USER_JAVA_INTERFACE_HTML_MANUAL): $(java_html_render_dependency) $(USER_CORE_HTML_MANUAL) \
 $(srcdir)/user-language-interface.doxyconf.in $(call manual_source_inputs,$(USER_JAVA_INTERFACE_STUFF)) \
-$(manual_registry_sources) $(srcdir)/interfaces-html.sed $(srcdir)/make-archive
+$(manual_registry_sources) $(srcdir)/interfaces_html.sed $(srcdir)/make_archive.sh
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) $(USER_JAVA_INTERFACE_HTML_DIR)
-	$(AM_V_at)$(ppl_shell) $(srcdir)/make-archive "$(DOC_TAR)" "$(USER_JAVA_INTERFACE_HTML_DIR)" "$@"
+	$(AM_V_at)$(ppl_shell) $(srcdir)/make_archive.sh "$(DOC_TAR)" "$(USER_JAVA_INTERFACE_HTML_DIR)" "$@"
 
 ############################################################################
 
-%.tar.gz: % $(srcdir)/make-archive
-	$(AM_V_GEN)$(ppl_shell) $(srcdir)/make-archive "$(DOC_TAR)" "$<" "$@"
+%.tar.gz: % $(srcdir)/make_archive.sh
+	$(AM_V_GEN)$(ppl_shell) $(srcdir)/make_archive.sh "$(DOC_TAR)" "$<" "$@"
 
-%.tar: % $(srcdir)/make-archive
-	$(AM_V_GEN)$(ppl_shell) $(srcdir)/make-archive "$(DOC_TAR)" "$<" "$@"
+%.tar: % $(srcdir)/make_archive.sh
+	$(AM_V_GEN)$(ppl_shell) $(srcdir)/make_archive.sh "$(DOC_TAR)" "$<" "$@"
 
 SUFFIXES = .ps .ps.gz
 
@@ -2188,31 +2189,31 @@ $(BIBLIOGRAPHIES) \
 $(DIST_DOCS) \
 $(DOX_FILES) \
 README.doc.md \
-check-reproducible \
-check-reproducible-pdf \
-check-reproducible-html \
-check-parallel-html-archive \
-check-html-navigation \
-check-documentation-source \
-check-prolog-generic-ranking \
-publish-documentation-source \
-check-doxygen-version \
-check-manual-failures \
-check-latex-manual \
-fix-latex-manual \
-check-install-manuals \
-run-doxygen \
-requirements-to-doxygen \
-fix-html-navigation \
-make-archive \
+check_reproducible.sh \
+check_reproducible_pdf.sh \
+check_reproducible_html.sh \
+check_parallel_html_archive.sh \
+check_html_navigation.sh \
+check_documentation_source.sh \
+check_prolog_generic_ranking.sh \
+publish_documentation_source.pl \
+check_doxygen_version.sh \
+check_manual_failures.sh \
+check_latex_manual.sh \
+fix_latex_manual.pl \
+check_install_manuals.sh \
+run_doxygen.sh \
+requirements_to_doxygen.pl \
+fix_html_navigation.pl \
+make_archive.sh \
 bugseng_logo.pdf \
 devref-language-interface.tex \
 devref.tex \
 fdl.tex \
 agpl.tex \
 gpl.tex \
-interfaces-html.sed \
-interfaces-latex.sed \
+interfaces_html.sed \
+interfaces_latex.sed \
 c-interface-namespaces.dox \
 java-interface-namespaces.dox \
 ocaml-interface-namespaces.dox \

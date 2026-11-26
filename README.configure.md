@@ -912,7 +912,7 @@ tests requires neither PIPS nor PipLib. The fixture provenance records the
 original signed constraints and their conversion to nonnegative unknowns.
 
 For native PIP comparisons, a separate optional development tool is supplied
-under `devtools/pip-benchmarks/`. Build it explicitly using its `build` script
+under `devtools/pip-benchmarks/`. Build it explicitly using its `build.py` script
 and existing compatible PPL and GMP builds; optional `--piplib-prefix` and
 `--isl-prefix` arguments enable the corresponding backends. It downloads or
 installs nothing and adds no dependency to the ordinary PPL build. This tool
@@ -1750,12 +1750,12 @@ shared-object synchronization, binding restrictions and the tested example.
 
 ## 13. Restricted Numerical-Backend Verification
 
-The optional Python 3 driver `devtools/check-numerical-profiles` makes fresh,
+The optional Python 3 driver `devtools/check_numerical_profiles.py` makes fresh,
 coherent library, helper and test builds. It is a maintainer command, outside
 ordinary `make check`. Use a new build directory outside the source tree:
 
 ```sh
-CXXFLAGS='-O2 -std=c++20' devtools/check-numerical-profiles \
+CXXFLAGS='-O2 -std=c++20' devtools/check_numerical_profiles.py \
   --build-root=/path/to/new-numerical-profiles --jobs=2
 ```
 

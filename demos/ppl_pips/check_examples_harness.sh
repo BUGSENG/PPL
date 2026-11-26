@@ -80,7 +80,7 @@ chmod +x "$workdir/mock producer"
 check () {
   expectation=$1
   shift
-  if "${CONFIG_SHELL-/bin/sh}" "$PPL_PIPS_SRCDIR/check_examples" \
+  if "${CONFIG_SHELL-/bin/sh}" "$PPL_PIPS_SRCDIR/check_examples.sh" \
       "$workdir/mock producer" "$workdir/input files" \
       "$workdir/expected digests" "$workdir/obtained digests" \
       "$workdir/tough examples" "$@" >"$workdir/diagnostics" 2>&1; then
@@ -149,7 +149,7 @@ exit 29
 EOF
 chmod +x "$workdir/failing digest"
 PIPS_MOCK_CASE=good
-if "${CONFIG_SHELL-/bin/sh}" "$PPL_PIPS_SRCDIR/check_examples" \
+if "${CONFIG_SHELL-/bin/sh}" "$PPL_PIPS_SRCDIR/check_examples.sh" \
     "$workdir/mock producer" "$workdir/input files" \
     "$workdir/expected digests" "$workdir/obtained digests" \
     "$workdir/tough examples" "$workdir/failing digest" \

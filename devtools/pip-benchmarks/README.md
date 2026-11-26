@@ -22,7 +22,7 @@ ordinary build. PPL/GMP are required by this tool; PipLib and ISL are optional.
 Example (paths must refer to the same configured GMP release/profile):
 
 ```sh
-./build --ppl-source /source --ppl-build /build --gmp-prefix /gmp \
+./build.py --ppl-source /source --ppl-build /build --gmp-prefix /gmp \
   --cxx c++ --piplib-prefix /piplib --isl-prefix /isl --output /new/driver
 ```
 
@@ -97,7 +97,7 @@ stand in for first output on fresh solved problems. --timer-only runs no solver.
 ## Controls
 
 ```sh
-./check --driver /new/driver --output /new/control-evidence
+./check.py --driver /new/driver --output /new/control-evidence
 ```
 
 Controls are bounded4/5 CPU and30 wall seconds per process, not a benchmark.

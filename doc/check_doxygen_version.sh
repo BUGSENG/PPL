@@ -8,7 +8,7 @@
 export GREP FGREP
 
 set -eu
-wrapper=`cd "$srcdir" && pwd`/run-doxygen
+wrapper=`cd "$srcdir" && pwd`/run_doxygen.sh
 work=doxygen-version-$$
 mkdir "$work"
 trap 'rm -rf "$work"' 0

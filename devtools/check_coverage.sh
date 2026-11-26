@@ -137,7 +137,7 @@ rm "$work_dir/mixed.a" "$work_dir/archive_empty.o"
 # Exercise the production merge and report path with all three profiles,
 # archived executables, and the mixed static archive, including response-file
 # handling of paths.  Only the frozen archive copy is available to collection.
-if ! /bin/sh "$source_dir/devtools/coverage" report "$work_dir" "$work_dir" \
+if ! /bin/sh "$source_dir/devtools/coverage.sh" report "$work_dir" "$work_dir" \
     >"$work_dir/report.log" 2>&1; then
   cat "$work_dir/report.log" >&2
   fail 'report generation failed'

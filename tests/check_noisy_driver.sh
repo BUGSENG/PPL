@@ -24,7 +24,7 @@ set -eu
 
 source_dir=$(CDPATH= cd "$(dirname "$0")" && pwd)
 driver=$source_dir/../test-driver
-wrapper=$source_dir/ppl_test_driver
+wrapper=$source_dir/ppl_test_driver.sh
 work_dir=${TMPDIR:-/tmp}/ppl-check-noisy-driver.$$
 mkdir -m 700 "$work_dir"
 trap 'check_status=$?; trap - 0 1 2 3 15; rm -rf "$work_dir"; exit "$check_status"' 0

@@ -37,7 +37,7 @@ run() {
     # Bound the whole private process group, including self-exec loops.
     PATH="$work/bin:$PATH" JAVA="$runtime" JAVAC="$compiler" \
       PPL_JAVA_TOOL_OUTER_GUARD=yes srcdir="$source_directory" python3 - \
-      "${SHELL:-/bin/sh}" "$source_directory/check-java-tools" <<'PYTHON'
+      "${SHELL:-/bin/sh}" "$source_directory/check_java_tools.sh" <<'PYTHON'
 import os
 import re
 from pathlib import Path
