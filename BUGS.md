@@ -1,5 +1,12 @@
 # REPORTING BUGS
 
+## REPORTING SECURITY VULNERABILITIES
+
+Email suspected PPL security vulnerabilities privately to
+<security@bugseng.com>. Keep report details in private correspondence.
+
+## PUBLIC BUG REPORTS
+
 Report suspected PPL defects and documentation problems using GitHub Issues:
 
 <https://github.com/BUGSENG/PPL/issues>
