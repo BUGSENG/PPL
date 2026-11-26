@@ -1131,6 +1131,8 @@ private:
   dimension_type big_parameter_dimension;
 
   friend class PIP_Solution_Node;
+  // Decision nodes read internal_space_dim when renumbering artificials.
+  friend class PIP_Decision_Node;
 };
 
 #include "PIP_Problem_inlines.hh"

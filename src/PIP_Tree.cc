@@ -1955,6 +1955,37 @@ PIP_Decision_Node::check_decision_invariants() const {
   return true;
 }
 
+// When space dimensions are added to an already
+// solved problem, artificial parameters are renumbered; the expressions
+// stored in the tree (artificial parameter definitions and node guards)
+// must be shifted accordingly.
+namespace {
+template <typename Artificials>
+void
+shift_artificial_dimensions(Constraint_System& cs, Artificials& aps,
+                            const dimension_type old_dim,
+                            const dimension_type n) {
+  for (auto& ap : aps) {
+    if (ap.space_dimension() > old_dim) {
+      ap.shift_space_dimensions(Variable(old_dim), n);
+    }
+  }
+  if (cs.space_dimension() <= old_dim) {
+    return;
+  }
+  Constraint_System shifted;
+  for (const Constraint& c : std::as_const(cs)) {
+    Linear_Expression e(c.expression());
+    if (e.space_dimension() > old_dim) {
+      e.shift_space_dimensions(Variable(old_dim), n);
+    }
+    shifted.insert(c.is_equality() ? Constraint(e == 0) : Constraint(e >= 0));
+  }
+  using std::swap;
+  swap(cs, shifted);
+}
+} // namespace
+
 /* @satisfies PPL-SPEC-001489 */
 void
 PIP_Decision_Node::update_tableau(
@@ -1965,6 +1996,12 @@ PIP_Decision_Node::update_tableau(
     const Variables_Set& parameters) {
   // Propagate the same pending problem update to both existing branches;
   // a missing false branch represents no subtree to update.
+  if (external_space_dim > pip.internal_space_dim) {
+    shift_artificial_dimensions(constraints_, artificial_parameters,
+                                pip.internal_space_dim,
+                                external_space_dim
+                                - pip.internal_space_dim);
+  }
 
   true_child->update_tableau(pip,
                              external_space_dim,
@@ -2011,6 +2048,13 @@ PIP_Decision_Node::solve(const PIP_Problem& pip,
   true_child = true_child->solve(pip, check_feasible_context,
                                  context_true, all_params, space_dim,
                                  indent_level + 1);
+  // The child's solve() may return a different
+  // node (e.g., a freshly built decision node replacing a solution node);
+  // that node must be re-parented or a later parent_merge() dereferences
+  // a null/stale parent pointer.
+  if (true_child != nullptr) {
+    true_child->set_parent(this);
+  }
 
   if (has_false_child) {
     // Decision nodes with false child must have exactly one constraint
@@ -2026,6 +2070,9 @@ PIP_Decision_Node::solve(const PIP_Problem& pip,
     false_child = false_child->solve(pip, check_feasible_context,
                                      context_false, all_params, space_dim,
                                      indent_level + 1);
+    if (false_child != nullptr) {
+      false_child->set_parent(this);
+    }
   }
 
   if ((true_child == nullptr) && (false_child == nullptr)) {
@@ -3506,6 +3553,13 @@ PIP_Solution_Node
   Coefficient* const integer_row_gcd
     = integer_row_temp ? &integer_row_temp->item() : nullptr;
 #endif
+
+  if (external_space_dim > pip.internal_space_dim) {
+    shift_artificial_dimensions(constraints_, artificial_parameters,
+                                pip.internal_space_dim,
+                                external_space_dim
+                                - pip.internal_space_dim);
+  }
 
   // Make sure a parameter column exists, for the inhomogeneous term.
   if (tableau.t.num_columns() == 0) {
