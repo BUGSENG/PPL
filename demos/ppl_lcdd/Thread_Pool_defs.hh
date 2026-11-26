@@ -10,10 +10,13 @@
 
 /*
   The classes defined in this file are mostly based on the corresponding
-  ones presented by Antony Williams in Chapters 6 and 9 of his book:
+  ones presented by Anthony Williams in Chapters 6 and 9 of his book:
 
-    C++ Concurrency in Action - Practical Multithreading
-    Manning Editor, February 2012 ISBN 9781933988771
+    C++ Concurrency in Action: Practical Multithreading
+    Manning Publications, February 2012, ISBN 9781933988771
+
+  Distributed under the Boost Software License, Version 1.0.
+  See COPYING.BSL-1.0 or https://www.boost.org/LICENSE_1_0.txt.
 
   Note: these are significantly abridged versions, removing all
   functionalities except those directly used in the multi-threaded

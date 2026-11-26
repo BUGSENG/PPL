@@ -73,6 +73,7 @@ COPYING.GPL-2 \
 COPYING.GPL-3 \
 COPYING.LGPL-3 \
 COPYING.FDL-1.3 \
+COPYING.BSL-1.0 \
 ppl-config.h \
 ppl-config.h.in \
 ppl_config.sed \

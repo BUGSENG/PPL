@@ -1,3 +1,9 @@
+/* This implementation accompanies the adaptation of Anthony Williams's
+   examples cited in Thread_Pool_defs.hh.
+
+   Distributed under the Boost Software License, Version 1.0.
+   See COPYING.BSL-1.0 or https://www.boost.org/LICENSE_1_0.txt. */
+
 #ifndef ppl_lcdd_Thread_Pool_templates_hh
 #define ppl_lcdd_Thread_Pool_templates_hh 1
 
