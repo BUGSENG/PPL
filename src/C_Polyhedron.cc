@@ -33,6 +33,11 @@ namespace PPL = Parma_Polyhedra_Library;
 
 PPL::C_Polyhedron::C_Polyhedron(const NNC_Polyhedron& y, Complexity_Class)
   : Polyhedron(NECESSARILY_CLOSED, y.space_dimension(), UNIVERSE) {
+  if (y.is_empty()) {
+    // The topological closure of the empty set is empty.
+    add_constraint(Constraint::zero_dim_false());
+    return;
+  }
   const Constraint_System& cs = y.constraints();
   for (const Constraint& c : std::as_const(cs)) {
     if (c.is_strict_inequality()) {

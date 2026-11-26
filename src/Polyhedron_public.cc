@@ -4124,6 +4124,11 @@ PPL::Polyhedron::topological_closure_assign() {
   // Use constraints only if they are available and
   // there are no pending generators.
   if (!has_pending_generators() && constraints_are_up_to_date()) {
+    // Relaxing strict rows of an unsatisfiable NNC system can make it
+    // satisfiable (e.g. A > 1, A <= 1): exclude emptiness first.
+    if (con_sys.has_strict_inequalities() && !minimize()) {
+      return;
+    }
     bool changed = false;
 
     // Transform all strict inequalities into non-strict ones.
