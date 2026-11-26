@@ -82,6 +82,7 @@ NEWS.md \
 BUGS.md \
 CREDITS.md \
 ChangeLog_2001-2008 \
+ChangeLog_2009-2025 \
 README.arm.md \
 README.configure.md \
 README.gmp-relocation.md \

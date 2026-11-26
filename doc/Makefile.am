@@ -935,7 +935,8 @@ install-txt:
 	$(AM_V_at)for file in $(srcdir)/*.txt $(addprefix $(srcdir)/,$(markdown_doc_files)); do \
 	  $(INSTALL_DATA) "$$file" "$(DESTDIR)$(txtdir)/`basename $$file`"; \
 	done
-	$(AM_V_at)for file in BUGS.md COPYING CREDITS.md ChangeLog NEWS.md README.md README.configure.md \
+	$(AM_V_at)for file in BUGS.md COPYING CREDITS.md ChangeLog ChangeLog_2009-2025 NEWS.md \
+	    README.md README.configure.md \
 	    README.packaging.md; do \
 	  $(INSTALL_DATA) "$(srcdir)/../$$file" "$(DESTDIR)$(txtdir)/$$file"; \
 	done
@@ -948,7 +949,8 @@ uninstall-txt:
 	$(AM_V_at)for file in $(markdown_doc_files); do \
 	  rm -f "$(DESTDIR)$(txtdir)/$$file"; \
 	done
-	$(AM_V_at)for file in BUGS.md COPYING CREDITS.md ChangeLog NEWS.md README.md README.configure.md \
+	$(AM_V_at)for file in BUGS.md COPYING CREDITS.md ChangeLog ChangeLog_2009-2025 NEWS.md \
+	    README.md README.configure.md \
 	    README.packaging.md; do \
 	  rm -f "$(DESTDIR)$(txtdir)/$$file"; \
 	done

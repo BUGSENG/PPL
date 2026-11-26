@@ -46,9 +46,12 @@ devtools/update_ChangeLog.sh ppl_1_2_release..HEAD
 ```
 
 The wrapper passes the non-merge history to [git2cl.pl](git2cl.pl) and writes
-`ChangeLog.new` for review. Release archives
-include the project's ChangeLog and the converter. The wrapper needs the Git
-history for the requested range.
+`ChangeLog.new` for review. The main `ChangeLog` contains entries
+dated from 2026 onward. Older entries are in
+[ChangeLog_2009-2025](../ChangeLog_2009-2025) and
+[ChangeLog_2001-2008](../ChangeLog_2001-2008). Release archives ship all three
+logs and the converter. The wrapper needs the Git history for the
+requested range.
 
 ## Other checkout utilities
 
