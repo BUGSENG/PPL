@@ -116,7 +116,11 @@ PPL::Polyhedron
 ::select_H79_constraints(const Polyhedron& y,
                          Constraint_System& cs_selected,
                          Constraint_System& cs_not_selected) const {
-  if (is_necessarily_closed()) {
+  // Non-strict constraints already have a canonical epsilon coordinate.
+  // Reuse their saturation data when both NNC operands are closed.
+  if (is_necessarily_closed()
+      || (!con_sys.has_strict_inequalities()
+          && !y.con_sys.has_strict_inequalities())) {
     select_H79_saturation_constraints(y, cs_selected, cs_not_selected);
     return;
   }
