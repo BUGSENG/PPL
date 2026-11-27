@@ -92,7 +92,8 @@ with open(sys.argv[1], "a") as stream:
     # Tests must not reuse the enclosing build's compiler/flag environment.
     for variable in ("CC", "CXX", "CFLAGS", "CXXFLAGS", "CPPFLAGS", "LDFLAGS",
                      "LIBS", "CONFIG_SITE", "MAKEFLAGS", "MFLAGS",
-                     "GNUMAKEFLAGS", "MAKEOVERRIDES"):
+                     "GNUMAKEFLAGS", "MAKEOVERRIDES",
+                     "DISTCHECK_CONFIGURE_FLAGS"):
         environment.pop(variable, None)
     environment.update(CONFIG_SITE="/dev/null", PPL_TEST_PYTHON=sys.executable)
     run(["aclocal"], fixture, environment)
