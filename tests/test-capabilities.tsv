@@ -158,7 +158,7 @@ tests/Box/maxspacedim1	no	no
 tests/Box/membytes1	no	no
 tests/Box/minconstraints1	no	no
 tests/Box/nnc_frompolyhedron1	yes	no
-tests/Box/propagateconstraints1	yes	no
+tests/Box/propagateconstraints1	no	no
 tests/Box/propagateconstraints2	yes	no
 tests/Box/propagationoverflow1	no	no
 tests/Box/refinewithcongruence1	yes	no

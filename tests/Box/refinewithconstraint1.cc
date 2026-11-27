@@ -59,11 +59,14 @@ successive_relational_refinements_derive_strict_fractional_bounds() {
 
   print_constraints(box, "*** box.refine_with_constraint(A == B) ***");
 
+  Rational_Interval expected;
+  mpq_class lower(8, 7);
+  mpq_class upper(267, 55);
+  expected.build(i_constraint(GREATER_THAN, lower),
+                 i_constraint(LESS_THAN, upper));
   Rational_Box known_result(2);
-  known_result.add_constraint(7*A > 8);
-  known_result.add_constraint(55*A < 267);
-  known_result.add_constraint(7*B > 8);
-  known_result.add_constraint(55*B < 267);
+  known_result.set_interval(A, expected);
+  known_result.set_interval(B, expected);
 
   bool ok = check_result(box, known_result, "2.33e-6", "1.55e-6", "1.10e-6");
 
@@ -370,7 +373,7 @@ bool negative_equality_retains_open_zero_upper_endpoint() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(successive_relational_refinements_derive_strict_fractional_bounds);
+  DO_TEST(successive_relational_refinements_derive_strict_fractional_bounds);
   DO_TEST(relational_lower_bound_uses_other_axis_minimum);
   DO_TEST(equality_refinement_fixes_coordinate);
   DO_TEST(inconsistent_constant_constraint_makes_box_empty);

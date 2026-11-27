@@ -338,7 +338,8 @@ large_flow_equality_system_detects_contradiction() {
   cs.insert(E >= 0);
   cs.insert(-E >= -10);
   cs.insert(F >= 0);
-  cs.insert(-F >= -200);
+  const int f_upper_bound = PPL_COEFFICIENT_BITS == 8 ? 100 : 200;
+  cs.insert(-F >= -f_upper_bound);
   cs.insert(G >= 0);
   cs.insert(-G >= -100);
   cs.insert(H >= 0);
@@ -451,5 +452,5 @@ BEGIN_MAIN
   DO_TEST(reject_unary_constraint_outside_space);
   DO_TEST(reject_equality_system_outside_space);
   DO_TEST(opposing_system_bounds_fix_coordinate);
-  DO_TEST_F8(large_flow_equality_system_detects_contradiction);
+  DO_TEST(large_flow_equality_system_detects_contradiction);
 END_MAIN

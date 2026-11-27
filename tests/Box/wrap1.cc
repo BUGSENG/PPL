@@ -26,16 +26,25 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+// Box endpoints can exceed the configured linear-constraint coefficient range.
+/*! @verifies PPL-SPEC-001043 */
+template <typename ITV>
+void
+set_closed_interval(Box<ITV>& box, Variable variable, int lower, int upper) {
+  ITV interval;
+  interval.build(i_constraint(GREATER_OR_EQUAL, lower),
+                 i_constraint(LESS_OR_EQUAL, upper));
+  box.set_interval(variable, interval);
+}
+
 /*! @verifies PPL-SPEC-001043 */
 bool
 unsigned_byte_wrap_closes_full_residue_hull() {
   Variable x(0);
   Variable y(1);
   TBox box(2);
-  box.add_constraint(100 <= x);
-  box.add_constraint(x <= 300);
-  box.add_constraint(-50 <= y);
-  box.add_constraint(y <= 50);
+  set_closed_interval(box, x, 100, 300);
+  set_closed_interval(box, y, -50, 50);
 
   print_constraints(box, "*** box ***");
 
@@ -45,10 +54,8 @@ unsigned_byte_wrap_closes_full_residue_hull() {
 
   // The integer residue hull is closed: both 0 and 255 occur.
   TBox known_result(2);
-  known_result.refine_with_constraint(0 <= x);
-  known_result.refine_with_constraint(x <= 255);
-  known_result.refine_with_constraint(0 <= y);
-  known_result.refine_with_constraint(y <= 255);
+  set_closed_interval(known_result, x, 0, 255);
+  set_closed_interval(known_result, y, 0, 255);
 
   bool ok = (box == known_result);
 
@@ -63,10 +70,8 @@ wrapped_value_guard_restricts_coordinate_residues() {
   Variable x(0);
   Variable y(1);
   TBox box(2);
-  box.add_constraint(100 <= x);
-  box.add_constraint(x <= 300);
-  box.add_constraint(-50 <= y);
-  box.add_constraint(y <= 50);
+  set_closed_interval(box, x, 100, 300);
+  set_closed_interval(box, y, -50, 50);
 
   print_constraints(box, "*** box ***");
 
@@ -80,10 +85,8 @@ wrapped_value_guard_restricts_coordinate_residues() {
 
   // The guard applies to wrapped values: y <= 75 retains residues 0..50.
   TBox known_result(2);
-  known_result.refine_with_constraint(0 <= x);
-  known_result.refine_with_constraint(x <= 255);
-  known_result.refine_with_constraint(0 <= y);
-  known_result.refine_with_constraint(y <= 50);
+  set_closed_interval(known_result, x, 0, 255);
+  set_closed_interval(known_result, y, 0, 50);
 
   bool ok = (box == known_result);
 
@@ -98,10 +101,8 @@ relational_wrapped_guards_preserve_coordinate_enclosure() {
   Variable x(0);
   Variable y(1);
   TBox box(2);
-  box.add_constraint(100 <= x);
-  box.add_constraint(x <= 300);
-  box.add_constraint(-50 <= y);
-  box.add_constraint(y <= 50);
+  set_closed_interval(box, x, 100, 300);
+  set_closed_interval(box, y, -50, 50);
 
   print_constraints(box, "*** box ***");
 
@@ -115,10 +116,8 @@ relational_wrapped_guards_preserve_coordinate_enclosure() {
   box.wrap_assign(vars, BITS_8, UNSIGNED, OVERFLOW_WRAPS, &cs);
 
   TBox known_result(2);
-  known_result.refine_with_constraint(0 <= x);
-  known_result.refine_with_constraint(x <= 255);
-  known_result.refine_with_constraint(0 <= y);
-  known_result.refine_with_constraint(y <= 50);
+  set_closed_interval(known_result, x, 0, 255);
+  set_closed_interval(known_result, y, 0, 50);
 
   bool ok = (box == known_result);
 
@@ -132,7 +131,7 @@ bool
 fractional_boundary_singleton_respects_wrapping_precision_envelope() {
   Variable x(0);
   TBox box1(1);
-  box1.add_constraint(2*x == 511);
+  box1.set_interval(x, BOX_INSTANCE(mpq_class(511, 2)));
 
   print_constraints(box1, "*** box ***");
 
@@ -168,7 +167,7 @@ bool
 out_of_range_fractional_singleton_distinguishes_overflow_policies() {
   Variable x(0);
   TBox box1(1);
-  box1.add_constraint(2*x == 18*256 + 511);
+  box1.set_interval(x, BOX_INSTANCE(mpq_class(18*256 + 511, 2)));
 
   print_constraints(box1, "*** box ***");
 
@@ -184,8 +183,7 @@ out_of_range_fractional_singleton_distinguishes_overflow_policies() {
 
   TBox known_result1(1, EMPTY);
   TBox known_result2(1);
-  known_result2.add_constraint(x >= 0);
-  known_result2.add_constraint(x <= 255);
+  set_closed_interval(known_result2, x, 0, 255);
   TBox known_result3(1, EMPTY);
 
   bool ok = (box1 == known_result1)
@@ -281,8 +279,7 @@ literal_interval_box(dimension_type dimension, Variable variable,
                      const Integer_Hull& hull) {
   TBox result(dimension, hull.empty ? EMPTY : UNIVERSE);
   if (!hull.empty) {
-    result.add_constraint(variable >= hull.lower);
-    result.add_constraint(variable <= hull.upper);
+    set_closed_interval(result, variable, hull.lower, hull.upper);
   }
   return result;
 }
@@ -304,8 +301,7 @@ byte_interval_images() {
                           OVERFLOW_IMPOSSIBLE}) {
       for (const auto& range : ranges) {
         TBox actual(1);
-        actual.add_constraint(A >= range.first);
-        actual.add_constraint(A <= range.second);
+        set_closed_interval(actual, A, range.first, range.second);
         const Integer_Hull images
           = integer_image_hull(range.first, range.second, representation, overflow,
                                -128, 255);
@@ -336,9 +332,15 @@ byte_unary_guards() {
                           OVERFLOW_IMPOSSIBLE}) {
       for (const auto& range : ranges) {
         for (const auto& guard : guards) {
+#if PPL_COEFFICIENT_BITS == 8
+          // Constraint coefficients cannot express the large positive guard.
+          // The other guards still exercise signed and unsigned wrapping.
+          if (guard.second > 127) {
+            continue;
+          }
+#endif
           TBox actual(1);
-          actual.add_constraint(A >= range.first);
-          actual.add_constraint(A <= range.second);
+          set_closed_interval(actual, A, range.first, range.second);
           Constraint_System cs;
           cs.insert(A >= guard.first);
           cs.insert(A <= guard.second);
@@ -380,22 +382,18 @@ byte_sparse_coordinates() {
     for (auto overflow : {OVERFLOW_WRAPS, OVERFLOW_UNDEFINED,
                           OVERFLOW_IMPOSSIBLE}) {
       TBox actual(4);
-      actual.add_constraint(A >= 253);
-      actual.add_constraint(A <= 257);
-      actual.add_constraint(B == -7);
-      actual.add_constraint(C >= -3);
-      actual.add_constraint(C <= 3);
-      actual.add_constraint(D >= 300);
-      actual.add_constraint(D <= 301);
+      set_closed_interval(actual, A, 253, 257);
+      set_closed_interval(actual, B, -7, -7);
+      set_closed_interval(actual, C, -3, 3);
+      set_closed_interval(actual, D, 300, 301);
       const Integer_Hull a_images
         = integer_image_hull(253, 257, representation, overflow, -128, 255);
       const Integer_Hull c_images
         = integer_image_hull(-3, 3, representation, overflow, -128, 255);
       TBox expected = literal_interval_box(4, A, a_images);
       expected.intersection_assign(literal_interval_box(4, C, c_images));
-      expected.add_constraint(B == -7);
-      expected.add_constraint(D >= 300);
-      expected.add_constraint(D <= 301);
+      set_closed_interval(expected, B, -7, -7);
+      set_closed_interval(expected, D, 300, 301);
       actual.wrap_assign(vars, BITS_8, representation, overflow);
       if (!actual.OK() || actual != expected) {
         print_constraints(actual, "*** sparse-coordinate image ***");
@@ -413,10 +411,8 @@ byte_relational_guard_enclosure() {
   const Variable A(0), B(1);
   for (auto representation : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
     TBox actual(2);
-    actual.add_constraint(A >= 253);
-    actual.add_constraint(A <= 257);
-    actual.add_constraint(B >= -3);
-    actual.add_constraint(B <= 3);
+    set_closed_interval(actual, A, 253, 257);
+    set_closed_interval(actual, B, -3, 3);
     Constraint_System guard;
     guard.insert(A + B >= 2);
     guard.insert(A - B <= 4);
@@ -431,8 +427,10 @@ byte_relational_guard_enclosure() {
           continue;
         }
         ++surviving_points;
-        const Generator image = point(image_a*A + image_b*B);
-        if (!actual.relation_with(image).implies(Poly_Gen_Relation::subsumes())) {
+        TBox image(2);
+        set_closed_interval(image, A, image_a, image_a);
+        set_closed_interval(image, B, image_b, image_b);
+        if (!actual.contains(image)) {
           nout << "missing guarded image (" << image_a << ", "
                << image_b << ")" << endl;
           return false;
@@ -451,10 +449,8 @@ bool
 byte_ignored_precision_parameters() {
   const Variable A(0), B(1);
   TBox source(2);
-  source.add_constraint(A >= 250);
-  source.add_constraint(A <= 270);
-  source.add_constraint(B >= -130);
-  source.add_constraint(B <= -120);
+  set_closed_interval(source, A, 250, 270);
+  set_closed_interval(source, B, -130, -120);
   Constraint_System cs;
   cs.insert(A <= 3);
   cs.insert(B >= 120);
@@ -547,12 +543,15 @@ bool
 generic_box_fallback_preserves_the_guard_after_queued_bounds() {
   const Variable A(0), B(1);
   for (const int limit : {0, 3, 10, 127, 255}) {
+#if PPL_COEFFICIENT_BITS == 8
+    if (limit > 127) {
+      continue;
+    }
+#endif
     Rational_Box initial(2), expected(2);
     for (const Variable x : {A, B}) {
-      initial.add_constraint(x >= 0);
-      initial.add_constraint(x <= 256);
-      expected.add_constraint(x >= 0);
-      expected.add_constraint(x <= 255);
+      set_closed_interval(initial, x, 0, 256);
+      set_closed_interval(expected, x, 0, 255);
     }
     const Rational_Box source(initial);
     Rational_Box actual(source);
@@ -584,12 +583,15 @@ bool
 public_box_specialized_wrapping_is_an_unchanged_control() {
   const Variable A(0), B(1);
   for (const int limit : {0, 3, 10, 127, 255}) {
+#if PPL_COEFFICIENT_BITS == 8
+    if (limit > 127) {
+      continue;
+    }
+#endif
     Rational_Box initial(2), expected(2);
     for (const Variable x : {A, B}) {
-      initial.add_constraint(x >= 0);
-      initial.add_constraint(x <= 256);
-      expected.add_constraint(x >= 0);
-      expected.add_constraint(x <= 255);
+      set_closed_interval(initial, x, 0, 256);
+      set_closed_interval(expected, x, 0, 255);
     }
     const Rational_Box source(initial);
     Rational_Box actual(source);
@@ -616,18 +618,21 @@ public_box_specialized_wrapping_is_an_unchanged_control() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(unsigned_byte_wrap_closes_full_residue_hull);
-  DO_TEST_F8(wrapped_value_guard_restricts_coordinate_residues);
-  DO_TEST_F8(relational_wrapped_guards_preserve_coordinate_enclosure);
-  DO_TEST_F8(fractional_boundary_singleton_respects_wrapping_precision_envelope);
-  DO_TEST_F8(out_of_range_fractional_singleton_distinguishes_overflow_policies);
-  DO_TEST_F8(byte_interval_images);
-  DO_TEST_F8(byte_unary_guards);
-  DO_TEST_F8(byte_sparse_coordinates);
-  DO_TEST_F8(byte_relational_guard_enclosure);
-  DO_TEST_F8(byte_ignored_precision_parameters);
+  DO_TEST(unsigned_byte_wrap_closes_full_residue_hull);
+  DO_TEST(wrapped_value_guard_restricts_coordinate_residues);
+  DO_TEST(relational_wrapped_guards_preserve_coordinate_enclosure);
+  DO_TEST(fractional_boundary_singleton_respects_wrapping_precision_envelope);
+  DO_TEST(out_of_range_fractional_singleton_distinguishes_overflow_policies);
+  DO_TEST(byte_interval_images);
+  DO_TEST(byte_unary_guards);
+  DO_TEST(byte_sparse_coordinates);
+  DO_TEST(byte_relational_guard_enclosure);
+  DO_TEST(byte_ignored_precision_parameters);
   DO_TEST(wrapping_rejects_dimensions_outside_the_box);
   DO_TEST(wrapping_no_variables_obeys_constant_guards);
+  // The generic implementation constructs 256 in Coefficient, unlike Box.
+#if !defined(PPL_NATIVE_INTEGERS) || PPL_COEFFICIENT_BITS != 8
   DO_TEST_F8(generic_box_fallback_preserves_the_guard_after_queued_bounds);
-  DO_TEST_F8(public_box_specialized_wrapping_is_an_unchanged_control);
+#endif
+  DO_TEST(public_box_specialized_wrapping_is_an_unchanged_control);
 END_MAIN

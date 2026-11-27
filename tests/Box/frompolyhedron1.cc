@@ -350,11 +350,22 @@ simplex_and_generator_conversions_agree_on_rational_bounds() {
   Variable B(1);
 
   Constraint_System cs;
-  cs.insert(A + 2*B <= 5);
-  cs.insert(A + 2*B >= -10);
-  cs.insert(A >= 0);
-  cs.insert(B <= 7);
-  cs.insert(3*A - 5*B <= 18);
+  // The narrow polygon retains the fractional extreme A = 5/2, with
+  // intermediates that fit in either checked or native eight-bit arithmetic.
+  if constexpr (PPL_COEFFICIENT_BITS == 8) {
+    cs.insert(A + B <= 4);
+    cs.insert(A + B >= -4);
+    cs.insert(A >= 0);
+    cs.insert(B <= 7);
+    cs.insert(A - B <= 1);
+  }
+  else {
+    cs.insert(A + 2*B <= 5);
+    cs.insert(A + 2*B >= -10);
+    cs.insert(A >= 0);
+    cs.insert(B <= 7);
+    cs.insert(3*A - 5*B <= 18);
+  }
   C_Polyhedron ph(cs);
 
   TBox sbox(ph, SIMPLEX_COMPLEXITY);
@@ -362,9 +373,16 @@ simplex_and_generator_conversions_agree_on_rational_bounds() {
 
   Rational_Box known_result(2);
   known_result.add_constraint(A >= 0);
-  known_result.add_constraint(11*A <= 61);
-  known_result.add_constraint(2*B <= 5);
-  known_result.add_constraint(5*B >= -18);
+  if constexpr (PPL_COEFFICIENT_BITS == 8) {
+    known_result.add_constraint(2*A <= 5);
+    known_result.add_constraint(B <= 4);
+    known_result.add_constraint(B >= -1);
+  }
+  else {
+    known_result.add_constraint(11*A <= 61);
+    known_result.add_constraint(2*B <= 5);
+    known_result.add_constraint(5*B >= -18);
+  }
 
   bool ok = (sbox == nbox
              && check_result(sbox, known_result,
@@ -734,7 +752,7 @@ BEGIN_MAIN
   DO_TEST(convert_unit_square_polyhedron);
   DO_TEST(convert_rectangle_after_generator_materialization);
   DO_TEST(redundant_polyhedral_equalities_fix_singleton);
-  DO_TEST_F8(simplex_and_generator_conversions_agree_on_rational_bounds);
+  DO_TEST(simplex_and_generator_conversions_agree_on_rational_bounds);
   DO_TEST(convert_one_dimensional_empty_polyhedron);
   DO_TEST_F64(large_sparse_polyhedron_enclosures_preserve_literal_witnesses);
   DO_TEST(affine_rectangle_pending_constraints);

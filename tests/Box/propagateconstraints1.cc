@@ -97,6 +97,18 @@ nonnegative_flow_network_detects_capacity_contradiction() {
   Variable H1(33);
 
   Constraint_System cs;
+#if PPL_COEFFICIENT_BITS == 8
+  // Keep the network and its infeasible demand in the coefficient range.
+  // A <= 5 + 4/10 and C <= 2 + 35/10 imply A + C < 13.
+  cs.insert(A + C - Q == 13);
+  cs.insert(B + D - R == 19);
+  cs.insert(-10*A1 - B1 >= -4);
+  cs.insert(-10*C1 - D1 >= -80);
+  cs.insert(-10*E1 - F1 >= -35);
+  cs.insert(-10*G1 - H1 >= -35);
+  cs.insert(-E - G >= -100);
+  cs.insert(-F - H >= -100);
+#else
   cs.insert(A + C - Q == 130);
   cs.insert(B + D - R == 190);
   cs.insert(-450*A1 - 45*B1 >= -4);
@@ -105,6 +117,7 @@ nonnegative_flow_network_detects_capacity_contradiction() {
   cs.insert(-30*G1 - 3*H1 >= -3500);
   cs.insert(-E - G >= -1000);
   cs.insert(-F - H >= -1000);
+#endif
   cs.insert(E + I - 6*A1 == 0);
   cs.insert(G + K - 6*E1 == 0);
   cs.insert(F + J - 6*C1 == 0);
@@ -2186,7 +2199,7 @@ bool three_term_equality_preserves_the_segment_after_donor_conversion_overflow()
 
 BEGIN_MAIN
   DO_TEST(propagation_detects_inconsistent_strict_relational_system);
-  DO_TEST_F8(nonnegative_flow_network_detects_capacity_contradiction);
+  DO_TEST(nonnegative_flow_network_detects_capacity_contradiction);
   DO_TEST(bounded_flow_network_detects_inconsistent_demand);
   DO_TEST(constant_constraint_propagation);
   DO_TEST(bounded_constraint_propagation);
