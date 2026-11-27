@@ -248,6 +248,13 @@ release_java_domain(JNIEnv* env, jobject object) {
 }
 
 inline void
+require_java_value(jobject value, const char* message) {
+  if (value == nullptr) {
+    throw std::invalid_argument(message);
+  }
+}
+
+inline void
 set_coefficient(JNIEnv* env, jobject dst, jobject src) {
   jobject src_bi
     = env->GetObjectField(src, cached_FMIDs.Coefficient_value_ID);
@@ -343,6 +350,7 @@ build_affine_expression(JNIEnv* env, const R& r) {
 /*! @satisfies PPL-SPEC-001728 */
 inline Variable
 build_cxx_variable(JNIEnv* env, jobject j_var) {
+  require_java_value(j_var, "null variable");
   return Variable(jtype_to_unsigned<dimension_type>
                   (env->GetLongField(j_var, cached_FMIDs.Variable_varid_ID)));
 }
@@ -360,6 +368,7 @@ build_java_variable(JNIEnv* env, const Variable var) {
 
 inline Coefficient
 build_cxx_coeff(JNIEnv* env, jobject j_coeff) {
+  require_java_value(j_coeff, "null coefficient");
   jstring bi_string
     = (jstring) env->CallObjectMethod(j_coeff,
                                       cached_FMIDs.Coefficient_toString_ID);
@@ -388,6 +397,7 @@ build_java_coeff(JNIEnv* env, const Coefficient& ppl_coeff) {
 template <typename System, typename Elem_Builder>
 System
 build_cxx_system(JNIEnv* env, jobject j_iterable, Elem_Builder build_cxx_elem) {
+  require_java_value(j_iterable, "null system");
   // Get the iterator.
   jobject j_iter
     = env->CallObjectMethod(j_iterable, cached_FMIDs.System_iterator_ID);

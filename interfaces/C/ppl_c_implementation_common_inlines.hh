@@ -117,7 +117,7 @@ relation_symbol(enum ppl_enum_Constraint_Type t) {
   case PPL_CONSTRAINT_TYPE_GREATER_THAN:
     return GREATER_THAN;
   default:
-    return static_cast<Relation_Symbol>(t);
+    throw std::invalid_argument("invalid relation symbol");
   }
 }
 
@@ -135,7 +135,7 @@ bounded_integer_type_width(enum ppl_enum_Bounded_Integer_Type_Width w) {
   case PPL_BITS_128:
     return BITS_128;
   default:
-    return static_cast<Bounded_Integer_Type_Width>(w);
+    throw std::invalid_argument("invalid bounded integer width");
   }
 }
 
@@ -147,7 +147,7 @@ bounded_integer_type_representation(enum ppl_enum_Bounded_Integer_Type_Represent
   case PPL_SIGNED_2_COMPLEMENT:
     return SIGNED_2_COMPLEMENT;
   default:
-    return static_cast<Bounded_Integer_Type_Representation>(r);
+    throw std::invalid_argument("invalid bounded integer representation");
   }
 }
 
@@ -162,7 +162,7 @@ bounded_integer_type_overflow(enum ppl_enum_Bounded_Integer_Type_Overflow o) {
   case PPL_OVERFLOW_IMPOSSIBLE:
     return OVERFLOW_IMPOSSIBLE;
   default:
-    return static_cast<Bounded_Integer_Type_Overflow>(o);
+    throw std::invalid_argument("invalid bounded integer overflow");
   }
 }
 

@@ -41,12 +41,15 @@ Parma_Polyhedra_Library::Threshold_Watcher
 /*! @satisfies PPL-SPEC-001694 */
 Weightwatch* p_deterministic_timeout_object = nullptr;
 
+static timeout_exception timeout_flag;
+static deterministic_timeout_exception deterministic_timeout_flag;
+
 /*! @satisfies PPL-SPEC-001694 */
 void
 reset_timeout() {
-  if (p_timeout_object) {
-    delete p_timeout_object;
-    p_timeout_object = nullptr;
+  delete p_timeout_object;
+  p_timeout_object = nullptr;
+  if (abandon_expensive_computations == &timeout_flag) {
     abandon_expensive_computations = nullptr;
   }
 }
@@ -54,9 +57,9 @@ reset_timeout() {
 /*! @satisfies PPL-SPEC-001694 */
 void
 reset_deterministic_timeout() {
-  if (p_deterministic_timeout_object) {
-    delete p_deterministic_timeout_object;
-    p_deterministic_timeout_object = nullptr;
+  delete p_deterministic_timeout_object;
+  p_deterministic_timeout_object = nullptr;
+  if (abandon_expensive_computations == &deterministic_timeout_flag) {
     abandon_expensive_computations = nullptr;
   }
 }
@@ -1928,7 +1931,7 @@ ppl_PIP_Tree_Node_parametric_values(value caml_node,
     throw std::invalid_argument("ppl_PIP_Tree_Node_get_parametric_values"
                                 "(node, dim):\n"
                                 "node is not a solution node (decision).");
-  Variable var(Int_val(caml_dim));
+  Variable var(value_to_ppl_dimension(caml_dim));
   const Linear_Expression& ppl_le = ppl_sol->parametric_values(var);
   CAMLreturn(build_ocaml_affine_expression(ppl_le));
 }
@@ -2168,9 +2171,8 @@ ppl_set_timeout(value time) try {
   // In case a timeout was already set.
   reset_timeout();
   unsigned cpp_time = value_to_unsigned<unsigned>(time);
-  static timeout_exception e;
   using Parma_Polyhedra_Library::Watchdog;
-  p_timeout_object = new Watchdog(cpp_time, abandon_expensive_computations, e);
+  p_timeout_object = new Watchdog(cpp_time, abandon_expensive_computations, timeout_flag);
   CAMLreturn(Val_unit);
 }
 CATCH_ALL
@@ -2195,11 +2197,10 @@ ppl_set_deterministic_timeout(value unscaled_weight, value scale) try {
   unsigned long cpp_unscaled_weight
     = value_to_unsigned<unsigned long>(unscaled_weight);
   unsigned cpp_scale = value_to_unsigned<unsigned>(scale);
-  static deterministic_timeout_exception e;
   typedef Parma_Polyhedra_Library::Weightwatch_Traits Traits;
   p_deterministic_timeout_object
     = new Weightwatch(Traits::compute_delta(cpp_unscaled_weight, cpp_scale),
-                      abandon_expensive_computations, e);
+                      abandon_expensive_computations, deterministic_timeout_flag);
   CAMLreturn(Val_unit);
 }
 CATCH_ALL

@@ -2219,13 +2219,14 @@ int
 ppl_MIP_Problem_constraint_at_index(ppl_const_MIP_Problem_t mip,
                                     ppl_dimension_type i,
                                     ppl_const_Constraint_t* pc) try {
-#ifndef NDEBUG
-  ppl_dimension_type num_constraints;
-  ppl_MIP_Problem_number_of_constraints(mip, &num_constraints);
-  assert(i < num_constraints);
-#endif
-  const MIP_Problem& mmip = *to_const(mip);
-  const Constraint& c = *(mmip.constraints_begin() + i);
+  const MIP_Problem& problem = *to_const(mip);
+  const auto begin = problem.constraints_begin();
+  const auto count = static_cast<ppl_dimension_type>(problem.constraints_end() - begin);
+  if (i >= count) {
+    throw std::invalid_argument("ppl_MIP_Problem_constraint_at_index: "
+                                "constraint index out of range");
+  }
+  const Constraint& c = *(begin + i);
   *pc = to_const(&c);
   return 0;
 }
@@ -2389,6 +2390,10 @@ CATCH_ALL
 int
 ppl_MIP_Problem_get_control_parameter(ppl_const_MIP_Problem_t mip,
                                       int name) try {
+  if (name != MIP_Problem::PRICING) {
+    throw std::invalid_argument("ppl_MIP_Problem_get_control_parameter: "
+                                "invalid parameter name");
+  }
   MIP_Problem::Control_Parameter_Name n
     = static_cast<MIP_Problem::Control_Parameter_Name>(name);
   return to_const(mip)->get_control_parameter(n);
@@ -2399,6 +2404,12 @@ CATCH_ALL
 int
 ppl_MIP_Problem_set_control_parameter(ppl_MIP_Problem_t mip,
                                       int value) try {
+  if (value != MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT
+      && value != MIP_Problem::PRICING_STEEPEST_EDGE_EXACT
+      && value != MIP_Problem::PRICING_TEXTBOOK) {
+    throw std::invalid_argument("ppl_MIP_Problem_set_control_parameter: "
+                                "invalid parameter value");
+  }
   MIP_Problem::Control_Parameter_Value v
     = static_cast<MIP_Problem::Control_Parameter_Value>(value);
   to_nonconst(mip)->set_control_parameter(v);
@@ -2531,13 +2542,14 @@ int
 ppl_PIP_Problem_constraint_at_index(ppl_const_PIP_Problem_t pip,
                                     ppl_dimension_type i,
                                     ppl_const_Constraint_t* pc) try {
-#ifndef NDEBUG
-  ppl_dimension_type num_constraints;
-  ppl_PIP_Problem_number_of_constraints(pip, &num_constraints);
-  assert(i < num_constraints);
-#endif
-  const PIP_Problem& ppip = *to_const(pip);
-  const Constraint& c = *(ppip.constraints_begin() + i);
+  const PIP_Problem& problem = *to_const(pip);
+  const auto begin = problem.constraints_begin();
+  const auto count = static_cast<ppl_dimension_type>(problem.constraints_end() - begin);
+  if (i >= count) {
+    throw std::invalid_argument("ppl_PIP_Problem_constraint_at_index: "
+                                "constraint index out of range");
+  }
+  const Constraint& c = *(begin + i);
   *pc = to_const(&c);
   return 0;
 }
@@ -2636,6 +2648,10 @@ CATCH_ALL
 int
 ppl_PIP_Problem_get_control_parameter(ppl_const_PIP_Problem_t pip,
                                       int name) try {
+  if (name < 0 || name >= PIP_Problem::CONTROL_PARAMETER_NAME_SIZE) {
+    throw std::invalid_argument("ppl_PIP_Problem_get_control_parameter: "
+                                "invalid parameter name");
+  }
   PIP_Problem::Control_Parameter_Name n
     = static_cast<PIP_Problem::Control_Parameter_Name>(name);
   return to_const(pip)->get_control_parameter(n);
@@ -2646,6 +2662,10 @@ CATCH_ALL
 int
 ppl_PIP_Problem_set_control_parameter(ppl_PIP_Problem_t pip,
                                       int value) try {
+  if (value < 0 || value >= PIP_Problem::CONTROL_PARAMETER_VALUE_SIZE) {
+    throw std::invalid_argument("ppl_PIP_Problem_set_control_parameter: "
+                                "invalid parameter value");
+  }
   PIP_Problem::Control_Parameter_Value v
     = static_cast<PIP_Problem::Control_Parameter_Value>(value);
   to_nonconst(pip)->set_control_parameter(v);

@@ -1713,6 +1713,7 @@ Java_parma_1polyhedra_1library_IO_wrap_1string
     unsigned pfll = jtype_to_unsigned<unsigned int>
       (preferred_first_line_length);
     unsigned pll = jtype_to_unsigned<unsigned int>(preferred_line_length);
+    require_java_value(str, "null string to wrap");
     const char* chars = env->GetStringUTFChars(str, 0);
     CHECK_RESULT_RETURN(env, chars, 0);
     using namespace Parma_Polyhedra_Library::IO_Operators;
@@ -2236,7 +2237,13 @@ Java_parma_1polyhedra_1library_PIP_1Problem_constraint_1at_1index
     PIP_Problem* pip
       = get_java_pip_problem(env, j_this_pip_problem);
     dimension_type p_index = jtype_to_unsigned<dimension_type>(j_index);
-    return build_java_constraint(env, *(pip->constraints_begin() + p_index));
+    const auto begin = pip->constraints_begin();
+    const auto count = static_cast<dimension_type>(pip->constraints_end() - begin);
+    if (p_index >= count) {
+      throw std::invalid_argument("PIP_Problem.constraint_at_index: "
+                                  "constraint index out of range");
+    }
+    return build_java_constraint(env, *(begin + p_index));
   }
   CATCH_ALL;
   jobject null = 0;

@@ -439,6 +439,7 @@ build_java_poly_con_relation(JNIEnv* env, Poly_Con_Relation& r) {
 /*! @satisfies PPL-SPEC-001728 */
 Congruence
 build_cxx_congruence(JNIEnv* env, jobject j_congruence) {
+  require_java_value(j_congruence, "null congruence");
   jobject j_mod
     = env->GetObjectField(j_congruence, cached_FMIDs.Congruence_mod_ID);
   jobject j_lhs
@@ -455,6 +456,7 @@ build_cxx_congruence(JNIEnv* env, jobject j_congruence) {
 /*! @satisfies PPL-SPEC-001728 */
 PIP_Tree_Node::Artificial_Parameter
 build_cxx_artificial_parameter(JNIEnv* env, jobject j_artificial_parameter) {
+  require_java_value(j_artificial_parameter, "null artificial parameter");
   jobject j_le
     = env->GetObjectField(j_artificial_parameter,
                           cached_FMIDs.Artificial_Parameter_le_ID);
@@ -517,6 +519,7 @@ j_integer_to_j_int(JNIEnv* env, jobject j_integer) {
 /*! @satisfies PPL-SPEC-001728 */
 Variables_Set
 build_cxx_variables_set(JNIEnv* env, jobject j_v_set) {
+  require_java_value(j_v_set, "null variable set");
   // Get the iterator.
   jobject j_iter
     = env->CallObjectMethod(j_v_set, cached_FMIDs.Variables_Set_iterator_ID);
@@ -559,6 +562,7 @@ build_java_variables_set(JNIEnv* env, const Variables_Set& v_set) {
 /*! @satisfies PPL-SPEC-001728 */
 Bounded_Integer_Type_Overflow
 build_cxx_bounded_overflow(JNIEnv* env, jobject j_bounded_overflow) {
+  require_java_value(j_bounded_overflow, "null bounded-integer overflow mode");
   jint bounded_overflow
     = env->CallIntMethod(j_bounded_overflow, cached_FMIDs.Bounded_Integer_Type_Overflow_ordinal_ID);
   CHECK_EXCEPTION_THROW(env);
@@ -577,6 +581,7 @@ build_cxx_bounded_overflow(JNIEnv* env, jobject j_bounded_overflow) {
 /*! @satisfies PPL-SPEC-001728 */
 Bounded_Integer_Type_Representation
 build_cxx_bounded_rep(JNIEnv* env, jobject j_bounded_rep) {
+  require_java_value(j_bounded_rep, "null bounded-integer representation");
   jint bounded_rep
     = env->CallIntMethod(j_bounded_rep, cached_FMIDs.Bounded_Integer_Type_Representation_ordinal_ID);
   CHECK_EXCEPTION_THROW(env);
@@ -593,6 +598,7 @@ build_cxx_bounded_rep(JNIEnv* env, jobject j_bounded_rep) {
 /*! @satisfies PPL-SPEC-001728 */
 Bounded_Integer_Type_Width
 build_cxx_bounded_width(JNIEnv* env, jobject j_bounded_width) {
+  require_java_value(j_bounded_width, "null bounded-integer width");
   jint bounded_width
     = env->CallIntMethod(j_bounded_width, cached_FMIDs.Bounded_Integer_Type_Width_ordinal_ID);
   CHECK_EXCEPTION_THROW(env);
@@ -615,6 +621,7 @@ build_cxx_bounded_width(JNIEnv* env, jobject j_bounded_width) {
 /*! @satisfies PPL-SPEC-001728 */
 Relation_Symbol
 build_cxx_relsym(JNIEnv* env, jobject j_relsym) {
+  require_java_value(j_relsym, "null relation symbol");
   jint rel_sym
     = env->CallIntMethod(j_relsym, cached_FMIDs.Relation_Symbol_ordinal_ID);
   CHECK_EXCEPTION_THROW(env);
@@ -639,6 +646,7 @@ build_cxx_relsym(JNIEnv* env, jobject j_relsym) {
 /*! @satisfies PPL-SPEC-001728 */
 Optimization_Mode
 build_cxx_optimization_mode(JNIEnv* env, jobject j_opt_mode) {
+  require_java_value(j_opt_mode, "null optimization mode");
   jint opt_mode
     = env->CallIntMethod(j_opt_mode, cached_FMIDs.Optimization_Mode_ordinal_ID);
   CHECK_EXCEPTION_THROW(env);
@@ -709,6 +717,7 @@ build_java_optimization_mode(JNIEnv* env, const Optimization_Mode& opt_mode) {
 /*! @satisfies PPL-SPEC-001728 */
 MIP_Problem::Control_Parameter_Name
 build_cxx_control_parameter_name(JNIEnv* env, jobject j_cp_name) {
+  require_java_value(j_cp_name, "null MIP control parameter name");
   jclass cp_name_class = env->GetObjectClass(j_cp_name);
   CHECK_RESULT_ASSERT(env, cp_name_class);
   jmethodID cp_name_ordinal_id
@@ -743,6 +752,7 @@ build_java_control_parameter_name
 /*! @satisfies PPL-SPEC-001728 */
 MIP_Problem::Control_Parameter_Value
 build_cxx_control_parameter_value(JNIEnv* env, jobject j_cp_value) {
+  require_java_value(j_cp_value, "null MIP control parameter value");
   jclass cp_value_class = env->GetObjectClass(j_cp_value);
   CHECK_RESULT_ASSERT(env, cp_value_class);
   jmethodID cp_value_ordinal_id
@@ -792,6 +802,7 @@ build_java_control_parameter_value
 /*! @satisfies PPL-SPEC-001728 */
 PIP_Problem::Control_Parameter_Name
 build_cxx_pip_problem_control_parameter_name(JNIEnv* env, jobject j_cp_name) {
+  require_java_value(j_cp_name, "null PIP control parameter name");
   jclass cp_name_class = env->GetObjectClass(j_cp_name);
   CHECK_RESULT_ASSERT(env, cp_name_class);
   jmethodID cp_name_ordinal_id
@@ -839,6 +850,7 @@ build_java_pip_problem_control_parameter_name
 /*! @satisfies PPL-SPEC-001728 */
 PIP_Problem::Control_Parameter_Value
 build_cxx_pip_problem_control_parameter_value(JNIEnv* env, jobject j_cp_value) {
+  require_java_value(j_cp_value, "null PIP control parameter value");
   jclass cp_value_class = env->GetObjectClass(j_cp_value);
   CHECK_RESULT_ASSERT(env, cp_value_class);
   jmethodID cp_value_ordinal_id
@@ -898,6 +910,7 @@ build_java_pip_problem_control_parameter_value
 /*! @satisfies PPL-SPEC-001728 */
 Constraint
 build_cxx_constraint(JNIEnv* env, jobject j_constraint) {
+  require_java_value(j_constraint, "null constraint");
   jobject lhs_value
     = env->GetObjectField(j_constraint, cached_FMIDs.Constraint_lhs_ID);
   jobject rhs_value
@@ -928,6 +941,7 @@ build_cxx_constraint(JNIEnv* env, jobject j_constraint) {
 /*! @satisfies PPL-SPEC-001728 */
 Linear_Expression
 build_cxx_linear_expression(JNIEnv* env, jobject j_le) {
+  require_java_value(j_le, "null linear expression");
   jfieldID fID;
   jclass current_class = env->GetObjectClass(j_le);
   // LE_Variable
@@ -989,6 +1003,7 @@ build_cxx_linear_expression(JNIEnv* env, jobject j_le) {
 /*! @satisfies PPL-SPEC-001728 */
 Generator
 build_cxx_generator(JNIEnv* env, jobject j_generator) {
+  require_java_value(j_generator, "null generator");
   jobject j_le
     = env->GetObjectField(j_generator, cached_FMIDs.Generator_le_ID);
   jobject generator_type
@@ -1024,6 +1039,7 @@ build_cxx_generator(JNIEnv* env, jobject j_generator) {
 /*! @satisfies PPL-SPEC-001728 */
 Grid_Generator
 build_cxx_grid_generator(JNIEnv* env, jobject j_grid_generator) {
+  require_java_value(j_grid_generator, "null grid generator");
   jobject j_le
     = env->GetObjectField(j_grid_generator, cached_FMIDs.Grid_Generator_le_ID);
   jobject grid_generator_type
@@ -1333,6 +1349,7 @@ Java_Variable_output_function(std::ostream& s, Variable v) {
   jstring bi_string
     = (jstring) env->CallObjectMethod(stringifier, mID, j_var_id);
   CHECK_EXCEPTION_THROW(env);
+  require_java_value(bi_string, "variable stringifier returned null");
   // Convert the string and print it on C++ stream.
   const char* nativeString = env->GetStringUTFChars(bi_string, 0);
   CHECK_RESULT_THROW(env, nativeString);

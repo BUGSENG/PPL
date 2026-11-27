@@ -921,12 +921,15 @@ Parma_Polyhedra_Library::Threshold_Watcher
 /*! @satisfies PPL-SPEC-001696 */
 static Weightwatch* p_deterministic_timeout_object = nullptr;
 
+static timeout_exception timeout_flag;
+static deterministic_timeout_exception deterministic_timeout_flag;
+
 /*! @satisfies PPL-SPEC-001696 */
 static void
 reset_timeout() {
-  if (p_timeout_object) {
-    delete p_timeout_object;
-    p_timeout_object = nullptr;
+  delete p_timeout_object;
+  p_timeout_object = nullptr;
+  if (abandon_expensive_computations == &timeout_flag) {
     abandon_expensive_computations = nullptr;
   }
 }
@@ -934,9 +937,9 @@ reset_timeout() {
 /*! @satisfies PPL-SPEC-001696 */
 static void
 reset_deterministic_timeout() {
-  if (p_deterministic_timeout_object) {
-    delete p_deterministic_timeout_object;
-    p_deterministic_timeout_object = nullptr;
+  delete p_deterministic_timeout_object;
+  p_deterministic_timeout_object = nullptr;
+  if (abandon_expensive_computations == &deterministic_timeout_flag) {
     abandon_expensive_computations = nullptr;
   }
 }
@@ -1964,7 +1967,6 @@ ppl_set_timeout(Prolog_term_ref t_csecs) {
   try {
     // In case a timeout was already set.
     reset_timeout();
-    static timeout_exception e;
     unsigned csecs = term_to_unsigned<unsigned>(t_csecs, "ppl_set_timeout/1");
 #if UINT_MAX > LONG_MAX && PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED
     if (csecs > static_cast<unsigned>(LONG_MAX)) {
@@ -1975,7 +1977,7 @@ ppl_set_timeout(Prolog_term_ref t_csecs) {
     p_timeout_object =
       new Parma_Polyhedra_Library::Watchdog(static_cast<long>(csecs),
                                             abandon_expensive_computations,
-                                            e);
+                                            timeout_flag);
     return PROLOG_SUCCESS;
   }
   CATCH_ALL;
@@ -1998,7 +2000,6 @@ ppl_set_deterministic_timeout(Prolog_term_ref t_unscaled_weight,
   try {
     // In case a deterministic timeout was already set.
     reset_deterministic_timeout();
-    static deterministic_timeout_exception e;
     unsigned long unscaled_weight
       = term_to_unsigned<unsigned long>(t_unscaled_weight,
                                         "ppl_set_deterministic_timeout/2");
@@ -2007,7 +2008,7 @@ ppl_set_deterministic_timeout(Prolog_term_ref t_unscaled_weight,
     typedef Parma_Polyhedra_Library::Weightwatch_Traits Traits;
     p_deterministic_timeout_object
       = new Weightwatch(Traits::compute_delta(unscaled_weight, scale),
-                        abandon_expensive_computations, e);
+                        abandon_expensive_computations, deterministic_timeout_flag);
     return PROLOG_SUCCESS;
   }
   CATCH_ALL;

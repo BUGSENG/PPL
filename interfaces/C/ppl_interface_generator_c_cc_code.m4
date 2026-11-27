@@ -514,7 +514,15 @@ CATCH_ALL
   ')
 
 m4_define(`m4_ub_exact_for_polyhedron_domains',
-` if (Interfaces::is_necessarily_closed_for_interfaces(*to_const(x))) {
+`dnl
+  const bool x_closed
+    = Interfaces::is_necessarily_closed_for_interfaces(*to_const(x));
+  if (x_closed
+      != Interfaces::is_necessarily_closed_for_interfaces(*to_const(y))) {
+    throw std::invalid_argument("ppl_@CLASS@_@UB_EXACT@: "
+                                "incompatible topologies");
+  }
+  if (x_closed) {
     C_Polyhedron& xx = static_cast<C_Polyhedron&>(*to_nonconst(x));
     const C_Polyhedron& yy = static_cast<const C_Polyhedron&>(*to_const(y));
     return xx.upper_bound_assign_if_exact(yy) ? 1 : 0;
