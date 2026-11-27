@@ -2,6 +2,57 @@ dnl Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
 dnl This file is part of the Parma Polyhedra Library (PPL).
 dnl Distributed under the GNU Affero General Public License, version 3 only.
 
+dnl Add the installed Intel LLVM runtime directory to native Linux links.
+AC_DEFUN([PPL_CONFIGURE_INTEL_RUNTIME], [
+AS_CASE([$host_os], [linux*], [
+  AS_IF([test "$cross_compiling" = no], [
+    ppl_icpx=no
+    AS_IF([test x"$CLANGXX" = xyes], [
+      AC_LANG_PUSH([C++])
+      AC_COMPILE_IFELSE([AC_LANG_SOURCE([[
+#ifndef __INTEL_LLVM_COMPILER
+# error This is not the Intel LLVM compiler.
+#endif
+      ]])], [ppl_icpx=yes])
+      AC_LANG_POP([C++])
+    ])
+
+    # Shared libraries need their own runtime path. In particular, the GMP
+    # regression clears the environment before loading an Intel-built DSO.
+    for ppl_intel_lang in C++ C; do
+      AS_CASE([$ppl_intel_lang], [C++], [
+        test "$ppl_icpx" = yes || continue
+        ppl_intel_driver=$CXX
+        ppl_intel_flags=$CXXFLAGS
+      ], [
+        test x"$ICX" = xyes || continue
+        ppl_intel_driver=$CC
+        ppl_intel_flags=$CFLAGS
+      ])
+      AC_MSG_CHECKING([for the Intel LLVM $ppl_intel_lang runtime directory])
+      ppl_intel_svml=$(eval "$ppl_intel_driver $ppl_intel_flags $CPPFLAGS -print-file-name=libsvml.so" \
+                       2>&AS_MESSAGE_LOG_FD) || ppl_intel_svml=
+      ppl_intel_dir=
+      AS_CASE([$ppl_intel_svml], [*/*], [
+        AS_IF([test -r "$ppl_intel_svml"], [
+          ppl_intel_dir=$(CDPATH= cd "$(dirname "$ppl_intel_svml")" && pwd -P)
+        ])
+      ])
+      AS_CASE([$ppl_intel_dir], [''|*[[!a-zA-Z0-9_./+-]]*], [
+        AC_MSG_RESULT([unavailable])
+        AC_MSG_WARN([cannot infer an Intel LLVM $ppl_intel_lang runtime path; set LDFLAGS or configure the system loader])
+      ], [
+        AC_MSG_RESULT([$ppl_intel_dir])
+        ppl_intel_rpath=-Wl,-rpath,$ppl_intel_dir
+        AS_CASE([" $LDFLAGS "], [*" $ppl_intel_rpath "*], [],
+          [LDFLAGS="${LDFLAGS:+$LDFLAGS }$ppl_intel_rpath"])
+      ])
+    done
+  ])
+])
+])
+
+
 dnl Libraries needed when a C driver links the C or OCaml interface. Use the
 dnl configured C++ ABI, not the host OS name; no target execution is needed.
 AC_DEFUN([PPL_CHECK_CXX_RUNTIME_LIBS], [

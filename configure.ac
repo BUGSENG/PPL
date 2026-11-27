@@ -245,6 +245,8 @@ choke me
   AC_LANG_POP(C++)
 fi
 
+PPL_CONFIGURE_INTEL_RUNTIME
+
 # The llvm-++ compiler masquerades as g++, but we want to know.
 if test x"$GXX" = xyes
 then

@@ -397,23 +397,23 @@ No SYCL compilation is needed: do not add `-fsycl` or use the deprecated
 `dpcpp` driver.  Intel LLVM uses GNU libstdc++ on Linux; its selected GCC
 headers and C++ runtime must be compatible with GMP and the application.
 
-If Intel's runtime shared libraries are outside the system loader's search
-paths, supply their directory when configuring both GMP (with `--enable-cxx`)
-and PPL.  For example, after initializing the compiler environment:
+For native Linux builds, PPL asks each selected Intel LLVM driver where it
+finds `libsvml.so` and adds the directory to the linker runtime search path.
+The PPL shared libraries and the GMP runtime-path test fixtures inherit
+that path. The fixture deliberately clears `LD_LIBRARY_PATH` and
+`LD_RUN_PATH`, so it needs the link-time path even when the compiler
+environment sets a loader path.
+
+When building GMP itself with Intel LLVM and `--enable-cxx`, supply the
+runtime path separately if the Intel libraries are outside the system
+loader's search paths. You can also supply it when configuring PPL if
+automatic discovery is unavailable. For example, with the Intel drivers
+on `PATH`:
 
 ```
-export LDFLAGS="${LDFLAGS:+$LDFLAGS }-Wl,-rpath,/opt/intel/oneapi/compiler/2026.2/lib"
+intel_libdir=$(dirname "$(icpx -print-file-name=libsvml.so)")
+export LDFLAGS="${LDFLAGS:+$LDFLAGS }-Wl,-rpath,$intel_libdir"
 ```
-
-Use the runtime directory of the selected compiler release.  Preserve this
-setting when linking both libraries: an executable's runtime path alone
-may not cover indirect shared-library dependencies.
-
-Sourcing Intel's environment can make ordinary programs work through
-`LD_LIBRARY_PATH`.  The GMP runtime-path regression deliberately unsets
-`LD_LIBRARY_PATH` and `LD_RUN_PATH` to verify the selected library paths.
-Its shared-library fixtures also need the compiler runtime path; they
-inherit `LDFLAGS` from the PPL configuration.
 
 Intel's optimized defaults permit floating-point transformations and enable
 flush-to-zero for subnormal values.  For machine floating-point abstractions,
