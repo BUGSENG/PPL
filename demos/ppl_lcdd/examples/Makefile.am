@@ -56,8 +56,6 @@ samplev3.ext \
 tsp5.ext
 
 INE_FILES = \
-1d.ine \
-1da.ine \
 allzero.ine \
 cp4.ine \
 cp5.ine \
@@ -133,4 +131,4 @@ tsp5.ine
 
 dist_noinst_DATA = $(EXT_FILES) $(INE_FILES)
 
-EXTRA_DIST = README.md
+EXTRA_DIST = README.md checkout_only.txt

@@ -1,12 +1,20 @@
-Most of the examples in this directory have been taken (sometimes with
-changes) from cddlib version 0.93c [1] and lrslib version 4.2 [2].
-The changes consisted in the removal of commands that are not
-implemented in `ppl_lcdd`, the revision of some comments and, for some
-examples, in the conversion of floating point coefficients to integer
-or rational numbers.  In this last case, the name of the example has
-been changed from, e.g., `file.ine` to `file_m.ine`.
+# Polyhedron input examples
 
----
+Most examples were imported from
+[cddlib 0.93c](https://people.inf.ethz.ch/~fukudak/cdd_home/Cddtarfiles_pub/)
+by Komei Fukuda and
+[lrslib 4.2](https://cgm.cs.mcgill.ca/~avis/C/lrslib/archive/)
+by David Avis and contributors, as recorded in the source history. The
+upstream packages carry the GNU General Public License, version 2 or
+later. The imported examples are kept under the upstream terms. See
+`COPYING.GPL-2` and the original attributions in the examples.
 
-[1] http://www.cs.mcgill.ca/~fukuda/soft/cdd_home/cdd.html
-[2] http://cgm.cs.mcgill.ca/~avis/C/lrs.html
+The adaptations remove commands outside `ppl_lcdd`'s input format, revise
+comments, and replace some floating-point coefficients with integers or
+rationals. These variants usually add `_m` before the extension. The
+`dcube*.ext` dual hypercubes were added by PPL.
+
+The inputs `1d.ine` and `1da.ine` were recorded in the lrslib import.
+Their copies in the available upstream archives could not be confirmed.
+Release archives omit these two inputs. A Git checkout with the inputs
+present still checks both.

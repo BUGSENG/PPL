@@ -158,6 +158,20 @@ for LCDD_MOCK_MODE in file directory; do
   done
   cp "$workdir/original references" "$workdir/expected digests"
 done
+# An absent checkout-only input is allowed; the same file is checked in full
+# when it is present.
+LCDD_MOCK_CASE=good
+printf '%s\n' 'zzz-optional.ine' >"$workdir/input files/checkout_only.txt"
+printf '%s\n' 'optional contents' >"$workdir/optional"
+"$@" <"$workdir/optional" >"$workdir/digest"
+printf '%s  ' 'zzz-optional.ine' >>"$workdir/expected digests"
+cat "$workdir/digest" >>"$workdir/expected digests"
+check pass "$@"
+printf '%s\n' 'incorrect contents' >"$workdir/input files/zzz-optional.ine"
+check fail "$@"
+cp "$workdir/optional" "$workdir/input files/zzz-optional.ine"
+check pass "$@"
+
 # The actual digest command's failure must remain visible too.
 cat >"$workdir/failing digest" <<'EOF'
 #!/bin/sh

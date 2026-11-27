@@ -11,8 +11,8 @@
 # You should have received a copy of the GNU Affero General Public License along
 # with the PPL; see the file COPYING. If not, see <https://www.gnu.org/licenses/>.
 
-if test "$#" -ne 4; then
-  echo "Usage: $0 EXPECTED OBTAINED STATUSES HOST_OS" >&2
+if test "$#" -ne 4 && test "$#" -ne 5; then
+  echo "Usage: $0 EXPECTED OBTAINED STATUSES HOST_OS [EXAMPLES_DIR]" >&2
   exit 2
 fi
 expected=$1
@@ -21,6 +21,30 @@ statuses=$3
 host_os=$4
 LC_ALL=C
 export LC_ALL
+
+if test "$#" -eq 5; then
+  examples=$5
+  omitted=
+  while IFS= read -r example; do
+    if test ! -f "$examples/$example"; then
+      omitted="$omitted $example"
+    fi
+  done <"$examples/checkout_only.txt" || exit 1
+  if test -n "$omitted"; then
+    # Only a documented checkout-only input may be absent. Select complete
+    # expected command blocks so their exit statuses are filtered identically.
+    ${AWK-awk} -v omitted="$omitted" '
+      BEGIN {
+        count = split(omitted, files, " ")
+        for (i = 1; i <= count; ++i) absent[files[i]] = 1
+        keep = 1
+      }
+      /^\*\*\* / { keep = !($NF in absent) }
+      keep
+    ' "$expected" >"$obtained.expected-selected" || exit 1
+    expected=$obtained.expected-selected
+  fi
+fi
 
 # The fixture, not the observed diagnostic, determines whether failure is
 # expected. The solver's error handler exits with 1 for these overflows.

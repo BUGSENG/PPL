@@ -103,6 +103,24 @@ check fail solaris2.11 'Solaris retained optimum digits differ'
 sed 's/x1 = 1e+12/x1 = 1e+13/' expected >obtained || exit 1
 check fail solaris2.11 'Solaris coordinates are checked in full'
 
+# A release archive leaves out declared checkout-only fixtures. The other
+# transcript blocks and exit statuses still have to match in full.
+mkdir examples || exit 1
+printf '%s\n' overflow.mps >examples/checkout_only.txt
+awk '/^\*\*\* / { omit = ($NF == "overflow.mps") } !omit' expected >obtained
+printf '0\n0\n' >statuses
+"${CONFIG_SHELL-/bin/sh}" "$srcdir/check_output.sh" \
+  expected obtained statuses darwin examples || exit 1
+touch examples/overflow.mps || exit 1
+if "${CONFIG_SHELL-/bin/sh}" "$srcdir/check_output.sh" \
+     expected obtained statuses darwin examples >diagnostics 2>&1; then
+  echo 'A present checkout-only input must be checked.' >&2
+  exit 1
+fi
+reset_output
+"${CONFIG_SHELL-/bin/sh}" "$srcdir/check_output.sh" \
+  expected obtained statuses darwin examples || exit 1
+
 reset_output
 : >expected
 check fail linux-gnu 'empty expected fixture'

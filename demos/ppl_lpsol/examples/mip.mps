@@ -1,3 +1,6 @@
+* Adapted from Andrew Makhorin's GLPK Reference Manual, MPS integer variables.
+* Copyright (C) 2000-2020 Free Software Foundation, Inc.
+* GNU Free Documentation License, version 1.3 or later. See COPYING.FDL-1.3.
 NAME          SAMP2
 ROWS
  N  Z

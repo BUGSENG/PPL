@@ -36,7 +36,14 @@ or build Lutin, OCaml bindings, APRON or MPFR. It requires a C compiler,
 archiver, tar, patch and a SHA256 utility. CC, CFLAGS, CPPFLAGS and AR may be
 selected explicitly. The default CFLAGS are -O2 -g -std=c18, with assertions
 enabled. Use matching architecture and ABI flags for the dependency and PPL.
-The upstream Lutin license is retained in the private prefix.
+The helper installs the Polka license as `LICENSE.Polka` and preserves the
+upstream archive's separate `LICENSE.Lutin` in the private prefix.
+
+`devtools/standalone-polka-c.patch` modifies Bertrand Jeannet's
+`lib/polka/cherni.c` from that archive. The archived `polka.opam` declares
+the Polka component licensed under the GNU Lesser General Public License,
+version 2.1 or later. The patch uses the same terms. See
+[`COPYING.LGPL-2.1`](COPYING.LGPL-2.1).
 
 Configure PPL with --with-polka=/private/polka-prefix and build normally.
 --with-polka alone searches the compiler's usual paths. POLKA\_CPPFLAGS and

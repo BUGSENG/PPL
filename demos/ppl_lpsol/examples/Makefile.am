@@ -20,33 +20,9 @@
 # site: https://bugseng.com/ppl .
 
 dist_noinst_DATA = \
-adlittle.mps \
-afiro.mps \
-bgprtr.mps \
-blend.mps \
-boeing1.mps \
-boeing2.mps \
-egout.mps \
-ex12.mps \
 ex1.mps \
-kb2.mps \
-lseu.mps \
-markshare1.mps \
-markshare2.mps \
-mas74.mps \
-mas76.mps \
 mip.mps \
-modglob.mps \
-noswot.mps \
-opt1217.mps \
-p0033.mps \
-pk1.mps \
-rout.mps \
 sample.mps \
-sc105.mps \
-sc50a.mps \
-sc50b.mps \
-ship08l.mps \
 unboundedmin.mps
 
-EXTRA_DIST = README.md
+EXTRA_DIST = README.md checkout_only.txt

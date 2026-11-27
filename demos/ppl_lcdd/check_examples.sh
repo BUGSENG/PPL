@@ -53,6 +53,29 @@ if test ! -s "$workdir/selected names"; then
   exit 1
 fi
 # Check the reference set before starting potentially expensive conversions.
+# Drop references to optional inputs absent from this source tree.
+if test -f "$examples/checkout_only.txt"; then
+  omitted=
+  while IFS= read -r file; do
+    if test ! -f "$examples/$file"; then
+      omitted="$omitted $file"
+    fi
+  done <"$examples/checkout_only.txt"
+  if test -n "$omitted"; then
+    awk -v omitted="$omitted" '
+      BEGIN {
+        count = split(omitted, files, " ")
+        for (i = 1; i <= count; ++i) absent[files[i]] = 1
+      }
+      {
+        name = $0
+        sub(/  [^ ][^ ]*  -$/, "", name)
+        if (!(name in absent)) print
+      }
+    ' "$expected" >"$workdir/expected"
+    expected="$workdir/expected"
+  fi
+fi
 # Strip only the digest suffix, preserving spaces within example names.
 sed 's/  [^ ][^ ]*  -$//' "$expected" >"$workdir/reference names"
 if ! cmp "$workdir/reference names" "$workdir/selected names" \

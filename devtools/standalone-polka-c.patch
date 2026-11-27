@@ -1,3 +1,8 @@
+Polka source context by Bertrand Jeannet, from Lutin 2.71.15.
+Copyright (C) 2026 BUGSENG srl for the standalone build changes.
+SPDX-License-Identifier: LGPL-2.1-or-later
+See COPYING.LGPL-2.1.
+
 diff --git a/lib/polka/cherni.c b/lib/polka/cherni.c
 --- a/lib/polka/cherni.c
 +++ b/lib/polka/cherni.c

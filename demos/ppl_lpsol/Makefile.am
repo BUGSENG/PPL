@@ -286,33 +286,41 @@ check-local: ppl_lpsol$(EXEEXT)
 	  echo "*** ppl_lpsol -e -r $$m -oobtained $$file" >>obtained; \
 	  $(ppl_shell) $(srcdir)/run_lpsol.sh ./ppl_lpsol$(EXEEXT) obtained -e -r $(CHECK_OPTION) $$m $$path >/dev/null; $(RECORD_STATUS); \
 	done
-	$(AM_V_at)$(ECHO_SIMPLEX_NOCHECK) "-r -m -c0.00000000518 boeing1.mps" >>obtained
-	$(AM_V_at)LC_ALL=C $(SIMPLEX_NOCHECK) -r -m -c0.00000000518 $(srcdir)/examples/boeing1.mps >/dev/null; $(RECORD_STATUS)
-	$(AM_V_at)$(ECHO_SIMPLEX_NOCHECK) "-r -M -c0.0000000105 boeing1.mps" >>obtained
-	$(AM_V_at)LC_ALL=C $(SIMPLEX_NOCHECK) -r -M -c0.0000000105 $(srcdir)/examples/boeing1.mps $$m >/dev/null; $(RECORD_STATUS)
-	$(AM_V_at)$(ECHO_SIMPLEX) "-n boeing1.mps" >>obtained
-	$(AM_V_at)LC_ALL=C $(SIMPLEX) -n $(srcdir)/examples/boeing1.mps >/dev/null; $(RECORD_STATUS)
-	$(AM_V_at)$(ECHO_SIMPLEX_NOCHECK) "-r -m -c0.00000000863 boeing2.mps" >>obtained
-	$(AM_V_at)LC_ALL=C $(SIMPLEX_NOCHECK) -r -m -c0.00000000863 $(srcdir)/examples/boeing2.mps >/dev/null; $(RECORD_STATUS)
-	$(AM_V_at)$(ECHO_SIMPLEX_NOCHECK) "-r -M -c0.00000000213 boeing2.mps" >>obtained
-	$(AM_V_at)LC_ALL=C $(SIMPLEX_NOCHECK) -r -M -c0.00000000213 $(srcdir)/examples/boeing2.mps $$m >/dev/null; $(RECORD_STATUS)
-	$(AM_V_at)$(ECHO_SIMPLEX) "-n boeing2.mps" >>obtained
-	$(AM_V_at)LC_ALL=C $(SIMPLEX) -n $(srcdir)/examples/boeing2.mps >/dev/null; $(RECORD_STATUS)
-
-	$(AM_V_at)$(ECHO_SIMPLEX) "-r -m mas74.mps" >>obtained
-	$(AM_V_at)LC_ALL=C $(SIMPLEX) -r -m $(srcdir)/examples/mas74.mps >/dev/null; $(RECORD_STATUS)
-	$(AM_V_at)$(ECHO_SIMPLEX_NOCHECK) "-r -M -c0.000123 mas74.mps" >>obtained
-	$(AM_V_at)LC_ALL=C $(SIMPLEX_NOCHECK) -r -M -c0.000123 $(srcdir)/examples/mas74.mps $$m >/dev/null; $(RECORD_STATUS)
-	$(AM_V_at)$(ECHO_SIMPLEX) "-n mas74.mps" >>obtained
-	$(AM_V_at)LC_ALL=C $(SIMPLEX) -n $(srcdir)/examples/mas74.mps >/dev/null; $(RECORD_STATUS)
-	$(AM_V_at)$(ECHO_SIMPLEX_NOCHECK) "-r -m -c0.0000273 modglob.mps" >>obtained
-	$(AM_V_at)LC_ALL=C $(SIMPLEX_NOCHECK) -r -m -c0.0000273 $(srcdir)/examples/modglob.mps >/dev/null; $(RECORD_STATUS)
-	$(AM_V_at)$(ECHO_SIMPLEX_NOCHECK) "-r -M -c0.0290 modglob.mps" >>obtained
-	$(AM_V_at)LC_ALL=C $(SIMPLEX_NOCHECK) -r -M -c0.0290 $(srcdir)/examples/modglob.mps >/dev/null; $(RECORD_STATUS)
-	$(AM_V_at)$(ECHO_SIMPLEX) "-n modglob.mps" >>obtained
-	$(AM_V_at)LC_ALL=C $(SIMPLEX) -n $(srcdir)/examples/modglob.mps >/dev/null; $(RECORD_STATUS)
+	$(AM_V_at)if test -f "$(srcdir)/examples/boeing1.mps"; then \
+	  $(ECHO_SIMPLEX_NOCHECK) "-r -m -c0.00000000518 boeing1.mps" >>obtained; \
+	  LC_ALL=C $(SIMPLEX_NOCHECK) -r -m -c0.00000000518 "$(srcdir)/examples/boeing1.mps" >/dev/null; $(RECORD_STATUS); \
+	  $(ECHO_SIMPLEX_NOCHECK) "-r -M -c0.0000000105 boeing1.mps" >>obtained; \
+	  LC_ALL=C $(SIMPLEX_NOCHECK) -r -M -c0.0000000105 "$(srcdir)/examples/boeing1.mps" >/dev/null; $(RECORD_STATUS); \
+	  $(ECHO_SIMPLEX) "-n boeing1.mps" >>obtained; \
+	  LC_ALL=C $(SIMPLEX) -n "$(srcdir)/examples/boeing1.mps" >/dev/null; $(RECORD_STATUS); \
+	fi
+	$(AM_V_at)if test -f "$(srcdir)/examples/boeing2.mps"; then \
+	  $(ECHO_SIMPLEX_NOCHECK) "-r -m -c0.00000000863 boeing2.mps" >>obtained; \
+	  LC_ALL=C $(SIMPLEX_NOCHECK) -r -m -c0.00000000863 "$(srcdir)/examples/boeing2.mps" >/dev/null; $(RECORD_STATUS); \
+	  $(ECHO_SIMPLEX_NOCHECK) "-r -M -c0.00000000213 boeing2.mps" >>obtained; \
+	  LC_ALL=C $(SIMPLEX_NOCHECK) -r -M -c0.00000000213 "$(srcdir)/examples/boeing2.mps" >/dev/null; $(RECORD_STATUS); \
+	  $(ECHO_SIMPLEX) "-n boeing2.mps" >>obtained; \
+	  LC_ALL=C $(SIMPLEX) -n "$(srcdir)/examples/boeing2.mps" >/dev/null; $(RECORD_STATUS); \
+	fi
+	$(AM_V_at)if test -f "$(srcdir)/examples/mas74.mps"; then \
+	  $(ECHO_SIMPLEX) "-r -m mas74.mps" >>obtained; \
+	  LC_ALL=C $(SIMPLEX) -r -m "$(srcdir)/examples/mas74.mps" >/dev/null; $(RECORD_STATUS); \
+	  $(ECHO_SIMPLEX_NOCHECK) "-r -M -c0.000123 mas74.mps" >>obtained; \
+	  LC_ALL=C $(SIMPLEX_NOCHECK) -r -M -c0.000123 "$(srcdir)/examples/mas74.mps" >/dev/null; $(RECORD_STATUS); \
+	  $(ECHO_SIMPLEX) "-n mas74.mps" >>obtained; \
+	  LC_ALL=C $(SIMPLEX) -n "$(srcdir)/examples/mas74.mps" >/dev/null; $(RECORD_STATUS); \
+	fi
+	$(AM_V_at)if test -f "$(srcdir)/examples/modglob.mps"; then \
+	  $(ECHO_SIMPLEX_NOCHECK) "-r -m -c0.0000273 modglob.mps" >>obtained; \
+	  LC_ALL=C $(SIMPLEX_NOCHECK) -r -m -c0.0000273 "$(srcdir)/examples/modglob.mps" >/dev/null; $(RECORD_STATUS); \
+	  $(ECHO_SIMPLEX_NOCHECK) "-r -M -c0.0290 modglob.mps" >>obtained; \
+	  LC_ALL=C $(SIMPLEX_NOCHECK) -r -M -c0.0290 "$(srcdir)/examples/modglob.mps" >/dev/null; $(RECORD_STATUS); \
+	  $(ECHO_SIMPLEX) "-n modglob.mps" >>obtained; \
+	  LC_ALL=C $(SIMPLEX) -n "$(srcdir)/examples/modglob.mps" >/dev/null; $(RECORD_STATUS); \
+	fi
 	$(AM_V_at)AWK="$(AWK)" SED="$(SED)" $(ppl_shell) $(srcdir)/check_output.sh \
-	  $(srcdir)/$(EXPECTED) obtained obtained_status "$(host_os)"
+	  $(srcdir)/$(EXPECTED) obtained obtained_status "$(host_os)" \
+	  "$(srcdir)/examples"
 
 endif !USE_NATIVE_INTEGERS
 
@@ -328,6 +336,7 @@ obtained_status \
 obtained_status.expected \
 obtained.normalized \
 obtained.expected-normalized \
+obtained.expected-selected \
 tough_examples
 
 $(top_builddir)/interfaces/C/libppl_c.la:

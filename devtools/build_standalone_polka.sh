@@ -57,6 +57,7 @@ for header in "$source/lib/polka/"*.h; do
   cp "$header" "$prefix/include/polka/"
 done
 cp "$source/LICENSE" "$prefix/share/doc/polka-standalone/LICENSE.Lutin"
+cp "$support/../COPYING.LGPL-2.1" "$prefix/share/doc/polka-standalone/LICENSE.Polka"
 printf '%s\n' "Built C/GMP-only Polka from Lutin2.71.15." \
   "Source SHA256: $actual" "Compiler: $CC" "CFLAGS: $CFLAGS" \
   "CPPFLAGS: $CPPFLAGS" "Prefix: $prefix"
