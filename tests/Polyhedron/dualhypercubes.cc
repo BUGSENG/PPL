@@ -328,7 +328,8 @@ dual_hypercube_intersection_matches_standard_and_enhanced_cardinalities() {
   dimension_type last_dim = 5;
 #else
   dimension_type first_dim = 2;
-  dimension_type last_dim = 4;
+  // Use inputs whose strong minimization fits checked 32-bit coefficients.
+  dimension_type last_dim = PPL_COEFFICIENT_BITS == 32 ? 3 : 4;
 #endif
 
   // Storing cardinalities of known results.
@@ -342,6 +343,18 @@ dual_hypercube_intersection_matches_standard_and_enhanced_cardinalities() {
   My_Map enhanced_cardinalities;
 
   using std::make_pair;
+
+  standard_cardinalities[make_pair(2, 25)] =   8;
+  enhanced_cardinalities[make_pair(2, 25)] =   6;
+
+  standard_cardinalities[make_pair(2, 50)] =  12;
+  enhanced_cardinalities[make_pair(2, 50)] =   7;
+
+  standard_cardinalities[make_pair(3, 25)] =  45;
+  enhanced_cardinalities[make_pair(3, 25)] =  15;
+
+  standard_cardinalities[make_pair(3, 50)] =  59;
+  enhanced_cardinalities[make_pair(3, 50)] =  17;
 
   standard_cardinalities[make_pair(4, 25)] = 331;  // FAC  332
   enhanced_cardinalities[make_pair(4, 25)] =  31;  // FAC   33
@@ -403,5 +416,9 @@ dual_hypercube_intersection_matches_standard_and_enhanced_cardinalities() {
 } // namespace
 
 BEGIN_MAIN
+#if !EXP_EVAL && PPL_COEFFICIENT_BITS == 32
+  DO_TEST(dual_hypercube_intersection_matches_standard_and_enhanced_cardinalities);
+#else
   DO_TEST_F64A(dual_hypercube_intersection_matches_standard_and_enhanced_cardinalities);
+#endif
 END_MAIN
