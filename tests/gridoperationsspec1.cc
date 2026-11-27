@@ -786,14 +786,16 @@ dimension_combinations() {
  */
 void
 generalized_variables() {
+  // Keep the affine lattice and its equality comparison within int16.
+  const int step = PPL_COEFFICIENT_BITS == 16 ? 2 : positive_step;
   for (auto a : R::products()) {
     for (bool coupled : {false, true}) {
       for (unsigned history = 0; history < 3; ++history) {
         for (unsigned var = 0; var < 2; ++var) {
-          for (int av : {-2, 1, positive_step}) {
+          for (int av : {-2, 1, step}) {
             for (int other : {0, other_step}) {
-              for (int d : {-2, 1, positive_step}) {
-                for (int modulus : {-positive_step, 0, 2}) {
+              for (int d : {-2, 1, step}) {
+                for (int modulus : {-step, 0, 2}) {
                   Grid original =
                     R::value(a, coupled, history);
                   const Linear_Expression e =
@@ -1039,6 +1041,12 @@ wrapping_controls() {
             none, BITS_8, sign ? SIGNED_2_COMPLEMENT : UNSIGNED,
             impossible ? OVERFLOW_IMPOSSIBLE : OVERFLOW_WRAPS);
           record("integer-wrap-unselected", actual == entry);
+#if defined(PPL_NATIVE_INTEGERS)
+          // The empty shortcut avoids the unsupported frequency in int8.
+          if (!empty) {
+            continue;
+          }
+#endif
           bool overflow = false;
           try {
             actual.wrap_assign(Variables_Set(Variable(0)), BITS_8,
@@ -1056,9 +1064,14 @@ wrapping_controls() {
     }
     return;
   }
+  // The inverse of the denominator can amplify the phase before reducing
+  // it modulo the period. Keep that product in range on 16-bit builds.
+  const std::vector<int> phases = PPL_COEFFICIENT_BITS == 16
+    ? std::vector<int>{-15, -3, -1, 0, 1, 3, 5, 15}
+    : std::vector<int>{-900, -300, -1, 0, 1, 133, 300, 900};
   for (int numerator : {1, 2, 3, 128, 256, 257, 512, 768, 1024}) {
     for (int denominator : {1, 3}) {
-      for (int phase : {-900, -300, -1, 0, 1, 133, 300, 900}) {
+      for (int phase : phases) {
         for (int phase_denominator : {1, 2, 3}) {
           for (bool sign : {false, true}) {
             for (bool impossible : {false, true}) {

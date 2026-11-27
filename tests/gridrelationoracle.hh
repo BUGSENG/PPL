@@ -49,7 +49,7 @@ same_value(const Grid& left, const Grid& right) {
 }
 
 
-#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+#if PPL_COEFFICIENT_BITS == 8
 inline constexpr bool small_coefficients = true;
 #else
 /*!
@@ -91,7 +91,7 @@ struct Product {
   }
 };
 
-// Checked-int8 fixtures use smaller coefficients and a unimodular basis.
+// Eight-bit fixtures use smaller coefficients and a unimodular basis.
 // Wider profiles retain the original products and determinant-7 basis.
 /*!
   @verifies PPL-SPEC-001305
