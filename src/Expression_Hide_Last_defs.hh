@@ -69,15 +69,7 @@ public:
   //! Visits only the visible homogeneous terms, omitting hidden metadata.
   /* @satisfies PPL-SPEC-001570 */
   template <typename Visitor>
-  decltype(auto) visit_nonzero_coefficients(Visitor&& visitor) const {
-    return this->inner().visit_nonzero_coefficients([&](auto coefficients)
-      -> decltype(auto) {
-      const dimension_type dim = coefficients.space_dimension();
-      PPL_ASSERT(!hide_last_ || dim > 0);
-      return std::forward<Visitor>(visitor)(
-        coefficients.first_dimensions(dim - dimension_type(hide_last_)));
-    });
-  }
+  decltype(auto) visit_nonzero_coefficients(Visitor&& visitor) const;
 
   /*! \brief
     Iterator pointing after the last nonzero variable coefficient.

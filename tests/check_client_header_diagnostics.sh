@@ -47,6 +47,18 @@ cat >"$workdir/client.cc" <<'EOF'
 using namespace Parma_Polyhedra_Library;
 int main() {
   Variable A(0), B(1);
+  // Instantiate both hidden-last visitor modes in the public-header client.
+  Linear_Expression expression(A + B);
+  const Expression_Hide_Last<Linear_Expression> visible(expression, false);
+  const Expression_Hide_Last<Linear_Expression> hidden(expression, true);
+  const dimension_type visible_dim
+    = visible.visit_nonzero_coefficients([](auto coefficients) {
+        return coefficients.space_dimension();
+      });
+  const dimension_type hidden_dim
+    = hidden.visit_nonzero_coefficients([](auto coefficients) {
+        return coefficients.space_dimension();
+      });
   Octagonal_Shape<mpq_class> o(2);
   o.refine_with_constraint(A - B <= 3);
   Poly_Con_Relation r = o.relation_with((A - B %= 1) / 2);
@@ -55,7 +67,7 @@ int main() {
   C_Polyhedron p(2);
   p.add_constraint(A + B <= 4);
   return r.implies(Poly_Con_Relation::is_included()) && !b.is_empty()
-    && !p.is_empty() ? 0 : 1;
+    && !p.is_empty() && visible_dim == 2 && hidden_dim == 1 ? 0 : 1;
 }
 EOF
 for standard in c++20 c++23; do

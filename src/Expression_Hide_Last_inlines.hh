@@ -34,6 +34,20 @@ Expression_Hide_Last<T>::Expression_Hide_Last(const raw_type& expr,
 }
 
 template <typename T>
+template <typename Visitor>
+inline decltype(auto)
+Expression_Hide_Last<T>::visit_nonzero_coefficients(Visitor&& visitor) const {
+  return this->inner().visit_nonzero_coefficients([&](auto coefficients)
+    -> decltype(auto) {
+    const dimension_type dim = coefficients.space_dimension();
+    PPL_ASSERT(!hide_last_ || dim > 0);
+    const dimension_type visible_dim = hide_last_ ? dim - 1 : dim;
+    return std::forward<Visitor>(visitor)(
+      coefficients.first_dimensions(visible_dim));
+  });
+}
+
+template <typename T>
 inline dimension_type
 Expression_Hide_Last<T>::space_dimension() const {
   dimension_type dim = this->inner().space_dimension();
