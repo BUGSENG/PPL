@@ -19,6 +19,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include "test_sanitizers.hh"
 #include "Handler_defs.hh"
 #include <array>
 #include <atomic>
@@ -765,7 +766,13 @@ DO_TEST(proxy_snapshots_and_live_hooks_are_owner_local);
 DO_TEST(throwing_hook_remains_ready_until_explicitly_removed);
 DO_TEST(self_clearing_hook_resets_gate_after_one_call);
 DO_TEST(null_hook_refresh_and_worker_preserve_pending_owner_notification);
-DO_TEST(wall_notification_precedes_real_threshold_on_the_same_holder);
+if (PPL_TEST_THREAD_SANITIZER && PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED) {
+  std::cout << "Skipping the real wall timer ordering check under "
+               "ThreadSanitizer.\n";
+}
+else {
+  DO_TEST(wall_notification_precedes_real_threshold_on_the_same_holder);
+}
 DO_TEST(interior_and_last_cancellation_preserve_then_clear_readiness);
 DO_TEST(unexpired_watchdogs_select_configured_checkpoint_path);
 END_MAIN

@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include "test_sanitizers.hh"
 #include <chrono>
 #include <climits>
 #include <csignal>
@@ -377,8 +378,18 @@ native_huge_timeout_is_split_without_kernel_wrap() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST(native_watchdog_interrupts_busy_loop);
+  constexpr bool defer_signal_checks =
+    PPL_TEST_THREAD_SANITIZER && PPL_WATCHDOG_OBJECTS_ARE_SUPPORTED;
+  if (defer_signal_checks) {
+    std::cout << "Skipping the two real watchdog signal-delivery checks under "
+                 "ThreadSanitizer.\n";
+  }
+  else {
+    DO_TEST(native_watchdog_interrupts_busy_loop);
+  }
   DO_TEST(time_comparisons_and_saturating_arithmetic_match_exact_microseconds);
-  DO_TEST(canceled_pending_signal_does_not_expire_replacement);
+  if (!defer_signal_checks) {
+    DO_TEST(canceled_pending_signal_does_not_expire_replacement);
+  }
   DO_TEST(native_huge_timeout_is_split_without_kernel_wrap);
 END_MAIN

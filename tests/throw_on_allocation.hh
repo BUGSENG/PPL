@@ -90,6 +90,8 @@ struct Balance_Observations {
 };
 } // namespace Test_Allocation
 
+#ifndef PPL_TEST_USE_SYSTEM_ALLOCATOR
+
 // Keep the replacement allocation boundary visible to compiler analysis.
 #if defined(__GNUC__)
 __attribute__((__noinline__))
@@ -157,5 +159,7 @@ void
 operator delete[](void* p, std::size_t) noexcept {
   ::operator delete(p);
 }
+
+#endif // !defined(PPL_TEST_USE_SYSTEM_ALLOCATOR)
 
 #endif // !defined(PPL_throw_on_allocation_hh)

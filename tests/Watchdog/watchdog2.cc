@@ -347,7 +347,7 @@ rejected_duration(long csecs) {
     rejected = true;
   }
   return check(rejected, "non-positive duration was not rejected") &&
-         check(Timer::allocations() == before,
+         check(Timer::allocation_balance_matches(before),
                "rejected duration retained its handler") &&
          check(Timer::remaining(0), "rejected duration armed a timer") &&
          check(holder == nullptr, "rejected duration installed its flag");
@@ -390,7 +390,7 @@ failed_allocation(long countdown) {
     rejected = true;
   }
   return check(rejected, "allocation failure was not propagated") &&
-         check(Timer::allocations() == before,
+         check(Timer::allocation_balance_matches(before),
                "allocation failure retained its handler") &&
          check(Timer::remaining(0), "allocation failure armed a timer");
 }
@@ -428,7 +428,7 @@ failed_initial_set() {
     rejected = std::strncmp(error.what(), "setitimer:", 10) == 0;
   }
   return check(rejected, "initial setitimer failure was not propagated") &&
-         check(Timer::allocations() == before,
+         check(Timer::allocation_balance_matches(before),
                "initial setitimer failure retained its handler") &&
          check(Timer::remaining(0), "failed setitimer changed the timer") &&
          retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
@@ -474,7 +474,7 @@ failed_existing(bool node_allocation, bool expire) {
         !node_allocation && std::strncmp(error.what(), "getitimer:", 10) == 0;
     }
     if (!check(rejected, "existing-watcher failure was not propagated") ||
-        !check(Timer::allocations() == before,
+        !check(Timer::allocation_balance_matches(before),
                "existing-watcher failure retained its handler") ||
         !check(Timer::remaining(7),
                "existing-watcher failure changed its timer")) {
@@ -539,7 +539,8 @@ failed_earlier_set(bool expire) {
     // A newly allocated node can remain cached; the failed handler must
     // be released, and its provisional event must not remain active.
     if (!check(rejected, "earlier setitimer failure was not propagated") ||
-        !check(Timer::allocations() == Timer::allocations_at_failure - 1,
+        !check(Timer::allocation_balance_matches(
+                 Timer::allocations_at_failure - 1),
                "earlier setitimer failure retained its handler") ||
         !check(Timer::remaining(7),
                "earlier setitimer failure changed the timer")) {
@@ -678,7 +679,7 @@ failed_last_stop(bool replace_before_expiration, long replacement_duration) {
   }
   if (!check(!Timer::fail_set,
              "last cancellation did not attempt timer stop") ||
-      !check(Timer::allocations() == before,
+      !check(Timer::allocation_balance_matches(before),
              "failed last cancellation retained its handler") ||
       !check(Timer::remaining(5), "failed stop changed the timer") ||
       !check(new_interrupts == 0 && holder == nullptr,
@@ -756,7 +757,7 @@ failed_first_cancellation(bool fail_read) {
     first.reset();
     if (!check(!Timer::fail_get && !Timer::fail_set,
                "cancellation did not consume the timer failure") ||
-        !check(Timer::allocations() == before - 1,
+        !check(Timer::allocation_balance_matches(before - 1),
                "failed cancellation retained its handler") ||
         !check(Timer::remaining(7),
                "failed cancellation changed the old timer")) {
@@ -820,7 +821,7 @@ cancel_without_timer_change(bool equal_deadline) {
     if (!check(Timer::get_calls == gets_before &&
                  Timer::set_calls == sets_before,
                "non-earliest cancellation called a timer syscall") ||
-        !check(Timer::allocations() == allocations_before - 1,
+        !check(Timer::allocation_balance_matches(allocations_before - 1),
                "non-earliest cancellation retained its handler") ||
         !check(Timer::remaining(10),
                "non-earliest cancellation changed the deadline")) {
@@ -930,7 +931,7 @@ failed_stop_while_unwinding() {
   }
   if (!check(caught, "failed stop lost the original exception") ||
       !check(!Timer::fail_set, "unwinding did not attempt timer stop") ||
-      !check(Timer::allocations() == before,
+      !check(Timer::allocation_balance_matches(before),
              "failed stop during unwinding retained its handler")) {
     return false;
   }
@@ -1346,7 +1347,7 @@ construction_failure_with_pending_expiration() {
     }
     if (!check(caught && !Timer::fail_get,
                "failed construction did not report its timer read") ||
-        !check(Timer::allocations() == before,
+        !check(Timer::allocation_balance_matches(before),
                "failed construction retained its handler") ||
         !check(
           existing_interrupts == 1 && new_interrupts == 0 &&
@@ -1401,7 +1402,7 @@ failed_constructor_block() {
         !check(Timer::get_calls == gets_before &&
                  Timer::set_calls == sets_before,
                "failed signal block performed timer work") ||
-        !check(Timer::allocations() == before,
+        !check(Timer::allocation_balance_matches(before),
                "failed signal block retained its handler") ||
         !check(!Timer::blocked(Timer::signum) && Timer::remaining(7) &&
                  holder == nullptr && new_interrupts == 0,
@@ -1727,7 +1728,7 @@ dispatch_abort(int) {
   // single-threaded model state and exit, avoiding a core file.
   const bool first_due =
     abort_flag_handler ? *abort_holder == abort_flag : new_interrupts == 1;
-  const bool ok = !Timer::fail_set && Test_Allocation::countdown == 0 &&
+  const bool ok = !Timer::fail_set && Timer::no_injected_allocations() &&
                   existing_interrupts == 0 && first_due == abort_first_due;
   _exit(ok ? 78 : 81);
 }
@@ -1923,7 +1924,7 @@ malformed_registration(Timer::Malformed_Get kind) {
     }
     if (!check(rejected && Timer::malformed_get == Timer::Malformed_Get::none,
                "malformed read did not reject the new registration") ||
-        !check(Timer::allocations() == before && holder == nullptr,
+        !check(Timer::allocation_balance_matches(before) && holder == nullptr,
                "malformed read retained the rejected handler") ||
         !check(Timer::remaining(7) && Timer::set_calls == sets,
                "malformed read changed the existing timer")) {
@@ -2043,7 +2044,7 @@ malformed_expiration(Timer::Malformed_Get kind, bool survivor) {
     {
       Fail_Allocation failure(0);
       Timer::fire();
-      allocation_free = Test_Allocation::countdown == 0;
+      allocation_free = Timer::no_injected_allocations();
     }
     if (!check(
           allocation_free && errno == EDOM &&
@@ -2092,7 +2093,7 @@ unavailable_stale_snapshot() {
   {
     Fail_Allocation failure(0);
     mask.restore();
-    allocation_free = Test_Allocation::countdown == 0;
+    allocation_free = Timer::no_injected_allocations();
   }
   // An unusable snapshot follows the existing failed-read policy. With an
   // old notification, that fallback can invoke a future handler early;
@@ -2235,7 +2236,7 @@ huge_pending_duration() {
       {
         Fail_Allocation failure(0);
         Timer::fire();
-        allocation_free = Test_Allocation::countdown == 0;
+        allocation_free = Timer::no_injected_allocations();
       }
       if (!check(allocation_free && errno == EDOM &&
                    !Timer::clobber_get_errno && !Timer::clobber_set_errno,
@@ -2247,7 +2248,7 @@ huge_pending_duration() {
       }
     }
   }
-  return check(Timer::remaining(0) && Timer::allocations() == before &&
+  return check(Timer::remaining(0) && Timer::allocation_balance_matches(before) &&
                  new_interrupts == 0 && holder == nullptr,
                "huge-duration cancellation retained its timer or handler") &&
          retry<Flag_Handler>(true) && retry<Flag_Handler>(false);
@@ -2474,7 +2475,7 @@ masked_chunk(bool coalesce) {
     {
       Fail_Allocation failure(0);
       mask.restore();
-      allocation_free = Test_Allocation::countdown == 0;
+      allocation_free = Timer::no_injected_allocations();
     }
     if (
       !check(
@@ -2540,7 +2541,7 @@ deferred_chunk() {
       {
         Fail_Allocation failure(0);
         Timer::fire();
-        allocation_free = Test_Allocation::countdown == 0;
+        allocation_free = Timer::no_injected_allocations();
       }
       if (!check(allocation_free && errno == EDOM &&
                    !Timer::clobber_set_errno && Timer::remaining(1) &&
@@ -2622,21 +2623,25 @@ main(int argc, char** argv) {
   struct Test_Entry {
     const char* name;
     bool (*function)();
+    bool requires_allocator_replacement = false;
   };
 
 #define WATCHDOG_TEST_ENTRY(name)                                            \
   {                                                                          \
     #name, name                                                              \
   }
+#define WATCHDOG_ALLOCATION_TEST_ENTRY(name) {#name, name, true}
   const Test_Entry tests[] = {
-    WATCHDOG_TEST_ENTRY(calibrate_virtual_handler_allocation_accounting),
+    WATCHDOG_ALLOCATION_TEST_ENTRY(
+      calibrate_virtual_handler_allocation_accounting),
     WATCHDOG_TEST_ENTRY(reject_zero_watchdog_duration),
     WATCHDOG_TEST_ENTRY(reject_negative_watchdog_durations),
-    WATCHDOG_TEST_ENTRY(first_pending_node_allocation_failure_rolls_back),
-    WATCHDOG_TEST_ENTRY(handler_allocation_failure_rolls_back),
+    WATCHDOG_ALLOCATION_TEST_ENTRY(
+      first_pending_node_allocation_failure_rolls_back),
+    WATCHDOG_ALLOCATION_TEST_ENTRY(handler_allocation_failure_rolls_back),
     WATCHDOG_TEST_ENTRY(initial_timer_set_failure_releases_handler),
     WATCHDOG_TEST_ENTRY(existing_timer_failure_preserves_registered_watchdog),
-    WATCHDOG_TEST_ENTRY(
+    WATCHDOG_ALLOCATION_TEST_ENTRY(
       second_pending_node_failure_preserves_registered_watchdog),
     WATCHDOG_TEST_ENTRY(earlier_deadline_timer_set_failure_rolls_back),
     WATCHDOG_TEST_ENTRY(successful_rearm_preserves_pending_order),
@@ -2648,7 +2653,7 @@ main(int argc, char** argv) {
     WATCHDOG_TEST_ENTRY(chained_cancellation_preserves_pending_deadlines),
     WATCHDOG_TEST_ENTRY(timer_stop_failure_during_unwinding_is_contained),
     WATCHDOG_TEST_ENTRY(queued_expiration_survives_other_cancellation),
-    WATCHDOG_TEST_ENTRY(
+    WATCHDOG_ALLOCATION_TEST_ENTRY(
       error_reporting_with_allocation_failure_armed_preserves_ownership),
     WATCHDOG_TEST_ENTRY(watchdog_transactions_preserve_caller_signal_mask),
     WATCHDOG_TEST_ENTRY(stale_notification_does_not_expire_replacement),
@@ -2680,6 +2685,7 @@ main(int argc, char** argv) {
     WATCHDOG_TEST_ENTRY(
       retained_masked_and_deferred_chunks_preserve_expiration),
   };
+#undef WATCHDOG_ALLOCATION_TEST_ENTRY
 #undef WATCHDOG_TEST_ENTRY
   const int count = static_cast<int>(sizeof(tests) / sizeof(tests[0]));
   int selected = 0;
@@ -2689,8 +2695,20 @@ main(int argc, char** argv) {
   if (argc > 2 || selected < 0 || selected > count) {
     return 2;
   }
+  if (!Timer::observes_allocations) {
+    std::cout << "Skipping replacement-allocation assertions under sanitizer "
+                 "instrumentation.\n";
+  }
   for (int i = 0; i != count; ++i) {
     if (selected != 0 && selected != i + 1) {
+      continue;
+    }
+    if (tests[i].requires_allocator_replacement && !Timer::observes_allocations) {
+      std::cout << "Skipping " << tests[i].name << '\n';
+      if (selected != 0) {
+        Watchdog::finalize();
+        return 77;
+      }
       continue;
     }
     if (std::getenv("PPL_NOISY_TESTS") != nullptr) {

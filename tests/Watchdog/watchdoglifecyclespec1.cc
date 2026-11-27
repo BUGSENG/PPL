@@ -206,7 +206,7 @@ void
 observe_handler_release() {
   ++release_observations;
   handler_released_under_mask = Timer::blocked(THE_SIGNAL) &&
-    Timer::allocations() == expected_handler_release_allocations;
+    Timer::allocation_balance_matches(expected_handler_release_allocations);
 }
 
 /*! @verifies PPL-SPEC-000879
@@ -525,6 +525,10 @@ finalization_failures_invoke_terminate() {
 */
 int
 main() {
+  if (!Timer::observes_allocations) {
+    std::cout << "Skipping the handler allocation balance check under "
+                 "sanitizer instrumentation.\n";
+  }
   struct Test {
     const char* name;
     bool (*run)();

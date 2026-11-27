@@ -74,6 +74,20 @@ failure-injection assertion. When running this fixture under Memcheck, use
 `--soname-synonyms=somalloc=nouserintercepts` so its replacement allocation
 functions remain active.
 
+The watchdog tests select sanitizer-compatible checks using the compiler's
+AddressSanitizer and ThreadSanitizer instrumentation flags. In those builds
+the deterministic watchdog fixture uses the system allocator. `watchdog2`
+skips allocator calibration and pure allocation-failure cases, and both
+`watchdog2` and `watchdoglifecyclespec1` retain their behavioral checks while
+omitting replacement-allocation assertions. The normal suite covers all of
+these allocation cases.
+
+ThreadSanitizer can defer asynchronous signal delivery. `watchdog1` leaves
+its busy-loop interruption and canceled-pending-signal checks to the normal
+suite. `atomicwatchdogspec1` omits the real wall-timer ordering check while
+retaining its synchronous notification and checkpoint cases. The test logs
+identify these exclusions.
+
 After a failure, save the suite's `test-suite.log` and the individual
 `.log` files before rerunning: `make check` replaces them.  For example,
 failures in the Powerset suite are collected in

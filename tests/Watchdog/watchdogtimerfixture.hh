@@ -32,7 +32,13 @@ site: https://bugseng.com/ppl . */
 #include <optional>
 #include <stdexcept>
 #include <string>
+#include "test_sanitizers.hh"
+
+#if PPL_TEST_ADDRESS_SANITIZER || PPL_TEST_THREAD_SANITIZER
+#define PPL_TEST_USE_SYSTEM_ALLOCATOR 1
+#endif
 #include "throw_on_allocation.hh"
+#undef PPL_TEST_USE_SYSTEM_ALLOCATOR
 
 #if PPL_HAVE_DECL_SETITIMER && PPL_HAVE_DECL_SIGACTION &&                    \
   PPL_HAVE_PTHREAD_SIGMASK
@@ -288,6 +294,21 @@ allocations() {
   // Replacement allocation functions can be called from deleting
   // destructors: read the observer rather than an optimizer's snapshot.
   return static_cast<const volatile long&>(Test_Allocation::outstanding);
+}
+
+// Sanitizers own the allocation boundary. Model tests continue to verify
+// behavior under instrumentation and check replacement events in normal builds.
+inline constexpr bool observes_allocations =
+  !PPL_TEST_ADDRESS_SANITIZER && !PPL_TEST_THREAD_SANITIZER;
+
+inline bool
+allocation_balance_matches(long expected) {
+  return !observes_allocations || allocations() == expected;
+}
+
+inline bool
+no_injected_allocations() {
+  return !observes_allocations || Test_Allocation::observed_countdown() == 0;
 }
 
 /*!

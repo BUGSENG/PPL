@@ -119,6 +119,7 @@ AM_CC_LOG_FLAGS = --cxx="$(CXX)" \
 CC_LOG_DRIVER = $(LOG_DRIVER)
 endif HAVE_PYTHON3
 EXTRA_DIST = nodiscard1.cc check_nodiscard.py checked_test_conversions.hh
+EXTRA_DIST += test_sanitizers.hh
 if HAVE_PERL
 TESTS += git2cl1.pl
 PL_LOG_COMPILER = $(PERL)
