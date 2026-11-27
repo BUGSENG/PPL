@@ -720,24 +720,35 @@ PPL::MIP_Problem::is_satisfiable() const {
         PPL_ASSERT(x.OK());
         return false;
       }
-      // MIP case.
-      {
-        // Temporarily relax the MIP into an LP problem.
-        const RAII_Temporary_Real_Relaxation relaxed(x);
+      // Retain the real relaxation's tableau for incremental queries.
+      const RAII_Temporary_Real_Relaxation relaxed(x);
+      if (!relaxed.lp.is_lp_satisfiable(false)) {
+        return false;
+      }
+      try {
+        if (first_fractional_coordinate(x.last_generator, relaxed.i_vars)
+            == not_a_dimension()) {
+          return true;
+        }
+        // Branch rows and their tableau changes belong to the search.
+        // The scratch problem borrows the original constraints.
+        MIP_Problem search(relaxed.lp, Inherit_Constraints());
         Generator p = point();
-        (void) relaxed.lp.is_lp_satisfiable(false);
 #if PPL_NOISY_SIMPLEX
         mip_recursion_level = 0;
 #endif // PPL_NOISY_SIMPLEX
-        if (is_mip_satisfiable(relaxed.lp, relaxed.i_vars, p)) {
+        if (is_mip_satisfiable(search, relaxed.i_vars, p)) {
           x.last_generator = p;
-          x.status = SATISFIABLE;
+          return true;
         }
-        else {
-          x.status = UNSATISFIABLE;
-        }
-      } // `relaxed' destroyed here: relaxation automatically reset.
-      return (x.status == SATISFIABLE);
+        x.status = UNSATISFIABLE;
+        return false;
+      }
+      catch (...) {
+        // A fractional relaxation point does not certify integer feasibility.
+        x.status = PARTIALLY_SATISFIABLE;
+        throw;
+      }
     }
   }
   // We should not be here!

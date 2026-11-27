@@ -680,6 +680,9 @@ class const_iterator {
   /*! \brief
     Checks satisfiability of \p *this.
 
+    May update the solver cache. Leaves the stored constraints, integer
+    restrictions and objective unchanged.
+
     \return
     <CODE>true</CODE> if and only if the MIP problem is satisfiable.
   */

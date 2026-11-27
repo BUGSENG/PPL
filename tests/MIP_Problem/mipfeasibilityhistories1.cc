@@ -20,8 +20,10 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <algorithm>
 #include <array>
 #include <iterator>
+#include <sstream>
 #include <vector>
 
 namespace {
@@ -73,6 +75,63 @@ literal_optimum(const MIP_Problem& problem, int expected) {
   Coefficient denominator;
   problem.optimal_value(numerator, denominator);
   return denominator > 0 && numerator == expected * denominator;
+}
+
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
+bool
+feasibility_does_not_store_branch_constraints() {
+  const Variable x(0);
+  const Variables_Set integers(x);
+  for (const bool feasible : {false, true}) {
+    // The real interval is either [1/3, 2/3] or [1/2, 3/2].
+    const std::array<Constraint, 2> rows = feasible
+      ? std::array<Constraint, 2>{2*x >= 1, 2*x <= 3}
+      : std::array<Constraint, 2>{3*x >= 1, 3*x <= 2};
+    const auto check_rows = [&](const MIP_Problem& model) {
+      return std::equal(rows.begin(), rows.end(), model.constraints_begin(),
+                        model.constraints_end(),
+                        [](const Constraint& a, const Constraint& b) {
+                          return a.is_equal_to(b);
+                        })
+        && model.integer_space_dimensions() == integers
+        && model.objective_function().is_equal_to(x);
+    };
+    for (const auto pricing : pricings) {
+      MIP_Problem problem(1);
+      for (const Constraint& row : rows) {
+        problem.add_constraint(row);
+      }
+      problem.add_to_integer_space_dimensions(integers);
+      problem.set_objective_function(x);
+      problem.set_control_parameter(pricing);
+
+      const MIP_Problem& model = problem;
+      if (model.is_satisfiable() != feasible || !model.OK()
+          || !check_rows(model) || model.is_satisfiable() != feasible) {
+        return false;
+      }
+      std::stringstream snapshot;
+      model.ascii_dump(snapshot);
+      MIP_Problem reloaded;
+      if (!reloaded.ascii_load(snapshot) || !reloaded.OK()
+          || !check_rows(reloaded) || reloaded.is_satisfiable() != feasible) {
+        return false;
+      }
+      if (feasible
+          ? !literal_optimum(model, 1) || !literal_optimum(reloaded, 1)
+          : model.solve() != UNFEASIBLE_MIP_PROBLEM
+            || reloaded.solve() != UNFEASIBLE_MIP_PROBLEM) {
+        return false;
+      }
+      if (!check_rows(model) || !check_rows(reloaded)) {
+        return false;
+      }
+    }
+  }
+  return true;
 }
 
 // 2*A-B=1 and 0<=B<=1 imply 1/2<=A<=1. Integral A forces (1,1).
@@ -890,6 +949,7 @@ unbounded_cache_is_invalidated_by_objective_changes() {
 } // namespace
 
 BEGIN_MAIN
+DO_TEST(feasibility_does_not_store_branch_constraints);
 DO_TEST(infeasibility_survives_bulk_additions);
 DO_TEST(unbounded_cache_is_invalidated_by_mode_changes);
 DO_TEST(unbounded_cache_is_invalidated_by_objective_changes);
