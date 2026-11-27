@@ -902,6 +902,7 @@ read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph
 
   std::string s;
   std::set<unsigned> linearity;
+  bool found_linearity = false;
   while (true) {
     if (!guarded_read(in, s)) {
       error("premature end of file while seeking for `begin'");
@@ -913,6 +914,10 @@ read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph
       rep = H;
     }
     else if (s == "linearity" || s == "equality" || s == "partial_enum") {
+      if (found_linearity) {
+        error("duplicate linearity specification");
+      }
+      found_linearity = true;
       read_indexes_set(in, linearity, "linearity");
       if (verbose) {
         std::cerr << "Linearity: ";
@@ -942,11 +947,8 @@ read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph
   }
   if (s != "*****") {
     std::istringstream iss(s);
-    if (!guarded_read(iss, num_rows)
-#if defined(USE_POLKA)
-        || iss.peek() != std::char_traits<char>::eof()
-#endif
-        ) {
+    if (s.front() == '-' || !guarded_read(iss, num_rows)
+        || iss.peek() != std::char_traits<char>::eof()) {
       error("illegal number of rows `%s' (\"*****\" would be accepted)",
             s.c_str());
     }
@@ -959,7 +961,12 @@ read_polyhedron(std::istream& in, POLYHEDRON_TYPE& ph
 #endif
 
   unsigned num_columns;
-  if (!guarded_read(in, num_columns)) {
+  if (!guarded_read(in, s) || s.empty() || s.front() == '-') {
+    error("illegal or missing number of columns");
+  }
+  std::istringstream column_count(s);
+  if (!guarded_read(column_count, num_columns) || num_columns == 0
+      || column_count.peek() != std::char_traits<char>::eof()) {
     error("illegal or missing number of columns");
   }
 #if defined(USE_POLKA)

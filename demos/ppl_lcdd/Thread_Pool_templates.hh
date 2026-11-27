@@ -38,6 +38,8 @@ template <typename Work>
 Thread_Pool<Work>::Thread_Pool(const unsigned num_tasks)
   : done(false) {
   unsigned thread_count = std::thread::hardware_concurrency();
+  if (thread_count == 0)
+    thread_count = 1;
   if (num_tasks > 0 && num_tasks < thread_count)
     thread_count = num_tasks;
   try {

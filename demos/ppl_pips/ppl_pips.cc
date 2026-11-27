@@ -367,13 +367,19 @@ protected:
   }
 
   /* @satisfies PPL-SPEC-001706 */
-  static bool matrix_size(const PPL::dimension_type rows,
-                          const PPL::dimension_type width,
-                          Coeff_Vector::size_type& size) {
-    if (width == 0 || rows > Coeff_Vector().max_size() / width) {
+  static bool valid_matrix_size(const PPL::dimension_type rows,
+                                const PPL::dimension_type width) {
+    return width != 0 && rows <= Coeff_Vector().max_size() / width
+      && rows <= Int_Vector().max_size();
+  }
+
+  /* @satisfies PPL-SPEC-001706 */
+  static bool read_coefficient(std::istream& in, Coeff_Vector& coefficients) {
+    PPL::Coefficient value;
+    if (!(in >> value)) {
       return false;
     }
-    size = Coeff_Vector::size_type(rows) * width;
+    coefficients.push_back(std::move(value));
     return true;
   }
 
@@ -413,28 +419,13 @@ public:
     }
     const PPL::dimension_type num_params = context_columns - 2;
     const PPL::dimension_type context_width = num_params + 1;
-    Coeff_Vector::size_type size;
-    if (!matrix_size(num_ctx_rows, context_width, size)) {
+    if (!valid_matrix_size(num_ctx_rows, context_width)) {
       return false;
     }
-    Coeff_Vector context(size);
-    Int_Vector ctx_type(num_ctx_rows);
-    for (PPL::dimension_type i = 0; i < num_ctx_rows; ++i) {
-      if (!getline_no_comment(in, line)) {
-        return false;
-      }
-      std::istringstream iss(line);
-      if (!(iss >> ctx_type[i]) || (ctx_type[i] != 0 && ctx_type[i] != 1)) {
-        return false;
-      }
-      for (PPL::dimension_type j = 0; j < context_width; ++j) {
-        if (!(iss >> context[Coeff_Vector::size_type(i)*context_width + j])) {
-          return false;
-        }
-      }
-      if (!end_of_line(iss)) {
-        return false;
-      }
+    Coeff_Vector context;
+    Int_Vector ctx_type;
+    if (!read_matrix(in, num_ctx_rows, context_width, context, ctx_type)) {
+      return false;
     }
 
     int bignum_column_coding;
@@ -467,29 +458,14 @@ public:
     }
     const PPL::dimension_type constraint_width = constraint_columns - 1;
     const PPL::dimension_type num_vars = constraint_columns - context_columns;
-    if (!matrix_size(num_constraints, constraint_width, size)) {
+    if (!valid_matrix_size(num_constraints, constraint_width)) {
       return false;
     }
-    Coeff_Vector constraints(size);
-    Int_Vector constraint_type(num_constraints);
-    for (PPL::dimension_type i = 0; i < num_constraints; ++i) {
-      if (!getline_no_comment(in, line)) {
-        return false;
-      }
-      std::istringstream iss(line);
-      if (!(iss >> constraint_type[i])
-          || (constraint_type[i] != 0 && constraint_type[i] != 1)) {
-        return false;
-      }
-      for (PPL::dimension_type j = 0; j < constraint_width; ++j) {
-        if (!(iss >> constraints[Coeff_Vector::size_type(i)*constraint_width
-                                 + j])) {
-          return false;
-        }
-      }
-      if (!end_of_line(iss)) {
-        return false;
-      }
+    Coeff_Vector constraints;
+    Int_Vector constraint_type;
+    if (!read_matrix(in, num_constraints, constraint_width, constraints,
+                     constraint_type)) {
+      return false;
     }
     // Options beyond this format's matrices are not implemented.
     if (getline_no_comment(in, line) || in.bad()) {
@@ -506,6 +482,34 @@ public:
   }
 
 protected:
+  /* @satisfies PPL-SPEC-001706 */
+  static bool read_matrix(std::istream& in, const PPL::dimension_type rows,
+                          const PPL::dimension_type width,
+                          Coeff_Vector& coefficients, Int_Vector& kinds) {
+    // A header alone does not establish that any matrix entries exist.
+    std::string line;
+    for (PPL::dimension_type i = 0; i < rows; ++i) {
+      if (!getline_no_comment(in, line)) {
+        return false;
+      }
+      std::istringstream iss(line);
+      int kind;
+      if (!(iss >> kind) || (kind != 0 && kind != 1)) {
+        return false;
+      }
+      for (PPL::dimension_type j = 0; j < width; ++j) {
+        if (!read_coefficient(iss, coefficients)) {
+          return false;
+        }
+      }
+      if (!end_of_line(iss)) {
+        return false;
+      }
+      kinds.push_back(kind);
+    }
+    return true;
+  }
+
   /* @satisfies PPL-SPEC-001706 */
   static bool getline_no_comment(std::istream& in, std::string& s) {
     while (getline(in, s)) {
@@ -569,25 +573,22 @@ public:
       return false;
     }
     const PPL::dimension_type constraint_width = num_vars + num_params + 1;
-    Coeff_Vector::size_type size;
-    if (!matrix_size(num_constraints, constraint_width, size)) {
+    if (!valid_matrix_size(num_constraints, constraint_width)) {
       return false;
     }
-    Coeff_Vector constraints(size);
-    Int_Vector constraint_type(num_constraints, 1);
+    Coeff_Vector constraints;
     for (PPL::dimension_type i = 0; i < num_constraints; ++i) {
-      if (!read_vector(in, i, constraint_width, num_vars, constraints)) {
+      if (!read_vector(in, constraint_width, num_vars, constraints)) {
         return false;
       }
     }
     if (!expect(in, ')') || !expect(in, '(')
-        || !matrix_size(num_ctx_rows, num_params + 1, size)) {
+        || !valid_matrix_size(num_ctx_rows, num_params + 1)) {
       return false;
     }
-    Coeff_Vector context(size);
-    Int_Vector ctx_type(num_ctx_rows, 1);
+    Coeff_Vector context;
     for (PPL::dimension_type i = 0; i < num_ctx_rows; ++i) {
-      if (!read_vector(in, i, num_params+1, num_params, context)) {
+      if (!read_vector(in, num_params + 1, num_params, context)) {
         return false;
       }
     }
@@ -598,6 +599,8 @@ public:
     if (!in.eof() || in.bad()) {
       return false;
     }
+    const Int_Vector constraint_type(num_constraints, 1);
+    const Int_Vector ctx_type(num_ctx_rows, 1);
     return update_pip(num_vars, num_params, num_constraints, num_ctx_rows,
                       constraints, context, constraint_type, ctx_type,
                       bignum_column);
@@ -634,10 +637,9 @@ protected:
 
   /* @satisfies PPL-SPEC-001706 */
   static bool read_vector(std::istream& in,
-                          const PPL::dimension_type row_index,
                           const PPL::dimension_type row_size,
                           const PPL::dimension_type cst_col,
-                          Coeff_Vector& tab) {
+                          Coeff_Vector& coefficients) {
     // Legacy inputs can contain descriptive text before a vector, but a
     // missing vector must not consume a following section's rows.
     char c;
@@ -652,25 +654,21 @@ protected:
       return false;
     }
     std::istringstream iss(s);
-    const Coeff_Vector::size_type start_index
-      = Coeff_Vector::size_type(row_index) * row_size;
-    Coeff_Vector::size_type k = start_index;
-    for (PPL::dimension_type i = 0; i < cst_col; ++i, ++k) {
-      iss >> tab[k];
-      if (iss.fail()) {
+    for (PPL::dimension_type i = 0; i < cst_col; ++i) {
+      if (!read_coefficient(iss, coefficients)) {
         return false;
       }
     }
-    iss >> tab[start_index + row_size - 1];
-    if (iss.fail()) {
+    PPL::Coefficient constant;
+    if (!(iss >> constant)) {
       return false;
     }
-    for (PPL::dimension_type i = cst_col + 1; i < row_size; ++i, ++k) {
-      iss >> tab[k];
-      if (iss.fail()) {
+    for (PPL::dimension_type i = cst_col + 1; i < row_size; ++i) {
+      if (!read_coefficient(iss, coefficients)) {
         return false;
       }
     }
+    coefficients.push_back(std::move(constant));
     return end_of_line(iss);
   }
 

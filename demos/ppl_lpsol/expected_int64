@@ -945,7 +945,7 @@ Optimum location:
 x1 = 0
 x2 = 0
 *** ppl_lpsol -e -r  -oobtained afiro.mps
-PPL error code -6: Negative overflow.
+PPL error code -6: Positive overflow.
 *** ppl_lpsol -e -r  -oobtained bgprtr.mps
 Unfeasible problem.
 *** ppl_lpsol -e -r  -oobtained ex1.mps
