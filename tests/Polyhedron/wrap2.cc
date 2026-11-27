@@ -98,6 +98,10 @@ independent_wrap_preserves_guarded_sum_bound() {
 } // namespace
 
 BEGIN_MAIN
+#if defined(PPL_NATIVE_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  std::cout << "Unsigned byte wrapping needs a wider Coefficient." << std::endl;
+  return 77;
+#endif
   DO_TEST_F8(relational_wrap_splits_corner_box_under_sum_guard);
   DO_TEST_F16(independent_wrap_preserves_guarded_sum_bound);
 END_MAIN

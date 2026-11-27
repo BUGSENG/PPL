@@ -675,7 +675,7 @@ tests/Polyhedron/nnc_mc91	no	no
 tests/Polyhedron/nnc_membytes1	no	no
 tests/Polyhedron/nnc_minconstraints1	no	no
 tests/Polyhedron/nnc_mingenerators1	no	no
-tests/Polyhedron/nnc_onepoint	yes	no
+tests/Polyhedron/nnc_onepoint	no	no
 tests/Polyhedron/nnc_permute	no	no
 tests/Polyhedron/nnc_polydifference1	no	no
 tests/Polyhedron/nnc_polyhull1	no	no
@@ -695,7 +695,7 @@ tests/Polyhedron/nnc_writepolyhedron1	no	no
 tests/Polyhedron/nncminimize1	yes	yes
 tests/Polyhedron/nncminimize2	yes	no
 tests/Polyhedron/nncpostimeelapse1	yes	no
-tests/Polyhedron/onepoint	yes	no
+tests/Polyhedron/onepoint	no	no
 tests/Polyhedron/pendinggeneratorpreimages1	no	no
 tests/Polyhedron/pendingpositiveflow1	no	no
 tests/Polyhedron/permute	no	no

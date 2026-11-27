@@ -352,7 +352,7 @@ bool
 open_segment_projection() {
   const Variable A(0), B(1), C(2), D(3);
   Generator_System gs;
-#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+#if PPL_COEFFICIENT_BITS == 8
   gs.insert(closure_point(2*A + B + 4*D, 2));
   gs.insert(closure_point(4*A + 3*B + 2*C + 10*D, 2));
   gs.insert(point(3*A + 2*B + C + 7*D, 2));
@@ -367,7 +367,7 @@ open_segment_projection() {
   free.insert(C);
   ph.unconstrain(free);
   NNC_Polyhedron expected(4);
-#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+#if PPL_COEFFICIENT_BITS == 8
   expected.add_constraint(2*B > 1);
   expected.add_constraint(2*B < 3);
   expected.add_constraint(2*D - 6*B == 1);
@@ -377,13 +377,13 @@ open_segment_projection() {
   expected.add_constraint(6*D - 18*B == 1);
 #endif
   NNC_Polyhedron endpoint(4, EMPTY);
-#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+#if PPL_COEFFICIENT_BITS == 8
   endpoint.add_generator(point(B + 4*D, 2));
 #else
   endpoint.add_generator(point(2*B + 7*D, 6));
 #endif
   NNC_Polyhedron interior(4, EMPTY);
-#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+#if PPL_COEFFICIENT_BITS == 8
   interior.add_generator(point(4*A + 2*B - 6*C + 7*D, 2));
 #else
   interior.add_generator(point(60*A + 8*B - 120*C + 25*D, 6));

@@ -34,14 +34,16 @@ rational_singleton_generator_matches_coordinate_equalities() {
   Variable y(1);
   Variable z(2);
 
+  // Keep both fractional coordinates in the signed eight-bit range.
+  const int twice_x = PPL_COEFFICIENT_BITS == 8 ? -5 : -125;
   C_Polyhedron ph(3, EMPTY);
-  ph.add_generator(point(-1000*x - 9*y, 16));
+  ph.add_generator(point(8*twice_x*x - 9*y, 16));
 
   print_generators(ph, "*** generators ***");
   print_constraints(ph, "*** constraints ***");
 
   C_Polyhedron known_result(3);
-  known_result.add_constraint(2*x == -125);
+  known_result.add_constraint(2*x == twice_x);
   known_result.add_constraint(16*y == -9);
   known_result.add_constraint(z == 0);
 
@@ -56,5 +58,5 @@ rational_singleton_generator_matches_coordinate_equalities() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(rational_singleton_generator_matches_coordinate_equalities);
+  DO_TEST(rational_singleton_generator_matches_coordinate_equalities);
 END_MAIN

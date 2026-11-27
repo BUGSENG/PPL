@@ -1389,43 +1389,52 @@ short_nominal_guards_detect_an_empty_residue_hull() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F16(wrap_bounded_unsigned_relation);
-  DO_TEST_F8(wrap_bounded_unsigned_relation_under_guard);
-  DO_TEST_F16A(undefined_overflow_forgets_bounded_unsigned_relation);
-  DO_TEST_F8(undefined_overflow_retains_guarded_unsigned_bounds);
-  DO_TEST_F8(impossible_overflow_preserves_bounded_unsigned_equality);
-  DO_TEST_F8(impossible_overflow_with_guard_tightens_bounds);
-  DO_TEST_F8(wrap_unbounded_relation_to_unsigned_box);
-  DO_TEST_F8(wrap_unbounded_relation_under_order_guard);
-  DO_TEST_F16(relational_wrap_with_explicit_precision);
-  DO_TEST_F8(relational_wrap_guard_with_explicit_precision);
-  DO_TEST_F8(unbounded_wrap_with_explicit_precision);
-  DO_TEST_F8(guarded_unbounded_wrap_with_explicit_precision);
-  DO_TEST_F8(wrap_sloping_unsigned_triangle);
-  DO_TEST_F8(wrap_sloping_triangle_under_order_guard);
   DO_TEST(reject_wrap_guard_with_empty_variable_set);
   DO_TEST(empty_wrap_variable_set_applies_scalar_contradiction);
   DO_TEST(empty_wrap_variable_set_preserves_scalar_tautology);
   DO_TEST(reject_wrap_variable_set_beyond_dimension);
-  DO_TEST_F8(wrap_distinct_large_coordinates_to_guarded_adjacent_values);
-  DO_TEST_F8(wrap_preserves_fractional_unwrapped_coordinate);
-  DO_TEST_F8(collective_wrap_threshold);
-  DO_TEST_F8(unsigned_staged_unary_modular_guard);
-  DO_TEST_F8(unsigned_coupled_order_modular_guard);
-  DO_TEST_F8(signed_staged_lower_modular_guard);
-  DO_TEST_F8(signed_negative_quadrant_modular_guard);
-  DO_TEST_F8(sparse_sum_modular_guard);
-  DO_TEST_F8(translated_diagonal_modular_guard);
-  DO_TEST_F16(crossing_antidiagonal_modular_guard);
-  DO_TEST_F8(guarded_modular_rewrap_and_empty_history);
   DO_TEST(wrapping_no_variables_without_a_guard_preserves_every_geometry);
   DO_TEST(wrapping_an_empty_receiver_preserves_bottom_dimension_and_inputs);
-  DO_TEST(impossible_overflow_keeps_the_unaffected_upper_endpoint);
-  DO_TEST(impossible_overflow_keeps_the_unaffected_lower_endpoint);
-  DO_TEST(unrepresentable_quadrant_counts_fall_back_without_translation_enumeration);
-  DO_TEST(unrepresentable_quadrant_counts_retain_the_guard_and_unwrapped_frame);
-  DO_TEST(collective_translation_product_overflow_preserves_the_unwrapped_frame);
-  DO_TEST(collective_translation_product_overflow_applies_the_guard_to_its_leaf);
-  DO_TEST(short_nominal_guards_defer_only_rows_with_unwrapped_dependencies);
-  DO_TEST(short_nominal_guards_detect_an_empty_residue_hull);
+  // Nonempty byte wrapping needs a machine boundary or modulus that a
+  // signed eight-bit native Coefficient cannot represent.
+#if defined(PPL_NATIVE_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  const bool test_machine_ranges = false;
+#else
+  const bool test_machine_ranges = true;
+#endif
+  if (test_machine_ranges) {
+    DO_TEST_F16(wrap_bounded_unsigned_relation);
+    DO_TEST_F8(wrap_bounded_unsigned_relation_under_guard);
+    DO_TEST_F16A(undefined_overflow_forgets_bounded_unsigned_relation);
+    DO_TEST_F8(undefined_overflow_retains_guarded_unsigned_bounds);
+    DO_TEST_F8(impossible_overflow_preserves_bounded_unsigned_equality);
+    DO_TEST_F8(impossible_overflow_with_guard_tightens_bounds);
+    DO_TEST_F8(wrap_unbounded_relation_to_unsigned_box);
+    DO_TEST_F8(wrap_unbounded_relation_under_order_guard);
+    DO_TEST_F16(relational_wrap_with_explicit_precision);
+    DO_TEST_F8(relational_wrap_guard_with_explicit_precision);
+    DO_TEST_F8(unbounded_wrap_with_explicit_precision);
+    DO_TEST_F8(guarded_unbounded_wrap_with_explicit_precision);
+    DO_TEST_F8(wrap_sloping_unsigned_triangle);
+    DO_TEST_F8(wrap_sloping_triangle_under_order_guard);
+    DO_TEST_F8(wrap_distinct_large_coordinates_to_guarded_adjacent_values);
+    DO_TEST_F8(wrap_preserves_fractional_unwrapped_coordinate);
+    DO_TEST_F8(collective_wrap_threshold);
+    DO_TEST_F8(unsigned_staged_unary_modular_guard);
+    DO_TEST_F8(unsigned_coupled_order_modular_guard);
+    DO_TEST_F8(signed_staged_lower_modular_guard);
+    DO_TEST_F8(signed_negative_quadrant_modular_guard);
+    DO_TEST_F8(sparse_sum_modular_guard);
+    DO_TEST_F8(translated_diagonal_modular_guard);
+    DO_TEST_F16(crossing_antidiagonal_modular_guard);
+    DO_TEST_F8(guarded_modular_rewrap_and_empty_history);
+    DO_TEST(impossible_overflow_keeps_the_unaffected_upper_endpoint);
+    DO_TEST(impossible_overflow_keeps_the_unaffected_lower_endpoint);
+    DO_TEST(unrepresentable_quadrant_counts_fall_back_without_translation_enumeration);
+    DO_TEST(unrepresentable_quadrant_counts_retain_the_guard_and_unwrapped_frame);
+    DO_TEST(collective_translation_product_overflow_preserves_the_unwrapped_frame);
+    DO_TEST(collective_translation_product_overflow_applies_the_guard_to_its_leaf);
+    DO_TEST(short_nominal_guards_defer_only_rows_with_unwrapped_dependencies);
+    DO_TEST(short_nominal_guards_detect_an_empty_residue_hull);
+  }
 END_MAIN
