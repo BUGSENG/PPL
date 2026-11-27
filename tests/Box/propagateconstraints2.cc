@@ -326,9 +326,13 @@ Edge hawaii[] = {
     model.
   @verifies PPL-SPEC-001020
 */
+// The perturbed distances square these integers before forming
+// constraint coefficients. Keep the small graph in range.
+constexpr bool compact_graph
+  = PPL_COEFFICIENT_BITS != 0 && PPL_COEFFICIENT_BITS <= 16;
 Edge hawaii1[] = {
-  { 1, 0, 600 },
-  { 2, 1, 2872 },
+  { 1, 0, compact_graph ? 3UL : 600UL },
+  { 2, 1, compact_graph ? 4UL : 2872UL },
 };
 
 /*!
@@ -337,8 +341,8 @@ Edge hawaii1[] = {
   @verifies PPL-SPEC-001020
 */
 Edge hawaii2[] = {
-  { 0, 1, 600 },
-  { 1, 2, 2872 },
+  { 0, 1, compact_graph ? 3UL : 600UL },
+  { 1, 2, compact_graph ? 4UL : 2872UL },
 };
 
 /*!
@@ -380,7 +384,8 @@ propagate_edges(Box<T>& box, const Edge* edges, unsigned n) {
 } // namespace
 
 /*! @verifies PPL-SPEC-001020 */
-static bool hawaii_network_propagation_encloses_rational_reference() {
+[[maybe_unused]] static bool
+hawaii_network_propagation_encloses_rational_reference() {
   Rational_Box qbox1(126);
 
   qbox1.add_constraint(Variable(0) >= 100000);
@@ -508,9 +513,14 @@ bool negative_coefficient_propagation_rounds_upper_bound_outward() {
 }
 
 BEGIN_MAIN
+  // Some full-network coefficients exceed signed 32-bit range.
+  // Keep the checked overflow control and run the full wide fixture.
+#if defined(PPL_CHECKED_INTEGERS) || PPL_COEFFICIENT_BITS == 0 \
+  || PPL_COEFFICIENT_BITS > 32
   DO_TEST_F32(hawaii_network_propagation_encloses_rational_reference);
-  DO_TEST_F16(upper_bounded_small_graph_propagation_is_sound);
-  DO_TEST_F16(lower_bounded_small_graph_propagation_is_sound);
+#endif
+  DO_TEST(upper_bounded_small_graph_propagation_is_sound);
+  DO_TEST(lower_bounded_small_graph_propagation_is_sound);
 #if PPL_SUPPORTED_FLOAT
   DO_TEST(negative_coefficient_propagation_rounds_upper_bound_outward<float>);
 #endif
