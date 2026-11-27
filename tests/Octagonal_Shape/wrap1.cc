@@ -281,16 +281,47 @@ collective_wrap_threshold() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001225 */
+bool
+wrapping_empty_octagons_and_empty_selections() {
+  const Variable A(0), B(1);
+  TOctagonal_Shape source(2);
+  source.add_constraint(A - B == 3);
+  for (auto representation : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
+    for (auto overflow : {OVERFLOW_WRAPS, OVERFLOW_UNDEFINED,
+                          OVERFLOW_IMPOSSIBLE}) {
+      TOctagonal_Shape unselected(source), empty(2, EMPTY);
+      unselected.wrap_assign(Variables_Set(), BITS_8, representation, overflow);
+      empty.wrap_assign(Variables_Set(A, B), BITS_8, representation, overflow);
+      if (unselected != source || !unselected.OK() || !empty.is_empty()
+          || empty.space_dimension() != 2 || !empty.OK()) {
+        return false;
+      }
+    }
+  }
+  return source.OK();
+}
+
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(unsigned_byte_wrap_preserves_octagonal_sum_and_difference_bounds);
-  DO_TEST_F8(wrapped_value_guard_tightens_octagonal_residues);
-  if (collective_wrap_has_required_native_range()) {
-    DO_TEST_F8(collective_wrap_threshold);
-  } else {
-    nout << "Skipping collective wrap: coefficient range is too small."
-         << std::endl;
+  DO_TEST(wrapping_empty_octagons_and_empty_selections);
+  // All nonempty byte wraps construct a machine endpoint in the global
+  // Coefficient before processing the coordinates: 128 signed or 256 unsigned.
+#if defined(PPL_NATIVE_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  const bool test_machine_ranges = false;
+#else
+  const bool test_machine_ranges = true;
+#endif
+  if (test_machine_ranges) {
+    DO_TEST_F8(unsigned_byte_wrap_preserves_octagonal_sum_and_difference_bounds);
+    DO_TEST_F8(wrapped_value_guard_tightens_octagonal_residues);
+    if (collective_wrap_has_required_native_range()) {
+      DO_TEST_F8(collective_wrap_threshold);
+    } else {
+      nout << "Skipping collective wrap: coefficient range is too small."
+           << std::endl;
+    }
+    DO_TEST(wrapping_policies_and_guards_on_difference_relation);
   }
-  DO_TEST(wrapping_policies_and_guards_on_difference_relation);
 END_MAIN

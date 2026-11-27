@@ -1018,32 +1018,41 @@ collective_quadrant_product_overflow_uses_full_machine_ranges() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(unsigned_byte_wrap_preserves_difference_enclosure);
-  DO_TEST_F8(wrapped_value_guard_tightens_residue_difference_bounds);
-  if (collective_wrap_has_required_native_range()) {
-    DO_TEST_F8(collective_wrap_threshold);
-  }
-  DO_TEST(signed_positive_translation);
-  DO_TEST(signed_negative_translation);
-  DO_TEST(signed_positive_boundary_hull);
-  DO_TEST(signed_negative_boundary_hull);
-  DO_TEST(unsigned_negative_translation);
-  DO_TEST(unbounded_lower_wrapping);
-  DO_TEST(unbounded_upper_projection);
-  DO_TEST(undefined_overflow_projection);
-  DO_TEST(impossible_overflow_refinement);
-  DO_TEST(individual_guarded_diagonal_hull);
-  DO_TEST(collective_guarded_offset_hull);
-  DO_TEST(single_range_fallback_projection);
-  DO_TEST_F8(individual_wrap_respects_sparse_and_padded_guard_dependencies);
-  DO_TEST_F8(collective_wrap_respects_the_same_sparse_guard_dependencies);
-  DO_TEST_F8(fallback_work_is_bounded_on_real_numerical_domains);
-  DO_TEST_F8(below_threshold_retains_all_necessary_collective_leaves);
   DO_TEST(empty_variable_wrapping_without_a_guard_preserves_each_domain);
   DO_TEST(empty_pointsets_remain_empty_under_each_overflow_policy);
-  DO_TEST(impossible_overflow_intersects_exactly_the_crossed_machine_bounds);
+  // All nonempty byte wraps construct a machine endpoint in the global
+  // Coefficient before processing the coordinates: 128 signed or 256 unsigned.
+#if defined(PPL_NATIVE_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  const bool test_machine_ranges = false;
+#else
+  const bool test_machine_ranges = true;
+#endif
+  if (test_machine_ranges) {
+    DO_TEST_F8(unsigned_byte_wrap_preserves_difference_enclosure);
+    DO_TEST_F8(wrapped_value_guard_tightens_residue_difference_bounds);
+    if (collective_wrap_has_required_native_range()) {
+      DO_TEST_F8(collective_wrap_threshold);
+    }
+    DO_TEST(signed_positive_translation);
+    DO_TEST(signed_negative_translation);
+    DO_TEST(signed_positive_boundary_hull);
+    DO_TEST(signed_negative_boundary_hull);
+    DO_TEST(unsigned_negative_translation);
+    DO_TEST(unbounded_lower_wrapping);
+    DO_TEST(unbounded_upper_projection);
+    DO_TEST(undefined_overflow_projection);
+    DO_TEST(impossible_overflow_refinement);
+    DO_TEST(individual_guarded_diagonal_hull);
+    DO_TEST(collective_guarded_offset_hull);
+    DO_TEST(single_range_fallback_projection);
+    DO_TEST_F8(individual_wrap_respects_sparse_and_padded_guard_dependencies);
+    DO_TEST_F8(collective_wrap_respects_the_same_sparse_guard_dependencies);
+    DO_TEST_F8(fallback_work_is_bounded_on_real_numerical_domains);
+    DO_TEST_F8(below_threshold_retains_all_necessary_collective_leaves);
+    DO_TEST(impossible_overflow_intersects_exactly_the_crossed_machine_bounds);
 #ifdef PPL_GMP_INTEGERS
-  DO_TEST(unrepresentable_quadrant_count_uses_full_machine_range);
-  DO_TEST(collective_quadrant_product_overflow_uses_full_machine_ranges);
+    DO_TEST(unrepresentable_quadrant_count_uses_full_machine_range);
+    DO_TEST(collective_quadrant_product_overflow_uses_full_machine_ranges);
 #endif // defined(PPL_GMP_INTEGERS)
+  }
 END_MAIN
