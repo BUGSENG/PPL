@@ -584,7 +584,7 @@ tests/Polyhedron/frombox1	no	no
 tests/Polyhedron/frombox2	no	no
 tests/Polyhedron/fromgrid1	no	no
 tests/Polyhedron/fromoctagonalshape1	no	no
-tests/Polyhedron/generalizedaffineimage1	yes	no
+tests/Polyhedron/generalizedaffineimage1	no	no
 tests/Polyhedron/generalizedaffineimage2	yes	no
 tests/Polyhedron/generalizedaffinepreimage1	yes	no
 tests/Polyhedron/generalizedaffinepreimage2	yes	no
@@ -656,7 +656,7 @@ tests/Polyhedron/nnc_frombdshape1	no	no
 tests/Polyhedron/nnc_frombox1	no	no
 tests/Polyhedron/nnc_fromgrid1	no	no
 tests/Polyhedron/nnc_fromoctagonalshape1	no	no
-tests/Polyhedron/nnc_generalizedaffineimage1	yes	no
+tests/Polyhedron/nnc_generalizedaffineimage1	no	no
 tests/Polyhedron/nnc_generalizedaffinepreimage1	yes	no
 tests/Polyhedron/nnc_generators1	yes	no
 tests/Polyhedron/nnc_geomcovers1	no	no
