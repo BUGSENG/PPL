@@ -410,7 +410,20 @@ classify_int(const Type v, bool nan, bool inf, bool sign) {
     if (v == Extended_Int<Policy, Type>::minus_infinity) {
       return inf ? V_EQ_MINUS_INFINITY : V_LT;
     }
+#if defined(__INTEL_LLVM_COMPILER) \
+  && (__INTEL_LLVM_COMPILER == 20260101 || __INTEL_LLVM_COMPILER == 20260201) \
+  && defined(__linux__) && defined(__x86_64__)
+    Type plus_infinity = Extended_Int<Policy, Type>::plus_infinity;
+    if constexpr (std::is_signed_v<Type> && sizeof(Type) == 8) {
+      // These Intel releases can drop the positive-infinity comparison
+      // after inlining. The empty asm makes the endpoint opaque to the
+      // optimizer without emitting an instruction.
+      __asm__ ("" : "+r" (plus_infinity));
+    }
+    if (v == plus_infinity) {
+#else
     if (v == Extended_Int<Policy, Type>::plus_infinity) {
+#endif
       return inf ? V_EQ_PLUS_INFINITY : V_GT;
     }
   }
