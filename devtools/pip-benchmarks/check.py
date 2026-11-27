@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (C) 2026 BUGSENG srl (https://bugseng.com)
+# GNU Affero General Public License, version 3 only; WITHOUT ANY WARRANTY.
+# See <https://www.gnu.org/licenses/>.
 """Bounded correctness/control runs for one optional adapter build; no timing rank."""
 from pathlib import Path
 import argparse,datetime,hashlib,json,math,os,resource,signal,subprocess,time

@@ -1842,9 +1842,8 @@ void swap(Pointset_Powerset<PSET>& x, Pointset_Powerset<PSET>& y);
 
   \if Include_Implementation_Details
 
-  See
-  <A HREF="http://bugseng.com/products/ppl/Documentation/bibliography#Srivastava93">
-  this paper</A> for more information about the implementation.
+  See \ref Sri93 "Srivastava's paper" for more information about the
+  implementation.
   \endif
 
   \param p

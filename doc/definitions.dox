@@ -22,8 +22,7 @@
 // License for more details.
 //
 // If you have not received a copy of one or both the above mentioned
-// licenses along with the PPL, write to the Free Software Foundation,
-// Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02111-1307, USA.
+// licenses along with the PPL, see <https://www.gnu.org/licenses/>.
 //
 // For the most up-to-date information see the Parma Polyhedra Library
 // site: https://bugseng.com/ppl .
@@ -3500,7 +3499,7 @@ then an extrapolation operator will be obtained.
 
 This section describes the PPL abstract domains that are used for
 approximating floating point computations in software analysis. We follow
-the approch described in \ref Min04 "[Min04]" and more detailedly in
+the approach described in \ref Min04 "[Min04]" and more detailedly in
 \ref Min05 "[Min05]". We will denote by \f$\cV\f$ the set of all floating
 point variables in the analyzed program. We will also denote by
 \f$\mathbb{F}_a\f$ the set of floating point numbers in the format used by the
@@ -3822,8 +3821,7 @@ R.&nbsp;Bagnara, K.&nbsp;Dobson, P.&nbsp;M. Hill, M.&nbsp;Mundell, and E.&nbsp;Z
 R.&nbsp;Bagnara, K.&nbsp;Dobson, P.&nbsp;M. Hill, M.&nbsp;Mundell, and E.&nbsp;Zaffanella.
  A practical tool for analyzing the distribution of numerical values,
   2006.
- Available at
-  <a href="http://www.comp.leeds.ac.uk/hill/Papers/papers.html">http://www.comp.leeds.ac.uk/hill/Papers/papers.html</a>.
+ <a href="https://web.archive.org/web/20060623132540/http://www.comp.leeds.ac.uk/hill/Papers/abstracts/grid-appl06.html">Archived abstract</a>.
 
 </DD>
 
@@ -4479,8 +4477,8 @@ K.&nbsp;Fukuda and A.&nbsp;Prodon.
 K.&nbsp;Fukuda.
  Polyhedral computation FAQ.
  Swiss Federal Institute of Technology, Lausanne and Zurich,
-  Switzerland, available at
-  <a href="http://www.ifor.math.ethz.ch/~fukuda/polyfaq/polyfaq.html">http://www.ifor.math.ethz.ch/~fukuda/polyfaq/polyfaq.html</a>, 1998.
+  Switzerland, 1998.
+ <a href="https://people.inf.ethz.ch/fukudak/polyfaq/polyfaq.html">Author's online edition</a>.
 
 </DD>
 

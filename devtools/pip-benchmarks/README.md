@@ -29,8 +29,8 @@ Example (paths must refer to the same configured GMP release/profile):
 Omit either optional prefix to leave that backend unavailable. The tool links
 explicit static archives, including libisl.a even if a private shared library
 also exists. Outputs and build evidence must use new paths. The source is
-compiled with C++20, -O2 -g -DNDEBUG. Compiler processes have CPU60/61 seconds
-and wall120 seconds; their accounting is separate from numerical campaigns.
+compiled with C++20, -O2 -g -DNDEBUG. Compiler processes have CPU 60/61 seconds
+and wall 120 seconds; their accounting is separate from numerical campaigns.
 
 ```sh
 /new/driver --list-backends
@@ -39,8 +39,8 @@ and wall120 seconds; their accounting is separate from numerical campaigns.
 ```
 
 --format pip denotes the parenthesized PipLib format; poly denotes its matrix
-format (the usual .pip extension). Counts are positive, at most1048576;
-chunk is at most1024 and cannot exceed iterations. The campaign fixes chunk64.
+format (the usual .pip extension). Counts are positive, at most 1048576;
+chunk is at most 1024 and cannot exceed iterations. The campaign fixes the chunk size at 64.
 --render writes a NEW file after the measured region. PPL output is production
 text, PipLib output receives a harmless .ll reference wrapper, and ISL output
 is a complete native integer relation in unnamed positional coordinates.
@@ -51,7 +51,7 @@ iterations; every chunk output is checked after its phase timer stops.
 ## Timing boundaries
 
 All clocks are getrusage(RUSAGE_SELF) USER and SYSTEM microseconds only.
-cpu_ns is exactly1000*(user_us+system_us), not another clock measurement.
+cpu_ns is exactly 1000*(user_us+system_us), not another clock measurement.
 There is no CLOCK_PROCESS_CPUTIME_ID call and no mixed-clock instrumentation.
 One pair of clocks encloses each batch/chunk phase; empty pairs are recorded
 with the same number of intervals. No empty cost is subtracted.
@@ -100,7 +100,7 @@ stand in for first output on fresh solved problems. --timer-only runs no solver.
 ./check.py --driver /new/driver --output /new/control-evidence
 ```
 
-Controls are bounded4/5 CPU and30 wall seconds per process, not a benchmark.
+Controls are bounded to 4/5 CPU and 30 wall seconds per process, not a benchmark.
 They cover both text formats, equality/context/infeasibility/large integers,
 N=1/65 chunk tails, N=64/128 construction/solve/cached-output counts, raw RU
 scaling, unchanged complete native output, disabled engines, malformed/EOF/
@@ -111,7 +111,7 @@ with the same optional prefixes and --test-source /path/test_native.cc, then
 pass --native-controls /new/test_native to check. It proves literal full-domain
 ISL feasible and lexmin relations, fresh unsolved input after prior results,
 canonical GMP input immutability, destruction, same-context quota failure and
-retry, and16 C++ allocation-failure frontiers/retry. C++ allocation injection
+retry, and 16 C++ allocation-failure frontiers/retry. C++ allocation injection
 does not intercept GMP, PipLib or ISL C malloc. There are no speed assertions.
 
 ---
@@ -139,8 +139,7 @@ FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
 License for more details.
 
 If you have not received a copy of one or both the above mentioned
-licenses along with the PPL, write to the Free Software Foundation,
-Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02111-1307, USA.
+licenses along with the PPL, see <https://www.gnu.org/licenses/>.
 
 For the most up-to-date information see the Parma Polyhedra Library
 site: <https://bugseng.com/ppl>.

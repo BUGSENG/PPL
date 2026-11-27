@@ -169,6 +169,11 @@ improvements.
   GMP, the PPL and C++ clients must use compatible C++ ABIs and runtime
   libraries.
 
+- Applications using machine floating-point abstractions must preserve
+  directed rounding and gradual underflow. Use `-ffp-model=strict` with
+  Clang where supported, or the equivalent settings for your toolchain.
+  See `README.configure.md` for compiler-specific guidance.
+
 - The OCaml interface now requires Zarith instead of MLGMP and MPFR.
   See the OCaml migration notes below.
 
@@ -193,8 +198,24 @@ The library ABI versions have changed:
 
 Rebuild dependent applications and language bindings. PPL 2.0 is not a
 drop-in binary replacement for PPL 1.2.
+If both releases are installed, put the selected PPL's header and library
+search paths before paths to other installations.
 
 #### C++ interface
+
+- Replace public `Recycle_Input` calls with rvalue overloads where input
+  ownership is transferred. For example, replace
+  `C_Polyhedron(cs, Recycle_Input())` with `C_Polyhedron(std::move(cs))`.
+  Pass an lvalue when you want to preserve the input.
+
+- Dividing an equality constraint by a positive coefficient now creates
+  a congruence with that modulus. `(A - B == 0) / 6` expresses
+  `A - B = 0 (mod 6)`. In PPL 1.2 the same expression kept the equality.
+  Keep `A - B == 0` for an equality constraint.
+
+- Custom policies using the removed `const_bool_nodef` and
+  `const_int_nodef` macros can declare equivalent `static constexpr`
+  boolean and integer members directly.
 
 - Member functions returning borrowed references or views now require
   lvalue receivers where necessary to prevent references into destroyed
@@ -350,6 +371,10 @@ See `interfaces/Java/README.java.md` for ownership and release guidance.
 
 The Prolog interface manual describes the complete handle and solution-tree
 invalidation contracts.
+
+YAP support depends on the runtime build. See
+`interfaces/Prolog/YAP/README.yap.md` for the YAP 8.0.2 setup and
+instructions for checking the installed interface with your runtime.
 
 #### Selective language interfaces
 
@@ -519,7 +544,8 @@ available without that interface where supported.
 ### Build, installation and documentation
 
 - Installed `pkg-config` modules `ppl` and `ppl_c` provide C++ and C
-  application flags, including the appropriate static-link dependencies.
+  application flags. These modules refer to `ppl_private` for internal
+  link dependencies, selected by `pkg-config --static`.
 
 - `ppl-config` handles configured dependency paths, directory overrides,
   relocation tokens and shell quoting more reliably.
@@ -529,6 +555,12 @@ available without that interface where supported.
   compiler/linker handling have been improved.
 
 - Custom build rules respect Automake's silent-mode selection.
+
+- Configure with `--enable-thread-safe` for thread-specific library state.
+  Optional build settings include `--with-polylib` and `--with-polka` for
+  comparisons in `ppl_lcdd`, `--with-ocaml-libdir` for the OCaml package
+  installation directory, `--with-strictdoc` for the requirements exporter,
+  and `--enable-portability-compile-evidence` for compiler capability checks.
 
 - Manual generation and automatic installation are controlled separately.
   `--disable-documentation` suppresses regeneration;
@@ -600,8 +632,7 @@ without copying integer limbs.
 
 A patch for GMP 6.3.0 is supplied under GMP's licensing terms. Stock GMP
 remains supported. Configuration reports the potential C++ object-lifetime
-portability risk when the extension is absent; no incorrect behavior
-attributable to the existing relocation has been reproduced.
+portability risk when the extension is absent.
 
 See `README.gmp-relocation.md` for the rationale, patch instructions and
 requirements for consistent headers and libraries.
@@ -2661,7 +2692,7 @@ now as a kind of technology preview and any feedback is welcome.
   N. Halbwachs.
   Determination Automatique de Relations Lineaires
   Verifiees par les Variables d'un Programme.
-  These de 3eme cicle d'informatique,
+  These de 3eme cycle d'informatique,
   Universite scientifique et medicale de Grenoble,
   Grenoble, France, March 1979.
   ```

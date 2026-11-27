@@ -23,7 +23,7 @@ package parma_polyhedra_library;
 
 //! A linear congruence.
 /*! \ingroup PPL_Java_interface
-  An object of the class Congruence is an object represeting a congruence:
+  An object of the class Congruence is an object representing a congruence:
   - \f$\cg = \sum_{i=0}^{n-1} a_i x_i + b = 0 \pmod{m}\f$
 
   where \f$n\f$ is the dimension of the space,

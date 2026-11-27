@@ -5,7 +5,7 @@ requirements (LLRs), and software specifications (`SW_SPEC`). LLRs refine HLRs;
 software specifications define interface contracts and specify LLRs.
 
 - [High-level requirements](hlr/product.sdoc)
-- [Low-level requirements](llr/)
+- [Low-level requirements across the library](llr/library-wide.sdoc)
 - [Software specifications and Doxygen publication](specifications/README.md)
 - [Authoring conventions](model/authoring.sdoc)
 - [Controlled vocabularies](model/vocabularies.sdoc)

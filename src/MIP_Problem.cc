@@ -2107,10 +2107,7 @@ PPL::MIP_Problem::steepest_edge_exact_entering_index() const {
         scalar_value = tableau_ij * norm_factor[i];
         add_mul_assign(k->second, scalar_value, scalar_value);
 #else
-        // The test against 0 gives rise to a consistent speed up in the dense
-        // implementation: see
-        // http://www.cs.unipr.it/pipermail/ppl-devel/2009-February/
-        // 014000.html
+        // Skip the square and accumulation when the dense coefficient is zero.
         if (tableau_ij != 0) {
           scalar_value = tableau_ij * norm_factor[i];
           add_mul_assign(k->second, scalar_value, scalar_value);
@@ -2163,9 +2160,7 @@ PPL::MIP_Problem::steepest_edge_exact_entering_index() const {
       challenger_denom = squared_lcm_basis;
       for (dimension_type i = tableau_num_rows; i-- > 0; ) {
         Coefficient_traits::const_reference tableau_ij = tableau[i][j];
-        // The test against 0 gives rise to a consistent speed up: see
-        // http://www.cs.unipr.it/pipermail/ppl-devel/2009-February/
-        // 014000.html
+        // Skip the square and accumulation when the coefficient is zero.
         if (tableau_ij != 0) {
           scalar_value = tableau_ij * norm_factor[i];
           add_mul_assign(challenger_denom, scalar_value, scalar_value);

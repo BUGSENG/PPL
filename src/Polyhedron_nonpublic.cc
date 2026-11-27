@@ -2392,7 +2392,7 @@ PPL::Polyhedron::drop_some_non_integer_points(const Variables_Set* vars_p,
     }
     if (!other_vars.empty()) {
       // Skip constraints having a nonzero coefficient for a variable
-      // that does not occurr in the input set.
+      // that does not occur in the input set.
       if (!c.expression().all_zeroes(other_vars)) {
         continue;
       }

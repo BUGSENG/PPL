@@ -1,7 +1,7 @@
 /* Tests for the independent GLPK basis certificate and exact objective.
    Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
    This file is part of the Parma Polyhedra Library (PPL), distributed under
-   version 3 of the GNU Affero General Public License. There is NO WARRANTY.
+   the GNU Affero General Public License, version 3 only. There is NO WARRANTY.
    See COPYING for the license terms. */
 #include <stdio.h>
 #include <stdarg.h>

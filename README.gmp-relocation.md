@@ -26,7 +26,7 @@ GMP 6.3.0. Its components have different terms:
 - Changes to the test makefiles retain their upstream notices and applicable
   terms, including the permissions for generated files.
 
-See the [GMP copying conditions](https://gmplib.org/manual/Copying) and the
+See the [GMP copying conditions](https://gmplib.org/manual/Copying.html) and the
 [GMP manual's copying notice](https://gmplib.org/manual/). The corresponding
 license texts are included in the source distribution; the existing notices
 in the patch are preserved.
@@ -146,10 +146,9 @@ apply.  Supporting stock and patched GMP does not permit mixing them.
 
 The language rules relevant to this improvement are C++ object lifetimes,
 trivially copyable subobject representations and consistent class
-definitions across translation units:
-https://timsong-cpp.github.io/cppwp/n4659/basic.life
-https://timsong-cpp.github.io/cppwp/n4659/basic.types
-https://timsong-cpp.github.io/cppwp/n4659/basic.def.odr
+definitions across translation units. See the
+[C++20 working draft N4861](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2020/n4861.pdf),
+sections `[basic.life]`, `[basic.types]` and `[basic.def.odr]`.
 
 ## Copying conditions
 

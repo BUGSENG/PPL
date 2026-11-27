@@ -7,9 +7,7 @@ See below for the copying conditions.
 # Configuration of the Parma Polyhedra Library on Solaris
 
 Historical Solaris 10 builds reported sed incompatibilities while generating
-the C and other language interfaces (issue 103):
-
-<https://www.cs.unipr.it/mantis/view.php?id=103>
+the C and other language interfaces (issue 103).
 
 Using GNU sed was the workaround for those reports. This is historical
 guidance, not evidence about every current Solaris release or sed version.
@@ -52,8 +50,7 @@ FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
 License for more details.
 
 If you have not received a copy of one or both the above mentioned
-licenses along with the PPL, write to the Free Software Foundation,
-Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02111-1307, USA.
+licenses along with the PPL, see <https://www.gnu.org/licenses/>.
 
 For the most up-to-date information see the Parma Polyhedra Library
 site: <https://bugseng.com/ppl>.

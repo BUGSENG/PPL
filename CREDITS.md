@@ -261,6 +261,10 @@ major contributions to the library and its documentation:
   helped correct handling of --docdir for documentation installation in
   2008.
 
+- Maxim Gaina
+  developed the thread-local storage support that was used as the basis for
+  thread-safe builds.
+
 - Denis Gopan
   (University of Wisconsin-Madison), a coauthor of GDD+04 [16],
   helped extend the library with the "expand space dimension" and "fold
@@ -512,7 +516,7 @@ projects and organizations:
 - [23] https://web.archive.org/web/20120817010236/http://homepages.inf.ed.ac.uk/kwxm/
 - [24] https://personale.unipr.it/en/ugovdocenti/person/18840
 - [25] https://web.archive.org/web/20121219073912/http://personnel.univ-reunion.fr/fred/
-- [26] https://www.cs.unipr.it/cTI/
+- [26] https://www.complang.tuwien.ac.at/cti/
 - [27] https://sites.cs.ucsb.edu/~bultan/composite/
 - [28] https://web.archive.org/web/20091006102337/http://www-rocq.inria.fr/~pop/
 - [29] https://github.com/periscop/cloog

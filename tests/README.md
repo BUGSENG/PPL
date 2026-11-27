@@ -405,8 +405,7 @@ FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
 License for more details.
 
 If you have not received a copy of one or both the above mentioned
-licenses along with the PPL, write to the Free Software Foundation,
-Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02111-1307, USA.
+licenses along with the PPL, see <https://www.gnu.org/licenses/>.
 
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl .

@@ -552,7 +552,7 @@ bd_and_interval_rate_limiter_includes_rounding() {
   // The constant floating point expression con_y is linearized into
   // the interval linear form lk. If linearization succeeded, we model
   // the assignment Y = 0, invoking affine_form_image method.
-  // In order to refine the analysis, all the transer function are
+  // In order to refine the analysis, all the transfer functions are
   // performed in parallel in the interval domain and in the bounded
   // differences domain.
   // Then, we consider the intersection between these abstract domains.
@@ -770,7 +770,7 @@ octagonal_and_interval_rate_limiter_includes_rounding() {
   // The constant floating point expression con_y is linearized into
   // the interval linear form lk. If linearization succeeded, we model
   // the assignment Y = 0, invoking affine_form_image method.
-  // In order to refine the analysis, all the transer function are
+  // In order to refine the analysis, all the transfer functions are
   // performed in parallel in the interval domain and in the bounded
   // differences domain.
   // Then, we consider the intersection between these abstract domains.
@@ -988,7 +988,7 @@ polyhedral_and_interval_rate_limiter_includes_rounding() {
   // The constant floating point expression con_y is linearized into
   // the interval linear form lk. If linearization succeeded, we model
   // the assignment Y = 0, invoking affine_form_image method.
-  // In order to refine the analysis, all the transer function are
+  // In order to refine the analysis, all the transfer functions are
   // performed in parallel in the interval domain and in the bounded
   // differences domain.
   // Then, we consider the intersection between these abstract domains.

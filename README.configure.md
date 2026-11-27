@@ -138,6 +138,9 @@ GMP's configure script with the options
 --prefix=<GMP prefix> --enable-cxx
 ```
 
+If your C compiler defaults to C23 and GMP 6.3.0's configure probes fail,
+select C18 explicitly with `-std=c18` in `CFLAGS` while building GMP.
+
 If the C++ compiler you will use to compile the PPL is not the default
 on your system then, in order to satisfy point (3) above, you should
 set the `CXX`, `CXXFLAGS` and `CXXCPP` environment variables so as to
@@ -261,14 +264,11 @@ The option is disabled by default and does not change library compilation.
 
 When a BD_Shape profile fails, its driver retains any such preprocessed
 input and assembly under a unique `compile-evidence-PROFILE-PID` directory.
-The files use `.log` suffixes for ordinary evidence harvesting. Successful
-profiles clean their temporary intermediates. Failed profiles still return
-failure; no retry, SKIP or private success substitutes for the original result.
+The files use `.log` suffixes. Successful profiles clean their temporary
+intermediates. Failed profiles return failure and retain the diagnostics.
 
-These artifacts describe an instrumented compilation. They can help
-localize compiler/header/preprocessor faults but do not establish that a
-previous failure was a compiler bug. Enabling diagnostics requires a new,
-separately approved run; it never changes an already-running campaign.
+The preprocessed input and assembly help diagnose compiler and header
+problems in the instrumented build.
 
 ### Deterministic Timeout Queue Ownership
 
@@ -291,7 +291,7 @@ loader tables exposed this mismatch in an otherwise valid shared PPL build.
 Configure builds a small shared library and executable with the selected
 C++ compiler, flags and Libtool mode. It verifies the executable positive
 control, both shared allocation/deallocation interception, and consumption
-of a real induced `std::bad_alloc`. No PPL or external library is changed.
+of an induced `std::bad_alloc`.
 Static-only builds report `not-needed`; cross compilation reports `unknown`.
 Build/loader failures remain `unknown`, with their diagnostics in config.log.
 The cache variable is `ppl_cv_cxx_new_interposition` (`yes`, `no`, `unknown`,
@@ -364,7 +364,6 @@ Perl tests and compile-only checks retain their original interpreters.
 These SKIPs are explicit coverage gaps, including previously passing programs
 and all non-exception subcases in a skipped program. They do not establish that
 exception recovery works on the platform or that a library defect is absent.
-PPL does not patch, replace, or select an external runtime as part of this check.
 The runtime gate uses only POSIX shell and awk. Python 3 is needed only for the
 maintenance inventory and regression check, which is configured with the other
 Python maintenance tests; it is not a new requirement for running native tests.
@@ -629,8 +628,8 @@ These conversions do not nest a composite domain inside another domain.
 The supported binding instantiations use simple disjunct/component domains.
 Configure rejects recursive powerset/product arguments. Individual C++ members
 can work for additional combinations, but that does not establish support for
-the complete composite interface. The audit below exercised compositions built
-from `C_Polyhedron` and `Grid`:
+the complete composite interface. The table summarizes operations on examples
+built from `C_Polyhedron` and `Grid`:
 
 | Recursive C++ composition | Confirmed operations | Missing capability |
 | --- | --- | --- |
@@ -645,7 +644,7 @@ operations, matching binding capability selection and dedicated tests.
 
 The selected `Polyhedron` interface also exports Minkowski addition,
 generator-based time elapse, selected-coordinate integer-point queries,
-HH95/HPW01 extrapolation and bounded Chvatal cuts. HH95, HPW01 and Chvatal
+HH95/HPW01 extrapolation and bounded Chvátal cuts. HH95, HPW01 and Chvátal
 cut refinement require closed operands: Java declares them on `C_Polyhedron`;
 C, OCaml and Prolog use the `ppl_C_Polyhedron_` prefix and reject NNC handles before casting.
 Minkowski operands must have matching topology and ambient dimension.
@@ -717,8 +716,7 @@ extra performance.  With the `--enable-optimization=sspeed`
 optimization even more optimization is requested, possibly at the cost
 of making debugging impossible on some machines.  The
 `--enable-optimization=size` configure option instructs the compiler
-to optimize for size and for speed, but only for speed improvements do
-not increase code size.
+to prioritize code size and apply speed optimizations that preserve it.
 
 Further optimization can be requested at the expense of portability
 of the generated code.  This can be achieved by means of the configure option
@@ -739,7 +737,7 @@ For floating point computations, the option
 ```
 
 allows for selecting, on the IA32 and x86\_64, the floating point instruction
-set.  The allowed values for INSTRUCTION\_SET are `sse`, `sse2`, `387,
+set.  The allowed values for INSTRUCTION\_SET are `sse`, `sse2`, `387`,
 `sse+387`, and `sse2+387`, `default`, and `no`.  The latter option, which
 is equivalent to specifying `--disable-fpmath`, has the effect of disabling
 all floating point computation and, consequently, all the numerical
@@ -781,13 +779,13 @@ objects can be made to use the sparse representation by just changing
 the following line in Polyhedron\_defs.hh:
 
 ```
-static const Representation default_con_sys_repr = DENSE;
+static constexpr Representation default_con_sys_repr = DENSE;
 ```
 
 to become
 
 ```
-static const Representation default_con_sys_repr = SPARSE;
+static constexpr Representation default_con_sys_repr = SPARSE;
 ```
 
 ## 8. Configuring for Debugging
@@ -814,13 +812,10 @@ to check where the computation time is being spent, you can use the
 `--enable-profiling` option to generate a version that writes profile
 information suitable for the `gprof` analysis program.
 
-The `--enable-valgrind-tests` causes most of the tests run by `make check`
-under Valgrind's Memcheck tool.  This will show you if the library has
-memory leaks.  At release time, we guarantee that Memcheck does not
-reveal any memory leak for tests using the C++ and the C interfaces.
-We are not able to make a similar guarantee for other interfaces because
-the corresponding language implementations (e.g., OCaml and SWI-Prolog)
-purposely do not deallocate all memory on exit.
+The `--enable-valgrind-tests` option runs most `make check` tests under
+Valgrind's Memcheck tool. Review its diagnostics in the context of the
+selected interfaces and their runtimes, which can retain memory until
+process exit.
 
 The `--enable-check=quick` option runs each C++ test program once, using
 the default numeric instance in suites that support multiple instances.
@@ -1820,8 +1815,7 @@ FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
 License for more details.
 
 If you have not received a copy of one or both the above mentioned
-licenses along with the PPL, write to the Free Software Foundation,
-Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02111-1307, USA.
+licenses along with the PPL, see <https://www.gnu.org/licenses/>.
 
 For the most up-to-date information see the Parma Polyhedra Library
 site: <https://bugseng.com/ppl>.

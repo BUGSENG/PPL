@@ -1158,7 +1158,7 @@ PPL::Grid::relation_with(const Constraint& c) const {
 
   // If this program point is reached, then all lines and parameters
   // saturate the constraint. Hence, the result is determined by
-  // the previosly computed relation with the point.
+  // the previously computed relation with the point.
   if (point_saturates) {
     return Poly_Con_Relation::saturates()
       && (c.is_strict_inequality()

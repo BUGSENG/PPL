@@ -95,7 +95,7 @@ interruption_propagates_worker_exception_through_future() {
   for (int index = 0; index < 10; ++index) {
     nout << "  Call to interrupt_thread for worker " << index;
     if (interrupt_thread(threads[index], &throwable))
-      nout << " succeded\n";
+      nout << " succeeded\n";
     else
       nout << " failed (hint: worker already finished?)\n";
   }

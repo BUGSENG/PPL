@@ -1,5 +1,5 @@
 /* Native adapter controls, never a timing campaign.
-   Copyright (C) 2026 BUGSENG srl; GNU AGPL version3 only; see PPL COPYING. */
+   Copyright (C) 2026 BUGSENG srl; GNU AGPL version 3 only; see PPL COPYING. */
 #define PIP_PHASE_NO_MAIN
 #include "phase_driver.cc"
 #include PPL_TEST_ALLOCATION_HEADER

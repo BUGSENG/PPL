@@ -46,9 +46,7 @@ site: https://bugseng.com/ppl . */
 # endif
 #endif
 
-// Cygwin only supports ITIMER_REAL.
-// Apparently GNU Hurd also only supports ITIMER_REAL
-// (see http://www.cs.unipr.it/pipermail/ppl-devel/2010-March/016072.html).
+// Use ITIMER_REAL on Cygwin and GNU Hurd.
 // Profiling does not work on programs that use the ITIMER_PROF timer.
 #if defined(__CYGWIN__) || defined(__gnu_hurd__) || defined(PPL_PROFILING)
 #define THE_TIMER  ITIMER_REAL

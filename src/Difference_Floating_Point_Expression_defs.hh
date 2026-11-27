@@ -215,7 +215,7 @@ public:
     \return <CODE>true</CODE> if the linearization succeeded,
     <CODE>false</CODE> otherwise.
 
-    Note that all variables occuring in the expressions represented
+    Note that all variables occurring in the expressions represented
     by the two operands must have an associated value in
     \p int_store. If this precondition is not met, calling the method
     causes an undefined behavior.
@@ -259,7 +259,7 @@ private:
 
   #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   /*! \brief
-    Inhibited asssignment operator.
+    Inhibited assignment operator.
   */
   #endif // PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   /* @satisfies PPL-SPEC-001000 */

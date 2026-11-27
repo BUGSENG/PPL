@@ -119,7 +119,7 @@ Polyhedron::minimize(const bool con_to_gen,
     dest.sys.insert_no_ok(dest_i, Recycle_Input());
   }
   // The identity matrix `dest' is not sorted (see the sorting rules
-  // in Constrant.cc and Generator.cc).
+  // in Constraint.cc and Generator.cc).
   dest.set_sorted(false);
 
   // NOTE: the system `dest', as it is now, is not a _legal_ system of

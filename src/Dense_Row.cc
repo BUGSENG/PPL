@@ -472,8 +472,7 @@ PPL::Dense_Row::linear_combine(const Dense_Row& y,
     // Optimized implementation for c1==1.
     for (dimension_type i = start; i < end; ++i) {
       Coefficient& x_i = x[i];
-      // The test against 0 gives rise to a consistent speed up: see
-      // http://www.cs.unipr.it/pipermail/ppl-devel/2009-February/014000.html
+      // Skip the multiply-add when the coefficient is zero.
       Coefficient_traits::const_reference y_i = y[i];
       if (y_i != 0) {
         add_mul_assign(x_i, y_i, c2);
@@ -521,8 +520,7 @@ PPL::Dense_Row::linear_combine(const Dense_Row& y,
   for (dimension_type i = start; i < end; ++i) {
     Coefficient& x_i = x[i];
     x[i] *= c1;
-    // The test against 0 gives rise to a consistent speed up: see
-    // http://www.cs.unipr.it/pipermail/ppl-devel/2009-February/014000.html
+    // Skip the multiply-add when the coefficient is zero.
     Coefficient_traits::const_reference y_i = y[i];
     if (y_i != 0) {
       add_mul_assign(x_i, y_i, c2);

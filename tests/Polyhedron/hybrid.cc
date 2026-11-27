@@ -73,7 +73,7 @@ water_monitor_reaches_expected_locations() {
     ph_tmp.add_constraint(w < 10);
     // Join with the Init(l0).
     ph0.upper_bound_assign(ph_tmp);
-    // Time elaspe for l0.
+    // Time elapse for l0.
     ph0.time_elapse_assign(ph_tea01);
     // Add invariant constraint for l0.
     ph0.add_constraint(w < 10);
@@ -146,7 +146,7 @@ water_monitor_reaches_expected_locations() {
     // There is no action for the transition from l1 to l2.
     // add invariant constraint for l2.
     ph2.add_constraint(w > 5);
-    // Time elaspe for l2.
+    // Time elapse for l2.
     ph2.time_elapse_assign(ph_tea23);
     // Add invariant constraint for l2.
     ph2.add_constraint(w > 5);
@@ -162,7 +162,7 @@ water_monitor_reaches_expected_locations() {
     ph3.affine_image(x, 0*x);
     // Add invariant constraint for l3.
     ph3.add_constraint(x < 2);
-    // Time elaspe for l3.
+    // Time elapse for l3.
     ph3.time_elapse_assign(ph_tea23);
     // Add invariant constraint for l3.
     ph3.add_constraint(x < 2);

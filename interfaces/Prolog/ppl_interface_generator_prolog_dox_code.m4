@@ -541,7 +541,7 @@ m4_define(`ppl_new_@TOPOLOGY@@CLASS@_from_@FRIEND@_with_complexity_convert_doc',
 ')
 
 dnl -----------------------------------------------------------------
-dnl Documentation for the desctructor;
+dnl Documentation for the destructor;
 dnl -----------------------------------------------------------------
 
 m4_define(`ppl_delete_@CLASS@_destruct_doc',

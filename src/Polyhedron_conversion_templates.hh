@@ -861,7 +861,7 @@ Polyhedron::conversion(Source_Linear_System& source,
         const dimension_type num_common_satur
           = max_saturators - new_satrow_ones;
         if (num_common_satur < min_saturators) {
-          // Quick non-adjacency test succeded: consider next `j'.
+          // Quick non-adjacency test succeeded: consider next `j'.
           continue;
         }
 #endif // PPL_QUICK_NON_ADJ_TEST
@@ -875,7 +875,7 @@ Polyhedron::conversion(Source_Linear_System& source,
         const dimension_type max_ones_i_j
           = std::max(sat_num_ones[i], sat_num_ones[j]);
         if ((max_ones_i_j + 1) == new_satrow_ones) {
-          // Quick adjacency test succeded: skip the full test.
+          // Quick adjacency test succeeded: skip the full test.
           goto are_adjacent;
         }
 #endif // PPL_QUICK_ADJ_TEST
@@ -896,7 +896,7 @@ Polyhedron::conversion(Source_Linear_System& source,
           PPL_ASSERT(bound >= num_lines_or_equalities);
           WEIGHT_ADD_MUL(15, bound - num_lines_or_equalities);
           if (redundant) {
-            // Full non-adjacency test succeded: consider next `j'.
+            // Full non-adjacency test succeeded: consider next `j'.
             continue;
           }
         }

@@ -1,4 +1,4 @@
-(* OCaml interface: module inteface.
+(* OCaml interface: module interface.
    Copyright (C) 2001-2010 Roberto Bagnara
    Copyright (C) 2010-2026 BUGSENG srl (http://bugseng.com)
 

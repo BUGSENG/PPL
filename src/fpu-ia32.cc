@@ -27,9 +27,7 @@ site: https://bugseng.com/ppl . */
 #include "fpu_defs.hh"
 #include <csetjmp>
 #include <csignal>
-// This inclusion is to work around a bug present in some versions
-// of GCC under mingw-w64.
-// See http://www.cs.unipr.it/pipermail/ppl-devel/2011-February/017342.html
+// Work around a bug in some versions of GCC under mingw-w64.
 #include <cstddef>
 
 namespace {

@@ -273,7 +273,7 @@ included with all instantiations of the OCaml interfaces.
   The function wraps the lines of text stored in its first string argument
   according to the next three integer arguments, which are interpreted as
   the indentation depth, the preferred length for the first line and the
-  preferred length for all the other lines, respecively; it returns a
+  preferred length for all the other lines, respectively; it returns a
   string containing the wrapped text.
 
 <H2><CODE> ppl_set_timeout csecs </CODE></H2>

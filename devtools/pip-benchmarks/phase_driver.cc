@@ -1,6 +1,6 @@
 /* Native PPL / GMP PipLib / ISL phase adapter.
    Copyright (C) 2026 BUGSENG srl (http://bugseng.com).
-   GNU Affero General Public License version3 only; see PPL COPYING.
+   GNU Affero General Public License version 3 only; see PPL COPYING.
    Each optional solver is called only through its public interface.
    No solver library or canonical checkout is modified by this tool. */
 #ifndef PPL_PIPS_DEMO_SOURCE

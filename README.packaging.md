@@ -242,9 +242,9 @@ PPL_COMPILE_FLAGS := $(shell "$(PPL_CONFIG)" --interface=C++ --application --cxx
 PPL_LIBS := $(shell "$(PPL_CONFIG)" --interface=C++ --application --ldflags)
 
 myprogram: myprogram.o
-	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ $^ $(PPL_LIBS)
+	$(CXX) $(CXXFLAGS) -o $@ $^ $(PPL_LIBS) $(LDFLAGS)
 myprogram.o: myprogram.cc
-	$(CXX) $(CPPFLAGS) $(PPL_CPPFLAGS) $(CXXFLAGS) $(PPL_COMPILE_FLAGS) -c $< -o $@
+	$(CXX) $(PPL_CPPFLAGS) $(CPPFLAGS) $(CXXFLAGS) $(PPL_COMPILE_FLAGS) -c $< -o $@
 ```
 
 For C18, use:
@@ -258,13 +258,15 @@ PPL_COMPILE_FLAGS := $(shell "$(PPL_CONFIG)" --interface=C --application --cflag
 PPL_LIBS := $(shell "$(PPL_CONFIG)" --interface=C --application --ldflags)
 
 myprogram: myprogram.o
-	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(PPL_LIBS)
+	$(CC) $(CFLAGS) -o $@ $^ $(PPL_LIBS) $(LDFLAGS)
 myprogram.o: myprogram.c
-	$(CC) $(CPPFLAGS) $(PPL_CPPFLAGS) $(CFLAGS) $(PPL_COMPILE_FLAGS) -c $< -o $@
+	$(CC) $(PPL_CPPFLAGS) $(CPPFLAGS) $(CFLAGS) $(PPL_COMPILE_FLAGS) -c $< -o $@
 ```
 
 Select `CC` or `CXX` to match the installation's ABI and runtime, and retain
-the numerical compiler options reported by the selected interface.
+the numerical compiler options reported by the selected interface. Keep the
+selected PPL include and library search paths ahead of paths that may contain
+another installation.
 
 ### Autoconf Application Examples
 
@@ -307,9 +309,9 @@ PPL_COMPILE_FLAGS = @PPL_COMPILE_FLAGS@
 PPL_LIBS = @PPL_LDFLAGS@
 
 myprogram: myprogram.o
-	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ $^ $(PPL_LIBS)
+	$(CXX) $(CXXFLAGS) -o $@ $^ $(PPL_LIBS) $(LDFLAGS)
 myprogram.o: myprogram.cc
-	$(CXX) $(CPPFLAGS) $(PPL_CPPFLAGS) $(CXXFLAGS) $(PPL_COMPILE_FLAGS) -c $< -o $@
+	$(CXX) $(PPL_CPPFLAGS) $(CPPFLAGS) $(CXXFLAGS) $(PPL_COMPILE_FLAGS) -c $< -o $@
 ```
 
 Generate and configure the application build with:
@@ -348,9 +350,9 @@ PPL_COMPILE_FLAGS = @PPL_COMPILE_FLAGS@
 PPL_LIBS = @PPL_LDFLAGS@
 
 myprogram: myprogram.o
-	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(PPL_LIBS)
+	$(CC) $(CFLAGS) -o $@ $^ $(PPL_LIBS) $(LDFLAGS)
 myprogram.o: myprogram.c
-	$(CC) $(CPPFLAGS) $(PPL_CPPFLAGS) $(CFLAGS) $(PPL_COMPILE_FLAGS) -c $< -o $@
+	$(CC) $(PPL_CPPFLAGS) $(CPPFLAGS) $(CFLAGS) $(PPL_COMPILE_FLAGS) -c $< -o $@
 ```
 
 Then run:
@@ -441,8 +443,7 @@ FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
 License for more details.
 
 If you have not received a copy of one or both the above mentioned
-licenses along with the PPL, write to the Free Software Foundation,
-Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02111-1307, USA.
+licenses along with the PPL, see <https://www.gnu.org/licenses/>.
 
 For the most up-to-date information see the Parma Polyhedra Library
 site: <https://bugseng.com/ppl>.

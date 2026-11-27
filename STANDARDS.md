@@ -604,7 +604,7 @@ mostlyclean-local, clean-local and distclean-local.
 
   meaning that the overflow is expected for 16 (or fewer) bits
   configurations, while it may occur for configurations using more bits
-  if the shape domain is instantiated usng inexact coefficients.
+  if the shape domain is instantiated using inexact coefficients.
 
 - Normally, test code should produce no output at all (independently from
   whether the test succeeded or failed). Output is only meant to help
@@ -778,8 +778,7 @@ FITNESS FOR A PARTICULAR PURPOSE.  See the GNU Affero General Public
 License for more details.
 
 If you have not received a copy of one or both the above mentioned
-licenses along with the PPL, write to the Free Software Foundation,
-Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02111-1307, USA.
+licenses along with the PPL, see <https://www.gnu.org/licenses/>.
 
 For the most up-to-date information see the Parma Polyhedra Library
 site: <https://bugseng.com/ppl>.

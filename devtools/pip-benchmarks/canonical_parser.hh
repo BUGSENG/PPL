@@ -1,5 +1,5 @@
 /* Canonical ordinary integer input for native solver phase benchmarks.
-   Copyright (C) 2026 BUGSENG srl. GNU AGPL version3 only; see PPL COPYING.
+   Copyright (C) 2026 BUGSENG srl. GNU AGPL version 3 only; see PPL COPYING.
    Reuses the reviewed raw parser from the 2026-11-06 PIP A/B adapter.
    Include inside namespace Phase after the production demo and fs/U aliases. */
 struct Model {PPL::dimension_type vars=0,params=0,rows=0,context_rows=0;PIP_Parser::Coeff_Vector coefficients,context;PIP_Parser::Int_Vector types,context_types;};

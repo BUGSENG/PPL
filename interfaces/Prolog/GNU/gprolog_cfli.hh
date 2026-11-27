@@ -23,8 +23,7 @@ site: https://bugseng.com/ppl . */
 #define PCFLI_gprolog_cfli_hh 1
 
 #if SIZEOF_FP == SIZEOF_INTP
-// Horrible kludge working around an horrible bug in <gprolog.h> (see
-// http://www.cs.unipr.it/pipermail/ppl-devel/2008-August/012277.html).
+// Work around conflicting declarations in older <gprolog.h> headers.
 #define byte_code byte_code(void)
 #define last_read_line last_read_line(void)
 #define last_read_col last_read_col(void)
@@ -41,8 +40,7 @@ site: https://bugseng.com/ppl . */
 #endif
 
 #ifndef PPL_GPROLOG_H_IS_CLEAN
-// <gprolog.h> pollutes the namespace: try to clean up
-// (see http://www.cs.unipr.it/pipermail/ppl-devel/2004-April/004270.html).
+// Remove generic macro names defined by older <gprolog.h> headers.
 #ifdef B
 #undef B
 #endif
