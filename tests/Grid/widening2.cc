@@ -391,16 +391,18 @@ bool
 generator_widening_preserves_five_a_plus_b_integrality() {
   Variable A(0);
   Variable B(1);
+  // Preserve the factor-two growth without wide intermediate products.
+  const int density = PPL_COEFFICIENT_BITS == 8 ? 6 : 22;
 
   Grid gr1(2);
   gr1.add_congruence(5*A + B %= 0);
-  gr1.add_congruence(22*A %= 0);
+  gr1.add_congruence(density*A %= 0);
 
   print_congruences(gr1, "*** gr1 ***");
 
   Grid gr2(2);
   gr2.add_congruence(5*A + B %= 0);
-  gr2.add_congruence(44*A %= 0);
+  gr2.add_congruence((2*density)*A %= 0);
 
   print_congruences(gr2, "*** gr2 ***");
 
@@ -421,26 +423,29 @@ generator_widening_preserves_five_a_plus_b_integrality() {
  * @verifies PPL-SPEC-001308
  */
 bool
-generator_widening_preserves_nine_a_plus_b_integrality() {
+generator_widening_preserves_alternate_coupled_integrality() {
   Variable A(0);
   Variable B(1);
+  // Preserve the factor-two growth without wide intermediate products.
+  const int density = PPL_COEFFICIENT_BITS == 8 ? 6 : 22;
+  const int slope = PPL_COEFFICIENT_BITS == 8 ? 4 : 9;
 
   Grid gr1(2);
-  gr1.add_congruence(9*A + B %= 0);
-  gr1.add_congruence(22*A %= 0);
+  gr1.add_congruence(slope*A + B %= 0);
+  gr1.add_congruence(density*A %= 0);
 
   print_congruences(gr1, "*** gr1 ***");
 
   Grid gr2(2);
-  gr2.add_congruence(9*A + B %= 0);
-  gr2.add_congruence(44*A %= 0);
+  gr2.add_congruence(slope*A + B %= 0);
+  gr2.add_congruence((2*density)*A %= 0);
 
   print_congruences(gr2, "*** gr2 ***");
 
   gr2.generator_widening_assign(gr1);
 
   Grid known_gr(2);
-  known_gr.add_congruence(9*A + B %= 0);
+  known_gr.add_congruence(slope*A + B %= 0);
 
   bool ok = (gr2 == known_gr);
 
@@ -704,8 +709,8 @@ BEGIN_MAIN
   DO_TEST(generator_widening_consumes_needed_postponement_token);
   DO_TEST(generator_widening_preserves_unused_postponement_token);
   DO_TEST(generator_widening_preserves_zero_dimensional_universe);
-  DO_TEST_F8(generator_widening_preserves_five_a_plus_b_integrality);
-  DO_TEST_F8(generator_widening_preserves_nine_a_plus_b_integrality);
+  DO_TEST(generator_widening_preserves_five_a_plus_b_integrality);
+  DO_TEST(generator_widening_preserves_alternate_coupled_integrality);
   DO_TEST(generator_widening_rejects_dimension_mismatch);
   DO_TEST(generator_widening_preserves_shifted_odd_lattice);
   DO_TEST(generator_grid_independent_period_changes_retain_the_literal_affine_plane);
