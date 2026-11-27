@@ -1174,7 +1174,11 @@ BEGIN_MAIN
   PPL_CPP_OR(COND_F64, PPL_CPP_OR(PPL_CUSTOM_COND_32, PPL_CUSTOM_COND_64))
 
   COND_DO_TEST(PPL_CUSTOM_COND, bd_and_interval_rate_limiter_includes_rounding);
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 16
+  COND_DO_TEST(COND_float, octagonal_and_interval_rate_limiter_includes_rounding);
+#else
   COND_DO_TEST(PPL_CUSTOM_COND, octagonal_and_interval_rate_limiter_includes_rounding);
+#endif
 
   DO_TEST_F64(polyhedral_and_interval_rate_limiter_includes_rounding);
 

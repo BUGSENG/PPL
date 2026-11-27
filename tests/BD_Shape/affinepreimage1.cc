@@ -742,7 +742,9 @@ unit_copy_preimage_preserves_cache_and_degenerate_states() {
 */
 bool
 unit_copy_preimage_recomputes_rounded_closure() {
-#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  // A narrow global Coefficient cannot express the mantissa-boundary
+  // offset, even when the shape has wide bounds.
+#if PPL_COEFFICIENT_BITS != 0 && PPL_COEFFICIENT_BITS < 32
   const int offset = 8;
 #else
   const int offset = 16777216;

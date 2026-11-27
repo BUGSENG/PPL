@@ -617,11 +617,16 @@ BEGIN_MAIN
   DO_TEST(polyhedral_linear_form_refinement_imposes_constant_upper_bound);
   DO_TEST(polyhedral_mixed_linear_form_relations_preserve_equalities);
   if (sizeof(ANALYZER_FP_FORMAT) == 4) {
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 32
+    DO_TEST(polyhedral_rational_refinement_tightens_interval_store);
+    DO_TEST(nnc_uncertain_rational_relation_tightens_interval_store);
+#else
     DO_TEST_F32(polyhedral_rational_refinement_tightens_interval_store);
 #ifdef NDEBUG
     DO_TEST_F16(nnc_uncertain_rational_relation_tightens_interval_store);
 #else
     DO_TEST_F64A(nnc_uncertain_rational_relation_tightens_interval_store);
+#endif
 #endif
   }
   else if (sizeof(ANALYZER_FP_FORMAT) == 8) {
