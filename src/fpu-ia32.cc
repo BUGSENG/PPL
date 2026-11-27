@@ -25,21 +25,11 @@ site: https://bugseng.com/ppl . */
   && defined(__i386__) && defined(__GNUC__)
 
 #include "fpu_defs.hh"
-#include <csetjmp>
-#include <csignal>
-// Work around a bug in some versions of GCC under mingw-w64.
-#include <cstddef>
-
-namespace {
-
-jmp_buf env;
-
-void
-illegal_instruction_catcher(int) {
-  longjmp(env, 1);
-}
-
-} // namespace
+#if defined(_WIN32)
+#include <windows.h>
+#else
+#include <cpuid.h>
+#endif
 
 namespace Parma_Polyhedra_Library {
 
@@ -47,22 +37,14 @@ PPL_TLS bool have_sse_unit = true;
 
 void
 detect_sse_unit() {
-  void (*old)(int);
-  // Install our own signal handler for SIGILL.
-  old = signal(SIGILL, illegal_instruction_catcher);
-
-  if (setjmp(env)) {
-    // We will end up here if sse_get_control() raises SIGILL.
-    have_sse_unit = false;
-  }
-  else {
-    (void) sse_get_control();
-    // sse_get_control() did not raise SIGILL: we have an SSE unit.
-    have_sse_unit = true;
-  }
-
-  // Restore the previous signal handler for SIGILL.
-  signal(SIGILL, old);
+#if defined(_WIN32)
+  have_sse_unit = IsProcessorFeaturePresent(PF_XMMI_INSTRUCTIONS_AVAILABLE) != 0;
+#else
+  // CPUID is safe on processors without SSE and touches no signal state.
+  unsigned int eax, ebx, ecx, edx;
+  have_sse_unit = __get_cpuid(1, &eax, &ebx, &ecx, &edx)
+    && (edx & bit_SSE) != 0;
+#endif
 }
 
 } // namespace Parma_Polyhedra_Library

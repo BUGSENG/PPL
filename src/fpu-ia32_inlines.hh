@@ -23,8 +23,6 @@ site: https://bugseng.com/ppl . */
 #define PPL_FPU_IA32_INLINES_HH 1
 
 #include "thread_safe.hh"
-#include <csetjmp>
-#include <csignal>
 
 #define FPU_INVALID       0x01
 #define FPU_DIVBYZERO     0x04

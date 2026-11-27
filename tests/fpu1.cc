@@ -24,6 +24,9 @@ site: https://bugseng.com/ppl . */
 #include <iostream>
 
 #if defined(PPL_FPU_IA32_INLINES_HH) && defined(PPL_FPMATH_MAY_USE_SSE)
+#if PPL_HAVE_DECL_SIGACTION
+#include <signal.h>
+#endif
 namespace Parma_Polyhedra_Library {
 extern PPL_TLS bool have_sse_unit;
 }
@@ -161,6 +164,26 @@ saved_rounding_control_restores_the_default_upward_direction() {
 }
 
 #if defined(PPL_FPU_IA32_INLINES_HH) && defined(PPL_FPMATH_MAY_USE_SSE)
+
+#if PPL_HAVE_DECL_SIGACTION
+/*! @verifies PPL-SPEC-001638 */
+bool
+sse_detection_preserves_the_sigill_action() {
+  struct sigaction custom = {};
+  custom.sa_handler = SIG_IGN;
+  sigemptyset(&custom.sa_mask);
+  sigaddset(&custom.sa_mask, SIGUSR1);
+  struct sigaction previous;
+  if (sigaction(SIGILL, &custom, &previous) != 0)
+    return false;
+  fpu_initialize_control_functions();
+  struct sigaction current;
+  const bool queried = sigaction(SIGILL, nullptr, &current) == 0;
+  const bool restored = sigaction(SIGILL, &previous, nullptr) == 0;
+  return queried && restored && current.sa_handler == SIG_IGN
+    && sigismember(&current.sa_mask, SIGUSR1) == 1;
+}
+#endif // PPL_HAVE_DECL_SIGACTION
 
 /*! @verifies PPL-SPEC-001638 */
 bool
@@ -423,12 +446,16 @@ main() {
   bool reset = true;
   bool masks = true;
   bool sse_status = true;
+  bool sigill_action = true;
   bool x87_status = true;
 #if defined(PPL_FPU_IA32_INLINES_HH)
   x87_status = selected_x87_status_bits_are_cleared();
 #endif
 #if defined(PPL_FPU_IA32_INLINES_HH) && defined(PPL_FPMATH_MAY_USE_SSE)
   sse_status = sse_rounding_restore_preserves_every_arithmetic_status_combination();
+#if PPL_HAVE_DECL_SIGACTION
+  sigill_action = sse_detection_preserves_the_sigill_action();
+#endif
 #endif // defined(PPL_FPU_IA32_INLINES_HH) && defined(PPL_FPMATH_MAY_USE_SSE)
 #if defined(PPL_FPU_C99_INLINES_HH) || defined(PPL_FPU_SPARC_INLINES_HH)
   nested = nested_rounding_changes_restore_both_saved_directions();
@@ -443,7 +470,7 @@ main() {
 #endif // defined(PPL_FPU_SPARC_INLINES_HH)
 #endif // defined(PPL_TEST_FENV_INEXACT)
   if (gradual && set_get && arithmetic && save_restore && nested && inexact && reset && masks
-      && sse_status && x87_status)
+      && sse_status && sigill_action && x87_status)
     return 0;
   std::cerr << "FPU tests: gradual=" << gradual << ", set/get=" << set_get
             << ", directed arithmetic=" << arithmetic
@@ -451,6 +478,7 @@ main() {
             << ", nested=" << nested << ", inexact=" << inexact
             << ", reset=" << reset << ", masks=" << masks
             << ", SSE status=" << sse_status
+            << ", SIGILL action=" << sigill_action
             << ", x87 status=" << x87_status << std::endl;
   return 1;
 }
