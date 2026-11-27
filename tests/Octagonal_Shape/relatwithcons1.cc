@@ -291,6 +291,8 @@ sparse_high_dimensional_octagon_crosses_large_axis_bound() {
   Variable G1(32);
   Variable H1(33);
 
+  // Unary octagonal bounds are doubled in the matrix.
+  const int limit = PPL_COEFFICIENT_BITS == 8 ? 31 : 511;
   TOctagonal_Shape oct(34);
   oct.add_constraint(C >= 4);
   oct.add_constraint(D >= 1);
@@ -298,7 +300,7 @@ sparse_high_dimensional_octagon_crosses_large_axis_bound() {
   oct.add_constraint(L >= 5);
   oct.add_constraint(O >= 1);
   oct.add_constraint(A1 >= -1);
-  oct.add_constraint(A1 <= 511);
+  oct.add_constraint(A1 <= limit);
   oct.add_constraint(C1 >= 0);
   oct.add_constraint(H1 >= 1);
   oct.add_constraint(C + D >= 5);
@@ -323,17 +325,17 @@ sparse_high_dimensional_octagon_crosses_large_axis_bound() {
   oct.add_constraint(U - V == 0);
   oct.add_constraint(W - X == 0);
   oct.add_constraint(Y - Z == 0);
-  oct.add_constraint(A1 - C <= 507);
+  oct.add_constraint(A1 - C <= limit - 4);
   oct.add_constraint(C + A1 >= 3);
-  oct.add_constraint(A1 - D <= 510);
+  oct.add_constraint(A1 - D <= limit - 1);
   oct.add_constraint(D + A1 >= 0);
   oct.add_constraint(G - A1 <= 1);
-  oct.add_constraint(A1 - G <= 511);
+  oct.add_constraint(A1 - G <= limit);
   oct.add_constraint(G + A1 >= -1);
-  oct.add_constraint(G + A1 <= 511);
-  oct.add_constraint(A1 - L <= 506);
+  oct.add_constraint(G + A1 <= limit);
+  oct.add_constraint(A1 - L <= limit - 5);
   oct.add_constraint(L + A1 >= 4);
-  oct.add_constraint(A1 - O <= 510);
+  oct.add_constraint(A1 - O <= limit - 1);
   oct.add_constraint(O + A1 >= 0);
   oct.add_constraint(C + C1 >= 4);
   oct.add_constraint(D + C1 >= 1);
@@ -342,7 +344,7 @@ sparse_high_dimensional_octagon_crosses_large_axis_bound() {
   oct.add_constraint(L + C1 >= 5);
   oct.add_constraint(C1 - O <= 0);
   oct.add_constraint(O + C1 >= 1);
-  oct.add_constraint(A1 - C1 <= 511);
+  oct.add_constraint(A1 - C1 <= limit);
   oct.add_constraint(A1 + C1 >= -1);
   oct.add_constraint(D1 - E1 == 0);
   oct.add_constraint(C + H1 >= 5);
@@ -351,12 +353,12 @@ sparse_high_dimensional_octagon_crosses_large_axis_bound() {
   oct.add_constraint(G + H1 >= 1);
   oct.add_constraint(L + H1 >= 6);
   oct.add_constraint(O + H1 >= 2);
-  oct.add_constraint(A1 - H1 <= 510);
+  oct.add_constraint(A1 - H1 <= limit - 1);
   oct.add_constraint(A1 + H1 >= 0);
   oct.add_constraint(C1 + H1 >= 1);
   print_constraints(oct, "*** oct ***");
 
-  Constraint c(C1 >= 511);
+  Constraint c(C1 >= limit);
 
   print_constraint(c, "*** c ***");
 
@@ -830,7 +832,7 @@ BEGIN_MAIN
   DO_TEST(lower_bounded_axis_excludes_external_equality);
   DO_TEST(nonempty_octagon_excludes_false_constant_constraint);
   DO_TEST(fixed_axis_saturates_excluded_strict_halfspace);
-  DO_TEST_F8(sparse_high_dimensional_octagon_crosses_large_axis_bound);
+  DO_TEST(sparse_high_dimensional_octagon_crosses_large_axis_bound);
   DO_TEST(negative_difference_interval_excludes_positive_equality);
   DO_TEST(zero_dimensional_universe_saturates_tautological_inequality);
   DO_TEST(zero_dimensional_universe_excludes_false_inequality);

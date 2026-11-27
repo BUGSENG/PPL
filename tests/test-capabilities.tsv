@@ -65,7 +65,7 @@ tests/BD_Shape/frombox1	yes	no
 tests/BD_Shape/fromgensys1	yes	no
 tests/BD_Shape/fromgrid1	no	no
 tests/BD_Shape/fromoctagonalshape1	no	no
-tests/BD_Shape/frompolyhedron1	yes	no
+tests/BD_Shape/frompolyhedron1	no	no
 tests/BD_Shape/fromspacedim1	no	no
 tests/BD_Shape/generalizedaffineimage1	no	no
 tests/BD_Shape/generalizedaffineimage2	yes	no
@@ -381,7 +381,7 @@ tests/Octagonal_Shape/frombox1	yes	no
 tests/Octagonal_Shape/fromgensys1	yes	no
 tests/Octagonal_Shape/fromgrid1	no	no
 tests/Octagonal_Shape/fromoctagonalshape1	no	no
-tests/Octagonal_Shape/frompolyhedron1	yes	no
+tests/Octagonal_Shape/frompolyhedron1	no	no
 tests/Octagonal_Shape/fromspacedim1	no	no
 tests/Octagonal_Shape/generalizedaffineimage1	yes	no
 tests/Octagonal_Shape/generalizedaffineimage2	no	no
@@ -405,7 +405,7 @@ tests/Octagonal_Shape/memory1	yes	yes
 tests/Octagonal_Shape/minconstraints1	yes	no
 tests/Octagonal_Shape/outputcontracts1	no	no
 tests/Octagonal_Shape/rejectioncontracts1	yes	no
-tests/Octagonal_Shape/relatwithcons1	yes	no
+tests/Octagonal_Shape/relatwithcons1	no	no
 tests/Octagonal_Shape/relatwithcons2	yes	no
 tests/Octagonal_Shape/relatwithcons3	yes	no
 tests/Octagonal_Shape/relatwithgen1	yes	no

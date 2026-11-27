@@ -30,11 +30,22 @@ simplex_and_generator_conversions_agree_on_rational_hull() {
   Variable B(1);
 
   Constraint_System cs;
-  cs.insert(A + 2*B <= 5);
-  cs.insert(A + 2*B >= -10);
-  cs.insert(A >= 0);
-  cs.insert(B <= 7);
-  cs.insert(3*A - 5*B <= 18);
+  // The narrow intersection still has the fractional extreme A = 5/2,
+  // with small coefficients for both polyhedron conversion algorithms.
+  if constexpr (PPL_COEFFICIENT_BITS == 8) {
+    cs.insert(A + B <= 4);
+    cs.insert(A + B >= -4);
+    cs.insert(A >= 0);
+    cs.insert(B <= 7);
+    cs.insert(A - B <= 1);
+  }
+  else {
+    cs.insert(A + 2*B <= 5);
+    cs.insert(A + 2*B >= -10);
+    cs.insert(A >= 0);
+    cs.insert(B <= 7);
+    cs.insert(3*A - 5*B <= 18);
+  }
   C_Polyhedron ph(cs);
 
   TBD_Shape bds1(ph, SIMPLEX_COMPLEXITY);
@@ -42,10 +53,18 @@ simplex_and_generator_conversions_agree_on_rational_hull() {
 
   BD_Shape<mpq_class> known_result(2);
   known_result.add_constraint(A >= 0);
-  known_result.add_constraint(11*A <= 61);
-  known_result.add_constraint(2*B <= 5);
-  known_result.add_constraint(5*B >= -18);
-  known_result.add_constraint(11*A - 11*B <= 64);
+  if constexpr (PPL_COEFFICIENT_BITS == 8) {
+    known_result.add_constraint(2*A <= 5);
+    known_result.add_constraint(B <= 4);
+    known_result.add_constraint(B >= -1);
+    known_result.add_constraint(A - B <= 1);
+  }
+  else {
+    known_result.add_constraint(11*A <= 61);
+    known_result.add_constraint(2*B <= 5);
+    known_result.add_constraint(5*B >= -18);
+    known_result.add_constraint(11*A - 11*B <= 64);
+  }
 
   bool ok = (bds1 == bds2
              && check_result(bds1, known_result,
@@ -391,7 +410,7 @@ bool typed_opposite_sign_slice_uses_the_documented_domain_hull() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(simplex_and_generator_conversions_agree_on_rational_hull);
+  DO_TEST(simplex_and_generator_conversions_agree_on_rational_hull);
   DO_TEST(constructor_zero_dimension);
   DO_TEST(constructor_fractional_strip);
   DO_TEST(constructor_nnc_triangle_closure);

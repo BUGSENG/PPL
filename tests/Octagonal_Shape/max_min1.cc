@@ -120,7 +120,7 @@ three_axis_weighted_objective_uses_sum_facets() {
   TOctagonal_Shape oct(3);
   oct.add_constraint(-x1 - x2 >= -10);
   oct.add_constraint(-10*x1 - 10*x3 >= -60);
-  oct.add_constraint(x1 + x3 >= -150);
+  oct.add_constraint(x1 + x3 >= -15);
   oct.add_constraint(x1 >= 0);
   oct.add_constraint(x2 >= 0);
   oct.add_constraint(x3 >= 0);
@@ -164,7 +164,7 @@ difference_with_constant_attains_coupled_polytope_extrema() {
   TOctagonal_Shape oct(3);
   oct.add_constraint(-x1 - x2 >= -10);
   oct.add_constraint(-10*x1 - 10*x3 >= -60);
-  oct.add_constraint(x1 + x3 >= -150);
+  oct.add_constraint(x1 + x3 >= -15);
   oct.add_constraint(x1 >= 0);
   oct.add_constraint(x2 >= 0);
   oct.add_constraint(x3 >= 0);
@@ -1084,8 +1084,8 @@ constant_extrema_reject_declared_dimension_mismatch() {
 BEGIN_MAIN
   DO_TEST(weighted_difference_objective_attains_triangle_extrema);
   DO_TEST(difference_objective_attains_triangle_extrema);
-  DO_TEST_F8(three_axis_weighted_objective_uses_sum_facets);
-  DO_TEST_F8(difference_with_constant_attains_coupled_polytope_extrema);
+  DO_TEST(three_axis_weighted_objective_uses_sum_facets);
+  DO_TEST(difference_with_constant_attains_coupled_polytope_extrema);
   DO_TEST(unary_objective_uses_sum_and_difference_closure);
   DO_TEST(positive_dimensional_empty_octagon_has_no_extrema);
   DO_TEST(zero_dimensional_empty_octagon_has_no_constant_extrema);
