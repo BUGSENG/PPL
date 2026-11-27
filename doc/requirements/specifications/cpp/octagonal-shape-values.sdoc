@@ -985,6 +985,11 @@ unequal without throwing. Equal values shall have equal ``hash_code()``
 results; unequal values may collide. Mathematical equality shall not depend
 on row insertion order or the existence of one canonical rounded matrix.
 
+A stored bound of the inner octagon that is at least as tight as the
+corresponding outer bound certifies that inequality. If rounded or saturated
+closure leaves a weaker bound, decide the inequality using the exact support
+of the stored inner octagon, including the strong-coherence half-sum.
+
 Both operands' values and dimensions shall be preserved. The same owned shape
 may be supplied on both sides; containment/equality shall then be true and
 proper containment false, while self-disjointness shall mean emptiness.
@@ -1021,6 +1026,8 @@ intersection emptiness. Compare equal sets with reordered/redundant rows and
 different closure/reduction histories; include signed sums, half-integral and
 rounded representations, self histories, empty/zero dimensions and mismatch
 behavior. Require equal hashes only for mathematically equal values.
+Check implication through paths whose intermediate sums round upward and
+through unary bounds whose native sum overflows before halving.
 <<<
 SOURCE: >>>
 ``src/Octagonal_Shape_defs.hh``;
@@ -1035,6 +1042,7 @@ SOURCE: >>>
 ``tests/boxallocationfixture.hh``;
 ``tests/octagonalshapevaluespublic1.cc``;
 ``tests/Octagonal_Shape/contains1.cc``;
+``tests/Octagonal_Shape/cc76narrowing1.cc``;
 ``tests/Octagonal_Shape/disjoint1.cc``;
 ``tests/Octagonal_Shape/congruences1.cc``;
 ``tests/octagonalshapesaturationspec1.cc``.

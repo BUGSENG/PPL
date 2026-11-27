@@ -599,6 +599,9 @@ operator==(const Octagonal_Shape<T>& x, const Octagonal_Shape<T>& y) {
     // Dimension-incompatible OSs are different.
     return false;
   }
+  if (&x == &y) {
+    return true;
+  }
   // Zero-dim OSs are equal if and only if they are both empty or universe.
   if (x.space_dim == 0) {
     if (x.marked_empty()) {
@@ -619,8 +622,15 @@ operator==(const Octagonal_Shape<T>& x, const Octagonal_Shape<T>& y) {
   if (y.marked_empty()) {
     return false;
   }
-  // Strong closure is a canonical form.
-  return x.matrix == y.matrix;
+  if (x.matrix == y.matrix) {
+    return true;
+  }
+  if constexpr (!std::numeric_limits<T>::is_exact
+                || std::numeric_limits<T>::is_bounded) {
+    // Rounded closures need not store the same bounds for equal sets.
+    return x.contains(y) && y.contains(x);
+  }
+  return false;
 }
 
 template <typename T>

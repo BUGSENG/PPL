@@ -2433,6 +2433,9 @@ Octagonal_Shape<T>::contains(const Octagonal_Shape& y) const {
   if (space_dim != y.space_dim) {
     throw_dimension_incompatible("contains(y)", y);
   }
+  if (this == &y) {
+    return true;
+  }
 
   if (space_dim == 0) {
     // The zero-dimensional empty octagon only contains another
@@ -2454,13 +2457,85 @@ Octagonal_Shape<T>::contains(const Octagonal_Shape& y) const {
     return false;
   }
 
-  // `*this' contains `y' if and only if every element of `*this'
-  // is greater than or equal to the correspondent one of `y'.
-  for (auto i = matrix.element_begin(), j = y.matrix.element_begin(),
-         matrix_element_end = matrix.element_end();
-       i != matrix_element_end; ++i, ++j) {
-    if (*i < *j) {
-      return false;
+  // A tighter stored bound in y proves the corresponding implication.
+  // A weaker rounded bound can still hide a tighter exact support.
+  for (dimension_type i = 0, size = matrix.num_rows(); i < size; ++i) {
+    for (dimension_type j = 0; j < OR_Matrix<N>::row_size(i); ++j) {
+      if (matrix[i][j] < y.matrix[i][j]) {
+        if constexpr (!std::numeric_limits<T>::is_exact
+                      || std::numeric_limits<T>::is_bounded) {
+          return contains_with_exact_supports(y, i, j);
+        }
+        // For unbounded integer bounds the only rounding is the final
+        // half-sum ceiling, which cannot cross an integer receiver bound.
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*! @satisfies PPL-SPEC-001156 */
+template <typename T>
+bool
+Octagonal_Shape<T>::contains_with_exact_supports(
+  const Octagonal_Shape& y, dimension_type first_row,
+  dimension_type first_column) const {
+  using namespace Implementation::Shape_Congruence_Queries;
+  using Implementation::Octagonal_Shapes::coherent_index;
+  const dimension_type size = matrix.num_rows();
+  const auto inner_bound = [&](dimension_type i, dimension_type j) -> const N& {
+    return y.matrix_at(i, j);
+  };
+  PPL_DIRTY_TEMP(mpq_class, weight);
+  PPL_DIRTY_TEMP(mpq_class, candidate);
+  PPL_DIRTY_TEMP(mpq_class, bound);
+  const auto feasible = exact_feasible_potential(size, inner_bound, weight,
+                                                 candidate);
+  if (!feasible.feasible) {
+    return true;
+  }
+  const auto paths_from = [&](dimension_type i) {
+    return exact_shortest_paths(size, inner_bound, feasible.potential, i,
+                                weight, candidate);
+  };
+  // Keep one path row and cache only the opposite-node distances needed
+  // for the exact strong-coherence alternative.
+  std::vector<bool> unary_known(size, false);
+  Exact_Distances unary{std::vector<mpq_class>(size), std::vector<bool>(size)};
+  for (dimension_type i = first_row; i < size; ++i) {
+    const dimension_type ci = coherent_index(i);
+    Exact_Distances paths;
+    bool have_paths = false;
+    const dimension_type start = (i == first_row) ? first_column : 0;
+    for (dimension_type j = start; j < OR_Matrix<N>::row_size(i); ++j) {
+      if (!(matrix[i][j] < y.matrix[i][j])) {
+        continue;
+      }
+      if (!have_paths) {
+        paths = paths_from(i);
+        have_paths = true;
+      }
+      assign_r(bound, matrix[i][j], ROUND_NOT_NEEDED);
+      if (paths.reached[j] && paths.value[j] <= bound) {
+        continue;
+      }
+      if (!paths.reached[ci]) {
+        return false;
+      }
+      const dimension_type cj = coherent_index(j);
+      if (!unary_known[cj]) {
+        auto opposite = paths_from(cj);
+        unary_known[cj] = true;
+        unary.reached[cj] = opposite.reached[j];
+        if (unary.reached[cj]) {
+          unary.value[cj].swap(opposite.value[j]);
+        }
+      }
+      // The exact support is min(d(i,j), (d(i,ci) + d(cj,j))/2).
+      if (!unary.reached[cj] || paths.value[ci] + unary.value[cj] > 2*bound) {
+        return false;
+      }
     }
   }
   return true;
@@ -6596,6 +6671,9 @@ Octagonal_Shape<T>::CC76_narrowing_assign(const Octagonal_Shape& y) {
   if (space_dim != y.space_dim) {
     throw_dimension_incompatible("CC76_narrowing_assign(y)", y);
   }
+  if (this == &y) {
+    return;
+  }
 
   // Assume `*this' is contained in or equal to `y'.
   PPL_EXPECT_HEAVY(copy_contains(y, *this));
@@ -6618,17 +6696,17 @@ Octagonal_Shape<T>::CC76_narrowing_assign(const Octagonal_Shape& y) {
     return;
   }
 
-  // We consider a constraint of `*this', if its value is `plus_infinity',
-  // we take the value of the corresponding constraint of `y'.
+  // Retain all finite bounds of y and the bounds of x in its other
+  // directions. The precondition ensures that x satisfies all of them.
+  // In a rounded closure x can still store infinity in a direction that
+  // y bounds, so skipping such cells could lose an original bound of y.
   bool is_oct_changed = false;
   typename OR_Matrix<N>::const_element_iterator j = y.matrix.element_begin();
   for (auto i = matrix.element_begin(),
          matrix_element_end = matrix.element_end();
        i != matrix_element_end;
        ++i, ++j) {
-    if (!is_plus_infinity(*i)
-        && !is_plus_infinity(*j)
-        && *i != *j) {
+    if (!is_plus_infinity(*j) && *i != *j) {
       *i = *j;
       is_oct_changed = true;
     }

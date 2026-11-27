@@ -461,6 +461,11 @@ available without that interface where supported.
   strict inequalities. Paired PR analysis uses the entire transition to
   establish both a lower bound and uniform decrease.
 
+- For rounded octagons, containment and equality use exact rational bounds
+  when the native comparison cannot establish containment. CC76 narrowing
+  preserves the inclusion guarantees even when a previous finite bound is
+  implicit in the current octagon.
+
 - Corrected checked arithmetic involving NaNs, incompatible infinities,
   native integer limits and directed rounding. GMP integer division
   preserves strict result relations when the destination aliases an

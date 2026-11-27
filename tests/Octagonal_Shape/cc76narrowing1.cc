@@ -543,6 +543,36 @@ staged_sum_and_difference_closure_history() {
   return true;
 }
 
+#if PPL_SUPPORTED_FLOAT && defined(PPL_GMP_INTEGERS)
+/*! @verifies PPL-SPEC-001156 Checks implication from an exact unary half-sum.
+    @verifies PPL-SPEC-001218 Checks both inclusions after rounded narrowing. */
+bool
+narrowing_retains_finite_previous_bound_after_half_sum_overflow() {
+  const Variable x(0), y(1);
+  Coefficient large = 1;
+  large <<= std::numeric_limits<float>::max_exponent - 1;
+  Octagonal_Shape<float> current(2);
+  current.add_constraint(2*x <= large);
+  current.add_constraint(2*y <= large);
+  const Octagonal_Shape<mpq_class> original(current);
+
+  // The native doubled unary sum overflows, although its exact half is
+  // large. The previous shape has weaker unary bounds but keeps x+y <= large.
+  Octagonal_Shape<float> previous(2);
+  previous.add_constraint(4*x <= 3*large);
+  previous.add_constraint(4*y <= 3*large);
+  previous.add_constraint(x + y <= large);
+  const Octagonal_Shape<mpq_class> expected(previous);
+  if (!previous.strictly_contains(current)) {
+    return false;
+  }
+  current.CC76_narrowing_assign(previous);
+  const Octagonal_Shape<mpq_class> result(current);
+  return result.contains(original) && expected.contains(result)
+    && result == expected && Octagonal_Shape<mpq_class>(previous) == expected;
+}
+#endif
+
 } // namespace
 
 BEGIN_MAIN
@@ -561,6 +591,9 @@ BEGIN_MAIN
   DO_TEST(rotated_strip_retains_coordinate_hull);
   DO_TEST(reflected_equality_class_retains_signed_frame);
   DO_TEST(staged_sum_and_difference_closure_history);
+#if PPL_SUPPORTED_FLOAT && defined(PPL_GMP_INTEGERS)
+  DO_TEST(narrowing_retains_finite_previous_bound_after_half_sum_overflow);
+#endif
 END_MAIN
 
 

@@ -3555,6 +3555,16 @@ private:
   */
   void check_rounded_feasibility();
 
+  /*! \brief Tests containment when native closure leaves a disputed bound.
+
+    Both matrices have been closed and checked for emptiness. The supplied
+    cell is the first whose native bounds do not prove containment.
+    Exact signed supports decide the remaining inequalities.
+  */
+  bool contains_with_exact_supports(const Octagonal_Shape& y,
+                                    dimension_type first_row,
+                                    dimension_type first_column) const;
+
   /*! \brief
     Assigns to \c this->matrix its tight closure.
 

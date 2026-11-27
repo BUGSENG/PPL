@@ -491,7 +491,9 @@ bound in a direction where the previous set is unbounded. It shall not simply
 retain every improvement in the receiver.
 
 Supported rounded profiles shall use their outward closed profile bounds while
-preserving both inclusions. The exact-support characterization shall apply
+preserving both inclusions. Keep every finite previous bound even when the
+corresponding current bound remains infinite in rounded closure. The
+exact-support characterization shall apply
 when the corresponding support computations are exact. Under exact support
 arithmetic in a fixed dimension, descending iteration that passes each result
 as the next previous argument shall stabilize after finitely many strict

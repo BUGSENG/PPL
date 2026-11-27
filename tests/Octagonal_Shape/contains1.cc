@@ -618,6 +618,34 @@ strict_dimension_exceptions() {
     && empty0.is_empty() && empty1.is_empty();
 }
 
+#if PPL_SUPPORTED_FLOAT && defined(PPL_GMP_INTEGERS)
+/*! @verifies PPL-SPEC-001156 Checks exact path implication after rounding. */
+bool
+rounded_paths_prove_containment_and_equality() {
+  const Variable a(0), b(1), c(2), d(3);
+  Coefficient large = 1;
+  large <<= std::numeric_limits<float>::digits + 1;
+  Octagonal_Shape<float> chain(4);
+  chain.add_constraint(a - b <= large);
+  chain.add_constraint(b - c <= 1);
+  chain.add_constraint(c - d <= -large);
+
+  // Both ways of parenthesizing the three path weights can round upward,
+  // but their exact sum is 1 and that bound is attained.
+  Octagonal_Shape<float> explicit_bound(chain);
+  explicit_bound.add_constraint(a - d <= 1);
+  Octagonal_Shape<float> strict_bound(chain);
+  strict_bound.add_constraint(a - d <= 0);
+  return explicit_bound.contains(chain) && chain.contains(explicit_bound)
+    && explicit_bound == chain && !(explicit_bound != chain)
+    && explicit_bound.hash_code() == chain.hash_code()
+    && !explicit_bound.strictly_contains(chain)
+    && !chain.strictly_contains(explicit_bound)
+    && !strict_bound.contains(chain) && chain.strictly_contains(strict_bound)
+    && chain.contains(chain) && !chain.strictly_contains(chain);
+}
+#endif
+
 } // namespace
 
 BEGIN_MAIN
@@ -643,4 +671,7 @@ BEGIN_MAIN
   DO_TEST(strict_pending_signed_contradiction);
   DO_TEST(strict_empty_self_and_zero_dimension);
   DO_TEST(strict_dimension_exceptions);
+#if PPL_SUPPORTED_FLOAT && defined(PPL_GMP_INTEGERS)
+  DO_TEST(rounded_paths_prove_containment_and_equality);
+#endif
 END_MAIN
