@@ -5141,15 +5141,25 @@ transfer_operands_are_exact(const Linear_Expression& e1,
                             const Linear_Expression& e2,
                             Coefficient_traits::const_reference d) {
   PPL_DIRTY_TEMP(N, tmp);
-  if (assign_r(tmp, d, ROUND_CHECK) != V_EQ) {
+  const auto is_exact = [&tmp](Coefficient_traits::const_reference value) {
+    if constexpr (std::numeric_limits<Coefficient>::is_bounded) {
+      // The exactness flag can be lost when a compiler reuses a native cast.
+      assign_r(tmp, value, ROUND_UP);
+      return Checked::eq(raw_value(tmp), raw_value(value));
+    }
+    else {
+      return assign_r(tmp, value, ROUND_CHECK) == V_EQ;
+    }
+  };
+  if (!is_exact(d)) {
     return false;
   }
   for (const Linear_Expression* e : {&e1, &e2}) {
-    if (assign_r(tmp, e->inhomogeneous_term(), ROUND_CHECK) != V_EQ) {
+    if (!is_exact(e->inhomogeneous_term())) {
       return false;
     }
     for (auto i = e->begin(), i_end = e->end(); i != i_end; ++i) {
-      if (assign_r(tmp, *i, ROUND_CHECK) != V_EQ) {
+      if (!is_exact(*i)) {
         return false;
       }
     }
