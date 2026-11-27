@@ -84,7 +84,7 @@ tests/BD_Shape/max_min1	yes	no
 tests/BD_Shape/max_min2	no	no
 tests/BD_Shape/maxspacedim1	no	no
 tests/BD_Shape/membytes1	no	no
-tests/BD_Shape/minconstraints1	yes	no
+tests/BD_Shape/minconstraints1	no	no
 tests/BD_Shape/negativeselfpreimage1	yes	no
 tests/BD_Shape/relations1	no	no
 tests/BD_Shape/relations2	no	no

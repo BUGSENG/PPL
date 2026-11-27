@@ -333,6 +333,7 @@ perturbate(unsigned long a) {
   return q;
 }
 
+#if PPL_COEFFICIENT_BITS == 0 || PPL_COEFFICIENT_BITS >= 64
 /* @verifies PPL-SPEC-001056
    @verifies PPL-SPEC-001090
    @verifies PPL-SPEC-001064 */
@@ -352,6 +353,7 @@ add_edges(BD_Shape<T>& bds, const Edge* edges, unsigned n) {
                       <= b);
   }
 }
+#endif
 
 /*!
   \brief Check hawaii graph closure contains rational reference.
@@ -362,6 +364,7 @@ add_edges(BD_Shape<T>& bds, const Edge* edges, unsigned n) {
 */
 bool
 hawaii_graph_closure_contains_rational_reference() {
+#if PPL_COEFFICIENT_BITS == 0 || PPL_COEFFICIENT_BITS >= 64
   BD_Shape<mpq_class> qbds1(126);
   add_edges(qbds1, hawaii, sizeof(hawaii)/sizeof(Edge));
 
@@ -373,6 +376,18 @@ hawaii_graph_closure_contains_rational_reference() {
     return false;
 
   return true;
+#else
+  // Preserve the perturbed distances when a numerator exceeds the global
+  // Coefficient width. The fixture matrix uses the bound type directly.
+  Rational_Reference::Polyhedron graph(126);
+  for (const Edge& edge : hawaii)
+    graph.add_bound(Variable(edge.from) - Variable(edge.to), LESS_OR_EQUAL,
+                    perturbate(edge.distance));
+
+  const auto rational = graph.bd_shape<mpq_class>();
+  const auto tested = graph.bd_shape<TBD_Shape::coefficient_type_base>();
+  return BD_Shape<mpq_class>(tested).contains(rational);
+#endif
 }
 
 // Freeze the actual base-format fixture before exact rational reconstruction.
@@ -894,7 +909,7 @@ bool bd_default_widening_preserves_stable_closed_models_and_growth_soundness() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F32(hawaii_graph_closure_contains_rational_reference);
+  DO_TEST(hawaii_graph_closure_contains_rational_reference);
   DO_TEST_MAY_OVERFLOW_IF_INEXACT(rounded_floyd_closure_can_tighten_on_second_pass, TBD_Shape);
   DO_TEST(rounded_floyd_closure_can_tighten_on_third_pass);
   DO_TEST(rounded_closure_is_sound_across_variable_orders);

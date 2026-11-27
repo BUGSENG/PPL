@@ -712,9 +712,10 @@ tight_dyadic_cycle_becomes_empty_after_edge_tightening() {
   return check_native_reduction(actual, C_Polyhedron(3, EMPTY)) && ok;
 }
 
-#if PPL_SUPPORTED_DOUBLE
-// This fixture concerns the binary64 scaling limit. Other native formats
-// retain the target's ordinary coefficient-independent minimization groups.
+#if PPL_SUPPORTED_DOUBLE \
+  && (PPL_COEFFICIENT_BITS == 0 || PPL_COEFFICIENT_BITS >= 64)
+// The binary64 boundary fixture constructs and exports coefficients near
+// 2^60. Smaller coefficient profiles still exercise the other groups.
 /*! @verifies PPL-SPEC-001064 */
 bool
 binary64_potential_boundary_preserves_exact_chain_facets() {
@@ -987,8 +988,9 @@ BEGIN_MAIN
   DO_TEST(projection_preserves_dyadic_equality_class_bounds);
   DO_TEST(cut_and_complementary_hull_rebuild_original_strip);
   DO_TEST(tight_dyadic_cycle_becomes_empty_after_edge_tightening);
-#if PPL_SUPPORTED_DOUBLE
-  DO_TEST_F32(binary64_potential_boundary_preserves_exact_chain_facets);
+#if PPL_SUPPORTED_DOUBLE \
+  && (PPL_COEFFICIENT_BITS == 0 || PPL_COEFFICIENT_BITS >= 64)
+  DO_TEST(binary64_potential_boundary_preserves_exact_chain_facets);
 #endif // PPL_SUPPORTED_DOUBLE
   DO_TEST(rounded_equality_class_export_keeps_the_tighter_later_lower_representative);
   DO_TEST(reflected_equality_class_export_keeps_the_tighter_later_upper_representative);
