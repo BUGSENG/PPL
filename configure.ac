@@ -504,6 +504,7 @@ enableval=default
 use_fpmath=yes
 fpmath_may_use_387=yes
 fpmath_may_use_sse=yes
+fpmath_flags=
 AC_MSG_CHECKING([whether to use (a specific) floating point arithmetic])
 AC_ARG_ENABLE(fpmath,
   AS_HELP_STRING([--enable-fpmath=INSTRUCTION_SET],
@@ -511,18 +512,18 @@ AC_ARG_ENABLE(fpmath,
 case "${enableval}" in
 sse)
   AC_MSG_RESULT(sse)
-  OPT_FLAGS="$OPT_FLAGS -msse -mfpmath=sse"
+  fpmath_flags="-msse -mfpmath=sse"
   # The SSE instruction set only supports single precision arithmetic:
   # double and extended precision arithmetic is still done using 387.
   ;;
 sse2)
   AC_MSG_RESULT(sse2)
-  OPT_FLAGS="$OPT_FLAGS -msse2 -mfpmath=sse"
+  fpmath_flags="-msse2 -mfpmath=sse"
   # SSE2 still does not support extended precision arithmetic.
   ;;
 387)
   AC_MSG_RESULT(387)
-  OPT_FLAGS="$OPT_FLAGS -mno-sse -mno-sse2 -mfpmath=387"
+  fpmath_flags="-mno-sse -mno-sse2 -mfpmath=387"
   # Note that the -mno-sse* and -mfpmath options are only guaranteed
   # to work with GCC.
   if test x"$GCC" = xyes
@@ -532,11 +533,11 @@ sse2)
   ;;
 sse+387)
   AC_MSG_RESULT(sse+387)
-  OPT_FLAGS="$OPT_FLAGS -msse -mfpmath=sse,387"
+  fpmath_flags="-msse -mfpmath=sse,387"
   ;;
 sse2+387)
   AC_MSG_RESULT(sse2+387)
-  OPT_FLAGS="$OPT_FLAGS -msse2 -mfpmath=sse,387"
+  fpmath_flags="-msse2 -mfpmath=sse,387"
   ;;
 default)
   AC_MSG_RESULT(default)
@@ -549,6 +550,9 @@ no)
   AC_MSG_ERROR([bad value ${enableval} for --enable-fpmath, needs sse, sse2, 387, sse+387, sse2+387, default or no])
   ;;
 esac
+if test -n "$fpmath_flags"; then
+  OPT_FLAGS="$OPT_FLAGS $fpmath_flags"
+fi
 
 if test x"$fpmath_may_use_387" = xyes
 then
@@ -598,6 +602,12 @@ then
     OPT_FLAGS="$OPT_FLAGS -frounding-math"
     PPL_PC_CXX_FLAGS="-frounding-math"
   fi
+fi
+
+# Public C++ inline arithmetic needs the same explicit instruction selection
+# as the configured FPU control code.
+if test -n "$fpmath_flags"; then
+  PPL_PC_CXX_FLAGS="$PPL_PC_CXX_FLAGS $fpmath_flags"
 fi
 
 # Intel's default optimized C main enables flush-to-zero for the whole
@@ -1694,7 +1704,7 @@ do
 done
 AC_MSG_NOTICE([Interfaces to be built: ${built_interface_list:-none}])
 if test x"$explicit_interface_list" = xyes && test -n "$missing_interface_list"; then
-  AC_MSG_WARN([Requested interfaces unavailable: $missing_interface_list. See the dependency checks above and config.log.])
+  AC_MSG_ERROR([Requested interfaces unavailable: $missing_interface_list. See the dependency checks above and config.log.])
 fi
 
 if test x$build_documentation = xyes \
@@ -2139,6 +2149,10 @@ PPL_CONFIG_CXXFLAGS=$(printf '%s\n' "$CXXFLAGS" | $SED -f "$srcdir/utils/escape_
 AC_SUBST([PPL_CONFIG_CXXFLAGS])
 PPL_CONFIG_LDFLAGS=$(printf '%s\n' "$LDFLAGS" | $SED -f "$srcdir/utils/escape_c_string.sed")
 AC_SUBST([PPL_CONFIG_LDFLAGS])
+PPL_CONFIG_CLIENT_CFLAGS=$(printf '%s\n' "$PPL_PC_C_FLAGS" | $SED -f "$srcdir/utils/escape_c_string.sed")
+AC_SUBST([PPL_CONFIG_CLIENT_CFLAGS])
+PPL_CONFIG_CLIENT_CXXFLAGS=$(printf '%s\n' "$PPL_PC_CXX_FLAGS" | $SED -f "$srcdir/utils/escape_c_string.sed")
+AC_SUBST([PPL_CONFIG_CLIENT_CXXFLAGS])
 PPL_CONFIG_EXTRA_INCLUDES=$(printf '%s\n' "$extra_includes" | $SED -f "$srcdir/utils/escape_c_string.sed")
 AC_SUBST([PPL_CONFIG_EXTRA_INCLUDES])
 PPL_CONFIG_EXTRA_LIBRARIES=$(printf '%s\n' "$extra_libraries" | $SED -f "$srcdir/utils/escape_c_string.sed")

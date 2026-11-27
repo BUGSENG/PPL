@@ -200,10 +200,15 @@ It links the PPL library and is a target executable.  --prefix and
 --exec-prefix override directory expansion in configured flags, including
 ${prefix}, ${exec\_prefix}, ${includedir} and ${libdir} tokens. Emitted flag
 words are shell-quoted; the makefile examples below preserve those word
-boundaries. `--format=sh` emits assignments for shell consumers. Arbitrary
-literal absolute paths are retained;
-packagers must replace such paths with directory tokens before configuring
-if they should relocate.
+boundaries. `--format=sh` emits assignments for shell consumers.
+`--application` reports the installed interface and dependency flags,
+including any required floating-point options. Use `--library` to inspect
+the flags used to build PPL itself. Literal absolute paths in dependency
+flags remain absolute. Use directory tokens when such paths should relocate.
+For a nonstandard GMP installation, configure with `--with-gmp` or its
+`--with-gmp-include` and `--with-gmp-lib` options to record the dependency
+paths. If GMP was found through custom builder `CPPFLAGS` or `LDFLAGS`,
+supply those search paths explicitly when building the client.
 
 Installed pkg-config modules are ppl for the C++ interface and ppl\_c for the
 C interface.  Only selected public interfaces advertise a module.  The

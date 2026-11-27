@@ -68,6 +68,8 @@ Explicit requests and automatic detection shall follow their documented
 failure or disabling policies. Diagnostics and the configured interface/tool
 set shall identify unavailable prerequisites; disabled components shall not
 be advertised as enabled.
+If a specifically named interface cannot be built, configuration shall fail.
+The default and ``--enable-interfaces=all`` shall select the available interfaces.
 
 Selected foreign interfaces shall have compatible runtime development
 facilities and executable generation tools, including the required M4 and
@@ -122,6 +124,8 @@ version, coefficient configuration, enabled interfaces and configured binding
 instantiations, and provide the compilation/linking dependencies required by
 supported clients. Supported C++ template families and numerical-profile
 restrictions shall remain available in the installed documentation and headers.
+The application mode of ``ppl-config`` shall report the required client flags.
+The library mode shall retain the library build's own flags.
 
 An independently built supported client shall compile, link or load using only
 installed artifacts and documented external dependencies, without source- or

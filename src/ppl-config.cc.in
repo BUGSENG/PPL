@@ -215,8 +215,8 @@ struct option long_options[] = {
 "                           `Ciao-Prolog', `GNU-Prolog', `SICStus-Prolog',\n"
 "                           `SWI-Prolog', `XSB-Prolog', `YAP-Prolog',\n"
 "                           `OCaml' or `Java')\n"
-"  -A, --application        selects output for building an application\n"
-"  -L, --library            selects output for building a library\n"
+"  -A, --application        selects installed-interface and dependency flags\n"
+"  -L, --library            selects the flags used to build the library\n"
 "  -p[PFX], --prefix[=PFX]  prints or sets library prefix information\n"
 "  -e[PFX], --exec-prefix[=PFX]\n"
 "                           prints or sets library exec-prefix information\n"
@@ -649,7 +649,7 @@ main(int argc, char* argv[]) try {
     portray_with_prefixes("LIBDIR", "@PPL_CONFIG_LIBDIR@");
 
   if (required_cppflags) {
-    auto words = flags("@PPL_CONFIG_CPPFLAGS@");
+    auto words = flags(required_application ? "" : "@PPL_CONFIG_CPPFLAGS@");
     if (required_application) {
       std::string include_dir = "@PPL_CONFIG_INCLUDEDIR@";
       replace_prefixes(include_dir);
@@ -663,13 +663,15 @@ main(int argc, char* argv[]) try {
   }
 
   if (required_cflags)
-    portray("CFLAGS", PPL_Config::join_flags(flags("@PPL_CONFIG_CFLAGS@")));
+    portray("CFLAGS", PPL_Config::join_flags(flags(
+      required_application ? "@PPL_CONFIG_CLIENT_CFLAGS@" : "@PPL_CONFIG_CFLAGS@")));
 
   if (required_cxxflags)
-    portray("CXXFLAGS", PPL_Config::join_flags(flags("@PPL_CONFIG_CXXFLAGS@")));
+    portray("CXXFLAGS", PPL_Config::join_flags(flags(
+      required_application ? "@PPL_CONFIG_CLIENT_CXXFLAGS@" : "@PPL_CONFIG_CXXFLAGS@")));
 
   if (required_ldflags) {
-    auto words = flags("@PPL_CONFIG_LDFLAGS@");
+    auto words = flags(required_application ? "" : "@PPL_CONFIG_LDFLAGS@");
     std::string library_dir = "@PPL_CONFIG_LIBDIR@";
     replace_prefixes(library_dir);
     const std::string option = "-L" + library_dir;
@@ -681,8 +683,10 @@ main(int argc, char* argv[]) try {
       words.push_back("-lppl");
     }
     append_flags(words, "@PPL_CONFIG_EXTRA_LIBRARIES@");
-    if (required_application && required_interface == C)
+    if (required_application && required_interface == C) {
+      append_flags(words, "@PPL_CONFIG_CLIENT_CFLAGS@");
       append_flags(words, "@PPL_CONFIG_CXX_RUNTIME_LIBS@");
+    }
     portray("LDFLAGS", PPL_Config::join_flags(words));
   }
 

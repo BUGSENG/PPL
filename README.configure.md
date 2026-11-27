@@ -493,7 +493,7 @@ The INTERFACES argument can be
 
 ```
 none,            no language interface is enabled;
-all,             all language interfaces are enabled;
+all,             build all interfaces whose dependencies are available;
 ```
 
 or any space-separated list of interface specifiers chosen among
@@ -510,6 +510,10 @@ swi_prolog,      the SWI-Prolog interface;
 xsb_prolog,      the XSB interface;
 yap_prolog,      the YAP interface.
 ```
+
+Configuration fails if any interface in an explicit list cannot be built.
+Omitting the option, or specifying `all`, builds the interfaces with
+available dependencies.
 
 Note that, in order to build any interface different from the C++ one,
 a recent enough version of GNU M4 is required (the configuration script
