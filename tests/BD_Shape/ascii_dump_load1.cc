@@ -527,6 +527,26 @@ loaded_large_equality_chain_recomputes_reduction_cache() {
 }
 
 
+// Checked coefficients already verify the range exception through
+// constraint_export_matches(). Native coefficients need a representable
+// numerator and denominator before we can demand a faithful export.
+/*! @verifies PPL-SPEC-001141 */
+bool
+fixture_can_export_bound(const mpq_class& bound) {
+#if defined(PPL_NATIVE_INTEGERS)
+  const mpz_class minimum = Rational_Reference::C::integer(
+    std::numeric_limits<Coefficient>::lowest());
+  const mpz_class maximum = Rational_Reference::C::integer(
+    std::numeric_limits<Coefficient>::max());
+  return minimum <= bound.get_num() && bound.get_num() <= maximum
+    && bound.get_den() <= maximum;
+#else
+  (void) bound;
+  return true;
+#endif
+}
+
+
 /*! @verifies PPL-SPEC-001139
     @verifies PPL-SPEC-001141 Checks native legacy cache repair and invariant-valid subsequent exports. */
 bool
@@ -555,10 +575,14 @@ legacy_float_reduction_mask_preserves_essential_equality() {
   Rational_Reference::Polyhedron expected(3);
   expected.add_bound(A-C, EQUAL, mpq_class(-16777216));
   expected.add_constraint(C-B == -1);
-  return Rational_Reference::constraint_export_matches(loaded, expected, false)
-    && Rational_Reference::constraint_export_matches(loaded, expected, true)
-    && Rational_Reference::constraint_export_matches(loaded, expected, true)
-    && Rational_Reference::Polyhedron(loaded) == expected && loaded.OK();
+  // The legacy matrix contains bounds up to 16,777,218.
+  const bool can_export = fixture_can_export_bound(mpq_class(16777218));
+  return Rational_Reference::Polyhedron(loaded) == expected
+    && (!can_export
+        || (Rational_Reference::constraint_export_matches(loaded, expected, false)
+            && Rational_Reference::constraint_export_matches(loaded, expected, true)
+            && Rational_Reference::constraint_export_matches(loaded, expected, true)))
+    && loaded.OK();
 #else
   return true;
 #endif // PPL_SUPPORTED_FLOAT
@@ -661,15 +685,19 @@ roundtrip_signed_fractional_singletons() {
     expected.add_bound(A, EQUAL, coordinate);
     expected.add_constraint(B == 0);
     auto original = expected.bd_shape<TBD_Shape::coefficient_type_base>();
-    if (original.is_empty() || !Rational_Reference::constraint_export_matches(
-          original, expected, false))
+    const bool can_export = fixture_can_export_bound(coordinate);
+    if (original.is_empty() || Rational_Reference::Polyhedron(original) != expected
+        || (can_export && !Rational_Reference::constraint_export_matches(
+              original, expected, false)))
       return false;
     std::stringstream stream;
     original.ascii_dump(stream);
     TBD_Shape loaded;
     const bool parsed = loaded.ascii_load(stream);
     const bool exact = parsed && !loaded.is_empty()
-      && Rational_Reference::constraint_export_matches(loaded, expected, false)
+      && Rational_Reference::Polyhedron(loaded) == expected
+      && (!can_export
+          || Rational_Reference::constraint_export_matches(loaded, expected, false))
       && loaded.OK();
     nout << "point coordinate=" << numerator << '/' << denominator
          << ", parsed=" << parsed << ", exact=" << exact << '\n';
