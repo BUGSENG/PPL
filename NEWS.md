@@ -491,6 +491,9 @@ available without that interface where supported.
   queries, reduced coefficient reconstruction during dimension expansion,
   and grouped equal saturation sets before independence checks.
 
+- Avoided redundant stored rows in grid and polyhedron joins of an object
+  with itself or with a copy that has a matching current representation.
+
 ### Runtime and language bindings
 
 - Java and OCaml convert linear expression trees without recursion

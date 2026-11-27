@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <sstream>
 
 namespace {
 
@@ -354,6 +355,53 @@ procedure_input_output_join_matches_documented_lattice_invariant() {
   return ok;
 }
 
+/*! @verifies PPL-SPEC-001282 */
+bool
+joins_with_matching_descriptions_preserve_grid_storage() {
+  const Variable A(0);
+  Grid_Generator_System gs;
+  gs.insert(grid_point(0*A));
+  gs.insert(parameter(2*A));
+  const Grid from_generators(gs);
+  Grid from_congruences(1);
+  from_congruences.add_congruence((A %= 0) / 2);
+
+  const auto dump = [](const Grid& grid) {
+    std::ostringstream out;
+    grid.ascii_dump(out);
+    return out.str();
+  };
+
+  for (Grid receiver : {from_generators, from_congruences}) {
+    const std::string before = dump(receiver);
+    receiver.upper_bound_assign(receiver);
+    if (dump(receiver) != before) {
+      return false;
+    }
+    for (int i = 0; i < 2; ++i) {
+      const Grid copy(receiver);
+      const std::string copy_before = dump(copy);
+      receiver.upper_bound_assign(copy);
+      if (dump(receiver) != before || dump(copy) != copy_before) {
+        return false;
+      }
+    }
+    if (receiver != from_congruences) {
+      return false;
+    }
+  }
+
+  // Equal row counts alone do not imply matching values.
+  Grid receiver(1);
+  receiver.add_congruence((A %= 0) / 2);
+  Grid odd(1);
+  odd.add_congruence((A %= 1) / 2);
+  receiver.upper_bound_assign(odd);
+  Grid integers(1);
+  integers.add_congruence((A %= 0) / 1);
+  return receiver == integers;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -366,4 +414,5 @@ BEGIN_MAIN
   DO_TEST(grid_join_rejects_dimension_mismatch);
   DO_TEST(join_discovers_latent_empty_left_grid);
   DO_TEST_F8(procedure_input_output_join_matches_documented_lattice_invariant);
+  DO_TEST(joins_with_matching_descriptions_preserve_grid_storage);
 END_MAIN

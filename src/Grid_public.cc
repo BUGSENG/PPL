@@ -30,6 +30,7 @@ site: https://bugseng.com/ppl . */
 #include "Coefficient_Row_Products.hh"
 #include "Integer_Overflow.hh"
 #include "Linear_Expression_Impl_defs.hh"
+#include <algorithm>
 #include <utility>
 #include <limits>
 #include <type_traits>
@@ -2069,7 +2070,7 @@ PPL::Grid::upper_bound_assign(const Grid& y) {
     throw_dimension_incompatible("upper_bound_assign(y)", "y", y);
   }
   // The join of a grid `gr' with an empty grid is `gr'.
-  if (y.marked_empty()) {
+  if (&x == &y || y.marked_empty()) {
     return;
   }
   if (x.marked_empty()) {
@@ -2080,6 +2081,22 @@ PPL::Grid::upper_bound_assign(const Grid& y) {
   // If both grids are zero-dimensional, then they are necessarily
   // universe grids, and so is their join.
   if (x.space_dim == 0) {
+    return;
+  }
+
+  // Copies with identical current descriptions need no generator insertion
+  // or normalization. Compare stored rows without building missing caches.
+  if (x.generators_are_up_to_date() && y.generators_are_up_to_date()
+      && std::ranges::equal(x.gen_sys.sys, y.gen_sys.sys,
+                            &Grid_Generator::is_equal_to)) {
+    return;
+  }
+  if (x.congruences_are_up_to_date() && y.congruences_are_up_to_date()
+      && std::ranges::equal(x.con_sys.rows, y.con_sys.rows,
+                            [](const Congruence& lhs, const Congruence& rhs) {
+        return lhs.modulus() == rhs.modulus()
+          && lhs.expr.is_equal_to(rhs.expr);
+      })) {
     return;
   }
 

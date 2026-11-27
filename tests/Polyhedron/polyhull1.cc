@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <sstream>
 
 namespace {
 
@@ -421,6 +422,84 @@ hull_containing_halfspace_absorbs_quadrant() {
   return ok;
 }
 
+template <typename PH>
+bool
+joins_preserve_stored_polyhedron(PH& receiver) {
+  const auto dump = [](const PH& polyhedron) {
+    std::ostringstream out;
+    polyhedron.ascii_dump(out);
+    return out.str();
+  };
+  const std::string before = dump(receiver);
+  receiver.upper_bound_assign(receiver);
+  if (dump(receiver) != before) {
+    return false;
+  }
+  for (int i = 0; i < 2; ++i) {
+    const PH copy(receiver);
+    const std::string copy_before = dump(copy);
+    receiver.upper_bound_assign(copy);
+    if (dump(receiver) != before || dump(copy) != copy_before) {
+      return false;
+    }
+  }
+  return true;
+}
+
+template <typename PH>
+bool
+joins_with_matching_descriptions_preserve_hull_storage_aux() {
+  const Variable A(0);
+  Generator_System gs;
+  gs.insert(point(0*A));
+  gs.insert(point(4*A));
+  PH from_generators(gs);
+  PH interval(1);
+  interval.add_constraint(A >= 0);
+  interval.add_constraint(A <= 4);
+  if (!joins_preserve_stored_polyhedron(from_generators)
+      || !joins_preserve_stored_polyhedron(interval)
+      || from_generators != interval) {
+    return false;
+  }
+
+  // Pending constraints make the equal generator prefixes insufficient.
+  (void) interval.minimized_generators();
+  PH lower_half(interval);
+  PH upper_half(interval);
+  lower_half.add_constraint(A <= 1);
+  upper_half.add_constraint(A >= 3);
+  if (!joins_preserve_stored_polyhedron(lower_half)) {
+    return false;
+  }
+  lower_half.upper_bound_assign(upper_half);
+  if (lower_half != interval) {
+    return false;
+  }
+
+  // Pending generators make the equal constraint prefixes insufficient.
+  PH center(1);
+  center.add_constraint(A >= 1);
+  center.add_constraint(A <= 3);
+  (void) center.minimized_generators();
+  PH left(center);
+  PH right(center);
+  left.add_generator(point(0*A));
+  right.add_generator(point(4*A));
+  if (!joins_preserve_stored_polyhedron(left)) {
+    return false;
+  }
+  left.upper_bound_assign(right);
+  return left == interval;
+}
+
+/*! @verifies PPL-SPEC-001342 */
+bool
+joins_with_matching_descriptions_preserve_hull_storage() {
+  return joins_with_matching_descriptions_preserve_hull_storage_aux<C_Polyhedron>()
+    && joins_with_matching_descriptions_preserve_hull_storage_aux<NNC_Polyhedron>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -436,4 +515,5 @@ BEGIN_MAIN
   DO_TEST(copied_pending_constraints_have_equal_hulls);
   DO_TEST(copied_pending_generators_have_equal_hulls);
   DO_TEST(hull_containing_halfspace_absorbs_quadrant);
+  DO_TEST(joins_with_matching_descriptions_preserve_hull_storage);
 END_MAIN

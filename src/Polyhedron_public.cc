@@ -28,6 +28,7 @@ site: https://bugseng.com/ppl . */
 #include "MIP_Problem_defs.hh"
 #include "wrap_assign.hh"
 #include "assertions.hh"
+#include <algorithm>
 #include <cstdlib>
 #include <iostream>
 #include <utility>
@@ -2813,7 +2814,7 @@ PPL::Polyhedron::poly_hull_assign(const Polyhedron& y) {
   }
 
   // The poly-hull of a polyhedron `p' with an empty polyhedron is `p'.
-  if (y.marked_empty()) {
+  if (&x == &y || y.marked_empty()) {
     return;
   }
   if (x.marked_empty()) {
@@ -2825,6 +2826,24 @@ PPL::Polyhedron::poly_hull_assign(const Polyhedron& y) {
   // then at this point they are necessarily universe polyhedra,
   // so that their poly-hull is the universe polyhedron too.
   if (x.space_dim == 0) {
+    return;
+  }
+
+  // A current description is complete only if the opposite one has no
+  // pending changes. Compare the complete stored rows, including any suffix
+  // pending in the description being compared, without normalizing either.
+  if (x.generators_are_up_to_date() && y.generators_are_up_to_date()
+      && !x.has_pending_constraints() && !y.has_pending_constraints()
+      && x.gen_sys.first_pending_row() == y.gen_sys.first_pending_row()
+      && std::ranges::equal(x.gen_sys.sys, y.gen_sys.sys,
+                            &Generator::is_equal_to)) {
+    return;
+  }
+  if (x.constraints_are_up_to_date() && y.constraints_are_up_to_date()
+      && !x.has_pending_generators() && !y.has_pending_generators()
+      && x.con_sys.first_pending_row() == y.con_sys.first_pending_row()
+      && std::ranges::equal(x.con_sys.sys, y.con_sys.sys,
+                            &Constraint::is_equal_to)) {
     return;
   }
 

@@ -89,6 +89,11 @@ For nonempty :math:`X=p+H_X` and :math:`Y=q+H_Y`, the result shall be
 operand value shall be preserved. Unequal dimensions shall throw
 ``std::invalid_argument`` before mutation.
 
+A self join shall preserve the stored descriptions. If the operands have
+the same ordered generator rows in current generator systems or the same
+ordered congruence rows in current congruence systems, the join shall keep
+the existing caches without appending rows or materializing another system.
+
 The initialization, lifetime, synchronization and computational-arithmetic
 conditions in [LINK: PPL-SPEC-001241] shall apply, including intermediate
 calculations. Unless dimension-changing behavior is stated, ambient dimension
@@ -112,7 +117,8 @@ line.
 VERIFICATION_CRITERIA: >>>
 Compute hulls from rational displacement groups and independent generators,
 including fractional phases, redundant descriptions, self hull, empty and
-dimension errors.
+dimension errors. Check stored descriptions before and after self joins and
+joins with copies without first forcing a normalization.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraDHMZ07 | Section 3, grid definitions, representations and operations.

@@ -309,6 +309,12 @@ topology. On false they shall preserve the receiver's set. Dimension/topology
 mismatches shall throw ``std::invalid_argument``. A distinct operand shall retain
 its value; self-hull shall preserve the receiver.
 
+Ordinary hull assignment shall leave the existing caches intact for a
+self join or for operands that have matching complete current descriptions
+of the same kind. Matching shall compare ordered stored rows and the pending
+boundary. A current description is complete when the opposite description
+has no pending rows.
+
 The initialization, lifetime, synchronization, coefficient-profile and failure
 conditions in [LINK: PPL-SPEC-001316] shall apply, including intermediate
 calculations. Unless dimension-changing behavior is specified, ambient
@@ -335,7 +341,11 @@ RATIONALE: >>>
 Convexification can fill gaps and topology can add limits; exact-union recognition must distinguish both effects.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check overlapping, disjoint and facet-touching sets, open/closed boundary contacts, nonclosed convex hull examples, false-result preservation and self aliasing.
+Check overlapping, disjoint and facet-touching sets, open and closed boundary
+contacts, nonclosed convex hull examples, false-result preservation and self
+aliasing. Compare stored descriptions after joins with copies in both
+topologies. Check that different pending constraints or generators still
+take part in hull computation when the opposite cached descriptions agree.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraHZ10CGTA | Sections 2.1–2.2 (polyhedral hull); Sections 3.1–3.2, Theorems 3.2 and 3.6 (exact-union recognition).
