@@ -194,10 +194,20 @@ affinely_independent_points_have_universe_grid_hull() {
   Variable C(2);
 
   Generator_System cs;
-  cs.insert(point(A + B, 3));
-  cs.insert(point(3 * A, 2));
-  cs.insert(point(B, 7));
-  cs.insert(point(5 * C));
+  if constexpr (PPL_COEFFICIENT_BITS == 8) {
+    // The first three points are noncollinear in the A-B plane, and
+    // the fourth leaves that plane. The common denominator is six.
+    cs.insert(point(A + B, 2));
+    cs.insert(point(A, 2));
+    cs.insert(point(B, 3));
+    cs.insert(point(C));
+  }
+  else {
+    cs.insert(point(A + B, 3));
+    cs.insert(point(3 * A, 2));
+    cs.insert(point(B, 7));
+    cs.insert(point(5 * C));
+  }
 
   C_Polyhedron ph(cs);
 
@@ -552,7 +562,7 @@ BEGIN_MAIN
   DO_TEST(zero_dimensional_empty_polyhedron_has_empty_grid_hull);
   DO_TEST(point_and_ray_polyhedron_grid_hull_is_affine_plane);
   DO_TEST(rational_points_and_line_determine_shifted_affine_plane);
-  DO_TEST_F8(affinely_independent_points_have_universe_grid_hull);
+  DO_TEST(affinely_independent_points_have_universe_grid_hull);
   DO_TEST(universe_polyhedron_has_universe_grid_hull);
   DO_TEST(integral_points_and_line_determine_shifted_affine_plane);
   DO_TEST(opposite_polyhedral_bounds_produce_grid_equality);

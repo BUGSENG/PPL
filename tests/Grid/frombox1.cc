@@ -429,16 +429,29 @@ rational_six_dimensional_box_retains_its_free_axis() {
   Variable F(5);
 
   Rational_Box box(6);
-  box.add_constraint(3*A == -2);
-  box.add_constraint(4*B == -11);
-  box.add_constraint(3*D == 18);
-  box.add_constraint(7*E == 15);
-  box.add_constraint(7*F == -15);
+  Grid known_gr(6, EMPTY);
+  if constexpr (PPL_COEFFICIENT_BITS == 8) {
+    // The original common-denominator point exceeds signed 8-bit range.
+    // Keep distinct denominators, both signs and the free coordinate.
+    box.add_constraint(3*A == -2);
+    box.add_constraint(4*B == -3);
+    box.add_constraint(D == 2);
+    box.add_constraint(6*E == 5);
+    box.add_constraint(6*F == -5);
+    known_gr.add_grid_generator(
+      grid_point(-8*A - 9*B + 24*D + 10*E - 10*F, 12));
+  }
+  else {
+    box.add_constraint(3*A == -2);
+    box.add_constraint(4*B == -11);
+    box.add_constraint(3*D == 18);
+    box.add_constraint(7*E == 15);
+    box.add_constraint(7*F == -15);
+    known_gr.add_grid_generator(
+      grid_point(-56*A - 231*B + 504*D + 180*E - 180*F, 84));
+  }
 
   Grid gr(box);
-
-  Grid known_gr(6, EMPTY);
-  known_gr.add_grid_generator(grid_point(-56*A - 231*B + 504*D + 180*E - 180*F, 84));
   known_gr.add_grid_generator(grid_line(C));
 
   bool ok = (gr == known_gr);
@@ -804,6 +817,6 @@ BEGIN_MAIN
   DO_TEST(upper_bounded_box_retains_only_fixed_coordinate);
   DO_TEST(inconsistent_open_box_has_empty_grid_hull);
   DO_TEST(empty_zero_dimensional_box_has_empty_grid_hull);
-  DO_TEST_F8(rational_six_dimensional_box_retains_its_free_axis);
+  DO_TEST(rational_six_dimensional_box_retains_its_free_axis);
   DO_TEST(nonempty_open_box_retains_only_coordinate_equality);
 END_MAIN

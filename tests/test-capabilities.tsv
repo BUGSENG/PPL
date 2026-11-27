@@ -248,10 +248,10 @@ tests/Grid/expandspacedim1	yes	no
 tests/Grid/foldspacedims1	yes	no
 tests/Grid/frequency1	yes	no
 tests/Grid/frombdshape1	no	no
-tests/Grid/frombox1	yes	no
+tests/Grid/frombox1	no	no
 tests/Grid/fromgrid1	no	no
 tests/Grid/fromoctagonalshape1	no	no
-tests/Grid/frompolyhedron1	yes	no
+tests/Grid/frompolyhedron1	no	no
 tests/Grid/generalizedaffineimage1	yes	no
 tests/Grid/generalizedaffineimage2	no	no
 tests/Grid/generalizedaffineimage3	yes	no
