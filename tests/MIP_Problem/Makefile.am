@@ -86,6 +86,10 @@ TESTS += mipfeasibilityhistories1
 
 mipfeasibilityhistories1_SOURCES = mipfeasibilityhistories1.cc
 
+TESTS += mipinterruption1
+
+mipinterruption1_SOURCES = mipinterruption1.cc
+
 check_PROGRAMS = \
 $(TESTS) \
 $(BUGS)

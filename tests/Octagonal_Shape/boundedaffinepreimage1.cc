@@ -36,6 +36,13 @@ constexpr bool exact_rational_arithmetic
     && !std::numeric_limits<Octagonal_Coefficient>::is_bounded
     && !std::numeric_limits<Octagonal_Coefficient>::is_integer;
 
+// For integer bounds check_result() only requires the computed shape to
+// contain the expected one, so the exact facets are a sound expectation:
+// bounded integer profiles compute the transfer exactly before rounding.
+constexpr bool expect_exact_facets
+  = exact_rational_arithmetic
+    || std::numeric_limits<Octagonal_Coefficient>::is_integer;
+
 /*!
   @verifies PPL-SPEC-001213
 */
@@ -317,7 +324,7 @@ multivariate_self_endpoint_preimage_derives_fractional_facets() {
   known_result.add_constraint(4*(B - A) <= 21);
   // Eliminating the updated coordinate gives 4*A + 3*B >= 7.
   known_result.add_constraint
-    (4*(A + B) >= (exact_rational_arithmetic ? 7 : -5));
+    (4*(A + B) >= (expect_exact_facets ? 7 : -5));
 
   oct.bounded_affine_preimage(A, Linear_Expression(2), 4*A + 3*B - 5);
 
@@ -389,7 +396,7 @@ equal_multivariate_endpoints_match_affine_preimage() {
   known_result.add_constraint(B >= 0);
   known_result.add_constraint(B <= 4);
   known_result.add_constraint(4*(A + B) <= 13);
-  if constexpr (exact_rational_arithmetic) {
+  if constexpr (expect_exact_facets) {
     // The common endpoint and the postcondition A >= 0 give this bound.
     known_result.add_constraint(4*(A + B) >= 5);
   }
@@ -460,7 +467,7 @@ unequal_self_slopes_preimage_bounds_both_axes() {
   known_result.add_constraint(B >= 0);
   known_result.add_constraint(4*B <= 11);
   known_result.add_constraint(4*(A + B) <= 13);
-  if constexpr (exact_rational_arithmetic) {
+  if constexpr (expect_exact_facets) {
     // The upper endpoint must be nonnegative, and B >= 0.
     known_result.add_constraint(2*(A - B) >= 1);
   }

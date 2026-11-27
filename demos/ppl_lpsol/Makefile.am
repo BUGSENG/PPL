@@ -61,7 +61,10 @@ man_MANS = ppl_lpsol.1
 
 AM_CPPFLAGS = \
 -I$(top_builddir)/interfaces/C \
+$(GLPK_CPPFLAGS) \
 @extra_includes@
+
+AM_LDFLAGS = $(GLPK_LDFLAGS)
 
 bin_PROGRAMS = ppl_lpsol
 
@@ -79,7 +82,7 @@ endif GCC
 
 ppl_lpsol_LDADD = \
 libexact_lp.a \
--lglpk \
+$(GLPK_LIBS) \
 $(top_builddir)/interfaces/C/libppl_c.la \
 $(top_builddir)/src/libppl.la \
 @extra_libraries@
@@ -97,7 +100,7 @@ outputname1_windows_SOURCES = $(outputname1_SOURCES)
 outputname1_windows_CFLAGS = $(ppl_lpsol_CFLAGS)
 outputname1_windows_CPPFLAGS = $(AM_CPPFLAGS) -DPPL_LPSOL_WINDOWS_PATHS=1
 exactlp1_SOURCES = exactlp1.c
-exactlp1_LDADD = -lglpk @extra_libraries@
+exactlp1_LDADD = $(GLPK_LIBS) @extra_libraries@
 memory1_SOURCES = memory1.c dummy.cc
 memory1_CFLAGS = $(ppl_lpsol_CFLAGS)
 memory1_LDADD = $(ppl_lpsol_LDADD)

@@ -802,6 +802,8 @@ public:
     A zero-dimensional universe contains its unique point, which is integral.
     An empty polyhedron contains no integer point. For an NNC polyhedron,
     excluded boundary points do not count as contained points.
+    The search may not terminate when the polyhedron is unbounded;
+    see \ref Mixed_Integer_Search.
 
     @satisfies PPL-SPEC-001330
 
@@ -816,6 +818,8 @@ public:
       An empty selection asks for nonemptiness; selecting every coordinate
       has the existing all-coordinate integer-point meaning. Constraint
       extraction may normalize the receiver's caches.
+      The search may not terminate when the polyhedron is unbounded;
+      see \ref Mixed_Integer_Search.
 
       \exception std::invalid_argument
       A selected coordinate is outside the ambient dimension.

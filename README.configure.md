@@ -846,8 +846,11 @@ comparisons.  The first such program is `ppl_lpsol`, which offers some
 of the functionality of GLPK's `glpsol` using the service of the
 PPL, including its simplex solver.  Since `ppl_lpsol` uses GLPK's
 input routines, it is only built if a suitable version of GLPK is
-available.  If you prefer `ppl_lpsol` not to be built, use the
-configure option
+available. `configure` looks for usable GLPK headers and libraries by
+default. Use `--with-glpk=DIR` to select an installation with headers in
+`DIR/include` and libraries in `DIR/lib`, `DIR/lib64`, or the compiler's
+multiarch library directory below `DIR/lib`. Use `--without-glpk` to skip
+GLPK detection. To disable the demo explicitly, use
 
 ```
 --disable-ppl_lpsol

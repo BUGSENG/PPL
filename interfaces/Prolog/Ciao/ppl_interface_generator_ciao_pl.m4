@@ -40,6 +40,9 @@ m4_divert(2)dnl
 m4_ifelse(m4_ciao_needs_rpath, yes, `m4_divert(2)', `m4_divert(-1)')dnl
 :- extra_linker_opts('-Wl,-rpath,`'m4_ciao_library_dir').
 m4_divert(2)dnl
+m4_ifelse(m4_ciao_module_install_name, , `m4_divert(-1)', `m4_divert(2)')dnl
+:- extra_linker_opts('-Wl,-install_name,`'m4_ciao_module_install_name').
+m4_divert(2)dnl
 :- use_foreign_library(ppl_ciao).
 
 m4_divert`'dnl

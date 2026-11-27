@@ -184,8 +184,11 @@ License, version 3 only (AGPLv3-only). See [COPYING](COPYING) and the
 individual file notices.
 
 Documentation and independently licensed third-party material carry their
-own copying terms. The optional GMP patch retains GMP's licensing.
-The copying terms for this README appear below.
+own copying terms. The optional GMP patch retains the terms of the
+corresponding GMP files, including the GNU GPL for its test code. See
+the [GMP patch documentation](README.gmp-relocation.md#licensing-of-the-patch)
+for the terms and license texts. The copying terms for this README
+appear below.
 
 ## Documentation, source and support
 

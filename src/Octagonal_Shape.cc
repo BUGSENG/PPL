@@ -26,7 +26,7 @@ namespace PPL = Parma_Polyhedra_Library;
 
 /*! \if Include_Implementation_Details
   \relates Parma_Polyhedra_Library::Octagonal_Shape
-    Extracts signed coordinates and doubles a unary constant.
+    Extracts signed coordinates for an octagonal constraint.
     @satisfies PPL-SPEC-001151
     @satisfies PPL-SPEC-001152
     @satisfies PPL-SPEC-001167
@@ -43,8 +43,7 @@ PPL::Octagonal_Shape_Helper
                                dimension_type& c_num_vars,
                                dimension_type& c_first_var,
                                dimension_type& c_second_var,
-                               Coefficient& c_coeff,
-                               Coefficient& c_term) {
+                               Coefficient& c_coeff) {
   // Check for preconditions.
   PPL_ASSERT(c.space_dimension() == c_space_dim);
   PPL_ASSERT(c_num_vars == 0 && c_first_var == 0 && c_second_var == 0);
@@ -52,7 +51,6 @@ PPL::Octagonal_Shape_Helper
   c_first_var = c.expression().first_nonzero(dimension_type{1}, c_space_dim + 1);
 
   if (c_first_var == (c_space_dim + 1)) {
-    c_term = c.inhomogeneous_term();
     return true;
   }
 
@@ -62,9 +60,7 @@ PPL::Octagonal_Shape_Helper
   c_second_var = c.expression().first_nonzero(c_first_var + 2, c_space_dim + 1);
 
   if (c_second_var == (c_space_dim + 1)) {
-    c_term = c.inhomogeneous_term();
     const Coefficient& c0 = c.coefficient(Variable(c_first_var));
-    c_term *= 2;
     c_first_var *= 2;
     if (sgn(c0) < 0) {
       c_second_var = c_first_var;
@@ -94,7 +90,6 @@ PPL::Octagonal_Shape_Helper
   // Make sure that `c' is indeed an octagonal difference,
   // i.e., it is of this form:
   //   (+/-) a*x (+/-) a*y <=/= b.
-  c_term = c.inhomogeneous_term();
   const Coefficient& c0 = c.coefficient(Variable(c_first_var));
   const Coefficient& c1 = c.coefficient(Variable(c_second_var));
   if ((c0 != c1) && (c0 != -c1)) {
@@ -111,5 +106,26 @@ PPL::Octagonal_Shape_Helper
   }
   c_coeff = c0;
 
+  return true;
+}
+
+// Preserve the scaled-term interface used by existing query paths.
+bool
+PPL::Octagonal_Shape_Helper
+::extract_octagonal_difference(const Constraint& c,
+                               const dimension_type c_space_dim,
+                               dimension_type& c_num_vars,
+                               dimension_type& c_first_var,
+                               dimension_type& c_second_var,
+                               Coefficient& c_coeff,
+                               Coefficient& c_term) {
+  if (!extract_octagonal_difference(c, c_space_dim, c_num_vars,
+                                    c_first_var, c_second_var, c_coeff)) {
+    return false;
+  }
+  c_term = c.inhomogeneous_term();
+  if (c_num_vars == 1) {
+    c_term *= 2;
+  }
   return true;
 }

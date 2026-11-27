@@ -1877,10 +1877,18 @@ public:
     copies for operations requiring information exchange. Do not apply a
     sharing reduction to the widening history itself.
 
+    Reductions that share information between the components apply a
+    single pass, so the reduced components of \p y can fail to be
+    contained in those of \p *this even when \p *this was computed as an
+    upper bound of \p y with upper_bound_assign(). In that case each
+    component of \p *this that does not contain the corresponding
+    component of \p y is first replaced by their upper bound.
+
     \param y
-    A product whose reduced components <EM>must</EM> be contained in the
-    corresponding reduced components of \p *this, as checked by
-    <CODE>this->contains(y)</CODE>;
+    A product whose represented set <EM>must</EM> be contained in the
+    represented set of \p *this, for example because \p *this is an upper
+    bound of \p y; the componentwise test <CODE>this->contains(y)</CODE>
+    can be false for such operands under a sharing reduction;
 
     \param tp
     An optional pointer to an unsigned variable storing the number of

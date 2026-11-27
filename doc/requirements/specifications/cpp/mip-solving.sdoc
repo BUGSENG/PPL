@@ -17,8 +17,11 @@ STATEMENT: >>>
 A completed ``is_satisfiable`` shall return true exactly when a point
 satisfies every stored constraint and designated integer restriction. True
 shall include feasible problems with unbounded objective. The query may update
-solver caches without changing the problem. A real-relaxation witness alone
-shall not establish mixed integer feasibility.
+solver caches without changing the problem. If an exception interrupts a
+solver query, the cache shall be discarded without allocation and the original
+exception shall propagate. A subsequent query shall solve from the stored
+model. A real-relaxation witness alone shall not establish mixed integer
+feasibility.
 
 Before solving the real relaxation for a pending result, check each stored
 equality whose nonzero variable coefficients all belong to declared integer
@@ -138,6 +141,7 @@ raise the selected profile's arithmetic exception.
 
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.
+The exceptional cache-reset guarantee in [LINK: PPL-SPEC-001475] shall apply.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; namespace ``Parma_Polyhedra_Library``. Members of ``MIP_Problem`` or the concrete type named below.

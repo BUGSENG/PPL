@@ -37,6 +37,7 @@ tests/BD_Shape/bhz03widening1	no	no
 tests/BD_Shape/bounded1	no	no
 tests/BD_Shape/boundedaffineimage1	yes	no
 tests/BD_Shape/boundedaffinepreimage1	yes	no
+tests/BD_Shape/boundedintegertransfers1	no	no
 tests/BD_Shape/bounds1	yes	no
 tests/BD_Shape/cc76extrapolation1	yes	no
 tests/BD_Shape/cc76narrowing1	yes	no
@@ -56,6 +57,7 @@ tests/BD_Shape/dropsomenonintegerpoints1	yes	no
 tests/BD_Shape/empty1	no	no
 tests/BD_Shape/equality1	no	no
 tests/BD_Shape/expandspacedim1	no	no
+tests/BD_Shape/floatingtransfers1	no	no
 tests/BD_Shape/foldspacedims1	no	no
 tests/BD_Shape/frequency1	yes	no
 tests/BD_Shape/frombdshape1	no	no
@@ -322,6 +324,7 @@ tests/MIP_Problem/integralityfallback1	no	no
 tests/MIP_Problem/integralstrict1	yes	yes
 tests/MIP_Problem/iteratoradmission1	yes	no
 tests/MIP_Problem/mipfeasibilityhistories1	no	no
+tests/MIP_Problem/mipinterruption1	yes	yes
 tests/MIP_Problem/mipproblem1	yes	no
 tests/MIP_Problem/mipproblem2	yes	no
 tests/MIP_Problem/mipproblem3	yes	no
@@ -352,6 +355,7 @@ tests/Octagonal_Shape/bhz03widening1	no	no
 tests/Octagonal_Shape/bounded1	no	no
 tests/Octagonal_Shape/boundedaffineimage1	yes	no
 tests/Octagonal_Shape/boundedaffinepreimage1	yes	no
+tests/Octagonal_Shape/boundedintegertransfers1	yes	no
 tests/Octagonal_Shape/bounds1	yes	no
 tests/Octagonal_Shape/cc76extrapolation1	yes	no
 tests/Octagonal_Shape/cc76narrowing1	yes	no

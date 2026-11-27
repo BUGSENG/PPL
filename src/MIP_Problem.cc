@@ -709,7 +709,7 @@ PPL::MIP_Problem::is_satisfiable() const {
     PPL_ASSERT(OK());
     return true;
   case PARTIALLY_SATISFIABLE:
-    {
+    try {
       MIP_Problem& x = const_cast<MIP_Problem&>(*this);
       // LP case.
       if (x.i_variables.empty()) {
@@ -725,30 +725,30 @@ PPL::MIP_Problem::is_satisfiable() const {
       if (!relaxed.lp.is_lp_satisfiable(false)) {
         return false;
       }
-      try {
-        if (first_fractional_coordinate(x.last_generator, relaxed.i_vars)
-            == not_a_dimension()) {
-          return true;
-        }
-        // Branch rows and their tableau changes belong to the search.
-        // The scratch problem borrows the original constraints.
-        MIP_Problem search(relaxed.lp, Inherit_Constraints());
-        Generator p = point();
+      if (first_fractional_coordinate(x.last_generator, relaxed.i_vars)
+          == not_a_dimension()) {
+        return true;
+      }
+      // Branch rows and their tableau changes belong to the search.
+      // The scratch problem borrows the original constraints.
+      MIP_Problem search(relaxed.lp, Inherit_Constraints());
+      Generator p = point();
 #if PPL_NOISY_SIMPLEX
-        mip_recursion_level = 0;
+      mip_recursion_level = 0;
 #endif // PPL_NOISY_SIMPLEX
-        if (is_mip_satisfiable(search, relaxed.i_vars, p)) {
-          x.last_generator = p;
-          return true;
-        }
-        x.status = UNSATISFIABLE;
-        return false;
+      if (is_mip_satisfiable(search, relaxed.i_vars, p)) {
+        x.last_generator = p;
+        return true;
       }
-      catch (...) {
-        // A fractional relaxation point does not certify integer feasibility.
-        x.status = PARTIALLY_SATISFIABLE;
-        throw;
-      }
+      x.status = UNSATISFIABLE;
+      return false;
+    }
+    catch (...) {
+      // An interruption or another exception can leave the tableau, the
+      // mappings and the pending-constraint bookkeeping out of step.
+      // Discard the solver cache so that the next query solves afresh.
+      const_cast<MIP_Problem&>(*this).reset_solver_cache();
+      throw;
     }
   }
   // We should not be here!
@@ -769,7 +769,7 @@ PPL::MIP_Problem::solve() const{
     return OPTIMIZED_MIP_PROBLEM;
   case SATISFIABLE: // Fall through.
   case PARTIALLY_SATISFIABLE:
-    {
+    try {
       MIP_Problem& x = const_cast<MIP_Problem&>(*this);
       if (x.i_variables.empty()) {
         // LP case.
@@ -837,9 +837,34 @@ PPL::MIP_Problem::solve() const{
       PPL_ASSERT(OK());
       return return_value;
     }
+    catch (...) {
+      // See is_satisfiable(): discard a possibly inconsistent solver cache.
+      const_cast<MIP_Problem&>(*this).reset_solver_cache();
+      throw;
+    }
   }
   // We should not be here!
   PPL_UNREACHABLE;
+}
+
+void
+PPL::MIP_Problem::reset_solver_cache() noexcept {
+  // Restore the solver state of a newly constructed problem with the same
+  // space dimension, stored constraints, integer restrictions, objective,
+  // optimization mode and pricing method. Every constraint becomes pending.
+  using std::swap;
+  Matrix<Row> empty_tableau;
+  swap(tableau, empty_tableau);
+  working_cost_type empty_cost(dimension_type{0});
+  swap(working_cost, empty_cost);
+  mapping.clear();
+  base.clear();
+  internal_space_dim = 0;
+  first_pending_constraint = 0;
+  initialized = false;
+  status = PARTIALLY_SATISFIABLE;
+  // Retain the valid old point as inactive storage. A fresh solve will
+  // replace it as needed, and this recovery path can run after bad_alloc.
 }
 
 void

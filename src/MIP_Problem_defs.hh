@@ -681,7 +681,11 @@ class const_iterator {
     Checks satisfiability of \p *this.
 
     May update the solver cache. Leaves the stored constraints, integer
-    restrictions and objective unchanged.
+    restrictions and objective unchanged. If the query is interrupted or
+    throws, the solver cache is discarded and a later query solves the
+    problem afresh.
+    The search may not terminate when the real relaxation is unbounded;
+    see \ref Mixed_Integer_Search.
 
     \return
     <CODE>true</CODE> if and only if the MIP problem is satisfiable.
@@ -693,6 +697,13 @@ class const_iterator {
 
   /*! \brief
     Optimizes the MIP problem.
+
+    May update the solver cache. Leaves the stored constraints, integer
+    restrictions and objective unchanged. If the query is interrupted or
+    throws, the solver cache is discarded and a later query solves the
+    problem afresh.
+    The search may not terminate when the real relaxation is unbounded;
+    see \ref Mixed_Integer_Search.
 
     \return
     An MIP_Problem_Status flag indicating the outcome of the optimization
@@ -1087,6 +1098,14 @@ private:
   void process_pending_constraints(bool use_cached_point);
 
   /*! \brief
+    Discards the tableau and mappings and invalidates the cached point.
+    Every stored constraint becomes pending again.
+    @satisfies PPL-SPEC-001475
+    @satisfies PPL-SPEC-001476
+  */
+  void reset_solver_cache() noexcept;
+
+  /*! \brief
     Optimizes an already feasible real relaxation with the primal simplex
     algorithm.
 
@@ -1471,6 +1490,8 @@ namespace Parma_Polyhedra_Library {
     Strict rows over integral support are closed exactly. Other strict rows
     share a continuous slack variable whose positive optimum decides feasibility.
     The input system and integer-index set are preserved.
+    The search may not terminate when the real relaxation is unbounded;
+    see \ref Mixed_Integer_Search.
 
     \param cs The constraints describing the original feasible set.
     \param integer_dimensions Coordinates constrained to integer values.
@@ -1488,6 +1509,8 @@ bool is_mixed_integer_satisfiable(const Constraint_System& cs,
 /*! Tests exact feasibility, assigning a feasible POINT on true.
     False preserves witness. Inputs and arithmetic preconditions are those of
     the Boolean overload, including capacity for a needed slack coordinate.
+    The search may not terminate when the real relaxation is unbounded;
+    see \ref Mixed_Integer_Search.
     \param cs The constraints describing the original feasible set.
     \param integer_dimensions Coordinates constrained to integer values.
     \param witness Receives a feasible point on true; unchanged on false.
@@ -1523,6 +1546,8 @@ enum class Mixed_Integer_Optimization_Status {
     A margin denominator beyond the configured signed coefficient range
     throws overflow_error. Solving and output construction retain the
     library's configured-arithmetic and resource preconditions.
+    The search may not terminate when the real relaxation is unbounded;
+    see \ref Mixed_Integer_Search.
     \param cs The original strict constraints.
     \param integer_dimensions Coordinates constrained to integer values.
     \param objective The linear objective to optimize.

@@ -464,6 +464,55 @@ strip_box_lazy_reduction() {
   return forward && reverse;
 }
 
+/*!
+  \brief Widens an upper bound whose reduced components are incomparable.
+
+  With the congruences reduction, the reduced grid of \p x is B = 1, while
+  the reduced grid of u = x |_| y is A = -1 (the polyhedron equality A = -1
+  is shared only by the reduction of u). The represented set of x is
+  included in that of u, but the componentwise test fails, and widening u
+  by x used to violate the grid widening precondition.
+  @verifies PPL-SPEC-001463
+*/
+bool
+congruences_upper_bound_widening_with_incomparable_components() {
+  typedef Domain_Product<C_Polyhedron, Grid>::Congruences_Product CProduct;
+  Variable A(0);
+  Variable B(1);
+  CProduct x(2);
+  x.refine_with_constraint(-A + B >= 2);
+  x.refine_with_constraint(2*B >= 1);
+  x.refine_with_constraint(-A >= -1);
+  x.refine_with_constraint(2*A - B >= -4);
+  x.refine_with_constraint(A >= -1);
+  x.refine_with_constraint(-B >= -3);
+  x.refine_with_congruence((B %= 1) / 3);
+  CProduct y(2);
+  y.refine_with_constraint(A - 2*B >= 2);
+  y.refine_with_constraint(B >= -5);
+  y.refine_with_constraint(-B >= -1);
+  y.refine_with_constraint(-A >= -2);
+  y.refine_with_constraint(A >= -3);
+  y.refine_with_congruence((-A %= -3) / 4);
+
+  CProduct u(x);
+  u.upper_bound_assign(y);
+  CProduct w(u);
+  w.widening_assign(x);
+
+  print_congruences(w, "*** w congruences ***");
+  print_constraints(w, "*** w constraints ***");
+
+  // Points of x, of y and of u must belong to the widened product.
+  bool ok = w.OK();
+  const Generator points[] = { point(-A + B), point(-A - 2*B),
+                               point(-A - 5*B), point(-A) };
+  for (const Generator& g : points) {
+    ok = ok && w.relation_with(g) == Poly_Gen_Relation::subsumes();
+  }
+  return ok;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -472,4 +521,5 @@ BEGIN_MAIN
   DO_TEST(grid_box_lazy_reduction);
   DO_TEST(grid_box_widening_history);
   DO_TEST(strip_box_lazy_reduction);
+  DO_TEST(congruences_upper_bound_widening_with_incomparable_components);
 END_MAIN

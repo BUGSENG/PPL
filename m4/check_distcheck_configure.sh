@@ -66,12 +66,13 @@ AC_ARG_WITH([gmp])
 AC_ARG_WITH([gmp-include])
 AC_ARG_WITH([gmp-lib])
 AC_ARG_WITH([gmp-build])
+AC_ARG_WITH([glpk])
 m4_include([ppl_distcheck.m4])
 PPL_SAVE_DISTCHECK_FLAGS
 "$PPL_TEST_PYTHON" "$srcdir/witness.py" "$PPL_TEST_RECORD" \\
   "$CC" "$CXX" "$CFLAGS" "$CXXFLAGS" "$CPPFLAGS" "$LDFLAGS" "$LIBS" \\
   "${with_gmp-unset}" "${with_gmp_include-unset}" \\
-  "${with_gmp_lib-unset}" "${with_gmp_build-unset}"
+  "${with_gmp_lib-unset}" "${with_gmp_build-unset}" "${with_glpk-unset}"
 # These project-added flags must not be accumulated by nested configure.
 CFLAGS="$CFLAGS PPL_INTERNAL_C_FLAG"
 CXXFLAGS="$CXXFLAGS PPL_INTERNAL_CXX_FLAG"
@@ -128,7 +129,7 @@ with open(sys.argv[1], "a") as stream:
         for i in (0, 1):
             if expected[i].startswith(("./", "../")):
                 expected[i] = str(build) + "/" + expected[i]
-        for i in range(7, 11):
+        for i in range(7, 12):
             if expected[i] not in ("unset", "", "yes", "no") \
                     and not expected[i].startswith("/"):
                 expected[i] = str(build) + "/" + expected[i]
@@ -145,7 +146,8 @@ with open(sys.argv[1], "a") as stream:
     selected = ["--with-cc=selected-cc --driver='c value'",
                 "--with-cxx=selected-cxx --driver=$literal#tag",
                 "--with-cflags=-Wextra", "--with-cxxflags=-Wpedantic"]
-    check("prefix", selected + ["--with-gmp=../GMP '$literal' \\#prefix"], compilers)
+    check("prefix", selected + ["--with-gmp=../GMP '$literal' \\#prefix",
+                               "--with-glpk=../GLPK 'build'"], compilers)
     check("split", selected + ["--with-gmp=../gmp",
           "--with-gmp-include=../headers", "--with-gmp-lib=/libraries"], compilers)
     check("uninstalled", ["--with-gmp-build=../gmp-build"],

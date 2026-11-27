@@ -22,6 +22,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include "octagonalshapevalueoracle.hh"
 #include <initializer_list>
 
 namespace {
@@ -1014,6 +1015,36 @@ empty_bulk_refinements_preserve_geometry_across_closure_and_copy_histories() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001151
+  @verifies PPL-SPEC-001167
+  @verifies PPL-SPEC-001169
+*/
+bool
+unary_constraint_bounds_use_the_matrix_range() {
+  namespace V = Octagonal_Shape_Value_Oracle;
+  using Octagon = Octagonal_Shape<int64_t>;
+  const auto matches = [](const Octagon& value, int lo, int hi) {
+    const auto observed = V::observe(value);
+    const auto range = V::range(1, observed.rows, {{1}, 0, 1});
+    return value.OK() && !range.empty
+      && !range.axis.lower_infinite && range.axis.lower == lo
+      && !range.axis.upper_infinite && range.axis.upper == hi;
+  };
+
+  const Variable x(0);
+  const Constraint equality = x == 70;
+  Octagon added(1), refined(1), inequalities(1);
+  added.add_constraint(equality);
+  refined.refine_with_constraint(equality);
+  inequalities.add_constraint(x >= 70);
+  inequalities.add_constraint(x <= 72);
+  Constraint_System rows;
+  rows.insert(equality);
+  return matches(added, 70, 70) && matches(refined, 70, 70)
+    && matches(inequalities, 70, 72) && matches(Octagon(rows), 70, 70);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1049,5 +1080,6 @@ BEGIN_MAIN
   DO_TEST(bulk_congruence_refinement_retains_owned_equalities_and_stops_at_bottom);
   DO_TEST(refinement_dimension_errors_precede_empty_shortcuts_and_allow_recovery);
   DO_TEST(empty_bulk_refinements_preserve_geometry_across_closure_and_copy_histories);
+  DO_TEST(unary_constraint_bounds_use_the_matrix_range);
 END_MAIN
 

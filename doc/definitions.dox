@@ -487,6 +487,10 @@ solution to exist. For example, \f$2x-2y=1\f$ proves infeasibility when
 both coordinates are integer. An equality involving a continuous coordinate
 is outside this check. The stored constraints retain their values.
 
+An interrupted \c MIP_Problem query discards the solver cache. The stored
+constraints, integer restrictions and objective are preserved, so a later
+query can solve the problem afresh.
+
 Unbounded real relaxations can lead to integer searches that continue
 indefinitely. This applies to \c MIP_Problem and to queries that use its
 mixed-integer solver, including integer-point queries. To limit work,

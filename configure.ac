@@ -1963,61 +1963,170 @@ then
   AC_TEXT_MD5SUM
 fi
 
-# Check for the GLPK library.
-AC_LANG_PUSH(C)
-AC_CHECK_HEADERS([glpk.h glpk/glpk.h], have_glpk=yes)
-AM_CONDITIONAL(HAVE_GLPK, test x$have_glpk = xyes)
-if test x"$build_ppl_lpsol" = xyes && test x"$build_c_interface" = xyes \
-   && test x"$have_glpk" != xyes; then
-  AC_MSG_WARN([ppl_lpsol will be skipped because the GLPK headers were not found. Set CPPFLAGS and LDFLAGS for the GLPK installation.])
+# GLPK is used only by the optional ppl_lpsol demo.
+AC_ARG_WITH([glpk],
+  AS_HELP_STRING([--with-glpk@<:@=DIR@:>@],
+                 [build ppl_lpsol using GLPK, optionally from DIR/include and DIR's library directories (default: auto)]),
+  [glpk_requested=yes], [with_glpk=yes; glpk_requested=no])
+GLPK_CPPFLAGS=
+GLPK_LDFLAGS=
+GLPK_LIBS=
+have_glpk=no
+have_glpk_header=no
+AC_LANG_PUSH([C])
+if test x"$with_glpk" != xno; then
+  glpk_save_ac_compile=$ac_compile
+  glpk_save_ac_link=$ac_link
+  glpk_save_LIBS=$LIBS
+  case "$with_glpk" in
+    '') AC_MSG_ERROR([--with-glpk needs yes, no, or an installation prefix]) ;;
+    yes)
+      AC_CHECK_HEADERS([glpk.h glpk/glpk.h], [have_glpk_header=yes])
+      GLPK_LIBS=-lglpk
+      ;;
+    *)
+      case "$with_glpk" in
+        /* | ?:[[\\/]]*) glpk_prefix=$with_glpk ;;
+        *) glpk_prefix="$ac_pwd/$with_glpk" ;;
+      esac
+      if test -f "$glpk_prefix/include/glpk.h"; then
+        AC_DEFINE([HAVE_GLPK_H], [1], [Define to 1 if you have the <glpk.h> header file.])
+      elif test -f "$glpk_prefix/include/glpk/glpk.h"; then
+        AC_DEFINE([HAVE_GLPK_GLPK_H], [1], [Define to 1 if you have the <glpk/glpk.h> header file.])
+      else
+        AC_MSG_ERROR([the requested GLPK prefix $with_glpk has no GLPK header in include])
+      fi
+      have_glpk_header=yes
+      case "$host_os" in
+        darwin*) glpk_libnames='libglpk.dylib libglpk.a' ;;
+        mingw*|cygwin*) glpk_libnames='libglpk.dll.a libglpk.a' ;;
+        *) glpk_libnames='libglpk.so libglpk.a' ;;
+      esac
+      glpk_multiarch=$($CC $CFLAGS -print-multiarch 2>/dev/null) || glpk_multiarch=
+      # Clang may lack -print-multiarch on Linux. The canonical host,
+      # without its vendor, also identifies the usual multiarch directory.
+      case "$host_os:$glpk_multiarch" in
+        linux*:) glpk_multiarch=$host_cpu-$host_os ;;
+      esac
+      case "$glpk_multiarch" in
+        .|..|*[[!A-Za-z0-9_.-]]*) glpk_multiarch= ;;
+      esac
+      glpk_library=
+      for glpk_libdir in "$glpk_prefix/lib" "$glpk_prefix/lib64" \
+                         ${glpk_multiarch:+"$glpk_prefix/lib/$glpk_multiarch"}; do
+        for glpk_libname in $glpk_libnames; do
+          if test -f "$glpk_libdir/$glpk_libname"; then
+            glpk_library="$glpk_libdir/$glpk_libname"
+            break 2
+          fi
+        done
+      done
+      if test -z "$glpk_library"; then
+        AC_MSG_ERROR([the requested GLPK prefix $with_glpk has no GLPK library in its library directories])
+      fi
+      glpk_quote_word () {
+        glpk_quoted=$(printf '%s' "$[]1" | "$SED" "s/'/'\\\\''/g")
+        printf "'%s'" "$glpk_quoted"
+      }
+      GLPK_CPPFLAGS=$(glpk_quote_word "-I$glpk_prefix/include")
+      GLPK_LDFLAGS=$(glpk_quote_word "-R$glpk_libdir")
+      GLPK_LIBS=$(glpk_quote_word "$glpk_library")
+      # Insert a shell-quoted word before Autoconf evaluates each command.
+      ac_compile=${ac_compile%%'$CPPFLAGS'*}"$GLPK_CPPFLAGS "'$CPPFLAGS'${ac_compile#*'$CPPFLAGS'}
+      ac_link=${ac_link%%'$CPPFLAGS'*}"$GLPK_CPPFLAGS "'$CPPFLAGS'${ac_link#*'$CPPFLAGS'}
+      ;;
+  esac
+  if test x"$have_glpk_header" = xyes; then
+    # An explicit prefix supplies a library file, so the link test cannot
+    # succeed by finding another libglpk farther down the search path.
+    ac_link=${ac_link%%'$LIBS'*}"$GLPK_LIBS "'$LIBS'${ac_link#*'$LIBS'}
+    LIBS="$extra_libraries $LIBS"
+    AC_MSG_CHECKING([whether the GLPK headers and library can be used together])
+    AC_LINK_IFELSE([AC_LANG_PROGRAM([[
+#if defined(HAVE_GLPK_GLPK_H)
+#include <glpk/glpk.h>
+#elif defined(HAVE_GLPK_H)
+#include <glpk.h>
+#endif
+]], [[
+      glp_prob* problem = glp_create_prob();
+      glp_smcp options;
+      glp_init_smcp(&options);
+      glp_exact(problem, &options);
+      glp_delete_prob(problem);
+    ]])], [have_glpk=yes], [have_glpk=no])
+    AC_MSG_RESULT([$have_glpk])
+  fi
+  if test x"$have_glpk" = xyes; then
+    AC_CHECK_DECL(lib_set_print_hook,
+                  AC_DEFINE(PPL_GLPK_HAS_LIB_SET_PRINT_HOOK,
+                            1,
+                            [Defined if GLPK provides lib_set_print_hook().]),
+                  ,
+                  [
+#if defined(HAVE_GLPK_GLPK_H)
+#include <glpk/glpk.h>
+#elif defined(HAVE_GLPK_H)
+#include <glpk.h>
+#endif
+                  ])
+    AC_CHECK_FUNC(_glp_lib_print_hook,
+                  AC_DEFINE(PPL_GLPK_HAS_GLP_LIB_PRINT_HOOK,
+                            1,
+                            [Defined if GLPK provides _glp_lib_print_hook().]))
+    AC_CHECK_DECL(glp_term_out,
+                  AC_DEFINE(PPL_GLPK_HAS_GLP_TERM_OUT,
+                            1,
+                            [Defined if GLPK provides glp_term_out().]),
+                  ,
+                  [
+#if defined(HAVE_GLPK_GLPK_H)
+#include <glpk/glpk.h>
+#elif defined(HAVE_GLPK_H)
+#include <glpk.h>
+#endif
+                  ])
+    AC_CHECK_DECL(glp_term_hook,
+                  AC_DEFINE(PPL_GLPK_HAS_GLP_TERM_HOOK,
+                            1,
+                            [Defined if GLPK provides glp_term_hook().]),
+                  ,
+                  [
+#if defined(HAVE_GLPK_GLPK_H)
+#include <glpk/glpk.h>
+#elif defined(HAVE_GLPK_H)
+#include <glpk.h>
+#endif
+                  ])
+  fi
+  ac_compile=$glpk_save_ac_compile
+  ac_link=$glpk_save_ac_link
+  LIBS=$glpk_save_LIBS
 fi
-if test x$have_glpk = xyes
-then
-  ac_save_LIBS="$LIBS"
-  LIBS="$LIBS -lglpk"
-  AC_CHECK_DECL(lib_set_print_hook,
-                AC_DEFINE(PPL_GLPK_HAS_LIB_SET_PRINT_HOOK,
-                          1,
-                          [Defined if GLPK provides lib_set_print_hook().]),
-                ,
-                [
-#if defined(HAVE_GLPK_GLPK_H)
-#include <glpk/glpk.h>
-#elif defined(HAVE_GLPK_H)
-#include <glpk.h>
-#endif
-                ])
-  AC_CHECK_FUNC(_glp_lib_print_hook,
-                AC_DEFINE(PPL_GLPK_HAS_GLP_LIB_PRINT_HOOK,
-                          1,
-                          [Defined if GLPK provides _glp_lib_print_hook().]))
-  AC_CHECK_DECL(glp_term_out,
-                AC_DEFINE(PPL_GLPK_HAS_GLP_TERM_OUT,
-                          1,
-                          [Defined if GLPK provides glp_term_out().]),
-                ,
-                [
-#if defined(HAVE_GLPK_GLPK_H)
-#include <glpk/glpk.h>
-#elif defined(HAVE_GLPK_H)
-#include <glpk.h>
-#endif
-                ])
-  AC_CHECK_DECL(glp_term_hook,
-                AC_DEFINE(PPL_GLPK_HAS_GLP_TERM_HOOK,
-                          1,
-                          [Defined if GLPK provides glp_term_hook().]),
-                ,
-                [
-#if defined(HAVE_GLPK_GLPK_H)
-#include <glpk/glpk.h>
-#elif defined(HAVE_GLPK_H)
-#include <glpk.h>
-#endif
-                ])
-  LIBS="$ac_save_LIBS"
+AC_LANG_POP([C])
+if test x"$have_glpk" != xyes && test x"$with_glpk" != xno; then
+  if test x"$glpk_requested" = xyes; then
+    AC_MSG_ERROR([GLPK was requested but its headers and library could not be linked together; see config.log])
+  elif test x"$build_ppl_lpsol" = xyes && test x"$build_c_interface" = xyes; then
+    AC_MSG_WARN([ppl_lpsol will be skipped because usable GLPK headers and library were not found. Use --with-glpk=DIR for a non-default installation.])
+  fi
 fi
-AC_LANG_POP(C)
+AC_SUBST([GLPK_CPPFLAGS])
+AC_SUBST([GLPK_LDFLAGS])
+AC_SUBST([GLPK_LIBS])
+AM_CONDITIONAL([HAVE_GLPK], [test x"$have_glpk" = xyes])
+AC_MSG_CHECKING([whether ppl_lpsol will be built])
+if test x"$build_ppl_lpsol" != xyes; then
+  AC_MSG_RESULT([no (disabled)])
+elif test x"$build_c_interface" != xyes; then
+  AC_MSG_RESULT([no (the C interface is not built)])
+elif test x"$with_glpk" = xno; then
+  AC_MSG_RESULT([no (--without-glpk)])
+elif test x"$have_glpk" != xyes; then
+  AC_MSG_RESULT([no (GLPK not available)])
+else
+  AC_MSG_RESULT([yes])
+fi
 
 # Checks for header declarations.
 AC_CHECK_DECLS([RLIMIT_DATA, RLIMIT_RSS, RLIMIT_VMEM, RLIMIT_AS],

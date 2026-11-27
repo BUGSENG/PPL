@@ -560,6 +560,35 @@ Octagonal_Shape<T>::Octagonal_Shape(const Generator_System& gs)
   PPL_ASSERT(OK());
 }
 
+template <typename T>
+void
+Octagonal_Shape<T>::add_extracted_octagonal_constraint(
+    dimension_type i, dimension_type j, dimension_type num_vars,
+    Coefficient_traits::const_reference coefficient, const Constraint& c) {
+  // Use the original constant and signed coefficient. Doubling a unary
+  // constant or taking the absolute coefficient can exceed Coefficient,
+  // even when the resulting bound fits the matrix's storage type.
+  PPL_DIRTY_TEMP(mpq_class, exact);
+  div_round_up(exact, c.inhomogeneous_term(), coefficient);
+  if (coefficient < 0) {
+    exact = -exact;
+  }
+  if (num_vars == 1) {
+    exact *= 2;
+  }
+
+  PPL_DIRTY_TEMP(N, bound);
+  assign_r(bound, exact, ROUND_UP);
+  add_octagonal_constraint(i, j, bound);
+
+  if (c.is_equality()) {
+    exact = -exact;
+    assign_r(bound, exact, ROUND_UP);
+    using Implementation::Octagonal_Shapes::coherent_index;
+    add_octagonal_constraint(coherent_index(i), coherent_index(j), bound);
+  }
+}
+
 /*! Normalizes supported primitive constraints used by system construction.
     @satisfies PPL-SPEC-001151
     @satisfies PPL-SPEC-001167
@@ -590,11 +619,10 @@ Octagonal_Shape<T>::add_constraint(const Constraint& c) {
   dimension_type i = 0;
   dimension_type j = 0;
   PPL_DIRTY_TEMP_COEFFICIENT(coeff);
-  PPL_DIRTY_TEMP_COEFFICIENT(term);
   // Constraints that are not octagonal differences are not allowed.
   if (!Octagonal_Shape_Helper
     ::extract_octagonal_difference(c, c_space_dim, num_vars,
-                                   i, j, coeff, term)) {
+                                   i, j, coeff)) {
     throw_invalid_argument("add_constraint(c)",
                            "c is not an octagonal constraint");
   }
@@ -608,50 +636,7 @@ Octagonal_Shape<T>::add_constraint(const Constraint& c) {
     return;
   }
 
-  // Select the cell to be modified for the "<=" part of constraint.
-  typename OR_Matrix<N>::row_iterator i_iter = matrix.row_begin() + i;
-  typename OR_Matrix<N>::row_reference_type m_i = *i_iter;
-  N& m_i_j = m_i[j];
-  // Set `coeff' to the absolute value of itself.
-  if (coeff < 0) {
-    neg_assign(coeff);
-  }
-
-  bool is_oct_changed = false;
-  // Compute the bound for `m_i_j', rounding towards plus infinity.
-  PPL_DIRTY_TEMP(N, d);
-  div_round_up(d, term, coeff);
-  if (m_i_j > d) {
-    m_i_j = d;
-    is_oct_changed = true;
-  }
-
-  if (c.is_equality()) {
-    // Select the cell to be modified for the ">=" part of constraint.
-    if ((i % 2) == 0) {
-      ++i_iter;
-    }
-    else {
-      --i_iter;
-    }
-
-    typename OR_Matrix<N>::row_reference_type m_ci = *i_iter;
-    using namespace Implementation::Octagonal_Shapes;
-    dimension_type cj = coherent_index(j);
-    N& m_ci_cj = m_ci[cj];
-    // Also compute the bound for `m_ci_cj', rounding towards plus infinity.
-    neg_assign(term);
-    div_round_up(d, term, coeff);
-    if (m_ci_cj > d) {
-      m_ci_cj = d;
-      is_oct_changed = true;
-    }
-  }
-
-  // This method does not preserve closure.
-  if (is_oct_changed && marked_strongly_closed()) {
-    reset_strongly_closed();
-  }
+  add_extracted_octagonal_constraint(i, j, num_vars, coeff, c);
   PPL_ASSERT(OK());
 }
 
@@ -992,9 +977,8 @@ Octagonal_Shape<T>::refine_affine_guard(const Constraint& c) {
   dimension_type i = 0;
   dimension_type j = 0;
   PPL_DIRTY_TEMP_COEFFICIENT(coeff);
-  PPL_DIRTY_TEMP_COEFFICIENT(term);
   if (Octagonal_Shape_Helper::extract_octagonal_difference(
-        c, c.space_dimension(), num_vars, i, j, coeff, term)) {
+        c, c.space_dimension(), num_vars, i, j, coeff)) {
     refine_no_check(c);
     return;
   }
@@ -1052,11 +1036,10 @@ Octagonal_Shape<T>::refine_no_check(const Constraint& c) {
   dimension_type i = 0;
   dimension_type j = 0;
   PPL_DIRTY_TEMP_COEFFICIENT(coeff);
-  PPL_DIRTY_TEMP_COEFFICIENT(term);
   // Constraints that are not octagonal differences are ignored.
   if (!Octagonal_Shape_Helper
     ::extract_octagonal_difference(c, c_space_dim, num_vars,
-                                   i, j, coeff, term)) {
+                                   i, j, coeff)) {
     return;
   }
 
@@ -1071,50 +1054,7 @@ Octagonal_Shape<T>::refine_no_check(const Constraint& c) {
     return;
   }
 
-  // Select the cell to be modified for the "<=" part of constraint.
-  typename OR_Matrix<N>::row_iterator i_iter = matrix.row_begin() + i;
-  typename OR_Matrix<N>::row_reference_type m_i = *i_iter;
-  N& m_i_j = m_i[j];
-  // Set `coeff' to the absolute value of itself.
-  if (coeff < 0) {
-    neg_assign(coeff);
-  }
-
-  bool is_oct_changed = false;
-  // Compute the bound for `m_i_j', rounding towards plus infinity.
-  PPL_DIRTY_TEMP(N, d);
-  div_round_up(d, term, coeff);
-  if (m_i_j > d) {
-    m_i_j = d;
-    is_oct_changed = true;
-  }
-
-  if (c.is_equality()) {
-    // Select the cell to be modified for the ">=" part of constraint.
-    if ((i % 2) == 0) {
-      ++i_iter;
-    }
-    else {
-      --i_iter;
-    }
-
-    typename OR_Matrix<N>::row_reference_type m_ci = *i_iter;
-    using namespace Implementation::Octagonal_Shapes;
-    dimension_type cj = coherent_index(j);
-    N& m_ci_cj = m_ci[cj];
-    // Also compute the bound for `m_ci_cj', rounding towards plus infinity.
-    neg_assign(term);
-    div_round_up(d, term, coeff);
-    if (m_ci_cj > d) {
-      m_ci_cj = d;
-      is_oct_changed = true;
-    }
-  }
-
-  // This method does not preserve closure.
-  if (is_oct_changed && marked_strongly_closed()) {
-    reset_strongly_closed();
-  }
+  add_extracted_octagonal_constraint(i, j, num_vars, coeff, c);
   PPL_ASSERT(OK());
 }
 
@@ -7728,6 +7668,154 @@ Octagonal_Shape<T>::refine(const Variable var,
   }
 }
 
+namespace Implementation {
+
+namespace Octagonal_Shapes {
+
+/*! \brief
+  Returns <CODE>false</CODE> only if the native affine transfers of an
+  octagon with bounded integer bounds \p T and matrix \p m cannot overflow
+  for the operands \p e1, \p e2 and \p d.
+
+  Every finite entry of the strong closure is bounded by twice the matrix
+  size times the largest finite magnitude in \p m, and every intermediate
+  of the transfers by eight times the squared sum of the operand magnitudes
+  times that bound plus the constants. The test compares this with a
+  quarter of the largest value of \p T, scanning the matrix in the native
+  type.
+*/
+template <typename T, typename N>
+bool
+affine_transfer_may_overflow(const OR_Matrix<N>& m,
+                             const Linear_Expression& e1,
+                             const Linear_Expression& e2,
+                             Coefficient_traits::const_reference d) {
+  // The guard must remain exact even when the configured Coefficient or
+  // the shape bound type cannot hold these comparison-only values.
+  PPL_DIRTY_TEMP(mpz_class, term);
+  PPL_DIRTY_TEMP(mpz_class, operands);
+  PPL_DIRTY_TEMP(mpz_class, constants);
+  assign_r(operands, d, ROUND_NOT_NEEDED);
+  operands = abs(operands);
+  constants = 0;
+  for (const Linear_Expression* e : {&e1, &e2}) {
+    assign_r(term, e->inhomogeneous_term(), ROUND_NOT_NEEDED);
+    term = abs(term);
+    constants += term;
+    for (auto i = e->begin(), i_end = e->end(); i != i_end; ++i) {
+      assign_r(term, *i, ROUND_NOT_NEEDED);
+      term = abs(term);
+      operands += term;
+    }
+  }
+  // Largest admissible entry magnitude:
+  // ((max(T) / 4) / (8 * operands^2) - constants - 2) / (2 * size).
+  PPL_DIRTY_TEMP(mpz_class, threshold);
+  assign_r(threshold, std::numeric_limits<T>::max(), ROUND_NOT_NEEDED);
+  threshold /= 4;
+  term = operands;
+  term *= operands;
+  term *= 8;
+  threshold /= term;
+  threshold -= constants;
+  threshold -= 2;
+  if (threshold <= 0) {
+    return true;
+  }
+  threshold /= 2;
+  assign_r(term, m.num_rows(), ROUND_NOT_NEEDED);
+  threshold /= term;
+  if (threshold == 0) {
+    return true;
+  }
+  T limit = 0;
+  assign_r(limit, threshold, ROUND_NOT_NEEDED);
+  for (auto i = m.element_begin(), i_end = m.element_end(); i != i_end; ++i) {
+    if (is_plus_infinity(*i)) {
+      continue;
+    }
+    if (is_minus_infinity(*i) || is_not_a_number(*i)) {
+      return true;
+    }
+    const T value = raw_value(*i);
+    if (value > limit) {
+      return true;
+    }
+    if constexpr (std::numeric_limits<T>::is_signed) {
+      if (value < -limit) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+} // namespace Octagonal_Shapes
+
+} // namespace Implementation
+
+template <typename T>
+template <typename U>
+Octagonal_Shape<T>::Octagonal_Shape(const Octagonal_Shape<U>& y, Unclosed_Copy)
+  : matrix([&y]() -> const auto& {
+      (void) checked_space_dimension(y.space_dim, "Octagonal_Shape(y)");
+      return y.matrix;
+    }()),
+    space_dim(y.space_dim), status() {
+}
+
+template <typename T>
+template <typename Transfer>
+bool
+Octagonal_Shape<T>
+::exact_affine_transfer_if_needed(const Linear_Expression& e1,
+                                  const Linear_Expression& e2,
+                                  Coefficient_traits::const_reference d,
+                                  Transfer transfer) {
+  if constexpr (std::numeric_limits<T>::is_integer
+                && std::numeric_limits<T>::is_bounded) {
+    if (!marked_empty() && space_dim != 0
+        && Implementation::Octagonal_Shapes
+             ::affine_transfer_may_overflow<T>(matrix, e1, e2, d)) {
+      // The public conversion constructor closes the input in its original
+      // arithmetic. Widen the stored bounds first so closure runs exactly.
+      using Exact_Octagon = Octagonal_Shape<mpq_class>;
+      Exact_Octagon exact(*this, Exact_Octagon::Unclosed_Copy{});
+      transfer(exact);
+      Octagonal_Shape result(exact);
+      result.strong_closure_assign();
+      m_swap(result);
+      return true;
+    }
+  }
+  return false;
+}
+
+template <typename T>
+void
+Octagonal_Shape<T>
+::add_affine_constant_bounds(dimension_type var_id,
+                            Coefficient_traits::const_reference numer,
+                            Coefficient_traits::const_reference denom,
+                            Relation_Symbol relsym) {
+  const dimension_type index = 2 * var_id;
+  PPL_DIRTY_TEMP(mpq_class, doubled);
+  // A valid public coefficient may not be able to store its double.
+  // Form the rational bound exactly before rounding it into the matrix.
+  div_round_up(doubled, numer, denom);
+  doubled *= 2;
+  PPL_DIRTY_TEMP(N, bound);
+  if (relsym != GREATER_OR_EQUAL) {
+    assign_r(bound, doubled, ROUND_UP);
+    add_octagonal_constraint(index + 1, index, bound);
+  }
+  if (relsym != LESS_OR_EQUAL) {
+    doubled = -doubled;
+    assign_r(bound, doubled, ROUND_UP);
+    add_octagonal_constraint(index, index + 1, bound);
+  }
+}
+
 template <typename T>
 void
 Octagonal_Shape<T>::affine_image(const Variable var,
@@ -7753,6 +7841,13 @@ Octagonal_Shape<T>::affine_image(const Variable var,
     throw_dimension_incompatible("affine_image(v, e, d)", var_id + 1);
   }
 
+  if (exact_affine_transfer_if_needed(
+        expr, Linear_Expression::zero(), denominator,
+        [&](Octagonal_Shape<mpq_class>& exact) {
+          exact.affine_image(var, expr, denominator);
+        })) {
+    return;
+  }
   strong_closure_assign();
   // The image of an empty octagon is empty too.
   if (marked_empty()) {
@@ -7781,8 +7876,6 @@ Octagonal_Shape<T>::affine_image(const Variable var,
 
   const dimension_type n_var = 2*var_id;
   const Coefficient& b = expr.inhomogeneous_term();
-  PPL_DIRTY_TEMP_COEFFICIENT(minus_denom);
-  neg_assign_r(minus_denom, denominator, ROUND_NOT_NEEDED);
 
   // `w' is the variable with index `w_id'.
   // Now we know the form of `expr':
@@ -7797,14 +7890,13 @@ Octagonal_Shape<T>::affine_image(const Variable var,
     // Case 1: expr == b.
     // Remove all constraints on `var'.
     forget_all_octagonal_constraints(var_id);
-    PPL_DIRTY_TEMP_COEFFICIENT(two_b);
-    two_b = 2*b;
-    // Add the constraint `var == b/denominator'.
-    add_octagonal_constraint(n_var + 1, n_var, two_b, denominator);
-    add_octagonal_constraint(n_var, n_var + 1, two_b, minus_denom);
+    add_affine_constant_bounds(var_id, b, denominator, EQUAL);
     PPL_ASSERT(OK());
     return;
   }
+
+  PPL_DIRTY_TEMP_COEFFICIENT(minus_denom);
+  neg_assign_r(minus_denom, denominator, ROUND_NOT_NEEDED);
 
   if (t == 1) {
     // The one and only non-zero homogeneous coefficient in `expr'.
@@ -8626,6 +8718,13 @@ Octagonal_Shape<T>::affine_preimage(const Variable var,
     throw_dimension_incompatible("affine_preimage(v, e, d)", var_id + 1);
   }
 
+  if (exact_affine_transfer_if_needed(
+        expr, Linear_Expression::zero(), denominator,
+        [&](Octagonal_Shape<mpq_class>& exact) {
+          exact.affine_preimage(var, expr, denominator);
+        })) {
+    return;
+  }
   strong_closure_assign();
   // The image of an empty octagon is empty too.
   if (marked_empty()) {
@@ -8757,6 +8856,13 @@ Octagonal_Shape<T>
     return;
   }
 
+  if (exact_affine_transfer_if_needed(
+        expr, Linear_Expression::zero(), denominator,
+        [&](Octagonal_Shape<mpq_class>& exact) {
+          exact.generalized_affine_image(var, relsym, expr, denominator);
+        })) {
+    return;
+  }
   strong_closure_assign();
   // The image of an empty octagon is empty too.
   if (marked_empty()) {
@@ -8786,8 +8892,6 @@ Octagonal_Shape<T>
   const row_iterator m_end = matrix.row_end();
   const dimension_type n_var = 2*var_id;
   const Coefficient& b = expr.inhomogeneous_term();
-  PPL_DIRTY_TEMP_COEFFICIENT(minus_denom);
-  neg_assign_r(minus_denom, denominator, ROUND_NOT_NEEDED);
 
   // `w' is the variable with index `w_id'.
   // Now we know the form of `expr':
@@ -8800,29 +8904,15 @@ Octagonal_Shape<T>
 
   if (t == 0) {
     // Case 1: expr = b.
-    PPL_DIRTY_TEMP_COEFFICIENT(two_b);
-    two_b = 2*b;
-    // Remove all constraints on `var'.
     forget_all_octagonal_constraints(var_id);
-    // Strong closure is lost.
     reset_strongly_closed();
-    switch (relsym) {
-    case LESS_OR_EQUAL:
-      // Add the constraint `var <= b/denominator'.
-      add_octagonal_constraint(n_var + 1, n_var, two_b, denominator);
-      break;
-    case GREATER_OR_EQUAL:
-      // Add the constraint `var >= n/denominator',
-      // i.e., `-var <= -b/denominator'.
-      add_octagonal_constraint(n_var, n_var + 1, two_b, minus_denom);
-      break;
-    default:
-      // We already dealt with the other cases.
-      PPL_UNREACHABLE;
-    }
+    add_affine_constant_bounds(var_id, b, denominator, relsym);
     PPL_ASSERT(OK());
     return;
   }
+
+  PPL_DIRTY_TEMP_COEFFICIENT(minus_denom);
+  neg_assign_r(minus_denom, denominator, ROUND_NOT_NEEDED);
 
   if (t == 1) {
     // The one and only non-zero homogeneous coefficient in `expr'.
@@ -9378,6 +9468,13 @@ Octagonal_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
                            "r is the disequality relation symbol");
   }
 
+  if (exact_affine_transfer_if_needed(
+        lhs, rhs, Coefficient_one(),
+        [&](Octagonal_Shape<mpq_class>& exact) {
+          exact.generalized_affine_image(lhs, relsym, rhs);
+        })) {
+    return;
+  }
   strong_closure_assign();
   // The image of an empty octagon is empty.
   if (marked_empty()) {
@@ -9551,6 +9648,13 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
                                  "ub", ub_expr);
   }
 
+  if (exact_affine_transfer_if_needed(
+        lb_expr, ub_expr, denominator,
+        [&](Octagonal_Shape<mpq_class>& exact) {
+          exact.bounded_affine_image(var, lb_expr, ub_expr, denominator);
+        })) {
+    return;
+  }
   strong_closure_assign();
   // The image of an empty octagon is empty too.
   if (marked_empty()) {
@@ -9578,8 +9682,6 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
   const row_iterator m_begin = matrix.row_begin();
   const dimension_type n_var = 2*var_id;
   const Coefficient& b = lb_expr.inhomogeneous_term();
-  PPL_DIRTY_TEMP_COEFFICIENT(minus_denom);
-  neg_assign_r(minus_denom, denominator, ROUND_NOT_NEEDED);
 
   // `w' is the variable with index `w_id'.
   // Now we know the form of `lb_expr':
@@ -9596,13 +9698,13 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
                              LESS_OR_EQUAL,
                              ub_expr,
                              denominator);
-    PPL_DIRTY_TEMP_COEFFICIENT(two_b);
-    two_b = 2*b;
-    // Add the constraint `var >= b/denominator'.
-    add_octagonal_constraint(n_var, n_var + 1, two_b, minus_denom);
+    add_affine_constant_bounds(var_id, b, denominator, GREATER_OR_EQUAL);
     PPL_ASSERT(OK());
     return;
   }
+
+  PPL_DIRTY_TEMP_COEFFICIENT(minus_denom);
+  neg_assign_r(minus_denom, denominator, ROUND_NOT_NEEDED);
 
   if (t == 1) {
     // The one and only non-zero homogeneous coefficient in `lb_expr'.
@@ -9914,7 +10016,13 @@ Octagonal_Shape<T>
     return;
   }
 
-  // The image of an empty octagon is empty too.
+  if (exact_affine_transfer_if_needed(
+        expr, Linear_Expression::zero(), denominator,
+        [&](Octagonal_Shape<mpq_class>& exact) {
+          exact.generalized_affine_preimage(var, relsym, expr, denominator);
+        })) {
+    return;
+  }
   strong_closure_assign();
   if (marked_empty()) {
     return;
@@ -9984,6 +10092,13 @@ Octagonal_Shape<T>
   if (relsym == NOT_EQUAL) {
     throw_invalid_argument("generalized_affine_preimage(e1, r, e2)",
                            "r is the disequality relation symbol");
+  }
+  if (exact_affine_transfer_if_needed(
+        lhs, rhs, Coefficient_one(),
+        [&](Octagonal_Shape<mpq_class>& exact) {
+          exact.generalized_affine_preimage(lhs, relsym, rhs);
+        })) {
+    return;
   }
   strong_closure_assign();
   // The image of an empty octagon is empty.
@@ -10167,6 +10282,13 @@ Octagonal_Shape<T>::bounded_affine_preimage(const Variable var,
                                  "ub", ub_expr);
   }
 
+  if (exact_affine_transfer_if_needed(
+        lb_expr, ub_expr, denominator,
+        [&](Octagonal_Shape<mpq_class>& exact) {
+          exact.bounded_affine_preimage(var, lb_expr, ub_expr, denominator);
+        })) {
+    return;
+  }
   strong_closure_assign();
   // The image of an empty octagon is empty too.
   if (marked_empty()) {

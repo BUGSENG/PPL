@@ -165,6 +165,11 @@ $(NO_UNDEFINED_FLAG) \
 # Keep the complete foreign module together.  Ciao checks its generated
 # sources and objects even when a compiled foreign library is available.
 ciaodatadir = $(pkglibdir)
+
+# Keep the build directory out of the Mach-O module ID.
+ciao_module_install_name = \
+$(if $(filter .dylib,$(CIAO_SO_EXT)),@rpath/ppl_ciao_$(CIAO_PLATFORM)$(CIAO_SO_EXT))
+
 ciao_generated_module_files = \
 ppl_ciao.itf \
 ppl_ciao_$(CIAO_PLATFORM)_glue.c \
@@ -191,6 +196,7 @@ ppl_ciao.pl: $(interface_generator_dependencies) Makefile
 	$(AM_V_GEN)$(M4) --prefix-builtin -I../.. -I$(srcdir)/.. -I$(srcdir)/../.. \
            -Dm4_ciao_library_dir='$(pkglibdir)' \
            -Dm4_ciao_needs_rpath='@CIAO_NEEDS_RPATH@' \
+           -Dm4_ciao_module_install_name='$(ciao_module_install_name)' \
            $(srcdir)/ppl_interface_generator_ciao_pl.m4 > $@
 
 ciao_prolog_generated_test.pl: $(interface_generator_dependencies)

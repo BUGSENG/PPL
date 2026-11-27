@@ -677,6 +677,17 @@ Partially_Reduced_Product<D1, D2, R>
   reduce();
   y.reduce();
   clear_reduced_flag();
+  // A sharing reduction is a single pass: reduced components of y need not
+  // be contained in those of *this even when the represented set of y is
+  // (e.g., after upper_bound_assign()). Join such a component first, so
+  // that the component widening precondition holds; the result still
+  // contains both operands.
+  if (!d1.contains(y.d1)) {
+    d1.upper_bound_assign(y.d1);
+  }
+  if (!d2.contains(y.d2)) {
+    d2.upper_bound_assign(y.d2);
+  }
   d1.widening_assign(y.d1, tp);
   d2.widening_assign(y.d2, tp);
 }

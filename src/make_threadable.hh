@@ -149,9 +149,12 @@ make_interruptible(Function f) {
   request takes precedence over a request set directly through
   \c abandon_expensive_computations. Passing a null pointer withdraws the
   registration's request. The request is also removed when the callable
-  returns or unwinds. Keep a supplied object alive until the target can
-  no longer refer to it, for example by joining the thread before destroying
-  the object.
+  returns or unwinds. Delivery leaves the registration's request pending.
+  If the callable catches the exception and continues, later checkpoints
+  still deliver the request until it is withdrawn or replaced. Resetting
+  \c abandon_expensive_computations clears only the target's direct request.
+  Keep a supplied object alive until the target can no longer refer to it,
+  for example by joining the thread before destroying the object.
 */
 /*! @satisfies PPL-SPEC-001733 */
 bool

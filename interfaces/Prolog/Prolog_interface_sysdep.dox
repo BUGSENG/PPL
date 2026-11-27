@@ -208,9 +208,11 @@ runtime requirements.
 \section YAP_Prolog YAP
 
 The YAP Prolog interface to the PPL is a dynamically loaded module.
-YAP 5.1.1 or later is supported. Configuration needs the <code>yap</code>
-executable, the <code>Yap/c_interface.h</code> development header and the
-YAP library. Use compiler and linker search options when these are outside
+Compatibility depends on the runtime build. The PPL was validated with
+YAP 8.0.2 using the source changes described in
+<code>interfaces/Prolog/YAP/README.yap.md</code>. Configuration needs the
+<code>yap</code> executable, the <code>Yap/c_interface.h</code> development
+header and the YAP library. Use compiler and linker search options when these are outside
 the toolchain's ordinary search paths.
 
 With shared libraries enabled, consult the installed loader in

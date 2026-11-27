@@ -165,7 +165,8 @@ improvements.
   equality proves infeasibility before branch-and-bound. An unbounded real
   relaxation can still lead to an indefinite integer search. Use a
   deterministic weight limit or supported cancellation to interrupt the
-  search at a solver checkpoint.
+  search at a solver checkpoint. An interrupted `MIP_Problem` query
+  discards the solver cache, so the problem can be queried again.
 
 ### Compatibility and migration from PPL 1.2
 

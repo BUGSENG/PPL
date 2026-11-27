@@ -84,8 +84,9 @@ export LDFLAGS="-L$yap_prefix/lib -Wl,-rpath,$yap_prefix/lib"
 ```
 
 On this YAP revision the default top level hung when the PPL test drivers
-fed commands through standard input. For `distcheck`, the `YAP_PROLOG`
-make variable selected a batch runner. It consulted each driver and called
+fed commands through standard input. The source archive leaves the choice
+of a batch runner to the builder. For the verified `distcheck`, the
+`YAP_PROLOG` make variable selected a batch runner. It consulted each driver and called
 `main` through `yap -q -g`, exiting with success or failure. It passed the
 rest of the script as input after consuming the initial `main.` line.
 It ran the CLPQ drivers from temporary copies beside the build-tree loader.

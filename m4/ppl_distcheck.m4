@@ -32,15 +32,15 @@ for ppl_distcheck_flag in CFLAGS CXXFLAGS CPPFLAGS LDFLAGS LIBS; do
   eval "ppl_distcheck_value=\${ppl_distcheck_$ppl_distcheck_flag}"
   ppl_distcheck_add_arg "$ppl_distcheck_flag=$ppl_distcheck_value"
 done
-m4_foreach_w([ppl_gmp_option], [gmp gmp_include gmp_lib gmp_build],
+m4_foreach_w([ppl_dependency_option], [gmp gmp_include gmp_lib gmp_build glpk],
 [
-AS_VAR_SET_IF([with_]ppl_gmp_option,
-  [AS_VAR_COPY([ppl_distcheck_value], [with_]ppl_gmp_option)
+AS_VAR_SET_IF([with_]ppl_dependency_option,
+  [AS_VAR_COPY([ppl_distcheck_value], [with_]ppl_dependency_option)
    case "$ppl_distcheck_value" in
      /* | ?:[[\\/]]* | yes | no | '') ;;
      *) ppl_distcheck_value="$ac_pwd/$ppl_distcheck_value" ;;
    esac
-   ppl_distcheck_add_arg "--with-[]m4_translit(ppl_gmp_option, [_], [-])=$ppl_distcheck_value"])
+   ppl_distcheck_add_arg "--with-[]m4_translit(ppl_dependency_option, [_], [-])=$ppl_distcheck_value"])
 ])
 # Dollar escaping is shared by make implementations; hash-comment escaping
 # is not. Construct each literal hash in the shell after make has parsed the

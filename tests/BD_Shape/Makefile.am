@@ -67,6 +67,7 @@ bhz03widening1 \
 bounded1 \
 bounds1 \
 boundedaffineimage1 \
+boundedintegertransfers1 \
 boundedaffinepreimage1 \
 cc76narrowing1 \
 cc76extrapolation1 \
@@ -84,6 +85,7 @@ dropsomenonintegerpoints1 \
 empty1 \
 equality1 \
 expandspacedim1 \
+floatingtransfers1 \
 foldspacedims1 \
 frequency1 \
 sparsefrequency1 \
@@ -197,6 +199,8 @@ bounds1_SOURCES = bounds1.cc
 
 boundedaffineimage1_SOURCES = boundedaffineimage1.cc
 
+boundedintegertransfers1_SOURCES = boundedintegertransfers1.cc
+
 boundedaffinepreimage1_SOURCES = boundedaffinepreimage1.cc
 
 cc76narrowing1_SOURCES = cc76narrowing1.cc
@@ -230,6 +234,8 @@ empty1_SOURCES = empty1.cc
 equality1_SOURCES = equality1.cc
 
 expandspacedim1_SOURCES = expandspacedim1.cc
+
+floatingtransfers1_SOURCES = floatingtransfers1.cc
 
 foldspacedims1_SOURCES = foldspacedims1.cc
 

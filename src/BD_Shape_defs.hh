@@ -2842,6 +2842,12 @@ private:
   static dimension_type checked_space_dimension(dimension_type d,
                                                 const char* method);
 
+  //! Apply a transfer to a widened copy when native arithmetic is unsafe.
+  template <typename Transfer>
+  bool try_exact_affine_transfer(
+      const Linear_Expression& first, const Linear_Expression& second,
+      Coefficient_traits::const_reference denominator, Transfer transfer);
+
   //! The matrix representing the system of bounded differences.
   DB_Matrix<N> dbm;
 

@@ -5040,6 +5040,171 @@ BD_Shape<T>::refine(const Variable var,
   PPL_ASSERT(OK());
 }
 
+namespace Implementation {
+
+namespace BD_Shapes {
+
+/*! \brief
+  Test whether the native bounded-integer transfer has room for closure,
+  operand products and sums. The comparison uses exact arithmetic so it is
+  independent of the configured Coefficient width and the bound type.
+
+  For a feasible matrix, a shortest path needs at most one visit per vertex.
+  Allow twice the matrix size times the largest edge magnitude for closure
+  sums, and eight times the squared sum of input coefficient magnitudes
+  for the transfer and its guards. Keep a further factor of four for sums,
+  rounding and the possible extra dimension. When the matrix has not been
+  closed, admit only nonnegative edges: a negative cycle can otherwise
+  violate the simple-path bound during intermediate closure steps.
+*/
+template <typename T, typename N>
+bool
+affine_transfer_needs_wider_bounds(
+    const DB_Matrix<N>& dbm, bool closed,
+    const Linear_Expression& first, const Linear_Expression& second,
+    Coefficient_traits::const_reference denominator) {
+  PPL_DIRTY_TEMP(mpz_class, term);
+  PPL_DIRTY_TEMP(mpz_class, coefficients);
+  PPL_DIRTY_TEMP(mpz_class, constants);
+  assign_r(coefficients, denominator, ROUND_NOT_NEEDED);
+  coefficients = abs(coefficients);
+  constants = 0;
+  for (const Linear_Expression* expression : {&first, &second}) {
+    assign_r(term, expression->inhomogeneous_term(), ROUND_NOT_NEEDED);
+    constants += abs(term);
+    for (auto i = expression->begin(), end = expression->end(); i != end; ++i) {
+      assign_r(term, *i, ROUND_NOT_NEEDED);
+      coefficients += abs(term);
+    }
+  }
+
+  PPL_DIRTY_TEMP(mpz_class, threshold);
+  assign_r(threshold, std::numeric_limits<T>::max(), ROUND_NOT_NEEDED);
+  if constexpr (std::numeric_limits<Coefficient>::is_bounded) {
+    assign_r(term, std::numeric_limits<Coefficient>::max(), ROUND_NOT_NEEDED);
+    if (term < threshold) {
+      threshold = term;
+    }
+  }
+  threshold /= 4;
+  term = 8 * coefficients * coefficients;
+  threshold /= term;
+  threshold -= constants + 2;
+  if (threshold <= 0) {
+    return true;
+  }
+
+  const dimension_type size = dbm.num_rows();
+  // Divide separately to avoid a dimension-width multiplication.
+  threshold /= size;
+  threshold /= 2;
+  T limit = 0;
+  assign_r(limit, threshold, ROUND_NOT_NEEDED);
+  for (dimension_type i = 0; i < size; ++i) {
+    const DB_Row<N>& row = dbm[i];
+    for (dimension_type j = 0; j < size; ++j) {
+      const N& entry = row[j];
+      if (is_plus_infinity(entry)) {
+        continue;
+      }
+      if (is_minus_infinity(entry) || is_not_a_number(entry)) {
+        return true;
+      }
+      const T value = raw_value(entry);
+      if (value > limit) {
+        return true;
+      }
+      if constexpr (std::numeric_limits<T>::is_signed) {
+        if (value < (closed ? -limit : 0)) {
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+/*! \brief
+  Returns <CODE>true</CODE> if and only if every coefficient and the
+  inhomogeneous term of \p e1 and \p e2, and \p d, are represented
+  exactly by the bound type \p N.
+
+  The native affine transfers of floating-point shapes round an operand
+  that is not exactly representable upwards. That is unsafe when the
+  rounded coefficient multiplies a negative bound, and an operand beyond
+  the finite range becomes infinite. Such transfers are computed on an
+  exact rational copy instead.
+*/
+template <typename N>
+bool
+transfer_operands_are_exact(const Linear_Expression& e1,
+                            const Linear_Expression& e2,
+                            Coefficient_traits::const_reference d) {
+  PPL_DIRTY_TEMP(N, tmp);
+  if (assign_r(tmp, d, ROUND_CHECK) != V_EQ) {
+    return false;
+  }
+  for (const Linear_Expression* e : {&e1, &e2}) {
+    if (assign_r(tmp, e->inhomogeneous_term(), ROUND_CHECK) != V_EQ) {
+      return false;
+    }
+    for (auto i = e->begin(), i_end = e->end(); i != i_end; ++i) {
+      if (assign_r(tmp, *i, ROUND_CHECK) != V_EQ) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+} // namespace BD_Shapes
+
+} // namespace Implementation
+
+template <typename T>
+template <typename Transfer>
+bool
+BD_Shape<T>::try_exact_affine_transfer(
+    const Linear_Expression& first, const Linear_Expression& second,
+    Coefficient_traits::const_reference denominator, Transfer transfer) {
+  if (marked_empty()) {
+    return false;
+  }
+  const bool needs_exact = [&] {
+    using namespace Implementation::BD_Shapes;
+    if constexpr (std::numeric_limits<T>::is_integer
+                  && std::numeric_limits<T>::is_bounded) {
+      return affine_transfer_needs_wider_bounds<T>(
+        dbm, marked_shortest_path_closed(), first, second, denominator);
+    }
+    else if constexpr (!std::numeric_limits<T>::is_exact) {
+      return !transfer_operands_are_exact<N>(first, second, denominator);
+    }
+    else {
+      return false;
+    }
+  }();
+  if (!needs_exact) {
+    return false;
+  }
+  if constexpr (std::numeric_limits<T>::is_bounded
+                || !std::numeric_limits<T>::is_exact) {
+    // Widen the stored bounds before closing the matrix. The public
+    // cross-type constructor first closes the source at its original width.
+    (void) BD_Shape<mpq_class>::checked_space_dimension(
+      space_dimension(), "BD_Shape::exact_affine_transfer()");
+    BD_Shape<mpq_class> exact;
+    DB_Matrix<typename BD_Shape<mpq_class>::N> wide_dbm(dbm);
+    exact.dbm.m_swap(wide_dbm);
+    transfer(exact);
+    BD_Shape result(exact);
+    result.shortest_path_closure_assign();
+    m_swap(result);
+    return true;
+  }
+  return false;
+}
+
 template <typename T>
 void
 BD_Shape<T>::affine_image(const Variable var,
@@ -5062,17 +5227,11 @@ BD_Shape<T>::affine_image(const Variable var,
   if (v > space_dim) {
     throw_dimension_incompatible("affine_image(v, e, d)", var.id());
   }
-  if constexpr (std::numeric_limits<T>::is_integer
-                && std::numeric_limits<T>::is_bounded) {
-    if (marked_empty()) {
-      return;
-    }
-    // Intermediate products and sums can overflow even when the final
-    // bound is representable. Narrow only the final matrix, outwards.
-    BD_Shape<mpq_class> exact(*this);
-    exact.affine_image(var, expr, denominator);
-    BD_Shape result(exact);
-    m_swap(result);
+  if (try_exact_affine_transfer(
+        expr, Linear_Expression::zero(), denominator,
+        [&](auto& exact) {
+          exact.affine_image(var, expr, denominator);
+        })) {
     return;
   }
   // The image of an empty BDS is empty too.
@@ -6376,15 +6535,11 @@ BD_Shape<T>::affine_preimage(const Variable var,
   if (v > space_dim) {
     throw_dimension_incompatible("affine_preimage(v, e, d)", var.id());
   }
-  if constexpr (std::numeric_limits<T>::is_integer
-                && std::numeric_limits<T>::is_bounded) {
-    if (marked_empty()) {
-      return;
-    }
-    BD_Shape<mpq_class> exact(*this);
-    exact.affine_preimage(var, expr, denominator);
-    BD_Shape result(exact);
-    m_swap(result);
+  if (try_exact_affine_transfer(
+        expr, Linear_Expression::zero(), denominator,
+        [&](auto& exact) {
+          exact.affine_preimage(var, expr, denominator);
+        })) {
     return;
   }
   // The image of an empty BDS is empty too.
@@ -6570,15 +6725,11 @@ BD_Shape<T>
     throw_dimension_incompatible("bounded_affine_image(v, lb, ub, d)",
                                  "ub", ub_expr);
   }
-  if constexpr (std::numeric_limits<T>::is_integer
-                && std::numeric_limits<T>::is_bounded) {
-    if (marked_empty()) {
-      return;
-    }
-    BD_Shape<mpq_class> exact(*this);
-    exact.bounded_affine_image(var, lb_expr, ub_expr, denominator);
-    BD_Shape result(exact);
-    m_swap(result);
+  if (try_exact_affine_transfer(
+        lb_expr, ub_expr, denominator,
+        [&](auto& exact) {
+          exact.bounded_affine_image(var, lb_expr, ub_expr, denominator);
+        })) {
     return;
   }
   // Any image of an empty BDS is empty.
@@ -6839,15 +6990,11 @@ BD_Shape<T>
     throw_dimension_incompatible("bounded_affine_preimage(v, lb, ub, d)",
                                  "ub", ub_expr);
   }
-  if constexpr (std::numeric_limits<T>::is_integer
-                && std::numeric_limits<T>::is_bounded) {
-    if (marked_empty()) {
-      return;
-    }
-    BD_Shape<mpq_class> exact(*this);
-    exact.bounded_affine_preimage(var, lb_expr, ub_expr, denominator);
-    BD_Shape result(exact);
-    m_swap(result);
+  if (try_exact_affine_transfer(
+        lb_expr, ub_expr, denominator,
+        [&](auto& exact) {
+          exact.bounded_affine_preimage(var, lb_expr, ub_expr, denominator);
+        })) {
     return;
   }
   // Any preimage of an empty BDS is empty.
@@ -6935,6 +7082,13 @@ BD_Shape<T>::generalized_affine_image(const Variable var,
     return;
   }
 
+  if (try_exact_affine_transfer(
+        expr, Linear_Expression::zero(), denominator,
+        [&](auto& exact) {
+          exact.generalized_affine_image(var, relsym, expr, denominator);
+        })) {
+    return;
+  }
   // The image of an empty BDS is empty too.
   shortest_path_closure_assign();
   if (marked_empty()) {
@@ -7361,6 +7515,13 @@ BD_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
     throw_invalid_argument("generalized_affine_image(e1, r, e2)",
                            "r is the disequality relation symbol");
   }
+  if (try_exact_affine_transfer(
+        lhs, rhs, Coefficient_one(),
+        [&](auto& exact) {
+          exact.generalized_affine_image(lhs, relsym, rhs);
+        })) {
+    return;
+  }
   // The image of an empty BDS is empty.
   shortest_path_closure_assign();
   if (marked_empty()) {
@@ -7541,6 +7702,13 @@ BD_Shape<T>::generalized_affine_preimage(const Variable var,
     return;
   }
 
+  if (try_exact_affine_transfer(
+        expr, Linear_Expression::zero(), denominator,
+        [&](auto& exact) {
+          exact.generalized_affine_preimage(var, relsym, expr, denominator);
+        })) {
+    return;
+  }
   // The preimage of an empty BDS is empty too.
   shortest_path_closure_assign();
   if (marked_empty()) {
@@ -7607,6 +7775,13 @@ BD_Shape<T>::generalized_affine_preimage(const Linear_Expression& lhs,
   if (relsym == NOT_EQUAL) {
     throw_invalid_argument("generalized_affine_preimage(e1, r, e2)",
                            "r is the disequality relation symbol");
+  }
+  if (try_exact_affine_transfer(
+        lhs, rhs, Coefficient_one(),
+        [&](auto& exact) {
+          exact.generalized_affine_preimage(lhs, relsym, rhs);
+        })) {
+    return;
   }
   // The preimage of an empty BDS is empty.
   shortest_path_closure_assign();

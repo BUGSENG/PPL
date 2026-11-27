@@ -21,6 +21,11 @@ need an identified benefit and compatible contracts.
   and measure copy cost, reader contention and memory use against
   independent copies.
 
+- Extend interruption tests with bounded stress coverage for concurrent
+  requests and withdrawals across successive callback registrations.
+  Require at least one delivered interruption and retain the deterministic
+  request-lifetime tests.
+
 - Evaluate strict-facet matching for NNC H79 widening that can preserve
   more of the common geometry. Verify stabilization, independence from
   representation history and the precision relation to BHRZ03.
@@ -46,6 +51,11 @@ need an identified benefit and compatible contracts.
   budgets with a fixed allowance for compact exponent syntax. Investigate
   rounding native inputs with near-cancelling mixed-radix scales without
   materializing the full exact fraction.
+
+- Investigate compact storage for zero-column bit matrices so loading an
+  empty-row snapshot can defer per-row storage. Preserve the ASCII token
+  grammar and independent row mutation. Check indexing, cache validation
+  and growth when columns are added.
 
 - Complete native exception cleanup before raising through the Prolog
   adapters. Ciao, XSB and YAP have nonlocal exception paths. Preserve the

@@ -915,6 +915,14 @@ public:
                                            dimension_type& c_second_var,
                                            Coefficient& c_coeff,
                                            Coefficient& c_term);
+
+  //! Identifies the signed matrix indices without scaling the row constant.
+  static bool extract_octagonal_difference(const Constraint& c,
+                                           dimension_type c_space_dim,
+                                           dimension_type& c_num_vars,
+                                           dimension_type& c_first_var,
+                                           dimension_type& c_second_var,
+                                           Coefficient& c_coeff);
 };
 
 } // namespace Parma_Polyhedra_Library
@@ -3007,6 +3015,20 @@ private:
   static dimension_type checked_space_dimension(dimension_type dimension,
                                                 const char* method);
 
+  //! Copies stored bounds before computing closure in destination arithmetic.
+  struct Unclosed_Copy {};
+
+  template <typename U>
+  Octagonal_Shape(const Octagonal_Shape<U>& y, Unclosed_Copy);
+
+  //! Uses exact boundary arithmetic when the native transfer may overflow.
+  template <typename Transfer>
+  bool
+  exact_affine_transfer_if_needed(const Linear_Expression& e1,
+                                  const Linear_Expression& e2,
+                                  Coefficient_traits::const_reference d,
+                                  Transfer transfer);
+
   //! The matrix that represents the octagonal shape.
   OR_Matrix<N> matrix;
 
@@ -3145,6 +3167,19 @@ private:
   void add_octagonal_constraint(dimension_type i,
                                 dimension_type j,
                                 const N& k);
+
+  //! Inserts the outward bounds of an accepted octagonal constraint.
+  void add_extracted_octagonal_constraint(dimension_type i,
+                                           dimension_type j,
+                                           dimension_type num_vars,
+                                           Coefficient_traits::const_reference coefficient,
+                                           const Constraint& c);
+
+  //! Adds the selected unary bounds for an affine constant image.
+  void add_affine_constant_bounds(dimension_type var_id,
+                                  Coefficient_traits::const_reference numer,
+                                  Coefficient_traits::const_reference denom,
+                                  Relation_Symbol relsym);
 
   //! Adds the constraint <CODE>matrix[i][j] <= numer/denom</CODE>.
   /* @satisfies PPL-SPEC-001167 */

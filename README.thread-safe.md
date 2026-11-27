@@ -53,9 +53,12 @@ Use `make_interruptible` in place of a worker's explicit `Thread_Init` guard
 to accept requests from `interrupt_thread`. A pending request takes precedence
 over the worker's directly set abandonment request at a checkpoint. Passing
 null to `interrupt_thread` withdraws the registration's request. Returning
-or unwinding from the wrapped callable also withdraws it. Keep a supplied
-`Throwable` alive until the worker can no longer use it, for example until
-joining the worker. A direct request remains subject to its caller's lifetime
+or unwinding from the wrapped callable also withdraws it. Delivery leaves
+the request pending. If the callable catches the exception and continues,
+later checkpoints still deliver the request until it is withdrawn or
+replaced. Resetting `abandon_expensive_computations` clears only the worker's
+direct request. Keep a supplied `Throwable` alive until the worker can no
+longer use it, for example until joining the worker. A direct request remains subject to its caller's lifetime
 and cleanup obligations.
 
 For C clients, follow the documented `ppl_thread_initialize()` and

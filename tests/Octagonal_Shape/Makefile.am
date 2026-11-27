@@ -68,6 +68,7 @@ bhz03widening1 \
 bhmz05widening1 \
 bounded1 \
 boundedaffineimage1 \
+boundedintegertransfers1 \
 boundedaffinepreimage1 \
 bounds1 \
 cc76extrapolation1 \
@@ -203,6 +204,8 @@ bhmz05widening1_SOURCES = bhmz05widening1.cc
 bounded1_SOURCES = bounded1.cc
 
 boundedaffineimage1_SOURCES = boundedaffineimage1.cc
+
+boundedintegertransfers1_SOURCES = boundedintegertransfers1.cc
 
 boundedaffinepreimage1_SOURCES = boundedaffinepreimage1.cc
 
