@@ -43,8 +43,8 @@ public class Linear_Expression_Difference
     */
     public Linear_Expression_Difference(Linear_Expression x,
                                         Linear_Expression y) {
-        lhs = x.clone();
-        rhs = y.clone();
+        lhs = copy_subtree(x);
+        rhs = copy_subtree(y);
     }
 
     //! Returns the left hand side of \p this.

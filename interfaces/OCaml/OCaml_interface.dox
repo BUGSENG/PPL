@@ -55,6 +55,12 @@ Here we just describe those aspects that are specific to the OCaml interface.
 
 \subsection OCaml_Interface_Overview Overview
 
+Native conversion of a <code>linear_expression</code> uses an explicit work
+list and preserves the grouping and configured coefficient rules of the
+expression. Supply finite, acyclic expressions. Native stack usage is
+independent of tree depth. Large expressions require corresponding heap
+storage and processing time.
+
 Powerset iterators and disjunct views retain their owning powerset. A view
 is valid only while its owner has not been released or used by an operation
 that can change or normalize its disjunct sequence. Such operations may invalidate

@@ -311,7 +311,7 @@ TITLE: Java mathematical representations and operation options
 STATUS: APPROVED
 COMPONENT: JAVA_INTERFACE
 APPLICABILITY: IF_JAVA
-VERIFICATION_METHODS: Analysis, Inspection
+VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: Java
 VISIBILITY: Public
 STATEMENT: >>>
@@ -326,6 +326,12 @@ constraint, congruence, generator and grid-generator meanings are specified by
 [LINK: PPL-SPEC-000071], [LINK: PPL-SPEC-000101], [LINK: PPL-SPEC-000141],
 [LINK: PPL-SPEC-000181] and [LINK: PPL-SPEC-000221], respectively. Returned mathematical objects
 may be normalized and need not preserve the input expression-tree shape.
+
+Conversion of a finite acyclic expression into native form shall preserve
+operator grouping and apply the configured coefficient rules at each node.
+This conversion and copying through built-in Java expression nodes shall use
+stack space independent of tree depth. Construction and cloning shall retain
+the documented ownership of copied operands.
 
 System and variable-set conversion shall retain the represented collection;
 artificial-parameter sequences shall retain their order. Relation objects shall
@@ -355,17 +361,19 @@ RATIONALE: >>>
 Java object layout, enum ordinals and container fields are representation details; native conversion must preserve their mathematical and option meanings.
 <<<
 VERIFICATION_CRITERIA: >>>
-Inspect each constructor/accessor correspondence, recursive expression case,
+Inspect each constructor/accessor correspondence, expression-node case,
 system iterator and enum switch against the Java definitions and native meanings.
 Check signed/unsigned range admission, affine constants, generator divisors,
 relation flags and container field positions. Use existing Java domain and
-solver scenarios as supporting runtime evidence; normalization is compared by
-mathematical meaning rather than expression-tree identity.
+solver scenarios as supporting runtime evidence, comparing normalization by
+mathematical meaning. Construct and copy mixed expression trees, check subtree
+independence and convert against an independently known affine result.
 <<<
 SOURCE: >>>
 ``interfaces/Java/jni/ppl_java_common.cc``;
 ``interfaces/Java/jni/ppl_java_common_defs.hh``;
 ``interfaces/Java/jni/ppl_java_common_inlines.hh``;
+``interfaces/Java/tests/Linear_Expression_test1.java``;
 ``interfaces/Java/parma_polyhedra_library``.
 <<<
 RELATIONS:

@@ -20,9 +20,13 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_ocaml_common_defs.hh"
-#include <utility>
-#include <ranges>
 #include <algorithm>
+#include <climits>
+#include <deque>
+#include <ranges>
+#include <unordered_set>
+#include <utility>
+#include <vector>
 
 namespace Parma_Polyhedra_Library {
 
@@ -186,37 +190,90 @@ build_ppl_Coefficient(value coeff) {
 
 Linear_Expression
 build_ppl_Linear_Expression(value e) {
-  switch (Tag_val(e)) {
-  case 0:
-    // Variable
-    return build_ppl_Variable(Field(e, 0));
-  case 1: {
-    // Coefficient
-    return Linear_Expression(Coefficient(mpz_class_val(Field(e, 0))));
+  // The variant tags follow the declaration of linear_expression.
+  enum : tag_t {
+    variable, coefficient, unary_plus, unary_minus, plus, minus, times
+  };
+  struct Visit {
+    value expression;
+    bool reduce;
+  };
+  const auto import_coefficient = [](value n) {
+    // Zarith can raise an OCaml exception if its limb bit count exceeds
+    // INT_MAX. The managed block bounds that count. Reject oversized
+    // values through C++ unwinding while the work stacks are live.
+    constexpr auto max_words = INT_MAX / (CHAR_BIT * sizeof(value));
+    if (Is_block(n) && Wosize_val(n) > max_words) {
+      throw std::invalid_argument("Zarith coefficient too large for GMP.");
+    }
+    return build_ppl_Coefficient(n);
+  };
+
+  // The caller holds the runtime lock and roots the expression. Read-only
+  // traversal and coefficient import neither allocate managed objects nor
+  // call OCaml, so the values in these native containers cannot move.
+  std::vector<Visit> pending{{e, false}};
+  std::deque<Linear_Expression> operands;
+  std::unordered_set<value> ancestors;
+  while (!pending.empty()) {
+    const auto [expression, reduce] = pending.back();
+    pending.pop_back();
+    if (!reduce) {
+      if (Is_long(expression) || Tag_val(expression) > times) {
+        throw std::invalid_argument("Invalid OCaml linear expression.");
+      }
+      const tag_t tag = Tag_val(expression);
+      if (tag == variable) {
+        operands.emplace_back(build_ppl_Variable(Field(expression, 0)));
+      }
+      else if (tag == coefficient) {
+        operands.emplace_back(import_coefficient(Field(expression, 0)));
+      }
+      else {
+        if (!ancestors.insert(expression).second) {
+          throw std::invalid_argument("Cyclic OCaml linear expression.");
+        }
+        pending.push_back({expression, true});
+        if (tag == plus || tag == minus) {
+          pending.push_back({Field(expression, 1), false});
+        }
+        pending.push_back({Field(expression, tag == times ? 1 : 0), false});
+      }
+      continue;
+    }
+
+    ancestors.erase(expression);
+    switch (Tag_val(expression)) {
+    case unary_minus:
+      neg_assign(operands.back());
+      break;
+    case plus:
+    case minus: {
+      // Use the ordinary native operators so every subtree retains its
+      // grouping, including any checked intermediate arithmetic.
+      auto& left = operands[operands.size() - 2];
+      const auto& right = operands.back();
+      if (Tag_val(expression) == plus) {
+        Linear_Expression sum = left + right;
+        left.m_swap(sum);
+      }
+      else {
+        Linear_Expression difference = left - right;
+        left.m_swap(difference);
+      }
+      operands.pop_back();
+      break;
+    }
+    case times:
+      operands.back() *= import_coefficient(Field(expression, 0));
+      break;
+    case unary_plus:
+      break;
+    default:
+      PPL_UNREACHABLE;
+    }
   }
-  case 2:
-    // Unary_Plus
-    return build_ppl_Linear_Expression(Field(e, 0));
-  case 3:
-    // Unary_Minus
-    return -build_ppl_Linear_Expression(Field(e, 0));
-  case 4:
-    // Plus
-    return build_ppl_Linear_Expression(Field(e, 0))
-      + build_ppl_Linear_Expression(Field(e, 1));
-  case 5:
-    // Minus
-    return build_ppl_Linear_Expression(Field(e, 0))
-      - build_ppl_Linear_Expression(Field(e, 1));
-  case 6: {
-    // Times
-    mpz_class z = mpz_class_val(Field(e, 0));
-    return Coefficient(z) * build_ppl_Linear_Expression(Field(e, 1));
-  }
-  default:
-    throw std::invalid_argument("PPL OCaml interface invalid_argument\n:"
-                                "error building PPL::Linear_Expression");
-  }
+  return operands.back();
 }
 
 /*! @satisfies PPL-SPEC-001692

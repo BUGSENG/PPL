@@ -38,6 +38,78 @@ public class Linear_Expression_test1 {
         return actual.subtract(expected).is_zero();
     }
 
+    private static Variable innermost_variable(Linear_Expression expression,
+                                                int layers) {
+        for (int i = 0; i < layers; ++i) {
+            Linear_Expression_Difference difference
+                = (Linear_Expression_Difference) expression;
+            Linear_Expression_Times product
+                = (Linear_Expression_Times) difference.left_hand_side();
+            Linear_Expression_Unary_Minus negation
+                = (Linear_Expression_Unary_Minus) product.linear_expression();
+            Linear_Expression_Sum sum
+                = (Linear_Expression_Sum) negation.argument();
+            expression = sum.left_hand_side();
+        }
+        return ((Linear_Expression_Variable) expression).argument();
+    }
+
+    /** @verifies PPL-SPEC-001728 Checks nested operand ownership and native conversion. */
+    public static boolean test_nested_expression_copies_have_independent_subtrees() {
+        Linear_Expression x = new Linear_Expression_Variable(new Variable(0));
+        Linear_Expression expression = x;
+        final int layers = 48;
+        for (int i = 0; i < layers; ++i) {
+            // Preserve x with small intermediates for checked coefficients.
+            expression = expression.sum(constant(2)).unary_minus()
+                .times(new Coefficient(-1)).subtract(constant(2));
+        }
+        Linear_Expression_Sum original
+            = new Linear_Expression_Sum(expression, expression);
+        Linear_Expression_Sum copied = original.clone();
+        Variable left = innermost_variable(original.left_hand_side(), layers);
+        Variable right = innermost_variable(original.right_hand_side(), layers);
+        Variable copied_left = innermost_variable(copied.left_hand_side(), layers);
+        Variable copied_right = innermost_variable(copied.right_hand_side(), layers);
+        return left != right && left != copied_left && right != copied_right
+            && copied_left != copied_right
+            && same_expression(expression, x)
+            && same_expression(copied, x.times(new Coefficient(2)));
+    }
+
+    private static class Clone_Probe extends Linear_Expression_Coefficient {
+        private final StringBuilder visits;
+        private final char label;
+
+        Clone_Probe(StringBuilder visits, char label, Coefficient coefficient) {
+            super(coefficient);
+            this.visits = visits;
+            this.label = label;
+        }
+
+        public Clone_Probe clone() {
+            visits.append(label);
+            return new Clone_Probe(visits, label, argument());
+        }
+    }
+
+    /** @verifies PPL-SPEC-001728 Checks subclass clone dispatch during operand copying. */
+    public static boolean test_builtin_copies_dispatch_subclass_clones_in_order() {
+        StringBuilder visits = new StringBuilder();
+        Linear_Expression_Sum source = new Linear_Expression_Sum(
+            new Clone_Probe(visits, 'L', new Coefficient(2)),
+            new Clone_Probe(visits, 'R', new Coefficient(3)));
+        visits.setLength(0);
+        Linear_Expression_Unary_Minus negation
+            = new Linear_Expression_Unary_Minus(source);
+        Linear_Expression_Sum copied = (Linear_Expression_Sum) negation.argument();
+        return visits.toString().equals("LR")
+            && copied.left_hand_side() instanceof Clone_Probe
+            && copied.right_hand_side() instanceof Clone_Probe
+            && copied.left_hand_side() != source.left_hand_side()
+            && copied.right_hand_side() != source.right_hand_side();
+    }
+
     public static boolean test_pip_constant_and_affine_values_preserve_constants() {
         Linear_Expression x = new Linear_Expression_Variable(new Variable(0));
         Linear_Expression p = new Linear_Expression_Variable(new Variable(1));
@@ -172,6 +244,27 @@ public class Linear_Expression_test1 {
         }
         finally {
             mip.free();
+        }
+    }
+
+    /** @verifies PPL-SPEC-001728 Checks recovery after a partially visited expression.
+     * @verifies PPL-SPEC-001690 Checks propagation of the original Java exception. */
+    public static boolean test_nested_expression_callback_failure_allows_later_conversion() {
+        final RuntimeException failure = new RuntimeException("Nested variable callback");
+        Variable variable = new Variable(0) {
+            public long id() {
+                throw failure;
+            }
+        };
+        Linear_Expression expression = new Callback_Expression(variable)
+            .subtract(constant(1)).sum(constant(2).times(new Coefficient(3)));
+        try {
+            expression.is_zero();
+            return false;
+        }
+        catch (RuntimeException e) {
+            return e == failure
+                && same_expression(constant(4).sum(constant(2)), constant(6));
         }
     }
 

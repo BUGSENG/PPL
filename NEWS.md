@@ -493,6 +493,10 @@ available without that interface where supported.
 
 ### Runtime and language bindings
 
+- Java and OCaml convert linear expression trees without recursion
+  proportional to nesting depth. Built-in Java expression nodes also copy
+  operands and clone their trees iteratively.
+
 - Strengthened thread initialization and finalization, timeout cleanup
   and interruption-state handling. `README.thread-safe.md` documents
   worker lifetimes, shared-object synchronization and binding restrictions,

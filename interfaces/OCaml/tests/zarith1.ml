@@ -1,7 +1,8 @@
 (** @file
     @verifies PPL-SPEC-001692 test and test_constant check Zarith/native value round trips.
+    @verifies PPL-SPEC-001692 test_nested_expression checks expression grouping and shared subexpressions.
     @verifies PPL-SPEC-001693 test compacts around a live native problem and checks usability.
-    @verifies PPL-SPEC-001694 The driver checks negative dimensions and checked conversion overflow.
+    @verifies PPL-SPEC-001694 The driver checks negative dimensions and checked conversion overflow, including arithmetic at an intermediate node.
 *)
 (* Zarith conversion and GC regression for every interface selection.
    Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
@@ -79,6 +80,43 @@ let test_constant n =
   check "Zarith endpoint conversion damaged a native object"
     (ppl_MIP_Problem_OK problem)
 
+let test_nested_expression () =
+  let x = Variable 0 in
+  let shared = Plus (x, Coefficient Z.one) in
+  let initial = Minus (Times (Z.of_int 2, x), Coefficient (Z.of_int 3)) in
+  let rec nest remaining expr =
+    if remaining = 0 then expr
+    else
+      let next =
+        if remaining mod 2 = 0 then Minus (shared, Minus (shared, expr))
+        else Minus (Plus (Unary_Plus expr, shared),
+                    Unary_Minus (Unary_Minus shared))
+      in
+      nest (remaining - 1) next
+  in
+  let expression = nest 128 initial in
+  Gc.compact ();
+  let problem = ppl_new_MIP_Problem 1 [] expression Maximization in
+  let returned = ppl_MIP_Problem_objective_function problem in
+  check "nested expression constant changed"
+    (Z.equal (evaluate Z.zero returned) (Z.of_int (-3)));
+  check "nested expression variable coefficient changed"
+    (Z.equal (evaluate (Z.of_int 3) returned) (Z.of_int 3))
+
+let test_checked_expression_grouping () =
+  let maximum = Coefficient (ppl_Coefficient_max ()) in
+  let one = Coefficient Z.one in
+  let valid = Plus (maximum, Minus (one, one)) in
+  let overflow = Minus (Plus (maximum, one), one) in
+  check "representable grouping changed"
+    (ppl_Linear_Expression_is_zero (Minus (valid, maximum)));
+  (try
+     ignore (ppl_Linear_Expression_is_zero overflow);
+     failwith "intermediate expression overflow accepted"
+   with PPL_arithmetic_overflow _ -> ());
+  check "conversion after expression overflow failed"
+    (ppl_Linear_Expression_is_zero (Minus (valid, maximum)))
+
 let () =
   (try
      ignore (ppl_new_MIP_Problem_from_space_dimension (-1));
@@ -90,9 +128,10 @@ let () =
     [Z.of_int max_int; Z.of_int min_int; n; Z.neg n]
   in
   List.iter test (small @ large);
+  test_nested_expression ();
   if ppl_Coefficient_is_bounded () then
     List.iter test_constant [ppl_Coefficient_min (); ppl_Coefficient_max ()];
-  if checked_coefficients then
+  if checked_coefficients then (
     List.iter (fun n ->
       try
         ignore (ppl_new_MIP_Problem 0 [] (Coefficient n) Maximization);
@@ -101,4 +140,5 @@ let () =
     ) [Z.add (ppl_Coefficient_max ()) Z.one;
        Z.sub (ppl_Coefficient_min ()) Z.one;
        Z.shift_left Z.one 257; Z.neg (Z.shift_left Z.one 257)];
+    test_checked_expression_grouping ());
   Gc.full_major ()

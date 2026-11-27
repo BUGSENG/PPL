@@ -35,7 +35,7 @@ public class Linear_Expression_Unary_Minus
       The source value used to initialize this object.
     */
     public Linear_Expression_Unary_Minus(Linear_Expression x) {
-        arg = x.clone();
+        arg = copy_subtree(x);
     }
 
     //! Returns the value that \p this negates.

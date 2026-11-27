@@ -21,6 +21,11 @@ site: https://bugseng.com/ppl . */
 
 #include "ppl_java_common_defs.hh"
 
+#include <deque>
+#include <memory>
+#include <type_traits>
+#include <vector>
+
 namespace Parma_Polyhedra_Library {
 
 namespace Interfaces {
@@ -938,66 +943,152 @@ build_cxx_constraint(JNIEnv* env, jobject j_constraint) {
   }
 }
 
+namespace {
+
+// Traversal work outlives individual local reference frames. Retain pending
+// Java nodes with global references and release them even if conversion throws.
+struct Expression_Reference_Deleter {
+  JNIEnv* env = nullptr;
+
+  void operator()(jobject ref) const noexcept {
+    env->DeleteGlobalRef(ref);
+  }
+};
+
+using Expression_Reference
+  = std::unique_ptr<std::remove_pointer_t<jobject>, Expression_Reference_Deleter>;
+
+class Expression_Local_Frame {
+public:
+  explicit Expression_Local_Frame(JNIEnv* env) : env_(env) {
+    if (env_->PushLocalFrame(8) < 0) {
+      CHECK_EXCEPTION_THROW(env_);
+      throw std::bad_alloc();
+    }
+  }
+
+  ~Expression_Local_Frame() {
+    env_->PopLocalFrame(nullptr);
+  }
+
+  Expression_Local_Frame(const Expression_Local_Frame&) = delete;
+  Expression_Local_Frame& operator=(const Expression_Local_Frame&) = delete;
+
+private:
+  JNIEnv* const env_;
+};
+
+enum class Expression_Action {
+  VISIT, SUM, DIFFERENCE, SCALE, NEGATE
+};
+
+struct Expression_Job {
+  Expression_Action action;
+  Expression_Reference node;
+  Coefficient factor = 0;
+};
+
+} // namespace
+
 /*! @satisfies PPL-SPEC-001728 */
 Linear_Expression
 build_cxx_linear_expression(JNIEnv* env, jobject j_le) {
-  require_java_value(j_le, "null linear expression");
-  jfieldID fID;
-  jclass current_class = env->GetObjectClass(j_le);
-  // LE_Variable
-  if (env->IsAssignableFrom(current_class,
-                            cached_classes.Linear_Expression_Variable)) {
-    jmethodID mID = cached_FMIDs.Linear_Expression_Variable_var_id_ID;
-    jlong var_id = env->CallLongMethod(j_le, mID);
+  CHECK_EXCEPTION_THROW(env);
+  using Action = Expression_Action;
+  std::vector<Expression_Job> work;
+  std::deque<Linear_Expression> values;
+  const auto schedule = [&](jobject node) {
+    require_java_value(node, "null linear expression");
+    Expression_Reference reference(env->NewGlobalRef(node), {env});
     CHECK_EXCEPTION_THROW(env);
-    return Linear_Expression(Variable(jtype_to_unsigned<dimension_type>(var_id)));
+    if (!reference) {
+      throw std::bad_alloc();
+    }
+    work.push_back({Action::VISIT, std::move(reference)});
+  };
+
+  schedule(j_le);
+  while (!work.empty()) {
+    const Expression_Job job = std::move(work.back());
+    work.pop_back();
+
+    // Apply the original operators to each complete pair of operands. In
+    // particular, keep the same intermediate arithmetic for bounded profiles.
+    switch (job.action) {
+    case Action::SUM:
+    case Action::DIFFERENCE: {
+      const auto& rhs = values.back();
+      const auto& lhs = values[values.size() - 2];
+      Linear_Expression result = job.action == Action::SUM ? lhs + rhs : lhs - rhs;
+      values.pop_back();
+      values.back().m_swap(result);
+      continue;
+    }
+    case Action::SCALE:
+      values.back() *= job.factor;
+      continue;
+    case Action::NEGATE:
+      neg_assign(values.back());
+      continue;
+    case Action::VISIT:
+      break;
+    }
+
+    const Expression_Local_Frame local_frame(env);
+    const jobject node = job.node.get();
+    if (env->IsInstanceOf(node, cached_classes.Linear_Expression_Variable)) {
+      const jlong var_id
+        = env->CallLongMethod(node, cached_FMIDs.Linear_Expression_Variable_var_id_ID);
+      CHECK_EXCEPTION_THROW(env);
+      values.emplace_back(Variable(jtype_to_unsigned<dimension_type>(var_id)));
+      continue;
+    }
+    if (env->IsInstanceOf(node, cached_classes.Linear_Expression_Coefficient)) {
+      jobject coeff
+        = env->GetObjectField(node, cached_FMIDs.Linear_Expression_Coefficient_coeff_ID);
+      CHECK_EXCEPTION_THROW(env);
+      values.emplace_back(build_cxx_coeff(env, coeff));
+      continue;
+    }
+    const bool is_sum = env->IsInstanceOf(node, cached_classes.Linear_Expression_Sum);
+    if (is_sum || env->IsInstanceOf(node, cached_classes.Linear_Expression_Difference)) {
+      const jfieldID rhs_id = is_sum ? cached_FMIDs.Linear_Expression_Sum_rhs_ID
+                                    : cached_FMIDs.Linear_Expression_Difference_rhs_ID;
+      const jfieldID lhs_id = is_sum ? cached_FMIDs.Linear_Expression_Sum_lhs_ID
+                                    : cached_FMIDs.Linear_Expression_Difference_lhs_ID;
+      work.push_back({is_sum ? Action::SUM : Action::DIFFERENCE, {}});
+      jobject rhs = env->GetObjectField(node, rhs_id);
+      CHECK_EXCEPTION_THROW(env);
+      schedule(rhs);
+      jobject lhs = env->GetObjectField(node, lhs_id);
+      CHECK_EXCEPTION_THROW(env);
+      schedule(lhs);
+      continue;
+    }
+    if (env->IsInstanceOf(node, cached_classes.Linear_Expression_Times)) {
+      jobject coeff
+        = env->GetObjectField(node, cached_FMIDs.Linear_Expression_Times_coeff_ID);
+      CHECK_EXCEPTION_THROW(env);
+      work.push_back({Action::SCALE, {}, build_cxx_coeff(env, coeff)});
+      jobject operand
+        = env->GetObjectField(node, cached_FMIDs.Linear_Expression_Times_lin_expr_ID);
+      CHECK_EXCEPTION_THROW(env);
+      schedule(operand);
+      continue;
+    }
+    if (env->IsInstanceOf(node, cached_classes.Linear_Expression_Unary_Minus)) {
+      work.push_back({Action::NEGATE, {}});
+      jobject operand
+        = env->GetObjectField(node, cached_FMIDs.Linear_Expression_Unary_Minus_arg_ID);
+      CHECK_EXCEPTION_THROW(env);
+      schedule(operand);
+      continue;
+    }
+    PPL_JAVA_UNEXPECTED;
   }
-  // LE_Coefficient
-  if (env->IsAssignableFrom(current_class,
-                            cached_classes.Linear_Expression_Coefficient)) {
-    fID = cached_FMIDs.Linear_Expression_Coefficient_coeff_ID;
-    jobject ppl_coeff = env->GetObjectField(j_le, fID);
-    return Linear_Expression(build_cxx_coeff(env, ppl_coeff));
-  }
-  // LE_Sum
-  if (env->IsAssignableFrom(current_class,
-                            cached_classes.Linear_Expression_Sum)) {
-    fID = cached_FMIDs.Linear_Expression_Sum_lhs_ID;
-    jobject l_value = env->GetObjectField(j_le, fID);
-    fID = cached_FMIDs.Linear_Expression_Sum_rhs_ID;
-    jobject r_value = env->GetObjectField(j_le, fID);
-    return build_cxx_linear_expression(env, l_value)
-      + build_cxx_linear_expression(env, r_value);
-  }
-  // LE_Times
-  if (env->IsAssignableFrom(current_class,
-                            cached_classes.Linear_Expression_Times)) {
-    fID = cached_FMIDs.Linear_Expression_Times_coeff_ID;
-    jobject coeff_value = env->GetObjectField(j_le, fID);
-    fID = cached_FMIDs.Linear_Expression_Times_lin_expr_ID;
-    jobject le_value = env->GetObjectField(j_le, fID);
-    return build_cxx_coeff(env, coeff_value)
-      * build_cxx_linear_expression(env, le_value);
-  }
-  // LE_Difference
-  if (env->IsAssignableFrom(current_class,
-                            cached_classes.Linear_Expression_Difference)) {
-    fID = cached_FMIDs.Linear_Expression_Difference_lhs_ID;
-    jobject l_value = env->GetObjectField(j_le,fID);
-    fID = cached_FMIDs.Linear_Expression_Difference_rhs_ID;
-    jobject r_value = env->GetObjectField(j_le, fID);
-    return build_cxx_linear_expression(env, l_value)
-      - build_cxx_linear_expression(env, r_value);
-  }
-  // LE_Unary_Minus
-  if (env->IsAssignableFrom(current_class,
-                            cached_classes.Linear_Expression_Unary_Minus)) {
-    fID = cached_FMIDs.Linear_Expression_Unary_Minus_arg_ID;
-    jobject le_value = env->GetObjectField(j_le, fID);
-    return -build_cxx_linear_expression(env, le_value);
-  }
-  // All cases dealt with above.
-  PPL_JAVA_UNEXPECTED;
+
+  PPL_ASSERT(values.size() == 1);
+  return values.back();
 }
 
 /*! @satisfies PPL-SPEC-001728 */

@@ -53,7 +53,7 @@ public class Linear_Expression_Times
     */
     public Linear_Expression_Times(Coefficient c, Linear_Expression l) {
         coeff = new Coefficient(c);
-        lin_expr = l.clone();
+        lin_expr = copy_subtree(l);
     }
 
     //! Builds an object cloning the input arguments.
@@ -64,8 +64,7 @@ public class Linear_Expression_Times
       The source coefficient used to construct the object.
     */
     public Linear_Expression_Times(Linear_Expression l, Coefficient c) {
-        coeff = new Coefficient(c);
-        lin_expr = l.clone();
+        this(c, l);
     }
 
     //! Returns the coefficient of \p this.

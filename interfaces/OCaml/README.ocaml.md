@@ -146,6 +146,14 @@ configuration. `Ppl_ocaml` includes `Ppl_ocaml_globals` automatically.
 Consult the reference matching your installed configuration for available
 domain operations and their signatures.
 
+## Linear expressions
+
+Native conversion of a `linear_expression` uses an explicit work list.
+Supply finite, acyclic expressions. Conversion preserves grouping and applies
+the configured coefficient rules at each operation. Large expressions require
+corresponding heap storage and processing time, with native stack usage
+independent of tree depth.
+
 ## Migrating clients from MLGMP
 
 Coefficients now have Zarith's Z.t type, replacing Gmp.Z.t. Rebuild clients

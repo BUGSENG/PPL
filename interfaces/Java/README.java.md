@@ -107,6 +107,15 @@ update internal caches. See `README.thread-safe.md` for the native lifetime
 and synchronization rules. Reinitialization starts a fresh lifetime; it
 does not revive objects or views from a completed lifetime.
 
+## Linear expressions
+
+Built-in `Linear_Expression` classes copy their operands during construction
+and make independent copies on `clone()`. Copying built-in nodes and
+converting expressions to native PPL values use explicit work lists, so
+stack usage stays independent of tree depth. Supply finite, acyclic trees.
+Conversion preserves grouping and the configured coefficient rules at each
+operation. Large trees require corresponding heap storage and processing time.
+
 ## Native objects and borrowed views
 
 ### PIP solution-tree handles

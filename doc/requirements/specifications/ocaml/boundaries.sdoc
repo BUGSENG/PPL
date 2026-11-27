@@ -21,6 +21,12 @@ equality and strict/non-strict inequality meaning, and generator kind.
 Returned values shall denote the native result; syntactic tree shape and
 normalization need not be preserved.
 
+Conversion of finite acyclic expressions to native objects shall preserve
+operator grouping and apply the configured coefficient rules at each node.
+Native stack usage shall be independent of expression depth. The expression
+values used during traversal shall remain valid under the OCaml runtime's
+lifetime and collection rules.
+
 A point or closure point with expression coordinates :math:`a_i` and nonzero
 divisor :math:`d` denotes coordinates :math:`a_i/d`. Lines and rays denote the
 native direction described by the expression. Grid generators and congruences
@@ -60,7 +66,11 @@ RATIONALE: >>>
 An algebraic representation can change tree shape while preserving exactly the same affine function or geometric object.
 <<<
 VERIFICATION_CRITERIA: >>>
-Independently evaluate returned affine expressions, round-trip positive/negative/zero and configured coefficient endpoints, and check multiple coordinates, all five relation kinds and all four polyhedral generator kinds. Include immediate and large Zarith values, divisor normalization and compacting collections.
+Independently evaluate returned affine expressions and convert nested inputs
+with known grouped affine results. Round-trip positive, negative, zero and
+configured coefficient endpoints. Check multiple coordinates, all five
+relation kinds and all four polyhedral generator kinds. Include immediate
+and large Zarith values, divisor normalization and compacting collections.
 <<<
 SOURCE: >>>
 ``interfaces/OCaml/ppl_ocaml_globals.mli``; ``interfaces/OCaml/ppl_ocaml_common.cc``; ``interfaces/OCaml/ppl_ocaml_globals.ml``; ``interfaces/OCaml/tests/zarith1.ml``; ``interfaces/OCaml/tests/polyhedron1.ml``; ``interfaces/OCaml/tests/boundary_contracts1.ml``.

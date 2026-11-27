@@ -40,8 +40,8 @@ public class Linear_Expression_Sum
       The source value used to initialize this object.
     */
     public Linear_Expression_Sum(Linear_Expression x, Linear_Expression y) {
-        lhs = x.clone();
-        rhs = y.clone();
+        lhs = copy_subtree(x);
+        rhs = copy_subtree(y);
     }
 
     //! Returns the left hand side of \p this.

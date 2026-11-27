@@ -21,14 +21,76 @@ site: https://bugseng.com/ppl . */
 
 package parma_polyhedra_library;
 
+import java.util.ArrayDeque;
+
 //! A linear expression.
 /*! \ingroup PPL_Java_interface
   An object of the class Linear_Expression represents a linear expression
   that can be built from a Linear_Expression_Variable,
   Linear_Expression_Coefficient, Linear_Expression_Sum,
-  Linear_Expression_Difference, Linear_Expression_Unary_Minus.
+  Linear_Expression_Difference, Linear_Expression_Times and
+  Linear_Expression_Unary_Minus. Built-in operators copy their operands
+  and visit built-in subtrees without recursive calls.
 */
 public abstract class Linear_Expression implements Cloneable {
+
+    private Linear_Expression shallow_copy() {
+        try {
+            return (Linear_Expression) super.clone();
+        }
+        catch (CloneNotSupportedException e) {
+            // Every Linear_Expression is Cloneable.
+            throw new AssertionError(e);
+        }
+    }
+
+    static Linear_Expression copy_subtree(Linear_Expression source) {
+        if (source instanceof Linear_Expression_Coefficient
+            || source instanceof Linear_Expression_Variable) {
+            return source.clone();
+        }
+        ArrayDeque<Runnable> pending = new ArrayDeque<>();
+        Linear_Expression copy = copy_node(source, pending);
+        while (!pending.isEmpty()) {
+            pending.pop().run();
+        }
+        return copy;
+    }
+
+    private static Linear_Expression copy_node(Linear_Expression source,
+                                               ArrayDeque<Runnable> pending) {
+        // Use the virtual clone for user subclasses and leaf nodes.
+        Class<?> type = source.getClass();
+        if (type == Linear_Expression_Sum.class) {
+            Linear_Expression_Sum copy
+                = (Linear_Expression_Sum) source.shallow_copy();
+            // The stack visits the left operand first, as the constructor did.
+            pending.push(() -> copy.rhs = copy_node(copy.rhs, pending));
+            pending.push(() -> copy.lhs = copy_node(copy.lhs, pending));
+            return copy;
+        }
+        if (type == Linear_Expression_Difference.class) {
+            Linear_Expression_Difference copy
+                = (Linear_Expression_Difference) source.shallow_copy();
+            pending.push(() -> copy.rhs = copy_node(copy.rhs, pending));
+            pending.push(() -> copy.lhs = copy_node(copy.lhs, pending));
+            return copy;
+        }
+        if (type == Linear_Expression_Times.class) {
+            Linear_Expression_Times copy
+                = (Linear_Expression_Times) source.shallow_copy();
+            copy.coeff = new Coefficient(copy.coeff);
+            pending.push(() -> copy.lin_expr = copy_node(copy.lin_expr, pending));
+            return copy;
+        }
+        if (type == Linear_Expression_Unary_Minus.class) {
+            Linear_Expression_Unary_Minus copy
+                = (Linear_Expression_Unary_Minus) source.shallow_copy();
+            pending.push(() -> copy.arg = copy_node(copy.arg, pending));
+            return copy;
+        }
+        return source.clone();
+    }
 
     //! Returns the sum of \p this and \p y.
     /*!

@@ -37,6 +37,17 @@ site: https://bugseng.com/ppl . */
   by the PPL is given in the main \extref{preamble, PPL user manual}.
   Here we just describe those aspects that are specific to the Java interface.
 
+  \anchor Java_Linear_Expressions
+  <H2>Linear expressions</H2>
+
+Built-in linear expression classes copy operands on construction and make
+independent copies on <code>clone()</code>. Copying built-in nodes and
+converting expressions to native PPL values use explicit work lists, with
+stack usage independent of tree depth. Supply finite, acyclic expression
+trees. Native conversion preserves expression grouping and uses the
+configured coefficient rules at each operation. Large trees require heap
+storage and processing time in proportion to the work performed.
+
   \anchor Java_Build_Requirements
   <H2>Build requirements</H2>
 
