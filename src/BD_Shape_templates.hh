@@ -5062,6 +5062,19 @@ BD_Shape<T>::affine_image(const Variable var,
   if (v > space_dim) {
     throw_dimension_incompatible("affine_image(v, e, d)", var.id());
   }
+  if constexpr (std::numeric_limits<T>::is_integer
+                && std::numeric_limits<T>::is_bounded) {
+    if (marked_empty()) {
+      return;
+    }
+    // Intermediate products and sums can overflow even when the final
+    // bound is representable. Narrow only the final matrix, outwards.
+    BD_Shape<mpq_class> exact(*this);
+    exact.affine_image(var, expr, denominator);
+    BD_Shape result(exact);
+    m_swap(result);
+    return;
+  }
   // The image of an empty BDS is empty too.
   shortest_path_closure_assign();
   if (marked_empty()) {
@@ -6363,6 +6376,17 @@ BD_Shape<T>::affine_preimage(const Variable var,
   if (v > space_dim) {
     throw_dimension_incompatible("affine_preimage(v, e, d)", var.id());
   }
+  if constexpr (std::numeric_limits<T>::is_integer
+                && std::numeric_limits<T>::is_bounded) {
+    if (marked_empty()) {
+      return;
+    }
+    BD_Shape<mpq_class> exact(*this);
+    exact.affine_preimage(var, expr, denominator);
+    BD_Shape result(exact);
+    m_swap(result);
+    return;
+  }
   // The image of an empty BDS is empty too.
   shortest_path_closure_assign();
   if (marked_empty()) {
@@ -6545,6 +6569,17 @@ BD_Shape<T>
   if (bds_space_dim < ub_space_dim) {
     throw_dimension_incompatible("bounded_affine_image(v, lb, ub, d)",
                                  "ub", ub_expr);
+  }
+  if constexpr (std::numeric_limits<T>::is_integer
+                && std::numeric_limits<T>::is_bounded) {
+    if (marked_empty()) {
+      return;
+    }
+    BD_Shape<mpq_class> exact(*this);
+    exact.bounded_affine_image(var, lb_expr, ub_expr, denominator);
+    BD_Shape result(exact);
+    m_swap(result);
+    return;
   }
   // Any image of an empty BDS is empty.
   shortest_path_closure_assign();
@@ -6803,6 +6838,17 @@ BD_Shape<T>
   if (space_dim < ub_space_dim) {
     throw_dimension_incompatible("bounded_affine_preimage(v, lb, ub, d)",
                                  "ub", ub_expr);
+  }
+  if constexpr (std::numeric_limits<T>::is_integer
+                && std::numeric_limits<T>::is_bounded) {
+    if (marked_empty()) {
+      return;
+    }
+    BD_Shape<mpq_class> exact(*this);
+    exact.bounded_affine_preimage(var, lb_expr, ub_expr, denominator);
+    BD_Shape result(exact);
+    m_swap(result);
+    return;
   }
   // Any preimage of an empty BDS is empty.
   shortest_path_closure_assign();

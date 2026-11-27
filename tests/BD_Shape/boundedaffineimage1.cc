@@ -651,6 +651,22 @@ multiple_free_contributors_preserve_finite_lower_bound() {
                              empty_expected, true);
 }
 
+/*! @verifies PPL-SPEC-001117 */
+bool
+bounded_integer_interval_image_retains_representable_bounds() {
+  const Variable A(0);
+  const Variable B(1);
+  BD_Shape<int8_t> bds(2);
+  bds.add_constraint(B == 112);
+  // Both numerators exceed the range even though the two endpoints fit.
+  bds.bounded_affine_image(A, 3*B - 124, 3*B - 120, 2);
+  BD_Shape<int8_t> expected(2);
+  expected.add_constraint(B == 112);
+  expected.add_constraint(A >= 106);
+  expected.add_constraint(A <= 108);
+  return bds.OK() && bds == expected;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -673,4 +689,5 @@ BEGIN_MAIN
   DO_TEST(self_referential_upper_bound_uses_old_target);
   DO_TEST(single_free_contributor_preserves_only_representable_slopes);
   DO_TEST(multiple_free_contributors_preserve_finite_lower_bound);
+  DO_TEST(bounded_integer_interval_image_retains_representable_bounds);
 END_MAIN

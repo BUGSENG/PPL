@@ -894,6 +894,18 @@ copy_preimage_transfers_relative_lower_and_upper_bounds() {
          unit_preimage_literal_interval_history(-1, 5, -5, 3, true);
 }
 
+/*! @verifies PPL-SPEC-001112 */
+bool
+bounded_integer_preimage_keeps_finite_inverse_bounds() {
+  const Variable A(0);
+  BD_Shape<int8_t> bds(1);
+  bds.add_constraint(A == 112);
+  // The inverse evaluates (4*A - 112)/3, whose numerator does not fit.
+  const BD_Shape<int8_t> expected(bds);
+  bds.affine_preimage(A, 3*A + 112, 4);
+  return bds.OK() && bds == expected;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -923,4 +935,5 @@ BEGIN_MAIN
   DO_TEST(copy_preimage_retains_stronger_donor_upper_bound);
   DO_TEST(copy_preimage_equal_intervals_preserve_closed_cache);
   DO_TEST(copy_preimage_transfers_relative_lower_and_upper_bounds);
+  DO_TEST(bounded_integer_preimage_keeps_finite_inverse_bounds);
 END_MAIN

@@ -983,6 +983,19 @@ reflected_copy_then_self_reflection_restores_the_donor_range() {
   return reflected_axis_history(REFLECT_COPY_THEN_SELF);
 }
 
+/*! @verifies PPL-SPEC-001111 */
+bool
+bounded_integer_image_rounds_only_the_final_bound() {
+  const Variable A(0);
+  BD_Shape<int8_t> bds(1);
+  bds.add_constraint(A == 112);
+  // The numerator is -216; dividing makes the result fit again.
+  bds.affine_image(A, 120 - 3*A, 2);
+  BD_Shape<int8_t> expected(1);
+  expected.add_constraint(A == -108);
+  return bds.OK() && bds == expected;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1015,4 +1028,5 @@ BEGIN_MAIN
   DO_TEST(two_self_reflections_restore_the_original_axis_interval);
   DO_TEST(reflected_copy_preserves_the_donor_frame_equality);
   DO_TEST(reflected_copy_then_self_reflection_restores_the_donor_range);
+  DO_TEST(bounded_integer_image_rounds_only_the_final_bound);
 END_MAIN

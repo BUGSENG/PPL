@@ -788,6 +788,18 @@ bounded_preimage_oversized_upper_expression_preserves_receiver() {
     }, 1);
 }
 
+/*! @verifies PPL-SPEC-001118 */
+bool
+bounded_integer_interval_preimage_keeps_finite_bound() {
+  const Variable A(0);
+  BD_Shape<int8_t> bds(1);
+  bds.add_constraint(A == 112);
+  const BD_Shape<int8_t> expected(bds);
+  const Linear_Expression endpoint = 3*A + 112;
+  bds.bounded_affine_preimage(A, endpoint, endpoint, 4);
+  return bds.OK() && bds == expected;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -817,4 +829,5 @@ BEGIN_MAIN
   DO_TEST(bounded_preimage_invalid_target_preserves_receiver);
   DO_TEST(bounded_preimage_oversized_lower_expression_preserves_receiver);
   DO_TEST(bounded_preimage_oversized_upper_expression_preserves_receiver);
+  DO_TEST(bounded_integer_interval_preimage_keeps_finite_bound);
 END_MAIN
