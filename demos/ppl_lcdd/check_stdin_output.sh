@@ -49,3 +49,33 @@ test ! -s "$workdir/explicit stdout"
 cmp "$reference" "$output"
 cmp "$PPL_LCDD_SRCDIR/examples/cube3.ine" "$input"
 echo 'Standard-input output routing passed.'
+
+# @verifies PPL-SPEC-001734
+"$PPL_LCDD" -h >"$workdir/help"
+check_limit() {
+  limit=$1
+  option=$2
+  value=$3
+  diagnostic=$4
+  if grep -F -e "$limit" "$workdir/help" > /dev/null; then
+    "$PPL_LCDD" "${option}${value}" <"$input" >"$workdir/limited stdout"
+    cmp "$reference" "$workdir/limited stdout"
+    return
+  fi
+  result=0
+  "$PPL_LCDD" "${option}${value}" "$workdir/nonexistent input" \
+    >"$workdir/unavailable stdout" 2>"$workdir/unavailable stderr" || result=$?
+  test "$result" -eq 1
+  test ! -s "$workdir/unavailable stdout"
+  grep -F -e "$diagnostic" "$workdir/unavailable stderr" > /dev/null
+}
+
+# The cube needs negligible CPU time. Zero avoids imposing an address-space
+# limit on builds with instrumented allocators and the same conversion applies.
+check_limit --max-cpu -C 60 'CPU time limits (-C, --max-cpu) are unavailable'
+check_limit --max-memory -R 0 'address-space limits (-R, --max-memory) are unavailable'
+if ! grep -F -e 'does not support long options' "$workdir/help" > /dev/null; then
+  check_limit --max-cpu --max-cpu= 0 'CPU time limits (-C, --max-cpu) are unavailable'
+  check_limit --max-memory --max-memory= 0 'address-space limits (-R, --max-memory) are unavailable'
+fi
+echo 'Resource-limit option handling passed.'

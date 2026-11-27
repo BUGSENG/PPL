@@ -31,8 +31,6 @@ site: https://bugseng.com/ppl . */
 #if defined(USE_PPL)
 
 #include "ppl.hh"
-#include <utility>
-
 #ifdef PPL_THREAD_SAFE
 #define MULTI_THREADED 1
 #include "Thread_Pool_defs.hh"
@@ -160,6 +158,7 @@ typedef std::unique_ptr<Matrix, PolyLib_Matrix_Deleter> PolyLib_Matrix;
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
+#include <utility>
 
 #if MULTI_THREADED
 #define THREAD_LOCAL thread_local
@@ -201,16 +200,16 @@ typedef std::unique_ptr<Matrix, PolyLib_Matrix_Deleter> PolyLib_Matrix;
 # include <sys/resource.h>
 #endif
 
-#if defined(USE_POLKA)
 #if defined(PPL_HAVE_SYS_RESOURCE_H) && defined(PPL_HAVE_UNISTD_H) \
   && PPL_HAVE_DECL_SETRLIMIT && PPL_HAVE_DECL_SIGACTION \
   && defined(RLIMIT_CPU) && defined(SIGXCPU)
 # define PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME
 #endif
-#elif defined(PPL_HAVE_SYS_RESOURCE_H) \
+
+#if defined(PPL_HAVE_SYS_RESOURCE_H) && PPL_HAVE_DECL_SETRLIMIT \
   && PPL_CXX_SUPPORTS_LIMITING_MEMORY \
-  && (defined(SA_ONESHOT) || defined(SA_RESETHAND))
-# define PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME
+  && PPL_HAVE_DECL_RLIMIT_AS
+# define PPL_LCDD_SUPPORTS_LIMIT_ON_MEMORY
 #endif
 
 namespace {
@@ -255,9 +254,11 @@ usage(const char* const program) {
     "the same polyhedron.\n\n"
     "Options:\n"
 #ifdef PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME
-    "  -CSECS, --max-cpu=SECS  limits CPU usage to SECS seconds\n"
-#endif // defined(PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME)
-    "  -RMB, --max-memory=MB   limits memory usage to MB megabytes\n"
+    "  -CSECS, --max-cpu=SECS  limits CPU time to SECS seconds (0 adds no limit)\n"
+#endif
+#ifdef PPL_LCDD_SUPPORTS_LIMIT_ON_MEMORY
+    "  -RMB, --max-memory=MB   limits address space to MB MiB (0 adds no limit)\n"
+#endif
     "  -h, --help              prints this help text to stdout\n"
 #if MULTI_THREADED
     "  -oPATH, --output=PATH   writes output files into directory PATH\n"
@@ -301,11 +302,12 @@ usage(const char* const program) {
 const char* program_name = nullptr;
 
 #ifdef PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME
-unsigned long max_seconds_of_cpu_time = 0;
-#endif // defined(PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME)
+rlim_t max_seconds_of_cpu_time = 0;
+#endif
 
-/*! @satisfies PPL-SPEC-001734 */
-unsigned long max_bytes_of_virtual_memory = 0;
+#ifdef PPL_LCDD_SUPPORTS_LIMIT_ON_MEMORY
+rlim_t max_bytes_of_virtual_memory = 0;
+#endif
 /*! @satisfies PPL-SPEC-001734 */
 bool print_timings = false;
 /*! @satisfies PPL-SPEC-001734 */
@@ -479,44 +481,80 @@ warning(const char* format, ...) {
 }
 #endif // defined(USE_PPL)
 
-#ifdef PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME
+#if defined(PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME) \
+  || defined(PPL_LCDD_SUPPORTS_LIMIT_ON_MEMORY)
 
-extern "C" typedef void (* const sig_handler_type)(int);
+bool
+is_finite_limit(const rlim_t limit) {
+  return limit != RLIM_INFINITY
+#ifdef RLIM_SAVED_CUR
+    && limit != RLIM_SAVED_CUR
+#endif
+#ifdef RLIM_SAVED_MAX
+    && limit != RLIM_SAVED_MAX
+#endif
+    ;
+}
 
-void
-set_alarm_on_cpu_time(const unsigned long seconds, sig_handler_type handler) {
-  sigset_t mask;
-  sigemptyset(&mask);
+/*! @satisfies PPL-SPEC-001734 */
+rlim_t
+parse_resource_limit(const char* argument, const char* option,
+                     const unsigned long unit) {
+  if (*argument == '\0' || strspn(argument, "0123456789") != strlen(argument)) {
+    fatal("a non-negative integer must follow `%s'", option);
+  }
+  errno = 0;
+  const unsigned long value = strtoul(argument, nullptr, 10);
+  if (errno == ERANGE || value > ULONG_MAX/unit) {
+    fatal("limit for `%s' is too large for this platform", option);
+  }
+  const unsigned long scaled = value*unit;
+  if (!std::in_range<rlim_t>(scaled)
+      || !is_finite_limit(static_cast<rlim_t>(scaled))) {
+    fatal("limit for `%s' is too large for this platform", option);
+  }
+  return static_cast<rlim_t>(scaled);
+}
 
-  struct sigaction s;
-  s.sa_handler = handler;
-  s.sa_mask = mask;
-#if defined(USE_POLKA)
-  s.sa_flags = 0;
-#elif defined(SA_ONESHOT)
-  s.sa_flags = SA_ONESHOT;
-#elif defined(SA_RESETHAND)
-  s.sa_flags = SA_RESETHAND;
-#else
-# error "Either SA_ONESHOT or SA_RESETHAND must be defined."
 #endif
 
-  if (sigaction(SIGXCPU, &s, 0) != 0) {
+#ifdef PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME
+
+// SIGXCPU can interrupt stream operations or allocation. Leave any output
+// incomplete and report failure using only async-signal-safe functions.
+/*! @satisfies PPL-SPEC-001734 */
+void
+cpu_timeout(const int) {
+  const char message[] = "TIMEOUT\n";
+  const ssize_t written = write(STDERR_FILENO, message, sizeof(message) - 1);
+  (void) written;
+  _exit(124);
+}
+
+/*! @satisfies PPL-SPEC-001734 */
+void
+limit_cpu_time(const rlim_t seconds) {
+  struct sigaction action{};
+  action.sa_handler = &cpu_timeout;
+  if (sigemptyset(&action.sa_mask) != 0) {
+    fatal("sigemptyset failed: %s", strerror(errno));
+  }
+  if (sigaction(SIGXCPU, &action, nullptr) != 0) {
     fatal("sigaction failed: %s", strerror(errno));
   }
 
-#if defined(USE_POLKA)
-  sigaddset(&mask, SIGXCPU);
-  if (sigprocmask(SIG_UNBLOCK, &mask, nullptr) != 0) {
-    fatal("sigprocmask failed: %s", strerror(errno));
+  // A process can inherit a blocked SIGXCPU across exec.
+  sigset_t mask;
+  if (sigemptyset(&mask) != 0 || sigaddset(&mask, SIGXCPU) != 0
+      || sigprocmask(SIG_UNBLOCK, &mask, nullptr) != 0) {
+    fatal("cannot unblock SIGXCPU: %s", strerror(errno));
   }
-#endif
 
   struct rlimit t;
   if (getrlimit(RLIMIT_CPU, &t) != 0) {
     fatal("getrlimit failed: %s", strerror(errno));
   }
-  if (seconds < t.rlim_cur) {
+  if (t.rlim_cur == RLIM_INFINITY || seconds < t.rlim_cur) {
     t.rlim_cur = seconds;
     if (setrlimit(RLIMIT_CPU, &t) != 0) {
       fatal("setrlimit failed: %s", strerror(errno));
@@ -524,19 +562,20 @@ set_alarm_on_cpu_time(const unsigned long seconds, sig_handler_type handler) {
   }
 }
 
-#endif // PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME
+#endif
 
-#if PPL_CXX_SUPPORTS_LIMITING_MEMORY && PPL_HAVE_DECL_RLIMIT_AS
+#ifdef PPL_LCDD_SUPPORTS_LIMIT_ON_MEMORY
 
+/*! @satisfies PPL-SPEC-001734 */
 void
-limit_virtual_memory(const unsigned long bytes) {
+limit_virtual_memory(const rlim_t bytes) {
   struct rlimit t;
 
   if (getrlimit(RLIMIT_AS, &t) != 0) {
     fatal("getrlimit failed: %s", strerror(errno));
   }
 
-  if (bytes < t.rlim_cur) {
+  if (t.rlim_cur == RLIM_INFINITY || bytes < t.rlim_cur) {
     t.rlim_cur = bytes;
     if (setrlimit(RLIMIT_AS, &t) != 0) {
       fatal("setrlimit failed: %s", strerror(errno));
@@ -544,44 +583,7 @@ limit_virtual_memory(const unsigned long bytes) {
   }
 }
 
-#else
-
-/*! @satisfies PPL-SPEC-001734 */
-void
-limit_virtual_memory(const unsigned long) {
-}
-
-#endif // !PPL_HAVE_DECL_RLIMIT_AS
-
-#ifdef PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME
-static void
-timeout(const int) {
-#if defined(USE_POLKA)
-  const char message[] = "TIMEOUT\n";
-  const ssize_t written = write(STDERR_FILENO, message, sizeof(message) - 1);
-  (void) written;
-  _exit(124);
-#else
-  try {
-    std::cerr << "TIMEOUT"
-              << std::endl;
-  }
-  catch (...) {
-  }
-
-  try {
-    if (output_file_name) {
-      output() << "TIMEOUT"
-               << std::endl;
-    }
-  }
-  catch (...) {
-  }
-
-  exit(0);
 #endif
-}
-#endif // defined(PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME)
 
 /*! @satisfies PPL-SPEC-001734 */
 void
@@ -599,8 +601,6 @@ process_options(const int argc, char* const argv[]) {
       break;
     }
 
-    char* endptr;
-    long l;
     switch (c) {
     case 0:
       break;
@@ -619,47 +619,21 @@ process_options(const int argc, char* const argv[]) {
       break;
 #endif
 
-#ifdef PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME
-
     case 'C':
-#if defined(USE_POLKA)
-      if (*optarg == '\0' || strspn(optarg, "0123456789") != strlen(optarg)) {
-        fatal("a non-negative integer must follow `-C'");
-      }
-      errno = 0;
-#endif
-      l = strtol(optarg, &endptr, 10);
-      if (*endptr || l < 0
-#if defined(USE_POLKA)
-          || errno == ERANGE || static_cast<rlim_t>(l) == RLIM_INFINITY
-          || static_cast<unsigned long>(static_cast<rlim_t>(l))
-               != static_cast<unsigned long>(l)
-#endif
-          ) {
-        fatal("a non-negative integer must follow `-C'");
-      }
-      else {
-        max_seconds_of_cpu_time = static_cast<unsigned long>(l);
-      }
+#ifdef PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME
+      max_seconds_of_cpu_time = parse_resource_limit(optarg, "-C", 1);
       break;
-
-#endif // defined(PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME)
+#else
+      fatal("CPU time limits (-C, --max-cpu) are unavailable on this platform");
+#endif
 
     case 'R':
-      {
-        const unsigned long MEGA = 1024U*1024U;
-        l = strtol(optarg, &endptr, 10);
-        if (*endptr || l < 0) {
-          fatal("a non-negative integer must follow `-R'");
-        }
-        else if (static_cast<unsigned long>(l) > ULONG_MAX/MEGA) {
-          max_bytes_of_virtual_memory = ULONG_MAX;
-        }
-        else {
-          max_bytes_of_virtual_memory = static_cast<unsigned long>(l)*MEGA;
-        }
-      }
+#ifdef PPL_LCDD_SUPPORTS_LIMIT_ON_MEMORY
+      max_bytes_of_virtual_memory = parse_resource_limit(optarg, "-R", 1024UL*1024UL);
       break;
+#else
+      fatal("address-space limits (-R, --max-memory) are unavailable on this platform");
+#endif
 
     case 'o':
       output_path = optarg;
@@ -1863,15 +1837,16 @@ main(int argc, char* argv[]) try {
 #endif
 
 #ifdef PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME
-
   if (max_seconds_of_cpu_time > 0) {
-    set_alarm_on_cpu_time(max_seconds_of_cpu_time, &timeout);
+    limit_cpu_time(max_seconds_of_cpu_time);
   }
-#endif // defined(PPL_LCDD_SUPPORTS_LIMIT_ON_CPU_TIME)
+#endif
 
+#ifdef PPL_LCDD_SUPPORTS_LIMIT_ON_MEMORY
   if (max_bytes_of_virtual_memory > 0) {
     limit_virtual_memory(max_bytes_of_virtual_memory);
   }
+#endif
 
 #if MULTI_THREADED
   const unsigned num_files = input_file_names.size();

@@ -19,10 +19,11 @@ for information on the file formats.
 .SH OPTIONS
 .TP
 \fB\-CSECS\fR, \fB\-\-max\-cpu\fR=\fISECS\fR
-limits CPU usage to SECS seconds
+limits CPU time to SECS seconds. Zero adds no limit.
 .TP
 \fB\-RMB\fR, \fB\-\-max\-memory\fR=\fIMB\fR
-limits memory usage to MB megabytes
+limits the process address space to MB mebibytes (units of 1048576 bytes).
+Zero adds no limit.
 .TP
 \fB\-h\fR, \fB\-\-help\fR
 prints this help text to stdout
@@ -56,8 +57,13 @@ Available only in an ordinary build.
 The latest version of the Parma Polyhedra Library and all the documentation
 is available at \fBhttps://bugseng.com/ppl\fR .
 .SH NOTES
-The option \fB\-CSECS\fR (\fB\-\-max\-cpu\fR=\fISECS\fR) is not available
-on some platforms.
+CPU-time and address-space limits are available independently, depending on
+the platform. Consult the help output for the limits supported by this build.
+An unavailable limit is rejected before reading input. A supported limit
+keeps any stricter restriction inherited from the invoking process.
+.SH "EXIT STATUS"
+When a CPU limit expires, the program writes \fBTIMEOUT\fR to standard error
+and exits with status 124. Any conversion output from that run is incomplete.
 .SH AUTHOR
 See the file \fBCREDITS.md\fR in the source distribution or use the command
 \fBppl\-config \-\-credits\fR for a list of contributors.

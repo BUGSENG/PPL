@@ -532,6 +532,10 @@ available without that interface where supported.
 
 ### Command-line tools and optional comparisons
 
+- `ppl_lcdd` checks CPU and memory limit support independently and reports
+  unavailable limits before reading input. A CPU timeout on a supported
+  platform returns exit status 124.
+
 - `ppl_lpsol` correctly includes fractional objective constants when
   importing objectives. LP reference checking preserves the ordinary
   input interpretation and verifies primal and dual certificates using
