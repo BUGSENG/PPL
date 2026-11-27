@@ -23,6 +23,13 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+// Keep the geometry representable with bounded coefficients. The original
+// large instances exercise the search bottleneck on the wider profiles.
+constexpr bool compact_fixture
+  = PPL_COEFFICIENT_BITS > 0 && PPL_COEFFICIENT_BITS <= 32;
+constexpr int radix = compact_fixture ? 4 : 8192;
+constexpr int last_digit = radix - 1;
+
 /*!
   @verifies PPL-SPEC-000853
   @verifies PPL-SPEC-000857
@@ -102,14 +109,14 @@ bool relaxed_integer_feasibility_finishes_before_weight_timeout() {
   Variable R(17);
 
   Constraint_System cs;
-  cs.insert(B + 8192*D - R == 0);
+  cs.insert(B + radix*D - R == 0);
   cs.insert(Q == 1);
-  cs.insert(B + 8192*D - P == 0);
+  cs.insert(B + radix*D - P == 0);
   cs.insert(O == 1);
-  cs.insert(B + 8192*D - I - 8192*N == 0);
+  cs.insert(B + radix*D - I - radix*N == 0);
   cs.insert(I - M == 0);
   cs.insert(L == 0);
-  cs.insert(B + 8192*D - I - 8192*K == 0);
+  cs.insert(B + radix*D - I - radix*K == 0);
   cs.insert(J == 0);
   cs.insert(H == 0);
   cs.insert(D - G == 0);
@@ -119,8 +126,8 @@ bool relaxed_integer_feasibility_finishes_before_weight_timeout() {
   cs.insert(A == 0);
   // Blind relaxation of strict constraint B - I > 0.
   cs.insert(B - I >= 0);
-  cs.insert(-B - 8192*D + I >= -67100672);
-  cs.insert(-B >= -8191);
+  cs.insert(-B - radix*D + I >= -radix*last_digit);
+  cs.insert(-B >= -last_digit);
   cs.insert(I >= 0);
   cs.insert(D >= 0);
 
@@ -172,14 +179,14 @@ bool strict_integer_infeasibility_reaches_weight_timeout() {
   Variable R(17);
 
   Constraint_System cs;
-  cs.insert(B + 8192*D - R == 0);
+  cs.insert(B + radix*D - R == 0);
   cs.insert(Q == 1);
-  cs.insert(B + 8192*D - P == 0);
+  cs.insert(B + radix*D - P == 0);
   cs.insert(O == 1);
-  cs.insert(B + 8192*D - I - 8192*N == 0);
+  cs.insert(B + radix*D - I - radix*N == 0);
   cs.insert(I - M == 0);
   cs.insert(L == 0);
-  cs.insert(B + 8192*D - I - 8192*K == 0);
+  cs.insert(B + radix*D - I - radix*K == 0);
   cs.insert(J == 0);
   cs.insert(H == 0);
   cs.insert(D - G == 0);
@@ -189,8 +196,8 @@ bool strict_integer_infeasibility_reaches_weight_timeout() {
   cs.insert(A == 0);
   // Rewriting the strict constraint B - I > 0.
   cs.insert(B - I >= 1);
-  cs.insert(-B - 8192*D + I >= -67100672);
-  cs.insert(-B >= -8191);
+  cs.insert(-B - radix*D + I >= -radix*last_digit);
+  cs.insert(-B >= -last_digit);
   cs.insert(I >= 0);
   cs.insert(D >= 0);
 
@@ -198,9 +205,9 @@ bool strict_integer_infeasibility_reaches_weight_timeout() {
   print_constraints(ph, "*** ph ***");
 
   try {
-    Weightwatch ww(2500000, too_fat);
-    // The branch-and-bound heuristics of the MIP solver behaves badly
-    // on this particular example, causing timeout to expire.
+    Weightwatch ww(compact_fixture ? 128 : 2500000, too_fat);
+    // The original large fixture exercises a difficult branch-and-bound
+    // search. The compact fixture uses a correspondingly smaller limit.
     const bool contains = ph.contains_integer_point();
     nout << endl
          << "ph " << (contains ? "contains" : "does not contain")
@@ -228,21 +235,20 @@ bool projected_integer_infeasibility_reaches_weight_timeout() {
   Variable D(3);
 
   Constraint_System cs;
-  cs.insert(8192*A + B - 8192*C - D == 0);
+  cs.insert(radix*A + B - radix*C - D == 0);
   cs.insert(D >= 0);
-  cs.insert(-B >= -8191);
+  cs.insert(-B >= -last_digit);
   cs.insert(B -D >= 1);
-  cs.insert(-B + 8192*C + D >= 0);
-  cs.insert(-C >= -8191);
+  cs.insert(-B + radix*C + D >= 0);
+  cs.insert(-C >= -last_digit);
 
   C_Polyhedron ph(cs);
   print_constraints(ph, "*** ph ***");
 
   try {
-    Weightwatch ww(1000000000, too_fat);
-    // Polyhedron ph is the projection of the polyehdron of relaxed_integer_feasibility_finishes_before_weight_timeout
-    // onto a lower dimensional space: the performance issue of previous
-    // test does not depend on high dimension vector space.
+    Weightwatch ww(compact_fixture ? 128 : 1000000000, too_fat);
+    // The projected fixture still exercises the deterministic limit on a
+    // lower-dimensional search.
     const bool contains = ph.contains_integer_point();
     nout << endl
          << "ph " << (contains ? "contains" : "does not contain")
@@ -260,7 +266,7 @@ bool projected_integer_infeasibility_reaches_weight_timeout() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F16(relaxed_integer_feasibility_finishes_before_weight_timeout);
-  DO_TEST_F16(strict_integer_infeasibility_reaches_weight_timeout);
-  DO_TEST_F32(projected_integer_infeasibility_reaches_weight_timeout);
+  DO_TEST(relaxed_integer_feasibility_finishes_before_weight_timeout);
+  DO_TEST(strict_integer_infeasibility_reaches_weight_timeout);
+  DO_TEST(projected_integer_infeasibility_reaches_weight_timeout);
 END_MAIN
