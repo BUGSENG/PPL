@@ -1332,6 +1332,17 @@ rem_float(Type& to, const Type x, const Type y, Rounding_Dir) {
     return assign_nan<To_Policy>(to, V_MOD_ZERO);
   }
   to = std::fmod(x, y);
+#if defined(__INTEL_LLVM_COMPILER) \
+  && (__INTEL_LLVM_COMPILER == 20260101 || __INTEL_LLVM_COMPILER == 20260201) \
+  && defined(__linux__) && defined(__x86_64__)
+  // Intel fmodf can reverse the sign of an exact zero under FE_DOWNWARD.
+  // Restore the dividend's sign to preserve the fmod contract.
+  if constexpr (std::is_same_v<Type, float>) {
+    if (to == 0) {
+      to = std::copysign(to, x);
+    }
+  }
+#endif
   if (To_Policy::check_fpu_nan_result && is_nan<To_Policy>(to)) {
     return V_NAN;
   }
