@@ -22,6 +22,9 @@ site: https://bugseng.com/ppl . */
 #include <limits>
 #include <vector>
 
+// These histories require a global coefficient of +2^63 as well as
+// the most negative long long boundary.
+#if PPL_COEFFICIENT_BITS == 0
 namespace {
 
 /*!
@@ -211,8 +214,15 @@ anchored_equality_preserves_out_of_range_boundary_point() {
 } // namespace
 
 BEGIN_MAIN
-DO_TEST_F64(positive_target_minimum_negation_preserves_out_of_range_point);
-DO_TEST_F64(negative_target_anchor_preserves_minimum_negation_point);
-DO_TEST_F64(minimum_over_negative_one_preserves_literal_upper_half_line);
-DO_TEST_F64(anchored_equality_preserves_out_of_range_boundary_point);
+DO_TEST(positive_target_minimum_negation_preserves_out_of_range_point);
+DO_TEST(negative_target_anchor_preserves_minimum_negation_point);
+DO_TEST(minimum_over_negative_one_preserves_literal_upper_half_line);
+DO_TEST(anchored_equality_preserves_out_of_range_boundary_point);
 END_MAIN
+#else
+int
+main() {
+  std::cout << "The long long boundary fixture requires unbounded PPL coefficients.\n";
+  return 77;
+}
+#endif

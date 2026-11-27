@@ -846,14 +846,14 @@ tests/bitrowspec1	no	no
 tests/bitrowunioncount1	no	no
 tests/boundedrationalexponents1	no	no
 tests/boxaffinetransfersspec1	yes	no
-tests/boxasymmetriclonglong1	yes	no
+tests/boxasymmetriclonglong1	no	no
 tests/boxclosedrealcontext1	no	no
 tests/boxconvergencespec1	yes	no
 tests/boxconversionsspec1	yes	yes
 tests/boxcoordinatesspec1	yes	no
 tests/boxdistancesspec1	yes	no
 tests/boxfinitepreimagehistories1	no	no
-tests/boxfiniteproductguards1	yes	no
+tests/boxfiniteproductguards1	no	no
 tests/boxnormalizationandtimespec1	yes	no
 tests/boxpolyhedronpropagation1	no	no
 tests/boxpowersetcontainment1	no	no

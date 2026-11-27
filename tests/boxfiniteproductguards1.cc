@@ -155,7 +155,7 @@ check_scenario(unsigned scenario, const mpq_class& q, const Coefficient& a) {
   Raw endpoint, half_endpoint;
   mpq_class greatest, exact_a;
   const mpq_class half(q / 2);
-  if (!finite_result(assign_r(exact_a, a, ROUND_UP))) {
+  if (!finite_result(assign_r(exact_a, a, ROUND_UP)) || exact_a == 0) {
     return false;
   }
   const mpq_class ratio(q / exact_a);
@@ -196,6 +196,7 @@ check_scenario(unsigned scenario, const mpq_class& q, const Coefficient& a) {
     break;
   }
   case 4:
+    // The equality bounds the donor by |A| / a, at most q / a.
     lower = {-q, -q};
     upper = {q, q};
     projection_lower = {-q, -ratio};
@@ -212,6 +213,7 @@ check_scenario(unsigned scenario, const mpq_class& q, const Coefficient& a) {
     witnesses = {{-q, -ratio}, {q, ratio}};
     break;
   case 6:
+    // With A fixed at zero, the equality bounds C by |B| / a.
     lower = {0, -q, -q};
     upper = {0, q, q};
     projection_lower = {0, -q, -ratio};
@@ -234,6 +236,7 @@ check_scenario(unsigned scenario, const mpq_class& q, const Coefficient& a) {
   const Rational_Box projection =
     literal_box(projection_lower, projection_upper);
   const Rational_Box saved_input(input), saved_projection(projection);
+#if PPL_COEFFICIENT_BITS == 0
   NNC_Polyhedron exact(input);
   exact.add_constraint(row);
   if (exact.is_empty() || !exact.OK() ||
@@ -247,6 +250,28 @@ check_scenario(unsigned scenario, const mpq_class& q, const Coefficient& a) {
       return false;
     }
   }
+#else
+  // Check the coordinate extrema using GMP rationals even when the global
+  // Coefficient cannot encode the endpoints or their products. The literal
+  // points attain both extrema of each coordinate of the expected hull.
+  Rational_Box attained(input.space_dimension(), EMPTY);
+  for (const auto& point : witnesses) {
+    const Rational_Box witness = literal_point(point);
+    mpq_class value, factor;
+    assign_r(value, row.inhomogeneous_term(), ROUND_NOT_NEEDED);
+    for (dimension_type i = 0; i < point.size(); ++i) {
+      assign_r(factor, row.coefficient(Variable(i)), ROUND_NOT_NEEDED);
+      value += factor * point[i];
+    }
+    if (!input.contains(witness) || (row.is_equality() ? value != 0 : value < 0)) {
+      return false;
+    }
+    attained.upper_bound_assign(witness);
+  }
+  if (attained != projection) {
+    return false;
+  }
+#endif
   for (Representation representation : {DENSE, SPARSE}) {
     Constraint represented(row);
     represented.set_representation(representation);
@@ -267,9 +292,7 @@ check_scenario(unsigned scenario, const mpq_class& q, const Coefficient& a) {
     // A box containing the true intersection must contain its coordinate
     // hull. General propagation is not required to return the optimal hull.
     const bool sound = direct_bounds.contains(projection) &&
-                       system_bounds.contains(projection) &&
-                       NNC_Polyhedron(direct_bounds).contains(exact) &&
-                       NNC_Polyhedron(system_bounds).contains(exact);
+                       system_bounds.contains(projection);
     const bool frame =
       input.contains(direct_bounds) && input.contains(system_bounds);
     if (!identity || !sound || !frame || !direct.OK() || !system.OK() ||
@@ -280,6 +303,12 @@ check_scenario(unsigned scenario, const mpq_class& q, const Coefficient& a) {
         projection != saved_projection) {
       return false;
     }
+#if PPL_COEFFICIENT_BITS == 0
+    if (!NNC_Polyhedron(direct_bounds).contains(exact) ||
+        !NNC_Polyhedron(system_bounds).contains(exact)) {
+      return false;
+    }
+#endif
   }
   return true;
 }
@@ -298,7 +327,7 @@ power_of_two_rational(unsigned exponent) {
   return mpq_class(numerator);
 }
 
-#if PPL_SUPPORTED_FLOAT && PPL_SUPPORTED_DOUBLE
+#if PPL_SUPPORTED_FLOAT && PPL_SUPPORTED_DOUBLE && PPL_COEFFICIENT_BITS == 0
 /*!
   \brief Check finite-product propagation guards against exact box witnesses.
   \return Value or reference-model result used by the selected control.
@@ -333,7 +362,9 @@ check_supported_scenario(unsigned scenario) {
   if (!check_scenario<long long, long long>(scenario, integer_q, eight)) {
     return false;
   }
-#if PPL_SUPPORTED_FLOAT
+  // With double temporaries the raw float case needs a coefficient too large
+  // for a bounded global Coefficient. The other overflow cases use only 8.
+#if PPL_SUPPORTED_FLOAT && (!PPL_SUPPORTED_DOUBLE || PPL_COEFFICIENT_BITS == 0)
   const mpq_class float_q =
     power_of_two_rational(std::numeric_limits<float>::max_exponent - 2);
 #if PPL_SUPPORTED_DOUBLE
@@ -457,16 +488,13 @@ third_coordinate_equality_keeps_extreme_witnesses() {
 
 } // namespace
 
-// The independent NNC oracle may need wider global PPL coefficients even
-// though all selected raw endpoints and temporary coefficients are finite.
-// Use the existing qualification for fixed-width PPL Coefficient builds.
 BEGIN_MAIN
-DO_TEST_F64(positive_target_positive_donor_redundancy);
-DO_TEST_F64(positive_target_negative_donor_redundancy);
-DO_TEST_F64(negative_target_positive_donor_redundancy);
-DO_TEST_F64(negative_target_negative_donor_redundancy);
-DO_TEST_F64(positive_donor_equality_keeps_extreme_witnesses);
-DO_TEST_F64(negative_donor_equality_keeps_extreme_witnesses);
-DO_TEST_F64(negative_target_equality_keeps_extreme_witnesses);
-DO_TEST_F64(third_coordinate_equality_keeps_extreme_witnesses);
+DO_TEST(positive_target_positive_donor_redundancy);
+DO_TEST(positive_target_negative_donor_redundancy);
+DO_TEST(negative_target_positive_donor_redundancy);
+DO_TEST(negative_target_negative_donor_redundancy);
+DO_TEST(positive_donor_equality_keeps_extreme_witnesses);
+DO_TEST(negative_donor_equality_keeps_extreme_witnesses);
+DO_TEST(negative_target_equality_keeps_extreme_witnesses);
+DO_TEST(third_coordinate_equality_keeps_extreme_witnesses);
 END_MAIN
