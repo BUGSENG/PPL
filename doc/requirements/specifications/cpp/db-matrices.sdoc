@@ -673,11 +673,12 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Internal
 STATEMENT: >>>
-The decoded row count shall not exceed
+The decoded row count shall be nonnegative and shall not exceed
 ``min(max_num_rows(), max_num_columns())``. ASCII load shall return
 ``false`` for a greater count before resizing or requesting storage for
 that extent. For an admitted count, it shall read exactly its square
-count of row-major payloads. A successful load shall establish a valid
+count of row-major payloads, allocating each rectangular row only after
+its payload has been read. A successful load shall establish a valid
 square with exactly those mathematical finite or positive-infinite values,
 requiring exact selected-profile conversion of each token. Missing or
 malformed dimension/payload tokens, NaN, negative infinity and inexact

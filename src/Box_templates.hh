@@ -4739,7 +4739,8 @@ Box<ITV>::ascii_load(std::istream& s) {
   if (!(s >> str) || (str != "space_dim")) {
     return false;
   }
-  if (!(s >> space_dim)) {
+  if (!Implementation::ascii_load_unsigned(s, space_dim)
+      || (space_dim > max_space_dimension())) {
     return false;
   }
   seq.clear();
@@ -4753,9 +4754,7 @@ Box<ITV>::ascii_load(std::istream& s) {
     }
   }
 
-  // Check invariants.
-  PPL_ASSERT(OK());
-  return true;
+  return OK();
 }
 
 template <typename ITV>

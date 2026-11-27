@@ -3355,7 +3355,8 @@ private:
   static bool minimize(bool con_to_gen,
                        Source_Linear_System& source,
                        Dest_Linear_System& dest,
-                       Bit_Matrix& sat);
+                       Bit_Matrix& sat,
+                       bool* valid_description = nullptr);
 
   /*! \brief
     Adds given constraints and builds minimized corresponding generators
@@ -3375,7 +3376,8 @@ private:
                                    dimension_type start,
                                    Dest_Linear_System& dest,
                                    Bit_Matrix& sat,
-                                   dimension_type num_lines_or_equalities);
+                                   dimension_type num_lines_or_equalities,
+                                   bool* valid_description = nullptr);
 
   /*! \brief
     Uses Gauss' elimination method to simplify the result of

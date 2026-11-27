@@ -257,11 +257,14 @@ public:
   @satisfies PPL-SPEC-000472 Loads shape and row-major integer truth values.
     Integer zero denotes false; every nonzero integer denotes true. Consume
     exactly the shape's entry count and leave following input available.
-    Parse failure may leave a new shape and only a prefix of entries replaced;
-    the matrix remains live and valid without a rollback promise.
+    The matrix remains live and valid after parse failure.
 
   */
   bool ascii_load(std::istream& s);
+
+  //! Load a current cache with its expected shape, or skip an obsolete cache.
+  bool ascii_load_cache(std::istream& s, bool current,
+                        dimension_type rows, dimension_type columns);
 
   /*! \brief
     Returns the total size in bytes of the memory occupied by \p *this.
@@ -294,6 +297,9 @@ private:
 
   //! Size of the initialized part of each row.
   dimension_type row_size;
+
+  bool load_entries(std::istream& s, bool retain,
+                    dimension_type expected_rows, dimension_type expected_columns);
 
   /*! \brief
     Ordering predicate (used when implementing the sort algorithm).

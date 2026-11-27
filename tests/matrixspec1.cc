@@ -719,6 +719,13 @@ matrix_reload_width_type() {
       return false;
     }
   }
+  Matrix<Row> bounded_target(1, 1);
+  std::istringstream beyond_parent_width("1 x 2 body");
+  std::string body;
+  if (bounded_target.ascii_load(beyond_parent_width, 1, 1)
+      || !(beyond_parent_width >> body) || body != "body") {
+    return false;
+  }
   for (unsigned i = 0; i != valid.size(); ++i) {
     Matrix<Row> target(3, 1);
     std::istringstream input(valid[i]);

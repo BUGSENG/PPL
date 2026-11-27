@@ -703,6 +703,11 @@ grid_codec_rejects_missing_outer_sections_and_states() {
 /*! @verifies PPL-SPEC-001262 */
 bool
 grid_codec_rejects_unknown_outer_section_and_state_tokens() {
+  std::string bad_dimension = current_grid_codec_text(Grid(0));
+  bad_dimension.insert(bad_dimension.find(' ') + 1, 1, '-');
+  if (!grid_rejects_codec_fragment(bad_dimension)) {
+    return false;
+  }
   const std::string text = current_grid_codec_text(current_grid_codec_source());
   for (const char* section : {"con_sys", "gen_sys", "dimension_kinds"}) {
     const std::string token(section);

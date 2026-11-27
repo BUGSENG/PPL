@@ -27,6 +27,7 @@ site: https://bugseng.com/ppl . */
 #include "C_Integer.hh"
 #include "assertions.hh"
 #include <cmath>
+#include <limits>
 #include <type_traits>
 
 /*! \brief
@@ -1418,14 +1419,24 @@ assign_nan(Type& to, Result r) {
   return r;
 }
 
+template <typename Policy, typename Type>
+inline Result set_neg_overflow_int(Type& to, Rounding_Dir dir);
+template <typename Policy, typename Type>
+inline Result set_pos_overflow_int(Type& to, Rounding_Dir dir);
+template <typename Policy, typename Type>
+inline Result set_neg_overflow_float(Type& to, Rounding_Dir dir);
+template <typename Policy, typename Type>
+inline Result set_pos_overflow_float(Type& to, Rounding_Dir dir);
+
 /*! \if Include_Implementation_Details
   \brief
-  Parses an exact rational token before converting to destination storage.
+  Converts a token using its exact value and the destination's range.
 
   Use pooled rational scratch so token precision is independent of
-  Coefficient and native floating width. Finite tokens delegate to checked
-  rational conversion; infinity and NaN outcomes delegate to policy-selected
-  special assignment. Return the numeric outcome without result-handler
+  Coefficient and native floating width. Check native magnitude before
+  expanding powers. Apply the regular checked bounds to finite overflow
+  and use rational conversion in the remaining finite cases. Infinity and
+  NaN outcomes delegate to policy-selected special assignment. Return the numeric outcome without result-handler
   dispatch. A consumed token is not restored if destination conversion
   fails. Serialize shared scratch use in a non-thread-safe build.
 
@@ -1448,7 +1459,32 @@ template <typename Policy, typename Type>
 inline Result
 input_generic(Type& to, std::istream& is, Rounding_Dir dir) {
   PPL_DIRTY_TEMP(mpq_class, q);
-  Result r = input_mpq(q, is);
+  Result r;
+  using Limits = std::numeric_limits<Type>;
+  if constexpr (std::is_integral_v<Type>) {
+    // The extra bit also covers the magnitude of a signed minimum.
+    r = input_mpq(q, is, 0, Limits::digits + 1);
+    if (r == V_GT_SUP) {
+      return set_pos_overflow_int<Policy>(to, dir);
+    }
+    if (r == V_LT_INF) {
+      return set_neg_overflow_int<Policy>(to, dir);
+    }
+  }
+  else if constexpr (std::is_floating_point_v<Type>) {
+    // Keep the entire finite/subnormal boundary region on the exact path.
+    r = input_mpq(q, is, Limits::min_exponent - Limits::digits - 1,
+                  Limits::max_exponent);
+    if (r == V_GT_SUP) {
+      return set_pos_overflow_float<Policy>(to, dir);
+    }
+    if (r == V_LT_INF) {
+      return set_neg_overflow_float<Policy>(to, dir);
+    }
+  }
+  else {
+    r = input_mpq(q, is);
+  }
   Result_Class c = result_class(r);
   switch (c) {
   case VC_MINUS_INFINITY:

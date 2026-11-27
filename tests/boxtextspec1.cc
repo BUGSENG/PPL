@@ -738,6 +738,7 @@ machine_rejections_and_reuse() {
                                "+EUP -EM -UN wrong 1",
                                "+EUP -EM -UN space_dim",
                                "+EUP -EM -UN space_dim word",
+                               "+EUP -EM -UN space_dim -0",
                                good.substr(0, header_end + 1),
                                good.substr(0, axis_end + 1),
                                good.substr(0, good.size() - 4)};

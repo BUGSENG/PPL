@@ -282,7 +282,7 @@ bool
 complete_payload_rejections_and_owned_reload() {
   const std::array<int, 12> literal{
     {-2, 5, 1, -7, 2, -3, 4, -5, 6, -7, 8, -9}};
-  for (const char* header : {"", " \t\n", "not-a-dimension"}) {
+  for (const char* header : {"", " \t\n", "not-a-dimension", "-0"}) {
     Matrix target(2);
     std::istringstream bad(header);
     if (target.ascii_load(bad)) {

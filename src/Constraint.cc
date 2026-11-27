@@ -401,12 +401,19 @@ PPL::Constraint::ascii_load(std::istream& s) {
     }
     const Coefficient& epsilon = epsilon_coefficient();
     if (is_equality()) {
-      return epsilon == 0;
+      if (epsilon != 0) {
+        return false;
+      }
     }
     // Positive epsilon is valid for internal bounds such as epsilon >= 0.
-    return (epsilon < 0) == (str == ">");
+    else if ((epsilon < 0) != (str == ">")) {
+      return false;
+    }
   }
-  return str != ">";
+  else if (str == ">") {
+    return false;
+  }
+  return OK();
 }
 
 /*! \brief

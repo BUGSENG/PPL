@@ -491,8 +491,8 @@ public:
 
     Return true after replacing dimensions and all rows, checking each row's
     declared width. Return false for rejected tokens or row encodings.
-    Failure may leave resized storage or partly loaded rows; it need not
-    leave a rectangular value and provides no rollback guarantee.
+    Rows are allocated as their encodings are read. The decoded dimensions
+    must fit the container limits.
 
     \param s
       The stream from which read the ASCII representation.
@@ -502,6 +502,10 @@ public:
     @satisfies PPL-SPEC-000374
   */
   bool ascii_load(std::istream& s);
+
+  //! Load a record subject to the enclosing object's dimension limits.
+  bool ascii_load(std::istream& s, dimension_type max_rows,
+                  dimension_type max_columns);
 
   PPL_OUTPUT_DECLARATIONS
 

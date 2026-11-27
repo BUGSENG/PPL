@@ -822,10 +822,11 @@ class const_iterator {
     Release old owned constraints and reset inherited ownership before
     parsing; loaded constraints become independently owned even when the
     record reports inheritance. Validate dimensions, counts, indices and
-    final implemented structural invariants. False can leave partial state
-    and does not authorize further solving; surviving resources remain
-    destructible. Compatible coefficient/format configuration and valid
-    component records are required.
+    final structural invariants. These records are trusted solver
+    snapshots from a compatible coefficient and format configuration.
+    Valid snapshots may require storage proportional to their data.
+    False can leave partial state and does not authorize further solving;
+    surviving resources remain destructible.
 
     @satisfies PPL-SPEC-001481
 

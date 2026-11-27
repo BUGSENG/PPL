@@ -137,26 +137,20 @@ public:
   using Base::insert;
 
   /*! \brief
-    Replaces the set with raw indices from a framed ASCII record.
+    Replaces the set with coordinate indices from a framed ASCII record.
 
     Clear the old set before parsing. A missing header returns false with an
     empty set; a failed payload leaves the successfully inserted prefix.
-    Duplicates collapse and order need not be sorted. True certifies
-    extraction, not coordinate validity; call OK() before using untrusted
-    raw indices as coordinates. Compatible decimal formatting and locale are
-    required.
+    Counts and indices must be nonnegative, and each index must be in the
+    supported variable range. Duplicates collapse and order may vary.
+    Compatible decimal formatting and locale are required.
 
     @satisfies PPL-SPEC-000028
 
     \param s
     The stream from which the representation is read.
     \return
-    Clear the old set before parsing. A missing header returns false with an
-    empty set; a failed payload leaves the successfully inserted prefix.
-    Duplicates collapse and order need not be sorted. True certifies
-    extraction, not coordinate validity; call OK() before using untrusted
-    raw indices as coordinates. Compatible decimal formatting and locale are
-    required.
+    \c true if the complete record was loaded; \c false otherwise.
   */
   bool ascii_load(std::istream& s);
 

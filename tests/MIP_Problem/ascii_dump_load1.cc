@@ -1081,6 +1081,54 @@ mip_mapping_rows_reject_each_wrong_second_arrow() {
   return rows != 0;
 }
 
+/*!
+  @verifies PPL-SPEC-001481
+*/
+bool
+mip_solved_snapshot_rejects_an_unprocessed_constraint() {
+  const Variable x(0);
+  MIP_Problem original(1);
+  original.add_constraint(x <= 3);
+  original.set_objective_function(x);
+  if (original.solve() != OPTIMIZED_MIP_PROBLEM) {
+    return false;
+  }
+  std::ostringstream out;
+  original.ascii_dump(out);
+  string record = out.str();
+  const string field = "first_pending_constraint: 1";
+  const auto position = record.find(field);
+  if (position == string::npos) {
+    return false;
+  }
+  // The cached optimum is mathematically valid, but a solved state cannot
+  // omit its only constraint from the processed prefix.
+  record.replace(position, field.size(), "first_pending_constraint: 0");
+  std::istringstream in(record);
+  MIP_Problem rejected;
+  return !rejected.ascii_load(in);
+}
+
+/*!
+  @verifies PPL-SPEC-001481
+*/
+bool
+mip_constraint_count_rejects_a_negative_sign() {
+  const MIP_Problem original;
+  std::ostringstream out;
+  original.ascii_dump(out);
+  string record = out.str();
+  const string field = "input_cs( 0 )";
+  const auto position = record.find(field);
+  if (position == string::npos) {
+    return false;
+  }
+  record.replace(position, field.size(), "input_cs( -0 )");
+  std::istringstream in(record);
+  MIP_Problem rejected;
+  return !rejected.ascii_load(in);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1122,6 +1170,8 @@ BEGIN_MAIN
   DO_TEST(mip_incomplete_phase_one_satisfiable_dump_prefixes_are_rejected);
   DO_TEST(mip_incomplete_optimized_integer_dump_prefixes_are_rejected);
   DO_TEST(mip_incomplete_unbounded_dump_prefixes_are_rejected);
+  DO_TEST(mip_solved_snapshot_rejects_an_unprocessed_constraint);
+  DO_TEST(mip_constraint_count_rejects_a_negative_sign);
   DO_TEST(mip_counted_sections_reject_wrong_closing_tokens);
   DO_TEST(mip_mapping_rows_reject_each_wrong_second_arrow);
 END_MAIN

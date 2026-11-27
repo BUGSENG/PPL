@@ -15,8 +15,8 @@ LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
 For supported numeric destinations and a checked policy providing any
-required scalar traits, ``input`` shall interpret finite tokens as exact
-rational values before destination conversion. A number part shall consist
+required scalar traits, ``input`` shall interpret finite tokens according to
+their exact rational values. A number part shall consist
 of an optional sign immediately followed by a nonempty mantissa, optionally
 followed by an exponent. A mantissa shall contain digits, optionally a single
 point with digits on at least one side. Unprefixed digits shall be decimal;
@@ -45,6 +45,11 @@ available to the stream after successful finite parsing. Type suffixes shall
 not be part of the numeric token. Resources and lexical arithmetic counters
 shall suffice for the requested token and exact value; no configured
 ``Coefficient`` width shall limit its mantissa.
+
+Radix powers contributed by the numerator and denominator and their common
+factors with the opposite mantissa shall be canceled before expanding the
+remaining powers. Native conversions may use proved magnitude bounds when
+the outcome is the same as conversion of the exact value.
 <<<
 INTERFACE: >>>
 Public header: ``<ppl.hh>``; effective template instantiations in
@@ -112,7 +117,8 @@ recognition at EOF. It shall retain ``eofbit`` and shall not clear a genuine
 stream failure. The stream buffer shall support the required character
 putback for successful delimiter retention. If that operation fails, input
 shall report failure through stream state rather than claim a complete
-finite value. Syntax rejection shall set ``failbit`` and return
+finite value. Syntax rejection or a conservative expansion bound exceeding
+the supported backend storage limits shall set ``failbit`` and return
 ``V_CVT_STR_UNK`` when the stream exception mask allows return. Enabled
 stream exceptions shall propagate. A consumed prefix shall not be rolled
 back after failure; no universal unchanged-destination promise shall apply.
@@ -145,7 +151,8 @@ and stream delivery failures need observable outcomes without an unjustified
 full rollback guarantee.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check exact canonical values, destination reuse, signed and zero denominators,
+Check exact canonical values, backend capacity preflight with a small test
+limit, destination reuse, signed and zero denominators,
 lexical zero, special-token classification, sequential tokens and retained
 delimiters. Exercise EOF at each syntactic stage, prefailed streams, failed
 putback and enabled stream exception masks; recover by resetting
@@ -216,9 +223,9 @@ Public header: ``<ppl.hh>``; effective template instantiations in
    Result input(To& to, std::istream& stream, Rounding_Dir dir);
 <<<
 RATIONALE: >>>
-Exact token parsing must precede destination rounding so large integers and
-fractions do not acquire an intermediate floating or configured-coefficient
-approximation.
+Exact token semantics avoid intermediate floating or configured-coefficient
+rounding. A proven range outcome can be determined before large powers are
+expanded.
 <<<
 VERIFICATION_CRITERIA: >>>
 Use exact token fractions around integer zero, signed/unsigned endpoints and

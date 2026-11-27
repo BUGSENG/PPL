@@ -28,6 +28,12 @@ need an identified benefit and compatible contracts.
 - Add support for "Eventual Linear Ranking Functions"
   [BagnaraM13, LiZF16].
 
+- Design a bounded interchange loader for untrusted input. Give callers
+  explicit byte, allocation and computation limits, validate or rebuild
+  derived state from the model data, and leave the destination unchanged
+  on failure. Consider an opt-in limit for arbitrary-precision numeric
+  conversion as part of the same resource policy.
+
 ## Solvers
 
 - Extend mixed-integer infeasibility presolve to detect incompatibilities

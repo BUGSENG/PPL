@@ -920,7 +920,7 @@ equality_and_ascii_round_trips() {
     }
   }
   for (const char* invalid :
-       {"", "wrong 2 1 2", "size", "size 2 1", "size 1 nope"}) {
+       {"", "wrong 2 1 2", "size", "size 2 1", "size 1 nope", "size -0"}) {
     Dense_Row d;
     std::istringstream input(invalid);
     if (d.ascii_load(input)) {
@@ -934,7 +934,8 @@ equality_and_ascii_round_trips() {
   for (const char* invalid :
        {"", "wrong 2", "size", "size 2 wrong 0", "size 2 elements",
         "size 2 elements 1 [", "size 2 elements 1 [ 1 wrong 2",
-        "size 2 elements 1 [ 1 ]= nope"}) {
+        "size 2 elements 1 [ 1 ]= nope",
+        "size 2 elements 2 [ 1 ]= 2 [ 1 ]= 3"}) {
     Sparse_Row s;
     std::istringstream input(invalid);
     if (s.ascii_load(input)) {

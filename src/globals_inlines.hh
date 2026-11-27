@@ -26,6 +26,7 @@ site: https://bugseng.com/ppl . */
 #include "Is_Native.hh"
 #include <limits>
 #include <cassert>
+#include <concepts>
 #include <istream>
 #include <ostream>
 #include <cctype>
@@ -91,6 +92,15 @@ Weightwatch_Traits::from_delta(Threshold& threshold, const Delta& delta) {
 }
 
 namespace Implementation {
+
+// Formatted extraction into an unsigned integer accepts a leading minus
+// sign. Serialized counts and indexes are nonnegative.
+template <std::unsigned_integral T>
+inline bool
+ascii_load_unsigned(std::istream& s, T& value) {
+  const std::istream::sentry ready(s);
+  return ready && s.peek() != '-' && static_cast<bool>(s >> value);
+}
 
 /*! @satisfies PPL-SPEC-000870 */
 inline const Throwable*

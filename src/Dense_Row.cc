@@ -553,16 +553,22 @@ PPL::Dense_Row::ascii_load(std::istream& s) {
     return false;
   }
   dimension_type new_size{};
-  if (!(s >> new_size)) {
+  if (!Implementation::ascii_load_unsigned(s, new_size)
+      || new_size > max_size()) {
     return false;
   }
 
-  resize(new_size);
-
+  // Grow as coefficients arrive. A truncated record does not substantiate
+  // the size claimed by its header.
+  resize(0);
+  PPL_DIRTY_TEMP_COEFFICIENT(coefficient);
   for (dimension_type col = 0; col < new_size; ++col) {
-    if (!(s >> (*this)[col])) {
+    if (!(s >> coefficient)) {
       return false;
     }
+    resize(col + 1);
+    using std::swap;
+    swap((*this)[col], coefficient);
   }
 
   return true;

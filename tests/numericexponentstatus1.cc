@@ -45,6 +45,7 @@ struct Case {
   \return Zero for passed controls, nonzero for a failure or the documented
     skip status.
   @verifies PPL-SPEC-000525
+  @verifies PPL-SPEC-000526
 */
 int main() {
   const std::string zeros32(std::string::size_type{32}, '0');
@@ -75,6 +76,19 @@ int main() {
       std::cerr << "Unexpected exponent result for " << c.token << '\n';
       ++failures;
     }
+  }
+  // Exercise the exact-power admission check with a small capacity.
+  const mpq_class value(3, 5);
+  PPL::Checked::Radix_Scale scale;
+  scale[0] = 6; // Two mantissa bits plus six binary scale bits.
+  if (!PPL::Checked::input_scale_fits(value, scale, 8)
+      || PPL::Checked::input_scale_fits(value, scale, 7)) {
+    ++failures;
+  }
+  scale[0] = -6; // Three denominator bits plus six binary scale bits.
+  if (!PPL::Checked::input_scale_fits(value, scale, 9)
+      || PPL::Checked::input_scale_fits(value, scale, 8)) {
+    ++failures;
   }
   return failures == 0U ? 0 : 1;
 }

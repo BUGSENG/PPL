@@ -1628,24 +1628,26 @@ Linear_Expression_Impl<Row>::ascii_load(std::istream& s) {
   }
 
   dimension_type new_size{};
-  if (!(s >> new_size)) {
-    return false;
-  }
-
-  if (new_size == 0) {
+  if (!Implementation::ascii_load_unsigned(s, new_size)
+      || new_size == 0 || new_size > Row::max_size()) {
     return false;
   }
 
   // Loading replaces the row as fields arrive. A later extraction failure
   // can leave a partial value; callers must restore validity before use.
   row.resize(0);
-  row.resize(new_size);
+  if constexpr (std::is_same_v<Row, Sparse_Row>) {
+    row.resize(new_size);
+  }
 
   PPL_DIRTY_TEMP_COEFFICIENT(c);
 
   for (dimension_type j = 0; j < new_size; ++j) {
     if (!(s >> c)) {
       return false;
+    }
+    if constexpr (std::is_same_v<Row, Dense_Row>) {
+      row.resize(j + 1);
     }
     if (c != 0) {
       (void) row.insert(j, c);

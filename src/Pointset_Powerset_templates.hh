@@ -2159,8 +2159,7 @@ Pointset_Powerset<PSET>::ascii_load(std::istream& s) {
 
   size_type sz;
 
-  s >> std::ws;
-  if ((s.peek() == '-') || !(s >> sz)) {
+  if (!Implementation::ascii_load_unsigned(s, sz)) {
     return false;
   }
 
@@ -2169,8 +2168,7 @@ Pointset_Powerset<PSET>::ascii_load(std::istream& s) {
   }
 
   dimension_type loaded_dimension;
-  s >> std::ws;
-  if ((s.peek() == '-') || !(s >> loaded_dimension)
+  if (!Implementation::ascii_load_unsigned(s, loaded_dimension)
       || (loaded_dimension > max_space_dimension())) {
     return false;
   }

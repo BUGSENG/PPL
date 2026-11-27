@@ -2517,7 +2517,7 @@ PIP_Tree_Node::ascii_load(std::istream& s) {
   }
 
   dimension_type artificial_parameters_size{};
-  if (!(s >> artificial_parameters_size)
+  if (!Implementation::ascii_load_unsigned(s, artificial_parameters_size)
       || (artificial_parameters_size > artificial_parameters.max_size())) {
     return false;
   }
@@ -2566,7 +2566,7 @@ PIP_Solution_Node::Tableau::ascii_load(std::istream& is) {
     return false;
   }
   Coefficient d;
-  if (!(is >> d)) {
+  if (!(is >> d) || d <= 0) {
     return false;
   }
   denom = d;
@@ -2579,10 +2579,10 @@ PIP_Solution_Node::Tableau::ascii_load(std::istream& is) {
   if (!(is >> str) || (str != "parameters")) {
     return false;
   }
-  if (!t.ascii_load(is)) {
+  if (!t.ascii_load(is, s.num_rows(), t.max_num_columns())) {
     return false;
   }
-  return (denom > 0) && (s.num_rows() == t.num_rows());
+  return s.num_rows() == t.num_rows();
 }
 
 void
@@ -2679,11 +2679,17 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
   if (!tableau.ascii_load(is)) {
     return false;
   }
+  const dimension_type rows = tableau.s.num_rows();
+  const dimension_type columns = tableau.s.num_columns();
+  if (rows > not_a_dimension() - columns) {
+    return false;
+  }
   if (!(is >> str) || (str != "basis")) {
     return false;
   }
   dimension_type basis_size{};
-  if (!(is >> basis_size)) {
+  if (!Implementation::ascii_load_unsigned(is, basis_size)
+      || basis_size != rows + columns || basis_size > basis.max_size()) {
     return false;
   }
   basis.clear();
@@ -2708,13 +2714,15 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
     return false;
   }
   dimension_type mapping_size{};
-  if (!(is >> mapping_size)) {
+  if (!Implementation::ascii_load_unsigned(is, mapping_size)
+      || mapping_size != basis_size || mapping_size > mapping.max_size()) {
     return false;
   }
   mapping.clear();
   for (dimension_type i = 0; i < mapping_size; ++i) {
     dimension_type val{};
-    if (!(is >> val)) {
+    if (!Implementation::ascii_load_unsigned(is, val)
+        || val >= (basis[i] ? columns : rows)) {
       return false;
     }
     mapping.push_back(val);
@@ -2724,13 +2732,14 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
     return false;
   }
   dimension_type var_row_size{};
-  if (!(is >> var_row_size)) {
+  if (!Implementation::ascii_load_unsigned(is, var_row_size)
+      || var_row_size != rows || var_row_size > var_row.max_size()) {
     return false;
   }
   var_row.clear();
   for (dimension_type i = 0; i < var_row_size; ++i) {
     dimension_type val{};
-    if (!(is >> val)) {
+    if (!Implementation::ascii_load_unsigned(is, val) || val >= basis_size) {
       return false;
     }
     var_row.push_back(val);
@@ -2740,13 +2749,14 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
     return false;
   }
   dimension_type var_column_size{};
-  if (!(is >> var_column_size)) {
+  if (!Implementation::ascii_load_unsigned(is, var_column_size)
+      || var_column_size != columns || var_column_size > var_column.max_size()) {
     return false;
   }
   var_column.clear();
   for (dimension_type i = 0; i < var_column_size; ++i) {
     dimension_type val{};
-    if (!(is >> val)) {
+    if (!Implementation::ascii_load_unsigned(is, val) || val >= basis_size) {
       return false;
     }
     var_column.push_back(val);
@@ -2755,14 +2765,18 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
   if (!(is >> str) || (str != "special_equality_row")) {
     return false;
   }
-  if (!(is >> special_equality_row)) {
+  if (!Implementation::ascii_load_unsigned(is, special_equality_row)
+      || (special_equality_row != 0 && special_equality_row >= mapping.size())) {
     return false;
   }
 
   if (!(is >> str) || (str != "big_dimension")) {
     return false;
   }
-  if (!(is >> big_dimension)) {
+  if (!Implementation::ascii_load_unsigned(is, big_dimension)
+      || big_dimension == 0
+      || (big_dimension != not_a_dimension()
+          && big_dimension >= tableau.t.num_columns())) {
     return false;
   }
 
@@ -2770,7 +2784,8 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
     return false;
   }
   dimension_type sign_size{};
-  if (!(is >> sign_size)) {
+  if (!Implementation::ascii_load_unsigned(is, sign_size)
+      || sign_size != rows || sign_size > sign.max_size()) {
     return false;
   }
 
@@ -2805,7 +2820,8 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
     return false;
   }
   dimension_type solution_size{};
-  if (!(is >> solution_size)) {
+  if (!Implementation::ascii_load_unsigned(is, solution_size)
+      || solution_size > columns || solution_size > solution.max_size()) {
     return false;
   }
   solution.clear();
@@ -2833,10 +2849,7 @@ PIP_Solution_Node::ascii_load(std::istream& is) {
     return false;
   }
 
-  if ((sign.size() != tableau.s.num_rows())
-      || ((special_equality_row != 0) && (special_equality_row >= mapping.size()))
-      || ((big_dimension != not_a_dimension()) && (big_dimension >= tableau.t.num_columns()))
-      || (solution_valid && (solution.size() != tableau.s.num_columns()))) {
+  if (solution_valid && solution.size() != columns) {
     return false;
   }
   return check_mapping_invariants();

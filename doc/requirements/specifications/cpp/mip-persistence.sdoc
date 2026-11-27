@@ -19,11 +19,14 @@ Loading a complete admitted representation produced by a matching coefficient
 and format configuration shall replace the destination problem and preserve its
 constraints, integer coordinates, objective, direction and subsequent query
 meaning. A valid prefix may be followed by unrelated stream content.
-Malformed tokens, incompatible dimensions, invalid counts or indices and
-inconsistent solver structure shall return false rather than succeed or rely
-on a debugging assertion. False shall not promise rollback or further queries;
-surviving resources shall remain destructible. Stream and resource exceptions
-may propagate.
+These records are trusted solver snapshots. Malformed tokens, incompatible
+dimensions, invalid counts or indices and inconsistent solver structure shall
+return false rather than succeed or rely on a debugging assertion. The loader
+shall check declared tableau extents against known solver bounds before
+loading rows and allocate constraint storage as records are read. False shall
+not promise rollback or further queries. Surviving resources shall remain
+destructible. Stream and resource exceptions may propagate. Valid records can
+require substantial resources.
 
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.

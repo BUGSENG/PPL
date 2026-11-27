@@ -280,6 +280,10 @@ exact_tokens() {
     {"1e-3/1e-1!", "1/100", "!"},
     {"1e1/1e2!", "1/10", "!"},
     {"2^^1e2/3^^1e1!", "4/3", "!"},
+    {"4^^3*^40/2^^1*^80!", "3", "!"},
+    {"125e7/5^^1*^10!", "128", "!"},
+    {"1e7/2^^1*^7!", "78125", "!"},
+    {"243/3^^1*^2!", "27", "!"},
     {"2^^1e-2/3^^1e1!", "1/12", "!"},
     {"2^^1e2/3^^1e-1!", "12", "!"},
     {"2^^1e-2/3^^1e-1!", "3/4", "!"},
@@ -765,6 +769,46 @@ integral_destinations() {
          tail(stream) == "!";
 }
 
+/*! @verifies PPL-SPEC-000527 Exercises native range decisions after
+    combining both exponent scales. */
+bool
+scaled_integral_destinations() {
+  using I = signed char;
+  using Number = Checked_Number<I, Check_Overflow_Policy<I>>;
+  const int digits = std::numeric_limits<I>::digits;
+  const std::string beyond_range = "0x1p" + std::to_string(digits + 3) + "!";
+  Number above;
+  std::istringstream positive(beyond_range);
+  if (input(above, positive, ROUND_DOWN) != V_GT_SUP
+      || stored(above) != std::numeric_limits<I>::max()
+      || tail(positive) != "!") {
+    return false;
+  }
+  Number below;
+  std::istringstream negative("-" + beyond_range);
+  if (input(below, negative, ROUND_UP) != V_LT_INF
+      || stored(below) != std::numeric_limits<I>::min()
+      || tail(negative) != "!") {
+    return false;
+  }
+  Number exact;
+  std::istringstream at_minimum("-0x1p" + std::to_string(digits) + "!");
+  if (input(exact, at_minimum, ROUND_DOWN) != V_EQ
+      || stored(exact) != std::numeric_limits<I>::min()
+      || tail(at_minimum) != "!") {
+    return false;
+  }
+  I value{};
+  std::istringstream tiny("-1e-28!");
+  if (input(value, tiny, ROUND_DOWN | ROUND_STRICT_RELATION) != V_GT
+      || value != -1 || tail(tiny) != "!") {
+    return false;
+  }
+  std::istringstream reduced("4^^3*^40/2^^1*^80!");
+  return input(value, reduced, ROUND_UP) == V_EQ && value == 3
+    && tail(reduced) == "!";
+}
+
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
 
 /*!
@@ -809,26 +853,66 @@ floating_input_type() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000528 Exercises directed bounds and signed
+    zero for nonzero values far from the rounding boundaries. */
+template <typename F>
+bool
+scaled_floating_input_type() {
+  using Limit = std::numeric_limits<F>;
+  const std::string above = "0x1p" + std::to_string(Limit::max_exponent + 8) + "!";
+  const int denorm_exponent = Limit::min_exponent - Limit::digits;
+  const std::string tiny = "0x1p" + std::to_string(denorm_exponent - 8) + "!";
+  for (bool negative : {false, true}) {
+    for (Rounding_Dir direction : {ROUND_DOWN, ROUND_UP, ROUND_IGNORE}) {
+      F value{};
+      const std::string sign = negative ? "-" : "";
+      std::istringstream overflow(sign + above);
+      const bool toward_finite = negative ? round_up(direction) : round_down(direction);
+      const F bound = toward_finite ? Limit::max() : Limit::infinity();
+      const Result expected_overflow = negative
+        ? (toward_finite ? V_LT_INF : V_GT_MINUS_INFINITY)
+        : (toward_finite ? V_GT_SUP : V_LT_PLUS_INFINITY);
+      if (input(value, overflow, direction) != expected_overflow
+          || value != (negative ? -bound : bound) || tail(overflow) != "!") {
+        return false;
+      }
+      std::istringstream underflow(sign + tiny);
+      const bool away_from_zero = negative ? round_down(direction) : round_up(direction);
+      const F magnitude = away_from_zero ? Limit::denorm_min() : F(0);
+      const Result expected_underflow = (negative == away_from_zero) ? V_GT : V_LT;
+      if (input(value, underflow, direction) != expected_underflow
+          || value != (negative ? -magnitude : magnitude)
+          || std::signbit(value) != negative || tail(underflow) != "!") {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
 /*! @verifies PPL-SPEC-000528 Checks exact token-to-rational rounding,
     raw/checked formats, every request and lexical negative-zero semantics. */
 bool
 floating_destinations() {
 #if PPL_SUPPORTED_FLOAT
-  if (!floating_input_type<float, float>() ||
+  if (!scaled_floating_input_type<float>() ||
+      !floating_input_type<float, float>() ||
       !floating_input_type<
         Checked_Number<float, Check_Overflow_Policy<float>>, float>()) {
     return false;
   }
 #endif
 #if PPL_SUPPORTED_DOUBLE
-  if (!floating_input_type<double, double>() ||
+  if (!scaled_floating_input_type<double>() ||
+      !floating_input_type<double, double>() ||
       !floating_input_type<
         Checked_Number<double, Check_Overflow_Policy<double>>, double>()) {
     return false;
   }
 #endif
 #if PPL_SUPPORTED_LONG_DOUBLE
-  if (!floating_input_type<long double, long double>() ||
+  if (!scaled_floating_input_type<long double>() ||
+      !floating_input_type<long double, long double>() ||
       !floating_input_type<
         Checked_Number<long double, Check_Overflow_Policy<long double>>,
         long double>()) {
@@ -1253,6 +1337,7 @@ main() {
     {"exact_tokens", exact_tokens},
     {"syntax_and_stream_failures", syntax_and_stream_failures},
     {"integral_destinations", integral_destinations},
+    {"scaled_integral_destinations", scaled_integral_destinations},
 #if PPL_SUPPORTED_FLOAT || PPL_SUPPORTED_DOUBLE || PPL_SUPPORTED_LONG_DOUBLE
     {"floating_destinations", floating_destinations},
 #endif

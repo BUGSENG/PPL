@@ -24,6 +24,10 @@ receiver's concrete topology. Invalid syntax, dimensions, topology or encoded
 representation invariants shall return false without relying on debug
 assertions. Failure may leave a partially replaced receiver whose ownership
 permits destruction; rollback and further queries shall not be assumed.
+The description headers shall agree with the status flags. A current
+saturation matrix shall match the processed row counts before its entries
+are retained. Obsolete saturation data shall be read without being restored
+to the loaded representation.
 ``print()`` and ``ascii_dump()`` shall write the corresponding representations to
 standard error. Human-readable pointset output shall not promise a reloadable
 format or stable descriptor order.

@@ -662,8 +662,9 @@ relation, dimension and coefficients, retaining the destination storage choice.
 It shall preserve the source relation's satisfying set and public kind.
 
 Malformed expression, relation or topology tokens, missing coefficient slots,
-truncated input and inconsistent encoded relation/type combinations shall
-return ``false``. The expression slot count shall include the constant and
+truncated input, violations of the checked row invariants and inconsistent
+encoded relation/type combinations shall return ``false``. The expression
+slot count shall include the constant and
 any required internal strictness slot; invalid counts shall not be accepted
 as valid relations. If expression loading fails, ``ascii_load(s)`` shall
 return ``false`` without reading the relation or topology suffix.

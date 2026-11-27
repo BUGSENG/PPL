@@ -648,7 +648,8 @@ ascii_round_trips_and_rejections() {
   }
   for (const char* invalid_record :
        {"bad x 1", "2 times 3", "1 times 1 1", "0 times 0", "2 x bad",
-        "1 x 1 bad", "1 x 1 999999999999999999999999"}) {
+        "-0 x 1", "1 x -0", "1 x 1 bad",
+        "1 x 1 999999999999999999999999"}) {
     matrix = matrix_from(pattern(3, 4));
     std::istringstream input(invalid_record);
     if (matrix.ascii_load(input) || !matrix.OK()) {

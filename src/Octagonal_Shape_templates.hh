@@ -11247,7 +11247,8 @@ Octagonal_Shape<T>::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> space_dim) || (space_dim > max_space_dimension())) {
+  if (!Implementation::ascii_load_unsigned(s, space_dim)
+      || (space_dim > max_space_dimension())) {
     return false;
   }
 
@@ -11261,6 +11262,13 @@ Octagonal_Shape<T>::ascii_load(std::istream& s) {
 
   if (matrix.space_dimension() != space_dim) {
     return false;
+  }
+  if (!marked_empty()) {
+    for (dimension_type i = 0; i < 2*space_dim; ++i) {
+      if (!is_plus_infinity(matrix[i][i])) {
+        return false;
+      }
+    }
   }
 
   if constexpr (!std::numeric_limits<coefficient_type_base>::is_exact
@@ -11276,8 +11284,7 @@ Octagonal_Shape<T>::ascii_load(std::istream& s) {
     }
   }
 
-  PPL_ASSERT(OK());
-  return true;
+  return OK();
 }
 
 template <typename T>

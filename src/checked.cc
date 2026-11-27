@@ -22,6 +22,10 @@ site: https://bugseng.com/ppl . */
 #include "ppl-config.h"
 #include "checked_defs.hh"
 #include "C_Integer.hh"
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <limits>
 #include <vector>
 
 namespace Parma_Polyhedra_Library {
@@ -339,6 +343,9 @@ parse_number_part(std::istream& is, number_struct& numer) {
       if (get_digit(c, numer.base) >= 0) {
         // Omitting the radix point adds one radix factor per fractional
         // digit to the stored integer mantissa; compensate in the exponent.
+        if (exponent_offset == std::numeric_limits<long>::min()) {
+          return V_CVT_STR_UNK;
+        }
         --exponent_offset;
         if ((c != '0') || !numer.mantissa.empty()) {
           numer.mantissa += c;
@@ -425,22 +432,19 @@ parse_number_part(std::istream& is, number_struct& numer) {
     std::string::size_type n = numer.mantissa.size();
     while ((n > 0) && (numer.mantissa[n - 1] == '0')) {
       --n;
+      if (exponent_offset == std::numeric_limits<long>::max()) {
+        return V_CVT_STR_UNK;
+      }
       ++exponent_offset;
     }
     (void) numer.mantissa.erase(n);
-    bool neg{};
-    if (exponent_offset < 0) {
-      neg = true;
-      exponent_offset = -exponent_offset;
-    }
-    else {
-      neg = false;
-    }
-    // Convert the mantissa displacement to exponent units before combining
-    // the signed magnitudes; hexadecimal p exponents need a factor of four.
-    if (!sum_sign<Magnitude_Max>(
-          numer.neg_exponent, numer.exponent, neg,
-          static_cast<unsigned long>(exponent_offset) * exponent_offset_scale)) {
+    const bool negative_offset = exponent_offset < 0;
+    const unsigned long raw_offset = static_cast<unsigned long>(exponent_offset);
+    const unsigned long offset = negative_offset ? 0UL - raw_offset : raw_offset;
+    // Hexadecimal p exponents use four bits per fractional hex digit.
+    if (offset > Magnitude_Max / exponent_offset_scale
+        || !sum_sign<Magnitude_Max>(numer.neg_exponent, numer.exponent,
+                                   negative_offset, offset * exponent_offset_scale)) {
       return V_CVT_STR_UNK;
     }
     return V_EQ;
@@ -456,10 +460,8 @@ parse_number_part(std::istream& is, number_struct& numer) {
   Parses one numerator with an optional immediately following denominator.
 
   A slash requires a finite denominator part; otherwise base == 0 marks its
-  absence. When both parts use the same mantissa and exponent radices,
-  cancel signed exponent magnitudes before constructing powers, reducing
-  later exact-arithmetic work. A special numerator propagates its outcome
-  directly.
+  absence. The two exponent scales are normalized after parsing.
+  A special numerator propagates its outcome directly.
 
   @satisfies PPL-SPEC-000525
   @satisfies PPL-SPEC-000526
@@ -492,114 +494,243 @@ parse_number(std::istream& is, number_struct& numer, number_struct& denom) {
   if (r != V_EQ) {
     return V_CVT_STR_UNK;
   }
-  if ((numer.base == denom.base)
-      && (numer.base_for_exponent == denom.base_for_exponent)) {
-    if (sum_sign(numer.neg_exponent, numer.exponent,
-                 !denom.neg_exponent, denom.exponent)) {
-      if (numer.neg_exponent) {
-        denom.neg_exponent = false;
-        denom.exponent = numer.exponent;
-        numer.exponent = 0;
-      }
-      else {
-        denom.exponent = 0;
-      }
-    }
-  }
   return V_EQ;
 }
 
 
+namespace {
+
+// The primes that can divide a text radix. Fractional binary logarithm
+// bounds use floor(log2(p) * log2_unit) = floor(log2(p^log2_unit)).
+// The integer for each odd prime strictly underestimates the logarithm by
+// less than one unit. Prime 2 has an exact logarithm.
+constexpr unsigned long log2_unit = 65536;
+struct Radix_Prime {
+  unsigned int prime;
+  unsigned long log2_lower;
+};
+constexpr std::array radix_primes{
+  Radix_Prime{2, 65536}, Radix_Prime{3, 103872}, Radix_Prime{5, 152169},
+  Radix_Prime{7, 183982}, Radix_Prime{11, 226717}, Radix_Prime{13, 242512},
+  Radix_Prime{17, 267875}, Radix_Prime{19, 278392}, Radix_Prime{23, 296456},
+  Radix_Prime{29, 318372}, Radix_Prime{31, 324678}
+};
+
+// Signed exponents stay small even when the corresponding powers cannot
+// fit in a GMP integer. They can require more than one machine word.
+using Radix_Scale = std::array<mpz_class, radix_primes.size()>;
+
+/*! @satisfies PPL-SPEC-000525 */
+void add_radix_scale(Radix_Scale& scale, const number_struct& part,
+                     bool denominator) {
+  if (part.exponent == 0) {
+    return;
+  }
+  unsigned int base = part.base_for_exponent;
+  const bool negative = part.neg_exponent != denominator;
+  for (std::size_t i = 0; base != 1; ++i) {
+    const unsigned int prime = radix_primes[i].prime;
+    while (base % prime == 0) {
+      base /= prime;
+      if (negative) {
+        scale[i] -= part.exponent;
+      }
+      else {
+        scale[i] += part.exponent;
+      }
+    }
+  }
+}
+
+/*! @satisfies PPL-SPEC-000525 */
+void cancel_mantissa_scale(mpz_class& mantissa, mpz_class& scale,
+                           unsigned int factor) {
+  const mpz_class prime(factor);
+  mpz_class reduced;
+  const unsigned long removed
+    = mpz_remove(reduced.get_mpz_t(), mantissa.get_mpz_t(), prime.get_mpz_t());
+  if (removed == 0) {
+    return;
+  }
+  if (scale >= removed) {
+    scale -= removed;
+    mantissa.swap(reduced);
+  }
+  else {
+    // The restored power divides the original mantissa.
+    mpz_class power;
+    mpz_ui_pow_ui(power.get_mpz_t(), factor, removed - scale.get_ui());
+    mantissa = reduced * power;
+    scale = 0;
+  }
+}
+
+/*! @satisfies PPL-SPEC-000527
+    @satisfies PPL-SPEC-000528 */
+Result classify_input_magnitude(mpq_class& value, const Radix_Scale& scale,
+                                int min_exp, int max_exp) {
+  // For an n-bit nonzero integer, 2^(n-1) <= |x| < 2^n.
+  const auto numer_bits
+    = static_cast<unsigned long>(mpz_sizeinbase(value.get_num().get_mpz_t(), 2));
+  const auto denom_bits
+    = static_cast<unsigned long>(mpz_sizeinbase(value.get_den().get_mpz_t(), 2));
+  mpz_class lower(numer_bits - 1);
+  mpz_class upper(numer_bits);
+  lower -= denom_bits;
+  upper -= denom_bits - 1;
+  lower *= log2_unit;
+  upper *= log2_unit;
+  for (std::size_t i = 0; i != scale.size(); ++i) {
+    const auto& prime = radix_primes[i];
+    const unsigned long lo = prime.log2_lower;
+    const unsigned long hi = lo + (prime.prime != 2);
+    const bool negative = scale[i] < 0;
+    lower += scale[i] * (negative ? hi : lo);
+    upper += scale[i] * (negative ? lo : hi);
+  }
+  const bool negative = value.get_num() < 0;
+  if (lower >= mpz_class(max_exp) * log2_unit) {
+    return negative ? V_LT_INF : V_GT_SUP;
+  }
+  if (upper <= mpz_class(min_exp) * log2_unit) {
+    // Both the actual value and this signed representative are below the
+    // smallest rounding boundary. Delegate the relation and stored bound
+    // to the ordinary rational conversion.
+    value.get_num() = negative ? -1 : 1;
+    value.get_den() = 1;
+    mpz_mul_2exp(value.get_den().get_mpz_t(), value.get_den().get_mpz_t(),
+                 static_cast<unsigned long>(1 - min_exp));
+    return V_EQ;
+  }
+  return V_LGE; // A range boundary remains possible.
+}
+
+// GMP's integer allocation and used-limb counters are signed ints. Keep
+// room for extra limbs used by multiplication and temporary GMP arithmetic.
+// The bit count itself must also be representable as an unsigned long.
+constexpr unsigned long gmp_input_limb_limit = std::min(
+  static_cast<unsigned long>(std::numeric_limits<int>::max() - 2),
+  std::numeric_limits<unsigned long>::max() / GMP_NUMB_BITS);
+constexpr unsigned long gmp_input_bit_limit
+  = gmp_input_limb_limit * GMP_NUMB_BITS;
+
+/*! @satisfies PPL-SPEC-000526 */
+bool input_scale_fits(const mpq_class& value, const Radix_Scale& scale,
+                      unsigned long bit_limit) {
+  mpz_class numer_bits
+    = static_cast<unsigned long>(mpz_sizeinbase(value.get_num().get_mpz_t(), 2));
+  mpz_class denom_bits
+    = static_cast<unsigned long>(mpz_sizeinbase(value.get_den().get_mpz_t(), 2));
+  for (std::size_t i = 0; i != scale.size(); ++i) {
+    const unsigned int bits = std::bit_width(radix_primes[i].prime - 1);
+    if (scale[i] >= 0) {
+      numer_bits += bits * scale[i];
+    }
+    else {
+      denom_bits -= bits * scale[i];
+    }
+  }
+  return numer_bits <= bit_limit && denom_bits <= bit_limit;
+}
+
+} // namespace
+
 /*!
-  @satisfies PPL-SPEC-000525 Builds the exact token value.
-    @satisfies PPL-SPEC-000526 Canonicalizes finite input and reports stream outcomes. */
-Result
-input_mpq(mpq_class& to, std::istream& is) {
-  number_struct numer_struct;
-  number_struct denom_struct;
-  const Result r = parse_number(is, numer_struct, denom_struct);
-  if (r == V_CVT_STR_UNK) {
+  @satisfies PPL-SPEC-000525 Builds the exact token value when needed.
+  @satisfies PPL-SPEC-000526 Canonicalizes finite input and reports stream outcomes.
+  @satisfies PPL-SPEC-000527
+  @satisfies PPL-SPEC-000528
+*/
+Result input_mpq(mpq_class& to, std::istream& is, int min_exp, int max_exp) {
+  number_struct numer;
+  number_struct denom;
+  const Result r = parse_number(is, numer, denom);
+  if (r == V_CVT_STR_UNK || is.bad() || (is.fail() && !is.eof())) {
     is.setstate(is.failbit);
-    return r;
+    return V_CVT_STR_UNK;
   }
   is.clear(is.rdstate() & ~is.failbit);
   if (r != V_EQ) {
     return r;
   }
-  if ((denom_struct.base != 0) && denom_struct.mantissa.empty()) {
-      return V_NAN;
+  if (denom.base != 0 && denom.mantissa.empty()) {
+    return V_NAN;
   }
-  if (numer_struct.mantissa.empty()) {
+  if (numer.mantissa.empty()) {
     to = 0;
     return V_EQ;
   }
-  const mpz_ptr numer = to.get_num().get_mpz_t();
-  const mpz_ptr denom = to.get_den().get_mpz_t();
-  (void) mpz_set_str(numer, numer_struct.mantissa.c_str(),
-              static_cast<int>(numer_struct.base));
-  if (denom_struct.base != 0) {
-    if (numer_struct.neg_mantissa != denom_struct.neg_mantissa) {
-      mpz_neg(numer, numer);
-    }
-    (void) mpz_set_str(denom, denom_struct.mantissa.c_str(),
-                static_cast<int>(denom_struct.base));
-    if ((numer_struct.exponent != 0) || (denom_struct.exponent != 0)) {
-      // Multiply the exponents into the numerator and denominator.
-      mpz_t z{};
-      mpz_init(z);
-      if (numer_struct.exponent != 0) {
-        mpz_ui_pow_ui(z,
-                      static_cast<unsigned long>(numer_struct.base_for_exponent),
-                      numer_struct.exponent);
-        if (numer_struct.neg_exponent) {
-          mpz_mul(denom, denom, z);
-        }
-        else {
-          mpz_mul(numer, numer, z);
-        }
-      }
-      if (denom_struct.exponent != 0) {
-        mpz_ui_pow_ui(z,
-                      static_cast<unsigned long>(denom_struct.base_for_exponent),
-                      denom_struct.exponent);
-        if (denom_struct.neg_exponent) {
-          mpz_mul(numer, numer, z);
-        }
-        else {
-          mpz_mul(denom, denom, z);
-        }
-      }
-      mpz_clear(z);
-    }
+  if (numer.mantissa.size() > gmp_input_bit_limit / std::bit_width(numer.base - 1)
+      || (denom.base != 0
+          && denom.mantissa.size() > gmp_input_bit_limit / std::bit_width(denom.base - 1))) {
+    is.setstate(is.failbit);
+    return V_CVT_STR_UNK;
+  }
+  mpz_class& n = to.get_num();
+  mpz_class& d = to.get_den();
+  (void) mpz_set_str(n.get_mpz_t(), numer.mantissa.c_str(),
+                     static_cast<int>(numer.base));
+  if (numer.neg_mantissa != denom.neg_mantissa) {
+    n = -n;
+  }
+  if (denom.base == 0) {
+    d = 1;
   }
   else {
-    if (numer_struct.neg_mantissa) {
-      mpz_neg(numer, numer);
-    }
-    if (numer_struct.exponent != 0) {
-      if (numer_struct.neg_exponent) {
-        // Add the negative exponent as a denominator.
-        mpz_ui_pow_ui(denom,
-                      static_cast<unsigned long>(numer_struct.base_for_exponent),
-                      numer_struct.exponent);
-        goto end;
-      }
-      // Multiply the exponent into the numerator.
-      mpz_t z{};
-      mpz_init(z);
-      mpz_ui_pow_ui(z,
-                    static_cast<unsigned long>(numer_struct.base_for_exponent),
-                      numer_struct.exponent);
-      mpz_mul(numer, numer, z);
-      mpz_clear(z);
-    }
-    mpz_set_ui(denom, 1UL);
+    (void) mpz_set_str(d.get_mpz_t(), denom.mantissa.c_str(),
+                       static_cast<int>(denom.base));
+    to.canonicalize();
+  }
+  if (numer.exponent == 0 && denom.exponent == 0) {
     return V_EQ;
   }
- end:
-  // GMP operators require rationals in canonical form.
-  to.canonicalize();
+
+  // Merge prime factors before constructing any powers. This also handles
+  // scales whose radices differ and scales canceled by the other mantissa.
+  Radix_Scale scale;
+  add_radix_scale(scale, numer, false);
+  add_radix_scale(scale, denom, true);
+  for (std::size_t i = 0; i != scale.size(); ++i) {
+    const unsigned int prime = radix_primes[i].prime;
+    if (scale[i] > 0) {
+      cancel_mantissa_scale(d, scale[i], prime);
+    }
+    else if (scale[i] < 0) {
+      scale[i] = -scale[i];
+      cancel_mantissa_scale(n, scale[i], prime);
+      scale[i] = -scale[i];
+    }
+  }
+  if (max_exp != 0) {
+    const Result magnitude = classify_input_magnitude(to, scale, min_exp, max_exp);
+    if (magnitude != V_LGE) {
+      return magnitude;
+    }
+  }
+  if (!input_scale_fits(to, scale, gmp_input_bit_limit)) {
+    is.setstate(is.failbit);
+    return V_CVT_STR_UNK;
+  }
+
+  // The factors still to be applied appear on only one side and have no
+  // counterpart in the opposing mantissa. The rational remains canonical.
+  mpz_class power;
+  for (std::size_t i = 0; i != scale.size(); ++i) {
+    const int sign = ::sgn(scale[i]);
+    if (sign == 0) {
+      continue;
+    }
+    mpz_class& side = sign > 0 ? n : d;
+    mpz_ui_pow_ui(power.get_mpz_t(), radix_primes[i].prime, scale[i].get_ui());
+    side *= power;
+  }
   return V_EQ;
+}
+
+/*! @satisfies PPL-SPEC-000525
+    @satisfies PPL-SPEC-000526 */
+Result input_mpq(mpq_class& to, std::istream& is) {
+  return input_mpq(to, is, 0, 0);
 }
 
 /*!

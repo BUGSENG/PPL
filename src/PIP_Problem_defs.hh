@@ -905,10 +905,10 @@ public:
 
     Clear the old problem first. Load context, controls, status and tree,
     then rebind every loaded node to this owner. Reject malformed extents,
-    counts, selections and status/tree combinations. False may leave partial
-    state and does not authorize solving; owned storage remains
-    destructible. Valid component encodings and a matching
-    coefficient/format configuration are required.
+    counts, selections and status/tree combinations. These records are trusted solver snapshots
+    from a compatible coefficient and format configuration. Valid snapshots
+    may require storage proportional to their data. False may leave partial
+    state and does not authorize solving; owned storage remains destructible.
 
     @satisfies PPL-SPEC-001494
 

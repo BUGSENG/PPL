@@ -401,6 +401,11 @@ available without that interface where supported.
 
 ### Numerical correctness and precision
 
+- Numeric text conversion checks extreme scales against the destination
+  and coefficient backend before expanding them. ASCII snapshot loaders
+  reject invalid dimensions, counts and inconsistent stored state more
+  reliably. Use `ascii_load` with trusted dumps from compatible builds.
+
 - Repaired NNC polyhedron widening convergence by reconciling epsilon
   representations before constraint selection. The compatibility
   arguments for H79/BHRZ03 widenings and convergence certificates are

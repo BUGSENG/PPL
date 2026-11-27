@@ -1294,7 +1294,8 @@ be accepted as a valid system. Trailing input shall remain available. Failure
 may modify a destination but shall leave it destructible and replaceable by a
 complete valid load. No rollback or cross-version format stability is promised.
 Allocation and configured numerical exceptions may propagate.
-The decoded header dimension shall not exceed ``max_space_dimension()``,
+The decoded row count shall be nonnegative and fit the row container.
+The decoded header dimension shall be nonnegative and shall not exceed ``max_space_dimension()``,
 including when the record contains no rows; ``not_a_dimension()`` shall be
 rejected as an unsupported extent.
 <<<

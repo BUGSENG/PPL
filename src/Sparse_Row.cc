@@ -845,30 +845,32 @@ PPL::Sparse_Row::ascii_load(std::istream& s) {
   if (!(s >> str) || (str != "size")) {
     return false;
   }
-  if (!(s >> size_)) {
+  dimension_type new_size{};
+  if (!Implementation::ascii_load_unsigned(s, new_size)) {
     return false;
   }
-  clear();
 
   if (!(s >> str) || (str != "elements")) {
     return false;
   }
 
   dimension_type n_elements{};
-  if (!(s >> n_elements)) {
+  if (!Implementation::ascii_load_unsigned(s, n_elements)
+      || n_elements > new_size || n_elements > max_size()) {
     return false;
   }
 
+  clear();
+  size_ = new_size;
+  dimension_type previous_key{};
   PPL_DIRTY_TEMP_COEFFICIENT(current_data);
   for (dimension_type i = 0; i < n_elements; ++i) {
     dimension_type current_key{};
     if (!(s >> str) || (str != "[")) {
       return false;
     }
-    if (!(s >> current_key)) {
-      return false;
-    }
-    if (current_key >= size_) {
+    if (!Implementation::ascii_load_unsigned(s, current_key)
+        || current_key >= size_ || (i != 0 && current_key <= previous_key)) {
       return false;
     }
     if (!(s >> str) || (str != "]=")) {
@@ -878,6 +880,7 @@ PPL::Sparse_Row::ascii_load(std::istream& s) {
       return false;
     }
     (void) tree.insert(current_key, current_data);
+    previous_key = current_key;
   }
   PPL_ASSERT(OK());
   return true;

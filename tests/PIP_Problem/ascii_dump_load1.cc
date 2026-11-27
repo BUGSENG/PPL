@@ -1893,6 +1893,55 @@ pip_constraint_count_rejects_an_unexpected_closing_token() {
   return true;
 }
 
+/*!
+  @verifies PPL-SPEC-001494
+*/
+bool
+pip_solved_snapshot_requires_a_context_constant_column() {
+  PIP_Problem original(1);
+  if (original.solve() != OPTIMIZED_PIP_PROBLEM) {
+    return false;
+  }
+  std::ostringstream out;
+  original.ascii_dump(out);
+  string record = out.str();
+  const string field = "initial_context\n0 x 1";
+  const auto position = record.find(field);
+  if (position == string::npos) {
+    return false;
+  }
+  // Both context records have zero rows. A solved problem still needs its
+  // constant column, even when there are no parameter constraints.
+  record.replace(position, field.size(), "initial_context\n0 x 0");
+  std::istringstream in(record);
+  PIP_Problem rejected;
+  return !rejected.ascii_load(in);
+}
+
+/*!
+  @verifies PPL-SPEC-001494
+*/
+bool
+pip_snapshot_resumes_after_embedding_a_pending_parameter() {
+  const Variable x(0), n(1);
+  PIP_Problem original(1);
+  original.add_constraint(x >= 2);
+  if (original.solve() != OPTIMIZED_PIP_PROBLEM) {
+    return false;
+  }
+  original.add_space_dimensions_and_embed(0, 1);
+
+  PIP_Problem restored;
+  if (!load_pip_roundtrip(original, restored)
+      || restored.parameter_space_dimensions() != Variables_Set(n)) {
+    return false;
+  }
+  const auto* tree = restored.optimizing_solution();
+  const auto* leaf = tree != nullptr ? tree->as_solution() : nullptr;
+  return leaf != nullptr
+    && leaf->parametric_values(x).is_equal_to(Linear_Expression(2));
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1950,4 +1999,6 @@ BEGIN_MAIN
   DO_TEST(reject_nested_false_decision_with_corrupt_base_marker);
   DO_TEST(reject_truncation_inside_nested_false_decision_base);
   DO_TEST(pip_constraint_count_rejects_an_unexpected_closing_token);
+  DO_TEST(pip_solved_snapshot_requires_a_context_constant_column);
+  DO_TEST(pip_snapshot_resumes_after_embedding_a_pending_parameter);
 END_MAIN

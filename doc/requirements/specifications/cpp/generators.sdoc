@@ -706,7 +706,8 @@ coefficients, divisor and public dimension while retaining destination storage.
 
 Malformed/truncated expression, kind or topology fields, missing required
 coefficient slots, invalid directional zero vectors, nonpositive point
-divisors and inconsistent kind/topology combinations shall return ``false``
+divisors, violations of the checked row invariants and inconsistent
+kind/topology combinations shall return ``false``
 rather than be accepted as valid generators. If expression loading fails,
 ``ascii_load(s)`` shall return ``false`` without reading the kind or topology
 suffix. Trailing input shall remain

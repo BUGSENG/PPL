@@ -3435,7 +3435,8 @@ PPL::Grid::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> space_dim) || (space_dim > max_space_dimension())) {
+  if (!Implementation::ascii_load_unsigned(s, space_dim)
+      || (space_dim > max_space_dimension())) {
     return false;
   }
 
@@ -3460,7 +3461,9 @@ PPL::Grid::ascii_load(std::istream& s) {
     // The not-up-to-date marker needs no promotion of the loaded congruence status.
   }
 
-  if (!con_sys.ascii_load(s)) {
+  if (!con_sys.ascii_load(s)
+      || ((marked_empty() || congruences_are_up_to_date())
+          && con_sys.space_dimension() != space_dim)) {
     return false;
   }
 
@@ -3481,7 +3484,9 @@ PPL::Grid::ascii_load(std::istream& s) {
     // The not-up-to-date marker needs no promotion of the loaded generator status.
   }
 
-  if (!gen_sys.ascii_load(s)) {
+  if (!gen_sys.ascii_load(s)
+      || ((marked_empty() || generators_are_up_to_date())
+          && gen_sys.space_dimension() != space_dim)) {
     return false;
   }
 
@@ -3489,24 +3494,24 @@ PPL::Grid::ascii_load(std::istream& s) {
     return false;
   }
 
+  dim_kinds.clear();
   if (!marked_empty()
       && ((generators_are_up_to_date() && generators_are_minimized())
           || (congruences_are_up_to_date() && congruences_are_minimized()))) {
-    dim_kinds.resize(space_dim + 1);
     for (Dimension_Kinds::size_type dim = 0; dim <= space_dim; ++dim) {
       short unsigned int dim_kind{};
-      if (!(s >> dim_kind)) {
+      if (!Implementation::ascii_load_unsigned(s, dim_kind)) {
         return false;
       }
       switch (dim_kind) {
       case 0:
-        dim_kinds[dim] = PARAMETER;
+        dim_kinds.push_back(PARAMETER);
         break;
       case 1:
-        dim_kinds[dim] = LINE;
+        dim_kinds.push_back(LINE);
         break;
       case 2:
-        dim_kinds[dim] = GEN_VIRTUAL;
+        dim_kinds.push_back(GEN_VIRTUAL);
         break;
       default:
         return false;

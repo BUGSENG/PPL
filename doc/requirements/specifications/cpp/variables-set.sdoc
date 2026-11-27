@@ -492,15 +492,15 @@ STATEMENT: >>>
 ``ascii_load(s)`` shall first clear the destination's existing indices. With
 whitespace-skipping extraction enabled, decimal integer conversion and the
 classic C locale, it shall accept
-an opening token ``"variables("``, an extracted ``dimension_type`` count,
-a closing token ``")"`` and exactly that count of extracted ``dimension_type``
-indices. On successful extraction and insertion it shall return ``true`` and
+an opening token ``"variables("``, a nonnegative ``dimension_type`` count,
+a closing token ``")"`` and exactly that count of nonnegative indices below
+``Variable::max_space_dimension()``. On successful loading it shall return ``true`` and
 contain exactly the set of extracted indices. Duplicate payload indices shall
 be collapsed and payload order need not be sorted. Tokens following the declared
 payload shall remain available to the caller. Loading shall not invoke the
 Variable formatter.
 
-Missing, wrong or unextractable required tokens shall return ``false`` unless
+Missing, wrong, unextractable or out-of-range required fields shall return ``false`` unless
 the stream's exception mask causes an exception. A false result shall leave the
 destination empty if the header failed, or containing exactly the successfully
 inserted prefix of payload indices if a payload extraction failed. Allocation
@@ -509,12 +509,8 @@ and successfully inserted prefix indices may remain. The destination shall
 remain a live base-container object available for inspection, clear, reassignment
 and destruction. No unchanged-state guarantee shall be implied.
 
-A ``true`` result shall certify syntax and extraction, not coordinate validity.
-Raw payload values outside the Variable index range shall not be rejected merely
-for that reason. Before coordinate use, clients shall establish validity using
-[LINK: PPL-SPEC-000030] or equivalent checks. A payload consisting only of valid
-coordinate indices shall produce a coordinate-valid set with exactly those
-indices and their enclosing dimension.
+A ``true`` result shall certify a coordinate-valid set with exactly the loaded
+indices and their enclosing dimension as checked by [LINK: PPL-SPEC-000030].
 <<<
 INTERFACE: >>>
 Public declaration:
@@ -524,16 +520,15 @@ Public declaration:
    bool ascii_load(std::istream& s);
 <<<
 RATIONALE: >>>
-A nontransactional parser must make replacement and prefix state explicit.
-Raw container interchange and valid coordinate selection are separate concerns.
+A nontransactional parser must make replacement and valid-prefix state explicit.
 <<<
 VERIFICATION_CRITERIA: >>>
 Load independent empty, sparse, unsorted and duplicate-containing literals into
 nonempty receivers. Check allowed whitespace, exact payload framing and an
 unconsumed trailing marker. Exercise every bounded truncation, wrong markers,
 nonnumeric and overflowing counts/indices; check the exact retained prefix
-before reset. Check syntactically accepted invalid coordinate indices using
-``OK()`` without performing coordinate-semantic operations. Inject allocation
+before reset. Reject signed-negative counts and out-of-range coordinate
+indices. Inject allocation
 failure at payload insertion and throwing stream extraction, checking live
 prefix state and successful later clear/reload.
 <<<

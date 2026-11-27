@@ -162,37 +162,40 @@ PPL_OUTPUT_TEMPLATE_DEFINITIONS_ASCII_ONLY(Row, Matrix<Row>)
 template <typename Row>
 bool
 Matrix<Row>::ascii_load(std::istream& s) {
-  // Read the serialized dimensions and metadata before loading rows.
-  // Validate the resulting row shapes and ordering certificates rather
-  // than accepting a syntactically complete but inconsistent record.
+  return ascii_load(s, max_num_rows(), max_num_columns());
+}
+
+/*! @satisfies PPL-SPEC-000374 */
+template <typename Row>
+bool
+Matrix<Row>::ascii_load(std::istream& s, dimension_type max_rows,
+                        dimension_type max_columns) {
   std::string str;
   dimension_type new_num_rows{};
   dimension_type new_num_cols{};
-  if (!(s >> new_num_rows)) {
+  if (!Implementation::ascii_load_unsigned(s, new_num_rows)
+      || new_num_rows > std::min(max_rows, max_num_rows())) {
     return false;
   }
   if (!(s >> str) || (str != "x")) {
     return false;
   }
-  if (!(s >> new_num_cols)) {
+  if (!Implementation::ascii_load_unsigned(s, new_num_cols)
+      || new_num_cols > std::min(max_columns, max_num_columns())) {
     return false;
   }
 
-  for (auto& row : rows) {
-    row.clear();
-  }
-
-  resize(new_num_rows, new_num_cols);
-
-  for (dimension_type row = 0; row < new_num_rows; ++row) {
-    if (!rows[row].ascii_load(s)
-        || (rows[row].size() != new_num_cols)) {
+  // The header alone does not establish that any of the rows are present.
+  Matrix loaded(0, new_num_cols);
+  Row row;
+  for (dimension_type i = 0; i < new_num_rows; ++i) {
+    if (!row.ascii_load(s) || row.size() != new_num_cols) {
       return false;
     }
+    loaded.rows.push_back_consume(row);
   }
 
-  // Check invariants.
-  PPL_ASSERT(OK());
+  m_swap(loaded);
   return true;
 }
 

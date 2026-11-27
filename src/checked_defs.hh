@@ -742,6 +742,19 @@ PPL_DECLARE_FUN1_1_2(output,
 */
 Result input_mpq(mpq_class& to, std::istream& is);
 
+/*! \brief Parses a token using destination binary exponent bounds.
+
+  For a finite magnitude at least 2^max_exp, return V_GT_SUP or V_LT_INF
+  according to the sign. For a nonzero magnitude below 2^min_exp, produce
+  a signed rational in the same rounding region. Otherwise produce the
+  exact rational. A zero max_exp requests an exact arbitrary-precision
+  result. Preserve the ordinary syntax and stream outcomes.
+
+  @satisfies PPL-SPEC-000527
+  @satisfies PPL-SPEC-000528
+*/
+Result input_mpq(mpq_class& to, std::istream& is, int min_exp, int max_exp);
+
 /*! \brief
   Returns the exact decimal representation of a finite dyadic rational.
 

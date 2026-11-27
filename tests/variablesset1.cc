@@ -707,6 +707,7 @@ malformed_machine_frames_clear_or_retain_the_exact_prefix() {
   const std::string overflow = std::to_string(not_a_dimension()) + '0';
   for (const std::string& frame :
        {std::string("wrong 3 ) 0 3 17"), std::string("variables( wrong ) 0"),
+        std::string("variables( -0 )"),
         std::string("variables( 1 ] 0"), "variables( " + overflow + " ) 0"}) {
     Variables_Set loaded(Variable(99));
     std::istringstream input(frame);
@@ -715,7 +716,8 @@ malformed_machine_frames_clear_or_retain_the_exact_prefix() {
     }
   }
   for (unsigned bad_position = 0; bad_position != 3; ++bad_position) {
-    for (const std::string& bad : {std::string("invalid"), overflow}) {
+    for (const std::string& bad : {std::string("invalid"), std::string("-0"),
+                                  overflow}) {
       std::ostringstream frame;
       frame << "variables( 3 )";
       std::vector<dimension_type> expected;
@@ -740,19 +742,22 @@ malformed_machine_frames_clear_or_retain_the_exact_prefix() {
   return true;
 }
 
-/*! @verifies PPL-SPEC-000028 Distinguishes syntactic success from validity.
-    @verifies PPL-SPEC-000030 Checks invalid values accepted by raw loading.
+/*! @verifies PPL-SPEC-000028 Checks rejection of invalid coordinates.
+    @verifies PPL-SPEC-000030 Checks explicitly inserted raw values.
     @verifies PPL-SPEC-000027 Checks raw invalid indices can be dumped. */
 bool
-raw_machine_values_require_separate_coordinate_validity_checks() {
+loading_rejects_invalid_coordinate_indices() {
   for (dimension_type invalid :
        {Variable::max_space_dimension(), not_a_dimension()}) {
     std::ostringstream frame;
     frame << "variables( 2 ) 0 " << invalid;
     Variables_Set loaded(Variable(99));
     std::istringstream input(frame.str());
-    if (!loaded.ascii_load(input) || !matches(loaded, {0, invalid}) ||
-        loaded.OK()) {
+    if (loaded.ascii_load(input) || !matches(loaded, {0}) || !loaded.OK()) {
+      return false;
+    }
+    loaded.insert(invalid);
+    if (loaded.OK()) {
       return false;
     }
     std::ostringstream dumped;
@@ -981,7 +986,7 @@ DO_TEST(literal_machine_output_and_round_trip_preserve_indices);
 DO_TEST(machine_loading_collapses_duplicates_and_consumes_only_its_frame);
 DO_TEST(truncated_machine_frames_retain_only_the_inserted_prefix);
 DO_TEST(malformed_machine_frames_clear_or_retain_the_exact_prefix);
-DO_TEST(raw_machine_values_require_separate_coordinate_validity_checks);
+DO_TEST(loading_rejects_invalid_coordinate_indices);
 DO_TEST(throwing_input_leaves_a_live_prefix_and_allows_reload);
 DO_TEST(allocation_failures_during_construction_allow_retry);
 DO_TEST(failed_single_insertion_preserves_the_whole_set_before_retry);

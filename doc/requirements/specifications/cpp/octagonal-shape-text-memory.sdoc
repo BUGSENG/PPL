@@ -144,13 +144,11 @@ rejection shall retain that contract.
 Stream masks, numerical policies and recoverable resource failures shall
 retain their own exception channels.
 
-Successful restoration shall assume a complete valid dump-compatible
-record. Parsing and the stated local checks shall not promise exhaustive
-semantic certification of arbitrary syntactically complete text. Additional
-status, coefficient and cached-closure checks may run as debug invariant
-assertions; their failure need not use the ``false``-return channel. Semantic
-queries or further shape operations shall require a complete valid
-representation.
+Successful restoration assumes a trusted, complete and dump-compatible
+record. After repair of any legacy rounded cache, the loaded representation
+shall satisfy the shape invariant. A detected inconsistency shall return
+``false`` in every build. Semantic queries or further shape operations
+require a complete valid representation.
 
 For rounded or bounded coefficient profiles, a loaded nonempty status that
 certifies strong closure may have its feasibility rechecked against the

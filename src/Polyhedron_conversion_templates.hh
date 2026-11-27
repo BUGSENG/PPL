@@ -373,7 +373,8 @@ Polyhedron::conversion(Source_Linear_System& source,
                        const dimension_type start,
                        Dest_Linear_System& dest,
                        Bit_Matrix& sat,
-                       dimension_type num_lines_or_equalities) {
+                       dimension_type num_lines_or_equalities,
+                       bool* valid_description) {
   typedef typename Dest_Linear_System::row_type dest_row_type;
   typedef typename Source_Linear_System::row_type source_row_type;
 
@@ -1081,11 +1082,21 @@ Polyhedron::conversion(Source_Linear_System& source,
       }
     }
   }
+  // A conversion run for snapshot validation can expose a missing
+  // homogenizing bound. Report invalid derived rows to the validator.
+  if (valid_description != nullptr) {
+    for (dimension_type i = dest.num_rows(); i-- > 0; ) {
+      if (!dest.sys.rows[i].OK()) {
+        *valid_description = false;
+        return num_lines_or_equalities;
+      }
+    }
+  }
 #ifndef NDEBUG
-  // The previous code can modify the rows' fields, exploiting the friendness.
-  // Check that all rows are OK now.
-  for (dimension_type i = dest.num_rows(); i-- > 0; ) {
-    PPL_ASSERT(dest.sys.rows[i].OK());
+  else {
+    for (dimension_type i = dest.num_rows(); i-- > 0; ) {
+      PPL_ASSERT(dest.sys.rows[i].OK());
+    }
   }
 #endif
 

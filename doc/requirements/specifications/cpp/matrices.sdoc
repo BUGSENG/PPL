@@ -682,7 +682,9 @@ entry and return true only for a valid rectangular result. Zero-row/nonzero-
 column and nonzero-row/zero-column representations shall be admitted.
 Malformed/missing shape tokens or row encodings, including a row size that
 differs from the declared width, shall return false. Trailing input shall
-remain available for further parsing. Failure need not roll back prior
+remain available for further parsing. The dimensions shall fit the container
+limits and any limits supplied by the enclosing record. Matrix row storage
+shall grow as the rows are decoded. Failure need not roll back prior
 changes; owned storage and surviving target destruction shall follow
 [LINK: PPL-SPEC-000361]. Diagnostic dump/print forms shall emit this same
 reloadable representation.

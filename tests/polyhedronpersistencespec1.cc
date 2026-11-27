@@ -193,6 +193,11 @@ malformed_metadata_is_rejected() {
     return false;
   }
   bad = good;
+  if (!replace_once(bad, "con_sys (up-to-date)", "con_sys (not_up-to-date)")
+      || !rejects<C_Polyhedron>(bad)) {
+    return false;
+  }
+  bad = good;
   std::ostringstream reserved;
   reserved << "space_dim " << not_a_dimension();
   if (!replace_once(bad, "space_dim 1", reserved.str()) ||
@@ -207,6 +212,42 @@ malformed_metadata_is_rejected() {
     }
   }
   return true;
+}
+
+/*! A current saturation matrix must match the decoded base systems.
+ * @verifies PPL-SPEC-001373
+ */
+bool
+current_saturation_width_is_checked_before_contents() {
+  C_Polyhedron source(1);
+  source.add_constraint(x >= 0);
+  source.add_constraint(x <= 2);
+  source.minimized_constraints();
+  source.minimized_generators();
+  std::string text = representation(source);
+  const char* label = text.find("+SC") != std::string::npos ? "sat_c" : "sat_g";
+  const auto section = text.find(std::string("\n") + label + "\n");
+  if (section == std::string::npos) {
+    return false;
+  }
+  const auto header = text.find('\n', section + 1) + 1;
+  const auto body = text.find('\n', header);
+  if (body == std::string::npos) {
+    return false;
+  }
+  std::istringstream shape(text.substr(header, body - header));
+  dimension_type rows{}, columns{};
+  char x_separator{};
+  if (!(shape >> rows >> x_separator >> columns) || x_separator != 'x') {
+    return false;
+  }
+  text.replace(header, body - header,
+               std::to_string(rows) + " x " + std::to_string(columns + 1)
+                 + "\nbody");
+  C_Polyhedron loaded;
+  std::istringstream input(text);
+  std::string next;
+  return !loaded.ascii_load(input) && (input >> next) && next == "body";
 }
 
 /*! Individually valid but incompatible authoritative descriptions are
@@ -380,6 +421,7 @@ DO_TEST(nnc_reload_histories);
 DO_TEST(cross_topology_loads_are_rejected);
 DO_TEST(mixed_internal_topologies_are_rejected);
 DO_TEST(malformed_metadata_is_rejected);
+DO_TEST(current_saturation_width_is_checked_before_contents);
 DO_TEST(malformed_rows_are_rejected);
 DO_TEST(conflicting_dual_descriptions_are_rejected);
 DO_TEST(closed_pending_nonemptiness);

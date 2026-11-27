@@ -666,7 +666,7 @@ Generator::ascii_load(std::istream& s) {
     }
   }
 
-  return true;
+  return OK();
 }
 
 inline void

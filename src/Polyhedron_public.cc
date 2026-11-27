@@ -1021,6 +1021,10 @@ PPL::Polyhedron::OK(bool check_not_empty) const {
     goto bomb;
   }
 
+  if (status.test_zero_dim_univ() != (space_dim == 0 && !marked_empty())) {
+    goto bomb;
+  }
+
   if (marked_empty()) {
     if (check_not_empty) {
       // The caller does not want the polyhedron to be empty.
@@ -1116,7 +1120,9 @@ PPL::Polyhedron::OK(bool check_not_empty) const {
   // `sat_c'   : number of generators  x number of constraints
   // `sat_g'   : number of constraints x number of generators.
   if (constraints_are_up_to_date()) {
-    if (con_sys.first_pending_row() > con_sys.num_rows()) {
+    const dimension_type base_rows = con_sys.first_pending_row();
+    if (base_rows == 0 || base_rows > con_sys.num_rows()
+        || (has_pending_constraints() != (base_rows != con_sys.num_rows()))) {
       goto bomb;
     }
     if (con_sys.space_dimension() != space_dim) {
@@ -1153,10 +1159,30 @@ PPL::Polyhedron::OK(bool check_not_empty) const {
         goto bomb;
       }
     }
+    // Check the processed base, since the dual conversions below exclude
+    // pending constraints. It must contain the homogenizing bounds, or rows
+    // from which those bounds can be recovered.
+    bool has_inhomogeneous = false;
+    bool has_positive_epsilon = is_necessarily_closed();
+    for (dimension_type i = 0; i < base_rows; ++i) {
+      has_inhomogeneous = has_inhomogeneous
+        || con_sys[i].inhomogeneous_term() != 0;
+      has_positive_epsilon = has_positive_epsilon
+        || con_sys[i].epsilon_coefficient() > 0;
+      if (has_inhomogeneous && has_positive_epsilon) {
+        break;
+      }
+    }
+    if (!has_inhomogeneous || !has_positive_epsilon) {
+      goto bomb;
+    }
   }
 
   if (generators_are_up_to_date()) {
-    if (gen_sys.first_pending_row() > gen_sys.num_rows()) {
+    const dimension_type base_generators = gen_sys.first_pending_row();
+    if (base_generators == 0 || base_generators > gen_sys.num_rows()
+        || (has_pending_generators()
+            != (base_generators != gen_sys.num_rows()))) {
       goto bomb;
     }
     if (gen_sys.space_dimension() != space_dim) {
@@ -1184,25 +1210,22 @@ PPL::Polyhedron::OK(bool check_not_empty) const {
         goto bomb;
       }
     }
-    if (gen_sys.first_pending_row() == 0) {
-#ifndef NDEBUG
-      cerr << "Up-to-date generator system with all rows pending!"
-           << endl;
-#endif
-      goto bomb;
-    }
-
     // A non-empty system of generators describing a polyhedron
-    // is valid if and only if it contains a point.
+    // needs a point. In the NNC representation the homogenized cone
+    // also has a closure point on its zero-epsilon face.
     bool base_has_point = false;
-    for (dimension_type i = gen_sys.first_pending_row();
-         (i-- > 0) && !base_has_point; ) {
-      base_has_point = gen_sys[i].is_point();
+    bool base_has_closure = is_necessarily_closed();
+    for (dimension_type i = 0; i < base_generators; ++i) {
+      base_has_point = base_has_point || gen_sys[i].is_point();
+      base_has_closure = base_has_closure || gen_sys[i].is_closure_point();
+      if (base_has_point && base_has_closure) {
+        break;
+      }
     }
-    if (!base_has_point) {
+    if (!base_has_point || !base_has_closure) {
 #ifndef NDEBUG
       cerr << "Non-empty generator system declared up-to-date "
-           << "has no points!"
+           << "has no required point or closure point!"
            << endl;
 #endif
       goto bomb;
@@ -1221,7 +1244,12 @@ PPL::Polyhedron::OK(bool check_not_empty) const {
       gs_without_pending.unset_pending_rows();
       Generator_System copy_of_gen_sys = gs_without_pending;
       Bit_Matrix new_sat_c;
-      (void) minimize(false, copy_of_gen_sys, new_con_sys, new_sat_c);
+      bool valid_description = true;
+      (void) minimize(false, copy_of_gen_sys, new_con_sys, new_sat_c,
+                      &valid_description);
+      if (!valid_description) {
+        goto bomb;
+      }
       const dimension_type copy_num_lines = copy_of_gen_sys.num_lines();
       if (generators_are_minimized()
           && ((gs_without_pending.num_rows() != copy_of_gen_sys.num_rows())
@@ -1269,9 +1297,6 @@ PPL::Polyhedron::OK(bool check_not_empty) const {
       // Reuse the generator conversion to check the matching base constraints.
       if (constraints_are_up_to_date()) {
         const dimension_type base_rows = con_sys.first_pending_row();
-        if (base_rows == 0) {
-          goto bomb;
-        }
         Constraint_System base_constraints(con_sys);
         base_constraints.remove_trailing_rows(con_sys.num_pending_rows());
         base_constraints.unset_pending_rows();
@@ -1280,23 +1305,12 @@ PPL::Polyhedron::OK(bool check_not_empty) const {
           base_constraints.simplify();
         }
         else {
-          bool has_inhomogeneous = false;
-          bool has_positive_epsilon = is_necessarily_closed();
-          for (dimension_type i = base_rows; i-- > 0; ) {
-            has_inhomogeneous
-              = (con_sys[i].inhomogeneous_term() != 0) || has_inhomogeneous;
-            if (!is_necessarily_closed()) {
-              has_positive_epsilon
-                = (con_sys[i].epsilon_coefficient() > 0) || has_positive_epsilon;
-            }
-          }
-          if (!has_inhomogeneous || !has_positive_epsilon) {
-            goto bomb;
-          }
           Generator_System checked_generators(topology(), default_gen_sys_repr);
           Bit_Matrix checked_saturation;
+          bool valid_constraints = true;
           if (minimize(true, base_constraints, checked_generators,
-                       checked_saturation)) {
+                       checked_saturation, &valid_constraints)
+              || !valid_constraints) {
             goto bomb;
           }
         }
@@ -1317,56 +1331,6 @@ PPL::Polyhedron::OK(bool check_not_empty) const {
   }
 
   if (constraints_are_up_to_date() && !constraints_and_duality_checked) {
-    if (con_sys.first_pending_row() == 0) {
-#ifndef NDEBUG
-      cerr << "Up-to-date constraint system with all rows pending!"
-           << endl;
-#endif
-      goto bomb;
-    }
-
-    // A non-empty system of constraints describing a polyhedron
-    // must contain a constraint with a non-zero inhomogeneous term;
-    // such a constraint corresponds to (a combination of other
-    // constraints with):
-    // -* the positivity constraint, for necessarily closed polyhedra;
-    // -* the epsilon <= 1 constraint, for NNC polyhedra.
-    bool no_positivity_constraint = true;
-    for (dimension_type i = con_sys.num_rows(); i-- > 0; ) {
-      if (con_sys[i].inhomogeneous_term() != 0) {
-        no_positivity_constraint = false;
-        break;
-      }
-    }
-    if (no_positivity_constraint) {
-#ifndef NDEBUG
-      cerr << "Non-empty constraint system has no positivity constraint"
-           << endl;
-#endif
-      goto bomb;
-    }
-
-    if (!is_necessarily_closed()) {
-      // A non-empty system of constraints describing a NNC polyhedron
-      // must also contain a (combination of) the constraint epsilon >= 0,
-      // i.e., a constraint with a positive epsilon coefficient.
-      bool no_epsilon_geq_zero = true;
-      for (dimension_type i = con_sys.num_rows(); i-- > 0; ) {
-        if (con_sys[i].epsilon_coefficient() > 0) {
-          no_epsilon_geq_zero = false;
-          break;
-        }
-      }
-      if (no_epsilon_geq_zero) {
-#ifndef NDEBUG
-        cerr << "Non-empty constraint system for NNC polyhedron "
-             << "has no epsilon >= 0 constraint"
-             << endl;
-#endif
-        goto bomb;
-      }
-    }
-
     Constraint_System cs_without_pending = con_sys;
     cs_without_pending.remove_trailing_rows(cs_without_pending.num_rows()
                                             - con_sys.first_pending_row());
@@ -1376,7 +1340,12 @@ PPL::Polyhedron::OK(bool check_not_empty) const {
     if (check_not_empty || constraints_are_minimized()) {
       Generator_System new_gen_sys(topology(), default_gen_sys_repr);
       Bit_Matrix new_sat_g;
-      empty = minimize(true, copy_of_con_sys, new_gen_sys, new_sat_g);
+      bool valid_description = true;
+      empty = minimize(true, copy_of_con_sys, new_gen_sys, new_sat_g,
+                       &valid_description);
+      if (!valid_description) {
+        goto bomb;
+      }
     }
 
     if (empty && check_not_empty) {
@@ -1460,14 +1429,6 @@ PPL::Polyhedron::OK(bool check_not_empty) const {
         }
       }
     }
-  }
-  if (constraints_are_up_to_date()
-      && (has_pending_constraints() != (con_sys.num_pending_rows() != 0))) {
-    goto bomb;
-  }
-  if (generators_are_up_to_date()
-      && (has_pending_generators() != (gen_sys.num_pending_rows() != 0))) {
-    goto bomb;
   }
   if (check_not_empty && has_pending_constraints()) {
     const Polyhedron full_constraints(topology(), con_sys);
@@ -4319,7 +4280,8 @@ PPL::Polyhedron::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> space_dim) || (space_dim > max_space_dimension())) {
+  if (!Implementation::ascii_load_unsigned(s, space_dim)
+      || space_dim > max_space_dimension()) {
     return false;
   }
 
@@ -4333,7 +4295,9 @@ PPL::Polyhedron::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> str) || ((str != "(not_up-to-date)") && (str != "(up-to-date)"))) {
+  if (!(s >> str)
+      || str != (constraints_are_up_to_date() ? "(up-to-date)"
+                                               : "(not_up-to-date)")) {
     return false;
   }
 
@@ -4347,7 +4311,9 @@ PPL::Polyhedron::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> str) || ((str != "(not_up-to-date)") && (str != "(up-to-date)"))) {
+  if (!(s >> str)
+      || str != (generators_are_up_to_date() ? "(up-to-date)"
+                                              : "(not_up-to-date)")) {
     return false;
   }
 
@@ -4357,13 +4323,15 @@ PPL::Polyhedron::ascii_load(std::istream& s) {
     return false;
   }
 
-  // Restore the two incidence matrices only after both descriptions have
-  // been read; the final invariant check validates their combined state.
+  // Check the shape of current caches against the decoded systems before
+  // loading entries. Consume obsolete caches without retaining storage.
   if (!(s >> str) || (str != "sat_c")) {
     return false;
   }
 
-  if (!sat_c.ascii_load(s)) {
+  if (!sat_c.ascii_load_cache(s, sat_c_is_up_to_date(),
+                             gen_sys.first_pending_row(),
+                             con_sys.first_pending_row())) {
     return false;
   }
 
@@ -4371,22 +4339,12 @@ PPL::Polyhedron::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!sat_g.ascii_load(s)) {
+  if (!sat_g.ascii_load_cache(s, sat_g_is_up_to_date(),
+                             con_sys.first_pending_row(),
+                             gen_sys.first_pending_row())) {
     return false;
   }
 
-  // Reject malformed stored rows before relying on the whole-object
-  // invariants or exposing a successful load to callers.
-  for (dimension_type i = con_sys.num_rows(); i-- > 0; ) {
-    if (!con_sys[i].OK()) {
-      return false;
-    }
-  }
-  for (dimension_type i = gen_sys.num_rows(); i-- > 0; ) {
-    if (!gen_sys[i].OK()) {
-      return false;
-    }
-  }
   return OK();
 }
 

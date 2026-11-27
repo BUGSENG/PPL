@@ -333,10 +333,11 @@ cross-version or cross-platform format compatibility. An existing initialized
 destination or a default-constructed destination with live storage shall be
 admissible for a complete compatible replacement.
 
-An absent or wrong label or a failed component extraction shall return
-``false``. The stream and destination may then contain consumed/partially
-loaded components; a rollback or usable mathematical interval shall not be
-assumed. Before subsequent mathematical use, the caller shall establish a
+An absent or wrong label, failed component extraction, or failed check of
+[LINK: PPL-SPEC-000703] shall return ``false``. Input may have been consumed
+and the destination may contain partially loaded components. A rollback or
+usable mathematical interval shall not be assumed. Before subsequent
+mathematical use, the caller shall establish a
 valid complete value, for example by a successful compatible replacement.
 Stream exceptions shall propagate according to the configured mask, with
 partial state permitted. Metadata/scalar parsing shall retain their own

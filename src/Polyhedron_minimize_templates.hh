@@ -71,7 +71,8 @@ bool
 Polyhedron::minimize(const bool con_to_gen,
                      Source_Linear_System& source,
                      Dest_Linear_System& dest,
-                     Bit_Matrix& sat) {
+                     Bit_Matrix& sat,
+                     bool* valid_description) {
 
   typedef typename Dest_Linear_System::row_type dest_row_type;
 
@@ -147,13 +148,19 @@ Polyhedron::minimize(const bool con_to_gen,
   // and the 5th parameter (representing the number of lines in `dest'),
   // by construction, is equal to `dest_num_rows'.
   const dimension_type num_lines_or_equalities
-    = conversion(source, dimension_type{0}, dest, tmp_sat, dest_num_rows);
+    = conversion(source, dimension_type{0}, dest, tmp_sat, dest_num_rows,
+                 valid_description);
+  if (valid_description != nullptr && !*valid_description) {
+    return false;
+  }
   // conversion() may have modified the number of rows in `dest'.
   dest_num_rows = dest.num_rows();
 
 #ifndef NDEBUG
-  for (dimension_type i = dest.num_rows(); i-- > 0; ) {
-    PPL_ASSERT(dest[i].OK());
+  if (valid_description == nullptr) {
+    for (dimension_type i = dest.num_rows(); i-- > 0; ) {
+      PPL_ASSERT(dest[i].OK());
+    }
   }
 #endif
 
@@ -197,6 +204,10 @@ Polyhedron::minimize(const bool con_to_gen,
       // the constraint system `dest' lacks the positivity constraint
       // and no linear combination of the constraints in `dest'
       // can reintroduce the positivity constraint.
+      if (valid_description != nullptr) {
+        *valid_description = false;
+        return false;
+      }
       PPL_UNREACHABLE;
     }
   }

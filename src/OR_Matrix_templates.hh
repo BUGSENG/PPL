@@ -23,6 +23,7 @@ site: https://bugseng.com/ppl . */
 #define PPL_OR_MATRIX_TEMPLATES_HH 1
 
 #include <iostream>
+#include <vector>
 
 namespace Parma_Polyhedra_Library {
 
@@ -94,26 +95,30 @@ PPL_OUTPUT_TEMPLATE_DEFINITIONS(T, OR_Matrix<T>)
 template <typename T>
 bool
 OR_Matrix<T>::ascii_load(std::istream& s) {
-  // Read the serialized shape before replacing the retained coefficients.
-  // A failed extraction can leave a partially loaded object; this operation
-  // does not promise rollback to the previous value.
   dimension_type space;
-  if (!(s >> space) || (space > max_num_rows()/2)) {
+  if (!Implementation::ascii_load_unsigned(s, space)
+      || (space > max_num_rows()/2)) {
     return false;
   }
-  resize_no_copy(space);
-  for (auto i = row_begin(),
-         this_row_end = row_end(); i != this_row_end; ++i) {
-    row_reference_type r_i = *i;
-    const dimension_type rs = i.row_size();
-    for (dimension_type j = 0; j < rs; ++j) {
-      Result r = input(r_i[j], s, ROUND_CHECK);
-      if ((result_relation(r) != VR_EQ) || is_minus_infinity(r_i[j])) {
-        return false;
-      }
+  // The wire order is the same as the packed storage order. Accumulate the
+  // actual payload before allocating a matrix of the declared shape.
+  std::vector<T> bounds;
+  const dimension_type count = 2*space*(space + 1);
+  for (dimension_type i = 0; i < count; ++i) {
+    T& bound = bounds.emplace_back();
+    const Result r = input(bound, s, ROUND_CHECK);
+    if ((result_relation(r) != VR_EQ) || is_minus_infinity(bound)) {
+      return false;
     }
   }
-  PPL_ASSERT(OK());
+  OR_Matrix loaded(space);
+  auto cell = loaded.element_begin();
+  for (auto& bound : bounds) {
+    assign_or_swap(*cell, bound);
+    ++cell;
+  }
+  PPL_ASSERT(loaded.OK());
+  m_swap(loaded);
   return true;
 }
 

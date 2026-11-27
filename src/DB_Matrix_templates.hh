@@ -265,27 +265,34 @@ PPL_OUTPUT_TEMPLATE_DEFINITIONS(T, DB_Matrix<T>)
 template <typename T>
 bool
 DB_Matrix<T>::ascii_load(std::istream& s) {
-  // Read the serialized dimensions and metadata before loading rows.
-  // Validate the resulting row shapes and ordering certificates rather
-  // than accepting a syntactically complete but inconsistent record.
   dimension_type nrows;
-  if (!(s >> nrows)
+  if (!Implementation::ascii_load_unsigned(s, nrows)
       || (nrows > std::min(max_num_rows(), max_num_columns()))) {
     return false;
   }
-  resize_no_copy(nrows);
-  DB_Matrix& x = *this;
-  for (dimension_type i = 0; i < nrows;  ++i) {
+  // Allocate each row after reading its bounds. The header alone does not
+  // justify square storage, and a truncated row only accumulates its prefix.
+  DB_Matrix loaded;
+  loaded.row_size = nrows;
+  loaded.row_capacity = compute_capacity(nrows, max_num_columns());
+  std::vector<T> bounds;
+  for (dimension_type i = 0; i < nrows; ++i) {
+    bounds.clear();
     for (dimension_type j = 0; j < nrows; ++j) {
-      Result r = input(x[i][j], s, ROUND_CHECK);
-      if ((result_relation(r) != VR_EQ) || is_minus_infinity(x[i][j])) {
+      T& bound = bounds.emplace_back();
+      const Result r = input(bound, s, ROUND_CHECK);
+      if ((result_relation(r) != VR_EQ) || is_minus_infinity(bound)) {
         return false;
       }
     }
+    DB_Row<T>& row = loaded.rows.emplace_back(nrows, loaded.row_capacity);
+    for (dimension_type j = 0; j < nrows; ++j) {
+      assign_or_swap(row[j], bounds[j]);
+    }
   }
 
-  // Check invariants.
-  PPL_ASSERT(OK());
+  PPL_ASSERT(loaded.OK());
+  m_swap(loaded);
   return true;
 }
 

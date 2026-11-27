@@ -27,6 +27,7 @@ site: https://bugseng.com/ppl . */
 #include "C_Integer.hh"
 #include <iostream>
 #include <string>
+#include <utility>
 
 namespace PPL = Parma_Polyhedra_Library;
 
@@ -210,45 +211,68 @@ PPL_OUTPUT_DEFINITIONS_ASCII_ONLY(Bit_Matrix)
 
 bool
 PPL::Bit_Matrix::ascii_load(std::istream& s) {
-  // Read the shape header before consuming exactly its rectangular entry
-  // count. Loading is not transactional: after resizing, a malformed entry
-  // may leave the new shape with only a prefix of its values replaced.
-  Bit_Matrix& x = *this;
+  return load_entries(s, true, not_a_dimension(), not_a_dimension());
+}
+
+bool
+PPL::Bit_Matrix::ascii_load_cache(std::istream& s, bool current,
+                                 dimension_type expected_rows,
+                                 dimension_type expected_columns) {
+  return current ? load_entries(s, true, expected_rows, expected_columns)
+    : load_entries(s, false, not_a_dimension(), not_a_dimension());
+}
+
+/*! @satisfies PPL-SPEC-000472 */
+bool
+PPL::Bit_Matrix::load_entries(std::istream& s, bool retain,
+                             dimension_type expected_rows,
+                             dimension_type expected_columns) {
   dimension_type nrows{};
   dimension_type ncols{};
   std::string str;
-  if (!(s >> nrows)) {
+  if (!Implementation::ascii_load_unsigned(s, nrows)
+      || nrows > max_num_rows()
+      || (expected_rows != not_a_dimension() && nrows != expected_rows)) {
     return false;
   }
   if (!(s >> str) || (str != "x")) {
     return false;
   }
-  if (!(s >> ncols)) {
+  if (!Implementation::ascii_load_unsigned(s, ncols)
+      || !std::in_range<unsigned long>(ncols)
+      || (expected_columns != not_a_dimension()
+          && ncols != expected_columns)) {
     return false;
   }
-  resize(nrows, ncols);
 
-  // Every integer token supplies a truth value: zero is false and every
-  // nonzero value is true. Explicitly clear false entries because resizing
-  // may have preserved true entries from the matrix's preceding value.
-  for (dimension_type i = 0; i < num_rows(); ++i) {
-    for (dimension_type j = 0; j < num_columns(); ++j) {
-      int bit{};
-      if (!(s >> bit)) {
-        return false;
+  Bit_Matrix loaded;
+  if (retain) {
+    loaded.row_size = ncols;
+  }
+  if (ncols == 0) {
+    if (retain) {
+      loaded.rows.resize(nrows);
+    }
+  }
+  else {
+    for (dimension_type i = 0; i < nrows; ++i) {
+      Bit_Row row;
+      for (dimension_type j = 0; j < ncols; ++j) {
+        int bit{};
+        if (!(s >> bit)) {
+          return false;
+        }
+        if (retain && bit != 0) {
+          row.set(j);
+        }
       }
-      if (bit != 0) {
-        x[i].set(j);
-      }
-      else {
-        x[i].clear(j);
+      if (retain) {
+        loaded.rows.emplace_back();
+        loaded.rows.back().m_swap(row);
       }
     }
   }
-  // Successful extraction has replaced the complete rectangle without
-  // reading a following record. The invariant check concerns storage and
-  // bounds; it does not impose a stricter entry-token grammar.
-  PPL_ASSERT(OK());
+  m_swap(loaded);
   return true;
 }
 

@@ -8976,17 +8976,19 @@ BD_Shape<T>::ascii_load(std::istream& s) {
   if (!status.ascii_load(s)) {
     return false;
   }
-  if (!dbm.ascii_load(s)) {
+  if (!dbm.ascii_load(s) || dbm.num_rows() == 0) {
     return false;
   }
-  if (!redundancy_dbm.ascii_load(s)) {
+  if (!redundancy_dbm.ascii_load_cache(s, marked_shortest_path_reduced(),
+                                     dbm.num_rows(), dbm.num_rows())) {
     return false;
   }
-  if ((dbm.num_rows() == 0)
-      || (marked_shortest_path_reduced()
-          && ((redundancy_dbm.num_rows() != dbm.num_rows())
-              || (redundancy_dbm.num_columns() != dbm.num_rows())))) {
-    return false;
+  if (!marked_empty()) {
+    for (dimension_type i = 0; i < dbm.num_rows(); ++i) {
+      if (!is_plus_infinity(dbm[i][i])) {
+        return false;
+      }
+    }
   }
   // Reduction is cached data: legacy rounded masks used stronger closure
   // assumptions than the current native-edge invariant.
@@ -9002,8 +9004,7 @@ BD_Shape<T>::ascii_load(std::istream& s) {
     }
   }
 
-  PPL_ASSERT_HEAVY(OK());
-  return true;
+  return OK();
 }
 
 /*! \brief Reports the external storage owned by the shape.

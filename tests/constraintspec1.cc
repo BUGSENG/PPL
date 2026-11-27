@@ -1253,7 +1253,8 @@ constraint_reload_rejects_missing_or_equality_epsilon() {
         constraint_record_expression(source, Terms{0, 1, -1}) + " = (NNC)\n",
         constraint_record_expression(source, Terms{0, 1, 0}) + " > (NNC)\n",
         constraint_record_expression(source, Terms{0, 1, -1}) + " >= (NNC)\n",
-        constraint_record_expression(source, Terms{0, 1}) + " > (C)\n"};
+        constraint_record_expression(source, Terms{0, 1}) + " > (C)\n",
+        constraint_record_expression(source, Terms{-4, 2}) + " >= (C)\n"};
       for (const auto& record : bad) {
         Constraint value(x >= 0, target);
         std::istringstream rejected(record);

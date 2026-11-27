@@ -76,11 +76,14 @@ destination and preserve subsequent context-relative solution meaning.
 Every loaded node shall belong to the destination, with valid parent links.
 A complete prefix may be followed by unrelated stream content.
 
-Malformed tokens, extents, counts, parameter/control selections, inconsistent
-status/tree pairs or incompatible internal structure shall return false in
-both optimized and debugging builds. False shall not promise rollback or
-further queries; surviving owned storage shall remain destructible. Stream
-and resource exceptions may propagate.
+These records are trusted solver snapshots. Malformed tokens, extents,
+counts, parameter/control selections and inconsistent status, tree or
+tableau structures shall return false in both optimized and debugging builds.
+The loader shall validate leaf dimensions and parameter references against
+the processed model and the path's artificial parameter definitions. False
+shall not promise rollback or further queries. Surviving owned storage shall
+remain destructible. Stream and resource exceptions may propagate. Valid
+records can require substantial resources.
 
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.

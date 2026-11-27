@@ -85,8 +85,10 @@ is finite or positive infinity. True shall establish the specified
 dimension and values in independently owned coefficients and leave any
 following frame token available after permitted separating whitespace.
 
-Missing/nonnumeric dimension tokens, truncated or invalid coefficient
-tokens, negative infinity, NaN and non-exact scalar conversion shall
+The packed matrix shall be allocated after its coefficient payload has
+been read. Missing, nonnumeric or negative-signed dimension tokens,
+truncated or invalid coefficient tokens, negative infinity, NaN and
+non-exact scalar conversion shall
 return false through the scalar input's ordinary rejection channel.
 A rejected or exceptional load may leave a partial target without useful
 entry values or a coherent old/new dimension promise. Its completed

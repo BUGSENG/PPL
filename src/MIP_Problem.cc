@@ -3777,7 +3777,8 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> external_space_dim) || (external_space_dim > max_space_dimension())) {
+  if (!Implementation::ascii_load_unsigned(s, external_space_dim)
+      || (external_space_dim > max_space_dimension())) {
     return false;
   }
 
@@ -3785,7 +3786,8 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> internal_space_dim) || (internal_space_dim > external_space_dim)) {
+  if (!Implementation::ascii_load_unsigned(s, internal_space_dim)
+      || (internal_space_dim > external_space_dim)) {
     return false;
   }
 
@@ -3795,7 +3797,8 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
 
   dimension_type input_cs_size{};
 
-  if (!(s >> input_cs_size) || (input_cs_size > input_cs.max_size())) {
+  if (!Implementation::ascii_load_unsigned(s, input_cs_size)
+      || (input_cs_size > input_cs.max_size())) {
     return false;
   }
 
@@ -3804,7 +3807,6 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
   }
 
   Constraint c(Constraint::zero_dim_positivity());
-  input_cs.reserve(input_cs_size);
   for (dimension_type i = 0; i < input_cs_size; ++i) {
     if (!c.ascii_load(s) || (c.space_dimension() > external_space_dim)
         || c.is_strict_inequality()) {
@@ -3818,7 +3820,8 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
   }
 
   dimension_type inherited_count{};
-  if (!(s >> inherited_count) || (inherited_count > input_cs_size)) {
+  if (!Implementation::ascii_load_unsigned(s, inherited_count)
+      || (inherited_count > input_cs_size)) {
     return false;
   }
   // NOTE: we loaded the number of inherited constraints, but we nonetheless
@@ -3829,8 +3832,14 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
   if (!(s >> str) || (str != "first_pending_constraint:")) {
     return false;
   }
-  if (!(s >> first_pending_constraint) || (first_pending_constraint > input_cs_size)) {
+  if (!Implementation::ascii_load_unsigned(s, first_pending_constraint)
+      || (first_pending_constraint > input_cs_size)) {
     return false;
+  }
+  for (dimension_type i = 0; i < first_pending_constraint; ++i) {
+    if (input_cs[i]->space_dimension() > internal_space_dim) {
+      return false;
+    }
   }
   if (!(s >> str) || (str != "input_obj_function")) {
     return false;
@@ -3917,11 +3926,27 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
+  const bool solved = (status == SATISFIABLE || status == UNBOUNDED
+                       || status == OPTIMIZED);
+  if ((solved && (!initialized || internal_space_dim != external_space_dim
+                  || first_pending_constraint != input_cs_size))
+      || (!initialized && status == PARTIALLY_SATISFIABLE
+          && (internal_space_dim != 0 || first_pending_constraint != 0))) {
+    return false;
+  }
+
   if (!(s >> str) || (str != "tableau")) {
     return false;
   }
 
-  if (!tableau.ascii_load(s)) {
+  // There is at most one tableau row per constraint and at most two
+  // columns per original variable or constraint, plus constant and sign.
+  const dimension_type limit = not_a_dimension() / 2 - 1;
+  const dimension_type column_limit = !initialized ? 0
+    : (input_cs_size <= limit && external_space_dim <= limit - input_cs_size
+       ? 2 * (external_space_dim + input_cs_size) + 2 : not_a_dimension());
+  if (!tableau.ascii_load(s, initialized ? input_cs_size : 0, column_limit)
+      || (initialized && tableau.num_columns() < 2)) {
     return false;
   }
 
@@ -3931,7 +3956,10 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
 
   dimension_type working_cost_dim{};
 
-  if (!(s >> working_cost_dim)) {
+  if (!Implementation::ascii_load_unsigned(s, working_cost_dim)
+      || (working_cost_dim > tableau.num_columns())
+      || (initialized && status != UNSATISFIABLE
+          && working_cost_dim != tableau.num_columns())) {
     return false;
   }
 
@@ -3948,7 +3976,10 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
   }
 
   dimension_type base_size{};
-  if (!(s >> base_size) || (base_size > base.max_size())) {
+  if (!Implementation::ascii_load_unsigned(s, base_size)
+      || base_size > base.max_size()
+      || base_size > tableau.num_rows()
+      || (status != UNSATISFIABLE && base_size != tableau.num_rows())) {
     return false;
   }
 
@@ -3958,8 +3989,8 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
 
   for (dimension_type i = 0; i != base_size; ++i) {
     dimension_type base_value{};
-    if (!(s >> base_value) || (base_value == 0)
-        || (base_value >= tableau.num_columns())) {
+    if (!Implementation::ascii_load_unsigned(s, base_value)
+        || base_value == 0 || base_value >= tableau.num_columns() - 1) {
       return false;
     }
     base.push_back(base_value);
@@ -3978,7 +4009,11 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
   }
 
   dimension_type mapping_size{};
-  if (!(s >> mapping_size) || (mapping_size > mapping.max_size())) {
+  if (!Implementation::ascii_load_unsigned(s, mapping_size)
+      || mapping_size > mapping.max_size()
+      || (!initialized && mapping_size != 0)
+      || (initialized && status != UNSATISFIABLE
+          && mapping_size != internal_space_dim + 1)) {
     return false;
   }
   if (!(s >> str) || (str != ")")) {
@@ -3991,9 +4026,10 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
     mapping.push_back(std::make_pair(0, 0));
   }
 
+  Variables_Set used_columns;
   for (dimension_type i = 1; i < mapping_size; ++i) {
     dimension_type index{};
-    if (!(s >> index) || (index != i)) {
+    if (!Implementation::ascii_load_unsigned(s, index) || index != i) {
       return false;
     }
 
@@ -4002,7 +4038,9 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
     }
 
     dimension_type first_value{};
-    if (!(s >> first_value) || (first_value >= tableau.num_columns())) {
+    if (!Implementation::ascii_load_unsigned(s, first_value)
+        || first_value == 0 || first_value >= tableau.num_columns() - 1
+        || !used_columns.insert(first_value).second) {
       return false;
     }
 
@@ -4011,7 +4049,10 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
     }
 
     dimension_type second_value{};
-    if (!(s >> second_value) || (second_value >= tableau.num_columns())) {
+    if (!Implementation::ascii_load_unsigned(s, second_value)
+        || (second_value != 0
+            && (second_value >= tableau.num_columns() - 1
+                || !used_columns.insert(second_value).second))) {
       return false;
     }
 
@@ -4029,12 +4070,6 @@ PPL::MIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  if ((!initialized && ((tableau.num_columns() != 0)
-                        || ((status != UNSATISFIABLE)
-                            && (status != PARTIALLY_SATISFIABLE))))
-      || (initialized && (tableau.num_columns() < 2))) {
-    return false;
-  }
   if ((status != UNSATISFIABLE) && initialized
       && !last_generator.is_point()) {
     return false;

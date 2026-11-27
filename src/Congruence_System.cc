@@ -576,13 +576,15 @@ PPL::Congruence_System::ascii_load(std::istream& s) {
   std::string str;
   dimension_type num_rows{};
   dimension_type space_dim{};
-  if (!(s >> num_rows)) {
+  if (!Implementation::ascii_load_unsigned(s, num_rows)
+      || (num_rows > rows.max_num_rows())) {
     return false;
   }
   if (!(s >> str) || (str != "x")) {
     return false;
   }
-  if (!(s >> space_dim) || (space_dim > max_space_dimension())) {
+  if (!Implementation::ascii_load_unsigned(s, space_dim)
+      || (space_dim > max_space_dimension())) {
     return false;
   }
   clear();

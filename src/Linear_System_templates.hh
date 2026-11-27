@@ -174,13 +174,15 @@ Linear_System<Row>::ascii_load(std::istream& s) {
 
   dimension_type nrows{};
   dimension_type space_dims{};
-  if (!(s >> nrows)) {
+  if (!Implementation::ascii_load_unsigned(s, nrows)
+      || nrows > rows.max_num_rows()) {
     return false;
   }
   if (!(s >> str) || (str != "x")) {
     return false;
   }
-  if (!(s >> space_dims) || (space_dims > max_space_dimension())) {
+  if (!Implementation::ascii_load_unsigned(s, space_dims)
+      || space_dims > max_space_dimension()) {
     return false;
   }
 
@@ -198,7 +200,7 @@ Linear_System<Row>::ascii_load(std::istream& s) {
   if (!(s >> str) || (str != "index_first_pending")) {
     return false;
   }
-  if (!(s >> index) || (index > nrows)) {
+  if (!Implementation::ascii_load_unsigned(s, index) || index > nrows) {
     return false;
   }
 
@@ -209,7 +211,7 @@ Linear_System<Row>::ascii_load(std::istream& s) {
         || (row.space_dimension() != space_dims)) {
       return false;
     }
-    insert(row, Recycle_Input());
+    insert_no_ok(row, Recycle_Input());
     if (sortedness && (i < index) && !sorted) {
       return false;
     }
@@ -217,9 +219,7 @@ Linear_System<Row>::ascii_load(std::istream& s) {
   index_first_pending = index;
   sorted = sortedness;
 
-  // Check invariants.
-  PPL_ASSERT(OK());
-  return true;
+  return OK();
 }
 
 template <typename Row>

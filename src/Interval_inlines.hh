@@ -1491,8 +1491,7 @@ Interval<Boundary, Info>::ascii_load(std::istream& s) {
   if (!ascii_load(s, upper())) {
     return false;
   }
-  PPL_ASSERT(OK());
-  return true;
+  return OK();
 }
 
 /*! \brief

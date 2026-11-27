@@ -100,7 +100,7 @@ PPL::Variables_Set::ascii_load(std::istream& s) {
 
   dimension_type size{};
 
-  if (!(s >> size)) {
+  if (!Implementation::ascii_load_unsigned(s, size)) {
     return false;
   }
 
@@ -110,7 +110,8 @@ PPL::Variables_Set::ascii_load(std::istream& s) {
 
   for (dimension_type i = 0; i < size; ++i) {
     dimension_type variable_value{};
-    if (!(s >> variable_value)) {
+    if (!Implementation::ascii_load_unsigned(s, variable_value)
+        || (variable_value >= Variable::max_space_dimension())) {
       return false;
     }
     (void) insert(variable_value);

@@ -2046,7 +2046,7 @@ assign_float_mpq(T& to, const mpq_class& from, Rounding_Dir dir) {
   long exponent = static_cast<long>(mpz_sizeinbase(numer_z, 2))
     - static_cast<long>(mpz_sizeinbase(denom_z, 2));
   if (exponent < Float<T>::Binary::EXPONENT_MIN_DENORM) {
-    to = 0;
+    to = sign < 0 ? -T(0) : T(0);
   inexact:
     if (sign < 0) {
       return round_lt_float<To_Policy>(to, dir);

@@ -1394,8 +1394,9 @@ ascending indexed coefficients, including explicitly stored zeroes, in
 ``size n elements k [ i ]= a ...`` syntax with a terminating newline.
 Loading a complete compatible representation shall replace logical extent
 and stored entries and return true. Size zero with zero stored entries shall
-be valid. A malformed/missing keyword, count, index or coefficient, or an
-index outside the declared logical extent, shall report false rather than
+be valid. Malformed or missing keywords, counts, indices and coefficients,
+counts greater than the logical extent, and repeated, out-of-order or
+out-of-extent indices shall report false rather than
 successful construction of an invalid row. Trailing input shall remain
 available. No rollback shall be promised on failure; target ownership shall
 follow [LINK: PPL-SPEC-000281]. Diagnostic dump/print forms shall use this

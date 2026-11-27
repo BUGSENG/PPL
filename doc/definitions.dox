@@ -343,7 +343,12 @@ descriptors since they are also used in <EM>generic</EM> PPL operations.
   <LI>
     <CODE>ascii_load()</CODE>, <CODE>ascii_dump()</CODE>
 
-    are the ascii input and output operations.
+    exchange internal ASCII snapshots. Load trusted dumps produced with
+    compatible formats, coefficient representations and stream settings.
+    A snapshot can include derived solver or domain state. Query the
+    resulting object after <CODE>ascii_load()</CODE> returns true. A failed
+    load may leave a partial value. Reload or assign a valid value before
+    using it. Loading requires resources appropriate to the snapshot.
   </UL>
 </LI>
 <LI>

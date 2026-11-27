@@ -1567,6 +1567,7 @@ bool generator_reload_rejects_invalid_numeric_fields() {
         numeric_reload_record(source, 1, {1}) + " L (C)\n",
         numeric_reload_record(source, 0, {0}) + " R (C)\n",
         numeric_reload_record(source, 0, {0}) + " L (C)\n",
+        numeric_reload_record(source, 0, {2, -4}) + " R (C)\n",
         numeric_reload_record(source, -1, {1}) + " P (C)\n",
         numeric_reload_record(source, 0, {1}) + " P (C)\n",
         numeric_reload_record(source, 1, {1, -1}) + " P (NNC)\n",

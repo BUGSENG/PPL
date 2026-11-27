@@ -512,7 +512,8 @@ PPL::PIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> external_space_dim) || (external_space_dim > max_space_dimension())) {
+  if (!Implementation::ascii_load_unsigned(s, external_space_dim)
+      || (external_space_dim > max_space_dimension())) {
     return false;
   }
 
@@ -520,7 +521,8 @@ PPL::PIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> internal_space_dim) || (internal_space_dim > external_space_dim)) {
+  if (!Implementation::ascii_load_unsigned(s, internal_space_dim)
+      || (internal_space_dim > external_space_dim)) {
     return false;
   }
 
@@ -530,7 +532,8 @@ PPL::PIP_Problem::ascii_load(std::istream& s) {
 
   dimension_type input_cs_size{};
 
-  if (!(s >> input_cs_size) || (input_cs_size > input_cs.max_size())) {
+  if (!Implementation::ascii_load_unsigned(s, input_cs_size)
+      || (input_cs_size > input_cs.max_size())) {
     return false;
   }
 
@@ -550,8 +553,15 @@ PPL::PIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!(s >> first_pending_constraint) || (first_pending_constraint > input_cs_size)) {
+  if (!Implementation::ascii_load_unsigned(s, first_pending_constraint)
+      || (first_pending_constraint > input_cs_size)) {
     return false;
+  }
+
+  for (dimension_type i = 0; i < first_pending_constraint; ++i) {
+    if (input_cs[i].space_dimension() > internal_space_dim) {
+      return false;
+    }
   }
 
   if (!(s >> str) || (str != "status:")) {
@@ -575,6 +585,12 @@ PPL::PIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
+  if (status == OPTIMIZED
+      && (internal_space_dim != external_space_dim
+          || first_pending_constraint != input_cs_size)) {
+    return false;
+  }
+
   if (!(s >> str) || (str != "parameters")) {
     return false;
   }
@@ -588,9 +604,11 @@ PPL::PIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (!initial_context.ascii_load(s)
-      || (initial_context.num_columns() > (parameters.size() + 1))
-      || ((initial_context.num_rows() != 0) && (initial_context.num_columns() == 0))) {
+  const dimension_type context_columns = parameters.size() + 1;
+  if (!initial_context.ascii_load(s, initial_context.max_num_rows(),
+                                 context_columns)
+      || (initial_context.num_rows() != 0 && initial_context.num_columns() == 0)
+      || (status == OPTIMIZED && initial_context.num_columns() != context_columns)) {
     return false;
   }
 
@@ -631,7 +649,7 @@ PPL::PIP_Problem::ascii_load(std::istream& s) {
   if (!(s >> str) || (str != "big_parameter_dimension:")) {
     return false;
   }
-  if (!(s >> big_parameter_dimension)
+  if (!Implementation::ascii_load_unsigned(s, big_parameter_dimension)
       || ((big_parameter_dimension != not_a_dimension())
           && (parameters.count(big_parameter_dimension) == 0))) {
     return false;
@@ -648,9 +666,14 @@ PPL::PIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
   if (str == "BOTTOM") {
-    current_solution = nullptr;
+    return status == UNSATISFIABLE
+      || (status == PARTIALLY_SATISFIABLE && internal_space_dim == 0
+          && first_pending_constraint == 0);
   }
-  else if (str == "DECISION") {
+  if (status == UNSATISFIABLE) {
+    return false;
+  }
+  if (str == "DECISION") {
     PIP_Decision_Node* const dec = new PIP_Decision_Node(nullptr, nullptr, nullptr);
     current_solution = dec;
     if (!dec->ascii_load(s)) {
@@ -671,14 +694,68 @@ PPL::PIP_Problem::ascii_load(std::istream& s) {
     return false;
   }
 
-  if (((status == OPTIMIZED) && ((current_solution == nullptr)
-                              || (internal_space_dim != external_space_dim)
-                              || (first_pending_constraint != input_cs.size())))
-      || ((status == UNSATISFIABLE) && (current_solution != nullptr))) {
-    return false;
-  }
-  PPL_ASSERT(OK());
-  return true;
+  // The tree belongs to the processed dimensions, which can be a proper
+  // prefix of the external dimensions while additions are pending.
+  const auto processed_params = static_cast<dimension_type>(
+      std::distance(parameters.begin(),
+                    parameters.lower_bound(internal_space_dim)));
+  const dimension_type decision_dims = internal_space_dim - processed_params;
+  const auto uses_parameters = [&](const auto& expression, dimension_type end) {
+    for (auto it = expression.begin(), finish = expression.end();
+         it != finish; ++it) {
+      const dimension_type index = it.variable().id();
+      if (index >= end
+          || (index < internal_space_dim && parameters.count(index) == 0)) {
+        return false;
+      }
+    }
+    return true;
+  };
+  const auto tree_matches_model = [&](const auto& check, const PIP_Tree_Node& node,
+                                      dimension_type next_artificial) -> bool {
+    // Definitions may use previous artificial parameters, but never themselves
+    // or a parameter introduced farther down the tree.
+    for (const auto& parameter : node.artificial_parameters) {
+      if (next_artificial == max_space_dimension()
+          || !uses_parameters(parameter, next_artificial)) {
+        return false;
+      }
+      ++next_artificial;
+    }
+    for (const auto& guard : node.constraints_) {
+      const auto expression = guard.expression();
+      if (!uses_parameters(expression, next_artificial)) {
+        return false;
+      }
+    }
+    if (const auto* leaf = node.as_solution()) {
+      const dimension_type expected
+        = processed_params + (next_artificial - internal_space_dim) + 1;
+      // An interrupted first solve may have constructed only the empty root.
+      const bool pristine = status == PARTIALLY_SATISFIABLE
+        && internal_space_dim == 0 && next_artificial == 0
+        && leaf->tableau.t.num_rows() == 0 && leaf->tableau.t.num_columns() == 0;
+      if (leaf->tableau.s.num_columns() != decision_dims
+          || (!pristine && leaf->tableau.t.num_columns() != expected)) {
+        return false;
+      }
+      if (leaf->solution_valid) {
+        for (const auto& expression : leaf->solution) {
+          if (!uses_parameters(expression, next_artificial)) {
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+    const auto* decision = node.as_decision();
+    const auto* when_true = decision->child_node(true);
+    const auto* when_false = decision->child_node(false);
+    return when_true != nullptr && check(check, *when_true, next_artificial)
+      && (when_false == nullptr || check(check, *when_false, next_artificial));
+  };
+  return tree_matches_model(tree_matches_model, *current_solution, internal_space_dim)
+    && OK();
 }
 
 void

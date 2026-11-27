@@ -466,6 +466,10 @@ value_records_and_human_presentation() {
   if (!(input >> following) || following != "NEXT") {
     return false;
   }
+  std::istringstream signed_zero("-0");
+  if (restored_empty.ascii_load(signed_zero)) {
+    return false;
+  }
   std::ostringstream display;
   if (&(IO_Operators::operator<<(display, matrix)) != &display ||
       display.str() != "1/3 -5/7 \n+inf 11/13 \n") {

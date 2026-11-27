@@ -243,20 +243,18 @@ shall return ``false`` before resizing or requesting storage for that extent,
 as specified by [LINK: PPL-SPEC-000762]. A zero-row bound matrix shall be
 rejected.
 When reduction certification is present, its matrix shall have the same row
-and column counts as the bound matrix. Inconsistent serialized status
+and column counts as the bound matrix. Obsolete redundancy matrices are
+consumed without retaining their storage. Inconsistent serialized status
 conditions shall be rejected. Numerical payload rejection shall retain
 [LINK: PPL-SPEC-000762]. Stream masks, numerical policy and recoverable
 resource exceptions shall retain their own propagation channels.
 
-The successful restoration guarantee assumes a complete valid
-dump-compatible record. Parsing and the stated local checks shall not
-promise exhaustive semantic
-certification of arbitrary syntactically complete text. In particular, an
-assertion-disabled successful parse need not certify every bound or cached
-closure/reduction assertion. Additional representation and cache checks may
-run as debug invariant assertions; their failure need not use the
-``false``-return channel. Semantic queries or further shape operations shall
-require a valid complete representation.
+The successful restoration guarantee assumes a trusted, complete and
+dump-compatible record. The loaded matrix, status, and retained closure and
+reduction information shall satisfy [LINK: PPL-SPEC-001141]. If these checks
+detect an inconsistency, the loader shall return ``false`` in every build.
+Semantic queries or further shape operations require a complete valid
+representation.
 
 Rounded or bounded coefficient profiles may discard serialized reduction
 certification and recheck a serialized closed feasibility cache, preserving

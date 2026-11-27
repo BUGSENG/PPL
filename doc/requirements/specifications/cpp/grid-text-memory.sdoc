@@ -162,7 +162,7 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
-``ascii_load(s)`` shall return true on a compatible complete record
+``ascii_load(s)`` shall return true on a trusted, compatible complete record
 produced by [LINK: PPL-SPEC-001261], replacing the receiver's set and ambient
 dimension. Encoded storage shall be retained for the loaded descriptor
 systems. Cached normal forms may be invalidated and rebuilt under the current
@@ -186,6 +186,9 @@ conditions in [LINK: PPL-SPEC-001241] shall apply, including temporary
 calculations. Source descriptions and output streams shall remain live for
 their respective uses. Resource and numerical failures shall not imply a
 stronger surviving-object guarantee than the operation states.
+
+Storage for serialized dimension kinds shall grow with the accepted entries
+rather than the declared dimension alone.
 
 The internal status contract shall follow [LINK: PPL-SPEC-001611].
 <<<

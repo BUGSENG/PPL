@@ -130,7 +130,15 @@ VISIBILITY: Internal
 STATEMENT: >>>
 For a complete valid record produced under [LINK: PPL-SPEC-000970] with compatible status, interval policy, endpoint arithmetic, dimension limits, numeric formatting and locale, ``ascii_load(s)`` shall return ``true`` and replace the destination by the recorded ambient dimension and mathematical Cartesian value. It shall consume one box record, permitting a following record or suffix to remain in the stream. A previously different destination dimension or value shall not affect a successful result.
 
-Status-field parsing and its outcomes shall follow [LINK: PPL-SPEC-000675]. A missing or incorrect ``space_dim`` label, missing dimension, or a rejected/truncated coordinate interval record shall return ``false`` when stream extraction returns normally. Coordinate loading shall follow [LINK: PPL-SPEC-000728]. Stream exception masks and selected endpoint/resource exceptions shall retain their own propagation rules. A complete admissible dimension shall fit the selected box profile and available resources; the loader shall not promise a resource bound for untrusted dimension claims.
+Status-field parsing and its outcomes shall follow [LINK: PPL-SPEC-000675].
+A missing or incorrect ``space_dim`` label, an absent, negative-signed or
+unsupported dimension, or a rejected or truncated coordinate interval
+record shall return ``false`` when stream extraction returns normally.
+Coordinate loading shall follow [LINK: PPL-SPEC-000728]. A completed record
+that fails the box invariant check shall return ``false`` in every build.
+Stream exception masks and selected endpoint/resource exceptions shall retain
+their own propagation rules. A complete admissible dimension shall fit the
+selected box profile and available resources. Use trusted compatible dumps.
 
 Failure may have replaced status and some coordinate records or discarded the previous coordinate sequence. A false return or exception shall not promise rollback or a complete valid mathematical box value. The object shall retain safely destructible owned resources and may be replaced by assignment from a valid box; callers shall establish a valid replacement before mathematical queries or other operations requiring a valid box. Input already consumed shall not be restored. Successful loading shall not transfer ownership of the input stream.
 
