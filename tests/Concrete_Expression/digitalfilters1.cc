@@ -117,6 +117,18 @@ set_M(Coefficient& M, int m) {
   assign_r(M, m, ROUND_DOWN);
 }
 
+// Scale both inputs by the same power of two in native eight-bit
+// builds so the input and output bounds fit the configured Coefficient.
+#if defined(PPL_NATIVE_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+constexpr int signal_bound = 16;
+constexpr int change_bound = 2;
+#else
+constexpr int signal_bound = 128;
+constexpr int change_bound = 16;
+#endif
+constexpr int half_rate_output_bound = signal_bound + change_bound/2;
+constexpr int output_bound = signal_bound + change_bound;
+
 // Tests rate limiter using boxes and ignoring rounding errors.
 /*!
   \brief Check box rate limiter without rounding is unbounded.
@@ -145,7 +157,7 @@ box_rate_limiter_without_rounding_is_unbounded() {
 
   Constraint_System cs;
   Coefficient M;
-  set_M(M, 144);
+  set_M(M, output_bound);
   cs.insert(Y <= M);
   cs.insert(Y >= -M);
 
@@ -158,14 +170,14 @@ box_rate_limiter_without_rounding_is_unbounded() {
     as_begin = abstract_store;
     print_constraints(abstract_store, "*** begin loop ***");
 
-    // X = [-128, 128];
-    tmp.lower() = -128;
-    tmp.upper() = 128;
+    // X is bounded by signal_bound.
+    tmp.lower() = -signal_bound;
+    tmp.upper() = signal_bound;
     abstract_store.affine_form_image(X, FP_Linear_Form(tmp));
 
-    // D = [0, 16];
+    // D ranges from zero to change_bound.
     tmp.lower() = 0;
-    tmp.upper() = 16;
+    tmp.upper() = change_bound;
     abstract_store.affine_form_image(D, FP_Linear_Form(tmp));
 
     // S = Y;
@@ -238,7 +250,7 @@ bd_rate_limiter_without_rounding_is_unbounded() {
 
   Constraint_System cs;
   Coefficient M;
-  set_M(M, 144);
+  set_M(M, output_bound);
   cs.insert(Y <= M);
   cs.insert(Y >= -M);
 
@@ -251,14 +263,14 @@ bd_rate_limiter_without_rounding_is_unbounded() {
     as_begin = abstract_store;
     print_constraints(abstract_store, "*** begin loop ***");
 
-    // X = [-128, 128];
-    tmp.lower() = -128;
-    tmp.upper() = 128;
+    // X is bounded by signal_bound.
+    tmp.lower() = -signal_bound;
+    tmp.upper() = signal_bound;
     abstract_store.affine_form_image(X, FP_Linear_Form(tmp));
 
-    // D = [0, 16];
+    // D ranges from zero to change_bound.
     tmp.lower() = 0;
-    tmp.upper() = 16;
+    tmp.upper() = change_bound;
     abstract_store.affine_form_image(D, FP_Linear_Form(tmp));
 
     // S = Y;
@@ -336,7 +348,7 @@ octagonal_rate_limiter_without_rounding_has_finite_bound() {
 
   Constraint_System cs;
   Coefficient M;
-  set_M(M, 136);
+  set_M(M, half_rate_output_bound);
   cs.insert(Y <= M);
   cs.insert(Y >= -M);
 
@@ -349,14 +361,14 @@ octagonal_rate_limiter_without_rounding_has_finite_bound() {
     as_begin = abstract_store;
     print_constraints(abstract_store, "*** begin loop ***");
 
-    //X = [-128, 128];
-    tmp.lower() = -128;
-    tmp.upper() = 128;
+    // X is bounded by signal_bound.
+    tmp.lower() = -signal_bound;
+    tmp.upper() = signal_bound;
     abstract_store.affine_form_image(X, FP_Linear_Form(tmp));
 
-    // D = [0, 16];
+    // D ranges from zero to change_bound.
     tmp.lower() = 0;
-    tmp.upper() = 16;
+    tmp.upper() = change_bound;
     abstract_store.affine_form_image(D, FP_Linear_Form(tmp));
 
     // S = Y;
@@ -402,7 +414,7 @@ octagonal_rate_limiter_without_rounding_has_finite_bound() {
 
   tmp = (FP_Interval_Abstract_Store(abstract_store)).get_interval(Y);
   nout << "*** Y in " << tmp << " ***" << endl;
-  return (tmp.lower() == -136 && tmp.upper() == 136);
+  return (tmp.lower() == -half_rate_output_bound && tmp.upper() == half_rate_output_bound);
 }
 
 // Tests rate limiter using polyhedra and ignoring rounding errors.
@@ -433,7 +445,7 @@ polyhedral_rate_limiter_without_rounding_keeps_signal_bound() {
 
   Constraint_System cs;
   Coefficient M;
-  set_M(M, 128);
+  set_M(M, signal_bound);
   cs.insert(Y <= M);
   cs.insert(Y >= -M);
 
@@ -446,14 +458,14 @@ polyhedral_rate_limiter_without_rounding_keeps_signal_bound() {
     as_begin = abstract_store;
     print_constraints(abstract_store, "*** begin loop ***");
 
-    // X = [-128, 128];
-    tmp.lower() = -128;
-    tmp.upper() = 128;
+    // X is bounded by signal_bound.
+    tmp.lower() = -signal_bound;
+    tmp.upper() = signal_bound;
     abstract_store.affine_form_image(X, FP_Linear_Form(tmp));
 
-    // D = [0, 16];
+    // D ranges from zero to change_bound.
     tmp.lower() = 0;
-    tmp.upper() = 16;
+    tmp.upper() = change_bound;
     abstract_store.affine_form_image(D, FP_Linear_Form(tmp));
 
     // S = Y;
@@ -498,7 +510,7 @@ polyhedral_rate_limiter_without_rounding_keeps_signal_bound() {
 
   tmp = (FP_Interval_Abstract_Store(abstract_store)).get_interval(Y);
   nout << "*** Y in " << tmp << " ***" << endl;
-  return (tmp.lower() == -128 && tmp.upper() == 128);
+  return (tmp.lower() == -signal_bound && tmp.upper() == signal_bound);
 }
 
 
@@ -542,7 +554,7 @@ bd_and_interval_rate_limiter_includes_rounding() {
 
   Constraint_System cs;
   Coefficient M;
-  set_M(M, 144);
+  set_M(M, output_bound);
   cs.insert(Y <= M);
   cs.insert(Y >= -M);
 
@@ -576,16 +588,16 @@ bd_and_interval_rate_limiter_includes_rounding() {
     or_begin.int_store = oracle.int_store;
     print_constraints(oracle.int_store, "*** before loop ***");
 
-    // X = [-128, 128];
-    tmp.lower() = -128;
-    tmp.upper() = 128;
+    // X is bounded by signal_bound.
+    tmp.lower() = -signal_bound;
+    tmp.upper() = signal_bound;
     oracle.int_store.affine_form_image(X, FP_Linear_Form(tmp));
     bd.affine_form_image(X, FP_Linear_Form(tmp));
     oracle.int_store.intersection_assign(FP_Interval_Abstract_Store(bd));
 
-    // D = [0, 16];
+    // D ranges from zero to change_bound.
     tmp.lower() = 0;
-    tmp.upper() = 16;
+    tmp.upper() = change_bound;
     oracle.int_store.affine_form_image(D, FP_Linear_Form(tmp));
     bd.affine_form_image(D, FP_Linear_Form(tmp));
     oracle.int_store.intersection_assign(FP_Interval_Abstract_Store(bd));
@@ -717,7 +729,7 @@ bd_and_interval_rate_limiter_includes_rounding() {
 
   tmp = oracle.int_store.get_interval(Y);
   nout << "*** Y in " << tmp << " ***" << endl;
-  return (tmp.lower() == -144 && tmp.upper() == 144);
+  return (tmp.lower() == -output_bound && tmp.upper() == output_bound);
 }
 
 // Tests rate limiter using octagonal shapes and linearization of
@@ -760,7 +772,7 @@ octagonal_and_interval_rate_limiter_includes_rounding() {
 
   Constraint_System cs;
   Coefficient M;
-  set_M(M, 144);
+  set_M(M, output_bound);
   cs.insert(Y <= M);
   cs.insert(Y >= -M);
 
@@ -794,16 +806,16 @@ octagonal_and_interval_rate_limiter_includes_rounding() {
     or_begin.int_store = oracle.int_store;
     print_constraints(oracle.int_store, "*** before loop ***");
 
-    // X = [-128, 128];
-    tmp.lower() = -128;
-    tmp.upper() = 128;
+    // X is bounded by signal_bound.
+    tmp.lower() = -signal_bound;
+    tmp.upper() = signal_bound;
     oracle.int_store.affine_form_image(X, FP_Linear_Form(tmp));
     oc.affine_form_image(X, FP_Linear_Form(tmp));
     oracle.int_store.intersection_assign(FP_Interval_Abstract_Store(oc));
 
-    // D = [0, 16];
+    // D ranges from zero to change_bound.
     tmp.lower() = 0;
-    tmp.upper() = 16;
+    tmp.upper() = change_bound;
     oracle.int_store.affine_form_image(D, FP_Linear_Form(tmp));
     oc.affine_form_image(D, FP_Linear_Form(tmp));
     oracle.int_store.intersection_assign(FP_Interval_Abstract_Store(oc));
@@ -935,7 +947,7 @@ octagonal_and_interval_rate_limiter_includes_rounding() {
 
   tmp = oracle.int_store.get_interval(Y);
   nout << "*** Y in " << tmp << " ***" << endl;
-  return (tmp.lower() == -144 && tmp.upper() == 144);
+  return (tmp.lower() == -output_bound && tmp.upper() == output_bound);
 }
 
 // Tests rate limiter using polyhedra domain and linearization of
@@ -978,7 +990,7 @@ polyhedral_and_interval_rate_limiter_includes_rounding() {
 
   Constraint_System cs;
   Coefficient M;
-  set_M(M, 144);
+  set_M(M, output_bound);
   cs.insert(Y <= M);
   cs.insert(Y >= -M);
 
@@ -1012,16 +1024,16 @@ polyhedral_and_interval_rate_limiter_includes_rounding() {
     or_begin.int_store = oracle.int_store;
     print_constraints(oracle.int_store, "*** before loop ***");
 
-    // X = [-128, 128];
-    tmp.lower() = -128;
-    tmp.upper() = 128;
+    // X is bounded by signal_bound.
+    tmp.lower() = -signal_bound;
+    tmp.upper() = signal_bound;
     oracle.int_store.affine_form_image(X, FP_Linear_Form(tmp));
     ph.affine_form_image(X, FP_Linear_Form(tmp));
     oracle.int_store.intersection_assign(FP_Interval_Abstract_Store(ph));
 
-    // D = [0, 16];
+    // D ranges from zero to change_bound.
     tmp.lower() = 0;
-    tmp.upper() = 16;
+    tmp.upper() = change_bound;
     oracle.int_store.affine_form_image(D, FP_Linear_Form(tmp));
     ph.affine_form_image(D, FP_Linear_Form(tmp));
     oracle.int_store.intersection_assign(FP_Interval_Abstract_Store(ph));
@@ -1152,15 +1164,21 @@ polyhedral_and_interval_rate_limiter_includes_rounding() {
 
   tmp = oracle.int_store.get_interval(Y);
   nout << "*** Y in " << tmp << " ***" << endl;
-  return (tmp.lower() == -144 && tmp.upper() == 144);
+  return (tmp.lower() == -output_bound && tmp.upper() == output_bound);
 }
 
 } // namespace
 
 BEGIN_MAIN
+#if defined(PPL_NATIVE_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  DO_TEST(box_rate_limiter_without_rounding_is_unbounded);
+  DO_TEST(bd_rate_limiter_without_rounding_is_unbounded);
+  DO_TEST(octagonal_rate_limiter_without_rounding_has_finite_bound);
+#else
   DO_TEST_F8(box_rate_limiter_without_rounding_is_unbounded);
   DO_TEST_F8(bd_rate_limiter_without_rounding_is_unbounded);
   DO_TEST_F8(octagonal_rate_limiter_without_rounding_has_finite_bound);
+#endif
   DO_TEST_F64A(polyhedral_rate_limiter_without_rounding_keeps_signal_bound);
 
 #define COND_float  PPL_CPP_EQ(PPL_CPP_FP_FORMAT(ANALYZER_FP_FORMAT), 1)
@@ -1173,13 +1191,23 @@ BEGIN_MAIN
 #define PPL_CUSTOM_COND \
   PPL_CPP_OR(COND_F64, PPL_CPP_OR(PPL_CUSTOM_COND_32, PPL_CUSTOM_COND_64))
 
+  // The rounded BD fixture still needs larger intermediate coefficients,
+  // including with the compact inputs. Checked profiles exercise overflow.
+#if defined(PPL_NATIVE_INTEGERS) && PPL_COEFFICIENT_BITS <= 16
+  DO_TEST(octagonal_and_interval_rate_limiter_includes_rounding);
+#else
   COND_DO_TEST(PPL_CUSTOM_COND, bd_and_interval_rate_limiter_includes_rounding);
 #if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 16
-  COND_DO_TEST(COND_float, octagonal_and_interval_rate_limiter_includes_rounding);
+  DO_TEST(octagonal_and_interval_rate_limiter_includes_rounding);
 #else
   COND_DO_TEST(PPL_CUSTOM_COND, octagonal_and_interval_rate_limiter_includes_rounding);
 #endif
 
+#endif
+  // The polyhedral rounding residual needs rational denominators beyond
+  // these native coefficient widths. The checked tests verify overflow.
+#if !defined(PPL_NATIVE_INTEGERS) || PPL_COEFFICIENT_BITS > 32
   DO_TEST_F64(polyhedral_and_interval_rate_limiter_includes_rounding);
+#endif
 
 END_MAIN
