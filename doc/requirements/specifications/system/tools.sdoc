@@ -25,6 +25,9 @@ shall preserve numerical outcomes.
 With GLPK comparison selected, an LP comparison shall preserve the imported
 coefficients and certify primal/dual feasibility and objective equality using
 exact arithmetic rather than treat a floating-point suggestion as proof.
+By default, the optimum comparison shall use a tolerance of 1e-9 times
+(1 + the absolute value of the GLPK optimum). An explicit threshold shall
+set an absolute tolerance.
 Failed input or incomplete computation shall be observably distinguished
 from a completed numerical conclusion. Supported options, mode restrictions,
 diagnostics and exit conventions shall be those advertised by the tool.

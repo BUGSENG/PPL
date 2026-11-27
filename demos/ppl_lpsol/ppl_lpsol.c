@@ -166,8 +166,9 @@ static struct option long_options[] = {
 #ifdef PPL_LPSOL_SUPPORTS_CHECK_OPTION
 #define USAGE_STRING1                                                   \
   "  -c, --check[=THRESHOLD] checks the obtained results using GLPK;\n" \
-  "                          optima are checked with a tolerance of\n"  \
-  "                          THRESHOLD (default %.10g)\n"
+  "                          THRESHOLD sets an absolute tolerance;\n"    \
+  "                          by default, the tolerance is\n"              \
+  "                          %.10g times (1 + |GLPK optimum|)\n"
 #endif /* defined(PPL_LPSOL_SUPPORTS_CHECK_OPTION) */
 
 #define USAGE_STRING2                                                   \
@@ -259,6 +260,8 @@ static int check_results = 0;
 static int check_results_failed = 0;
 /*! @satisfies PPL-SPEC-001705 */
 static double check_threshold = 0.0;
+/*! @satisfies PPL-SPEC-001705 */
+static int check_relative_tolerance = 0;
 /*! @satisfies PPL-SPEC-001705 */
 static const double default_check_threshold = 0.000000001;
 #endif /* defined(PPL_LPSOL_SUPPORTS_CHECK_OPTION) */
@@ -413,6 +416,7 @@ process_options(int argc, char* argv[]) {
 #ifdef PPL_LPSOL_SUPPORTS_CHECK_OPTION
     case 'c':
       check_results = 1;
+      check_relative_tolerance = optarg == NULL;
       if (optarg) {
         errno = 0;
         d = strtod(optarg, &endptr);
@@ -824,6 +828,14 @@ check_result(args_t* args) {
     mpq_sub(difference, args->result_value, reference_value);
     mpq_abs(difference, difference);
     mpq_set_d(tolerance, check_threshold);
+    if (check_relative_tolerance) {
+      mpq_t scaled_tolerance;
+      mpq_init(scaled_tolerance);
+      mpq_abs(scaled_tolerance, reference_value);
+      mpq_mul(scaled_tolerance, scaled_tolerance, tolerance);
+      mpq_add(tolerance, tolerance, scaled_tolerance);
+      mpq_clear(scaled_tolerance);
+    }
     if (mpq_cmp(difference, tolerance) > 0) {
       error("check failed: for GLPK the problem's optimum is %.20g,"
             " not %.20g", mpq_get_d(reference_value),

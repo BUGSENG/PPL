@@ -23,8 +23,8 @@ for information on the MPS format.
 .SH OPTIONS
 .TP
 \fB\-c\fR, \fB\-\-check\fR[=\fITHRESHOLD\fR] checks the obtained results using GLPK;
-optima are checked with a tolerance of
-THRESHOLD (default 1e\-09).
+an explicit THRESHOLD sets an absolute tolerance. With no threshold, the
+tolerance is 1e\-09 times (1 + the absolute value of the GLPK optimum).
 LP checks preserve the imported coefficients and prove primal feasibility,
 dual feasibility and complementary slackness using exact arithmetic.
 Numerical candidates are accepted only after this exact verification.

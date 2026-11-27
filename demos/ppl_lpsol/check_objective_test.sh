@@ -74,4 +74,37 @@ EOF
   done
 done
 
+if test "$checks" = 'plain checked' &&
+   test "${COEFFICIENT_MNEMONIC:-}" = mpz; then
+  # With X fixed to 3, GLPK's rounded double objective differs from PPL's
+  # exact product. The difference exceeds the same absolute tolerance.
+  cat >"$workdir/scaled.mps" <<'EOF'
+NAME SCALED
+ROWS
+ N COST
+ E FIX
+COLUMNS
+ MARK0 'MARKER' 'INTORG'
+ X COST 1000000000.1 FIX 1
+ MARK1 'MARKER' 'INTEND'
+RHS
+ RHS1 FIX 3
+BOUNDS
+ UP UB X 5
+ENDATA
+EOF
+  if ! lpsol_run "$workdir/result" -s -m --check "$workdir/scaled.mps" \
+       >"$workdir/stdout" 2>"$workdir/stderr"; then
+    cat "$workdir/stderr" >&2
+    exit 1
+  fi
+  if lpsol_run "$workdir/result" -s -m --check=1e-9 "$workdir/scaled.mps" \
+       >"$workdir/stdout" 2>"$workdir/stderr" ||
+     ! $FGREP "check failed: for GLPK the problem's optimum" \
+       "$workdir/stderr" >/dev/null; then
+    echo 'The explicit absolute GLPK check should detect the rounding difference.' >&2
+    exit 1
+  fi
+fi
+
 echo 'Fractional objective constants passed.'
