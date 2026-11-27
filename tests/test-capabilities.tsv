@@ -541,7 +541,7 @@ tests/Polyhedron/bgp99extrapolation1	yes	no
 tests/Polyhedron/bgp99extrapolation2	no	no
 tests/Polyhedron/bhrz03widening1	no	no
 tests/Polyhedron/bhrz03widening2	no	no
-tests/Polyhedron/bhrz03widening3	yes	no
+tests/Polyhedron/bhrz03widening3	no	no
 tests/Polyhedron/bhz03widening1	no	no
 tests/Polyhedron/bounded1	no	no
 tests/Polyhedron/boundedaffineimage1	yes	no

@@ -283,7 +283,9 @@ aux4_widening_alternate_rotating_chain_stabilizes_at_universe(unsigned n) {
   unsigned needed_vertices = n + 4;
 
   unsigned magic_number = 1;
-  unsigned magic_factor = 4;
+  // Keep refinement products representable up to the fixed point of the
+  // chain with signed eight-bit coefficients.
+  const unsigned magic_factor = PPL_COEFFICIENT_BITS == 8 ? 2 : 4;
   Generator_System gs = aux1_widening_alternate_rotating_chain_stabilizes_at_universe();
   unsigned gs_vertices = 4;
 
@@ -421,7 +423,9 @@ C_Polyhedron
 aux4_widening_spatial_chain_retains_coordinate_order(unsigned n) {
   unsigned needed_facets = n + 4;
   unsigned magic_number = 1;
-  unsigned magic_factor = 4;
+  // Keep refinement products representable up to the fixed point of the
+  // chain with signed eight-bit coefficients.
+  const unsigned magic_factor = PPL_COEFFICIENT_BITS == 8 ? 2 : 4;
   Generator_System gs = aux1_widening_spatial_chain_retains_coordinate_order();
   unsigned gs_facets = 4;
 
@@ -1264,8 +1268,8 @@ BEGIN_MAIN
   DO_TEST(widening_strict_sloping_bounds_keeps_closed_lower_bound);
   DO_TEST(widening_nnc_three_dimensional_rays_keeps_open_coordinate);
   DO_TEST(widening_rotating_planar_chain_stabilizes_at_universe);
-  DO_TEST_F8(widening_alternate_rotating_chain_stabilizes_at_universe);
-  DO_TEST_F8(widening_spatial_chain_retains_coordinate_order);
+  DO_TEST(widening_alternate_rotating_chain_stabilizes_at_universe);
+  DO_TEST(widening_spatial_chain_retains_coordinate_order);
   DO_TEST(widening_finite_vertices_with_rotating_ray);
   DO_TEST(widening_opposed_rays_retains_sloping_halfspace);
   DO_TEST(widening_rational_evolution_vertex_and_rays);
