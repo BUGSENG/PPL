@@ -22,6 +22,7 @@ site: https://bugseng.com/ppl . */
 #include "ppl-config.h"
 #include "PIP_Problem_defs.hh"
 #include "PIP_Tree_defs.hh"
+#include <algorithm>
 #include <utility>
 #include <ranges>
 
@@ -143,6 +144,32 @@ PPL::PIP_Problem::solve() const {
 
   case PARTIALLY_SATISFIABLE:
     {
+      if (current_solution != nullptr
+          && first_pending_constraint < input_cs.size()) {
+        // Rebuild after a constraint change without mutating the previous
+        // solver state until the fresh solve completes.
+        PIP_Problem rebuilt(external_space_dim, input_cs.begin(), input_cs.end(),
+                            parameters);
+        rebuilt.control_parameters = control_parameters;
+        rebuilt.big_parameter_dimension = big_parameter_dimension;
+        const PIP_Problem_Status outcome = rebuilt.solve();
+
+        delete current_solution;
+        current_solution = std::exchange(rebuilt.current_solution, nullptr);
+        if (current_solution != nullptr) {
+          current_solution->set_owner(this);
+        }
+        initial_context.m_swap(rebuilt.initial_context);
+        // Infeasibility in the initial context can end a cold solve before
+        // any tableau is built. Keep the previously processed prefix.
+        internal_space_dim = std::max(internal_space_dim, rebuilt.internal_space_dim);
+        first_pending_constraint
+          = std::max(first_pending_constraint, rebuilt.first_pending_constraint);
+        status = rebuilt.status;
+        PPL_ASSERT(OK());
+        return outcome;
+      }
+
       // Allocate PIP solution tree root, if needed.
       if (current_solution == nullptr) {
         current_solution = new PIP_Solution_Node(this);

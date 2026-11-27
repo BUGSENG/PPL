@@ -139,7 +139,10 @@ problem. A descriptor dimension greater than the ambient dimension shall raise
 declared extent. Strict inequalities shall be interpreted over nonnegative
 integers. Subsequent completed queries shall include all added variable and
 parameter-only constraints; obsolete feasible branches or cached solutions
-shall not be returned as current.
+shall not be returned as current. After one or more rows are appended to a
+problem with a retained feasible solution tree, the next query that needs a
+solution shall rebuild the result from the complete updated model and its
+parameter context.
 
 The initialization, arithmetic, ownership and exceptional-completion conditions
 in [LINK: PPL-SPEC-001466] shall apply.
@@ -157,6 +160,8 @@ New parameter-only constraints change the admissible initial context as well as 
 <<<
 VERIFICATION_CRITERIA: >>>
 Add equations, strict and non-strict inequalities, parameter-only contradictions and empty dimensioned systems before/after solving; compare against fresh literal models.
+After appending rows to a previously solved feasible model, compare the
+rebuilt solution and parameter context with a fresh equivalent problem.
 Exercise bulk copies with both row representations. Allocation failure before
 an append shall retain the prior mathematical rows and cached status; after
 successful prefix copies, that prefix shall remain valid pending work and

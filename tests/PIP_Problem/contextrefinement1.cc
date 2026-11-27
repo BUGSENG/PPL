@@ -19,6 +19,8 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <algorithm>
+#include <optional>
 #include <ranges>
 
 #include <array>
@@ -378,6 +380,80 @@ parameter_context_suffixes_preserve_strict_equalities_and_literal_optima() {
   return true;
 }
 
+/*!
+  \brief Check two refinements of a solved model against exact optima.
+  @verifies PPL-SPEC-001488
+  @verifies PPL-SPEC-001489
+*/
+bool
+appended_decision_rows_rebuild_the_retained_solution() {
+  const Variable x(0), y(1), z(2), p(3), q(4);
+  const Variables_Set parameters(p, q);
+  std::vector<Constraint> rows{
+    3 * z <= 8, x - 3 * y + 2 * z + p >= 8,
+    x - 2 * y - 3 * z - 2 * p - 3 * q >= -7,
+  };
+  PIP_Problem refined(5, rows.begin(), rows.end(), parameters);
+  if (refined.solve() != OPTIMIZED_PIP_PROBLEM) {
+    return false;
+  }
+
+  for (const int minimum_y : {0, 1}) {
+    rows.push_back(minimum_y == 0 ? 3 * y + 2 * z - 2 * p - q == 2 : y >= 1);
+    refined.add_constraint(rows.back());
+    PIP_Problem fresh(5, rows.begin(), rows.end(), parameters);
+    const PIP_Tree refined_tree = refined.optimizing_solution();
+    const PIP_Tree fresh_tree = fresh.optimizing_solution();
+    if (!refined_tree || !fresh_tree || !refined.OK() || !refined_tree->OK()
+        || refined.optimizing_solution() != refined_tree) {
+      return false;
+    }
+    for (int pv = 0; pv <= 7; ++pv) {
+      for (int qv = 0; qv <= 7; ++qv) {
+        std::optional<std::array<Coefficient, 3>> expected;
+        const int rhs = 2 * pv + qv + 2;
+        // The appended equality bounds y, and an original row bounds z.
+        // For each pair, the other two rows give the least admissible x.
+        for (int yv = minimum_y; 3 * yv <= rhs; ++yv) {
+          for (int zv = 0; zv <= 2; ++zv) {
+            if (3 * yv + 2 * zv == rhs) {
+              const int xv = std::max({0, 8 + 3 * yv - 2 * zv - pv,
+                                       -7 + 2 * yv + 3 * zv + 2 * pv + 3 * qv});
+              const std::array<Coefficient, 3> candidate{{xv, yv, zv}};
+              if (!expected || candidate < *expected) {
+                expected = candidate;
+              }
+            }
+          }
+        }
+        const std::vector<Coefficient> input{0, 0, 0, pv, qv};
+        for (const PIP_Tree tree : {refined_tree, fresh_tree}) {
+          std::array<Coefficient, 3> answer;
+          if (tree_value(tree, input, answer) != expected.has_value()
+              || (expected && answer != *expected)) {
+            nout << "PIP refinement with minimum y=" << minimum_y
+                 << " p=" << pv << " q=" << qv << " differs from the exact optimum\n";
+            return false;
+          }
+        }
+      }
+    }
+  }
+
+  refined.add_constraint(p <= -1);
+  if (refined.solve() != UNFEASIBLE_PIP_PROBLEM || !refined.OK()) {
+    return false;
+  }
+  // A failed context check must preserve the processed decision dimensions.
+  try {
+    refined.add_to_parameter_space_dimensions(Variables_Set(x));
+  }
+  catch (const std::invalid_argument&) {
+    return refined.solution() == nullptr;
+  }
+  return false;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -385,4 +461,5 @@ DO_TEST(pending_parameter_halfspaces_preserve_floor_guard_regions);
 DO_TEST(pending_opposite_parameter_context_preserves_floor_regions);
 DO_TEST(implied_pending_parameter_rows_preserve_nonredundant_guards);
   DO_TEST(parameter_context_suffixes_preserve_strict_equalities_and_literal_optima);
+  DO_TEST(appended_decision_rows_rebuild_the_retained_solution);
 END_MAIN

@@ -129,7 +129,7 @@ COMPONENT: PIP_SOLVER
 APPLICABILITY: ALL
 VERIFICATION_METHODS: Test, Analysis
 STATEMENT: >>>
-Following supported additions of dimensions, parameters, or constraints, subsequent completed parametric solver queries shall describe the resulting problem and initial context. Reused tree nodes and renumbered artificial parameters shall not change the association between original coordinates and their meanings.
+Following supported additions of dimensions, parameters, or constraints, subsequent completed parametric solver queries shall describe the resulting problem and initial context. When the model is unchanged, repeated queries may reuse the current result. Original coordinates shall retain their meanings through re-solving and artificial-parameter renumbering.
 <<<
 RATIONALE: >>>
 Incremental context refinement and artificial-parameter renumbering must preserve the mathematical result independently of earlier solve requests.
@@ -138,12 +138,12 @@ VERIFICATION_CRITERIA: >>>
 Compare incrementally modified problems with freshly reconstructed equivalents after each change, using bounded enumeration as an additional oracle. Include narrowing parameter contexts, changes that remove all solutions, and dimensions or parameters added after a solution tree has been computed.
 <<<
 SOURCE: >>>
-src/PIP_Problem_defs.hh: incremental-resolution capabilities and artificial-parameter dimension numbering.
+src/PIP_Problem_defs.hh: supported updates, repeated queries and artificial-parameter dimension numbering.
 src/PIP_Problem.cc: added dimensions, parameters, constraints, and solution-state updates.
 tests/PIP_Problem/contextrefinement1.cc: incremental histories compared with fresh problems and literal models.
 <<<
 COMMENT: >>>
-Verification covers incremental parametric problem changes, tree reuse and artificial-parameter numbering. Verification compares operation histories with freshly reconstructed equivalent problems and independently evaluated contexts. Successful mathematical results assume valid inputs, documented caller preconditions, and arithmetic representable under the selected configuration; resource or arithmetic failures are not successful results.
+Verification covers consecutive parametric problem changes, repeated queries and artificial-parameter numbering. Verification compares operation histories with freshly reconstructed equivalent problems and independently evaluated contexts. Successful mathematical results assume valid inputs, documented caller preconditions, and arithmetic representable under the selected configuration; resource or arithmetic failures are not successful results.
 <<<
 RELATIONS:
 - TYPE: Parent

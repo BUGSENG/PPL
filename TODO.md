@@ -35,3 +35,14 @@ need an identified benefit and compatible contracts.
   Evaluate complete search strategies for unbounded mixed-integer problems.
   Compare their costs and results with the current single-row check, including
   models that combine integer and continuous variables.
+
+- Recover warm PIP re-solving for constraint additions whose previous
+  tableau and solution tree can be updated reliably. Compare retained
+  state, including contexts and artificial parameters, with fresh solves
+  and independent bounded enumeration. Measure the benefit on repeated
+  refinement workloads before choosing when to reuse the state.
+
+- Evaluate a budgeted warm attempt followed by a cold retry when its
+  internal budget expires. Carry the caller's weight limit and cancellation
+  state across both attempts. Measure the cost of work repeated by the retry
+  against solving cold from the start.

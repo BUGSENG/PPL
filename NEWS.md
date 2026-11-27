@@ -442,6 +442,11 @@ available without that interface where supported.
   serialization. Improved validation of loaded solver representations
   and handling of exceptional inputs.
 
+- After constraints are appended to a PIP problem with a retained feasible
+  solution tree, the next solve rebuilds the result from the updated model.
+  Earlier versions attempted to extend the previous tree after an append.
+  Repeated queries on the unchanged model can reuse the current result.
+
 - Corrected floating-point simplex pricing and made its comparisons
   reliable for large coefficients.
 

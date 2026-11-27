@@ -140,11 +140,11 @@ void swap(PIP_Problem& x, PIP_Problem& y) noexcept;
   the integer division of a linear expression on the parameters
   by an integer coefficient.
 
-  By exploiting the incremental nature of the solver, it is possible
-  to reuse part of the computational work already done when solving
-  variants of a given PIP_Problem: currently, incremental resolution
-  supports the addition of space dimensions, the addition of parameters
-  and the addition of constraints.
+  The problem can be extended with space dimensions, parameters and
+  constraints. Repeated queries on an unchanged problem can reuse the
+  current result. After constraints are appended to a problem with a
+  retained feasible solution tree, the next solve rebuilds the result
+  from the updated model and its parameter context.
 
   \par Example problem
   An example PIP problem can be defined the following:
