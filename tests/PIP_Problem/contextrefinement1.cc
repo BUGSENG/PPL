@@ -18,10 +18,9 @@ along with this program; if not, see <https://www.gnu.org/licenses/>.
 For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
-#include "ppl_test.hh"
+#include "pip_test_oracle.hh"
 #include <algorithm>
 #include <optional>
-#include <ranges>
 
 #include <array>
 #include <stdexcept>
@@ -94,70 +93,19 @@ admitted(int x, int y, int z, int p, int q) {
          x + z <= q + 3;
 }
 
-/*!
-  @verifies PPL-SPEC-001488
-  @verifies PPL-SPEC-001489
-*/
-Coefficient
-value(const Linear_Expression& expression,
-      const std::vector<Coefficient>& parameters) {
-  Coefficient result = expression.inhomogeneous_term();
-  for (auto i = expression.begin(), end = expression.end(); i != end; ++i) {
-    result += *i * parameters.at(i.variable().id());
-  }
-  return result;
-}
-
-/*!
-  @verifies PPL-SPEC-001488
-  @verifies PPL-SPEC-001489
-*/
+/*! @verifies PPL-SPEC-001488
+    @verifies PPL-SPEC-001489 */
 bool
-tree_value(const PIP_Tree_Node* node, std::vector<Coefficient> parameters,
+tree_value(const PIP_Tree_Node* node,
+           const std::vector<Coefficient>& inputs,
+           const Variables_Set& parameters,
            std::array<Coefficient, 3>& answer) {
-  if (node == nullptr) {
+  const std::vector<Variable> decisions = {Variable(0), Variable(1), Variable(2)};
+  std::vector<Coefficient> result;
+  if (!PIP_Test_Oracle::evaluate(node, inputs, parameters, decisions, result)) {
     return false;
   }
-  for (auto& entry :
-       std::ranges::subrange(node->art_parameter_begin(),
-                             node->art_parameter_end())) {
-    const Coefficient numerator = value(entry, parameters);
-    const Coefficient& denominator = entry.denominator();
-    if (denominator <= 0) {
-      throw std::runtime_error(
-        "nonpositive artificial parameter denominator");
-    }
-    Coefficient quotient = numerator / denominator;
-    if (numerator < 0 && numerator % denominator != 0) {
-      --quotient;
-    }
-    parameters.push_back(quotient);
-  }
-  bool guard = true;
-  for (const Constraint& constraint : node->constraints()) {
-    const Coefficient evaluated =
-      value(Linear_Expression(constraint.expression()), parameters);
-    if (constraint.is_equality()            ? evaluated != 0
-        : constraint.is_strict_inequality() ? evaluated <= 0
-                                            : evaluated < 0) {
-      guard = false;
-      break;
-    }
-  }
-  if (const PIP_Decision_Node* decision = node->as_decision()) {
-    return tree_value(decision->child_node(guard), parameters, answer);
-  }
-  if (!guard) {
-    return false;
-  }
-  const PIP_Solution_Node* solution = node->as_solution();
-  if (solution == nullptr) {
-    throw std::runtime_error("unknown PIP node kind");
-  }
-  for (std::size_t i = 0; i != answer.size(); ++i) {
-    answer.at(i) =
-      value(solution->parametric_values(Variable(i)), parameters);
-  }
+  std::copy(result.begin(), result.end(), answer.begin());
   return true;
 }
 
@@ -218,8 +166,8 @@ compare_with_fresh_and_literal(PIP_Problem& incremental,
       std::array<Coefficient, 3> cached_answer = {{0, 0, 0}};
       std::array<Coefficient, 3> fresh_answer = {{0, 0, 0}};
       const bool cached_feasible =
-        tree_value(cached_tree, input, cached_answer);
-      const bool fresh_feasible = tree_value(fresh_tree, input, fresh_answer);
+        tree_value(cached_tree, input, parameters, cached_answer);
+      const bool fresh_feasible = tree_value(fresh_tree, input, parameters, fresh_answer);
       if (cached_feasible != expected_feasible ||
           fresh_feasible != expected_feasible ||
           (expected_feasible &&
@@ -368,7 +316,7 @@ parameter_context_suffixes_preserve_strict_equalities_and_literal_optima() {
             input[q.id()] = qv;
             input[r.id()] = rv;
             std::array<Coefficient, 3> answer = {{0, 0, 0}};
-            if (!tree_value(fixed.optimizing_solution(), input, answer)
+            if (!tree_value(fixed.optimizing_solution(), input, parameters, answer)
                 || answer != std::array<Coefficient, 3>{{pv, 0, 0}}) {
               return false;
             }
@@ -429,7 +377,7 @@ appended_decision_rows_rebuild_the_retained_solution() {
         const std::vector<Coefficient> input{0, 0, 0, pv, qv};
         for (const PIP_Tree tree : {refined_tree, fresh_tree}) {
           std::array<Coefficient, 3> answer;
-          if (tree_value(tree, input, answer) != expected.has_value()
+          if (tree_value(tree, input, parameters, answer) != expected.has_value()
               || (expected && answer != *expected)) {
             nout << "PIP refinement with minimum y=" << minimum_y
                  << " p=" << pv << " q=" << qv << " differs from the exact optimum\n";
