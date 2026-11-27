@@ -157,10 +157,13 @@ convert_rational_pi_iteration_singletons() {
     a -= s;
     m = 1;
     m /= a;
-    Coefficient num;
-    Coefficient den;
-    numer_denom(m, num, den);
-    src.add_constraint(den*Variable(n) == num);
+    // Store the rational endpoint directly. The conversion under test
+    // does not require the global coefficient type to represent it.
+    const mpq_class& value = raw_value(m);
+    Rational_Interval singleton(EMPTY);
+    singleton.build(i_constraint(GREATER_OR_EQUAL, value, true),
+                    i_constraint(LESS_OR_EQUAL, value, true));
+    src.set_interval(Variable(n), singleton);
   }
 
   TBox dst(src);
@@ -218,6 +221,6 @@ BEGIN_MAIN
   DO_TEST(copy_zero_dimensional_universe);
   DO_TEST(copy_high_dimensional_empty_box);
   DO_TEST(copy_high_dimensional_universe);
-  DO_TEST_F64(convert_rational_pi_iteration_singletons);
+  DO_TEST(convert_rational_pi_iteration_singletons);
   DO_TEST(cross_policy_conversion_rebuilds_empty_and_open_status);
 END_MAIN
