@@ -426,7 +426,7 @@ BEGIN_MAIN
   DO_TEST(affine_image_rejects_zero_denominator);
   DO_TEST(affine_image_rejects_oversized_expression);
   DO_TEST(affine_image_rejects_oversized_target_variable);
-  DO_TEST_F16(procedure_iteration_matches_muller_olm_seidl_lattice);
-  DO_TEST_F32(affine_iteration_matches_join_of_generator_states);
+  DO_TEST_F8(procedure_iteration_matches_muller_olm_seidl_lattice);
+  DO_TEST_F16(affine_iteration_matches_join_of_generator_states);
   DO_TEST_F64(large_period_affine_iteration_matches_generator_join);
 END_MAIN
