@@ -3596,6 +3596,9 @@ Box<ITV>
       // coordinate bounds are unbounded.
       seq_v.assign(UNIVERSE);
     }
+    if (seq_v.is_empty()) {
+      set_empty();
+    }
   }
   PPL_ASSERT(OK());
 }

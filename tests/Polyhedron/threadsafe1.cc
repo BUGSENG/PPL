@@ -20,6 +20,7 @@ For the most up-to-date information see the Parma Polyhedra Library
 site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
+#include <barrier>
 #include <future>
 #include <thread>
 
@@ -195,11 +196,36 @@ nested_assertion_unwinding_restores_weight_accounting() {
 
 #endif // !defined(NDEBUG)
 
+/*!
+  @verifies PPL-SPEC-001388
+*/
+bool
+concurrent_detachment_preserves_copied_pointsets() {
+  Determinate<C_Polyhedron> first(build_polyhedron());
+  Determinate<C_Polyhedron> second(first);
+  std::barrier ready(2);
+  const auto restrict = [&ready](Determinate<C_Polyhedron>& value, int bound) {
+    Thread_Init thread;
+    ready.arrive_and_wait();
+    value.pointset().add_constraint(Variable(0) == bound);
+  };
+  std::thread low(restrict, std::ref(first), 0);
+  std::thread high(restrict, std::ref(second), 1);
+  low.join();
+  high.join();
+  C_Polyhedron expected_low = build_polyhedron();
+  C_Polyhedron expected_high(expected_low);
+  expected_low.add_constraint(Variable(0) == 0);
+  expected_high.add_constraint(Variable(0) == 1);
+  return first.pointset() == expected_low && second.pointset() == expected_high;
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(concurrent_manual_thread_initialization_preserves_polyhedra);
   DO_TEST(concurrent_make_threadable_preserves_polyhedra);
+  DO_TEST(concurrent_detachment_preserves_copied_pointsets);
 #if !defined(NDEBUG) || !PPL_PROFILE_ADD_WEIGHT
   DO_TEST(weight_accounting_is_thread_local);
 #endif

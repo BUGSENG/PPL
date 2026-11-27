@@ -51,28 +51,28 @@ Determinate<PSET>::Rep::Rep(const Congruence_System& cgs)
 template <typename PSET>
 inline
 Determinate<PSET>::Rep::~Rep() {
-  PPL_ASSERT(references == 0);
+  PPL_ASSERT(references.load(std::memory_order_relaxed) == 0);
 }
 
 /*! @satisfies PPL-SPEC-001388 */
 template <typename PSET>
 inline void
 Determinate<PSET>::Rep::new_reference() const {
-  ++references;
+  references.fetch_add(1, std::memory_order_relaxed);
 }
 
 /*! @satisfies PPL-SPEC-001388 */
 template <typename PSET>
 inline bool
 Determinate<PSET>::Rep::del_reference() const {
-  return --references == 0;
+  return references.fetch_sub(1, std::memory_order_acq_rel) == 1;
 }
 
 /*! @satisfies PPL-SPEC-001388 */
 template <typename PSET>
 inline bool
 Determinate<PSET>::Rep::is_shared() const {
-  return references > 1;
+  return references.load(std::memory_order_acquire) > 1;
 }
 
 template <typename PSET>
@@ -145,10 +145,13 @@ template <typename PSET>
 inline void
 Determinate<PSET>::mutate() {
   if (prep->is_shared()) {
-    Rep* const new_prep = new Rep(prep->pset);
-    (void) prep->del_reference();
+    Rep* const old_prep = prep;
+    Rep* const new_prep = new Rep(old_prep->pset);
     new_prep->new_reference();
     prep = new_prep;
+    if (old_prep->del_reference()) {
+      delete old_prep;
+    }
   }
 }
 

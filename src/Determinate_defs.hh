@@ -27,6 +27,7 @@ site: https://bugseng.com/ppl . */
 #include "Congruence_System_types.hh"
 #include "Variable_defs.hh"
 #include "globals_types.hh"
+#include <atomic>
 #include <iosfwd>
 
 namespace Parma_Polyhedra_Library {
@@ -453,7 +454,7 @@ private:
       -   1: one reference, \p pset is non-const;
       - > 1: more than one reference, \p pset is const.
     */
-    mutable unsigned long references;
+    mutable std::atomic<unsigned long> references;
 
     /*! \brief
       Assignment is not allowed.

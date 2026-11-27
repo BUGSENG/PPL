@@ -1023,6 +1023,27 @@ nnc_strict_feasible_prefix_contexts() {
   return ok;
 }
 
+/*!
+  @verifies PPL-SPEC-001344
+*/
+bool
+context_inequalities_contribute_rank_without_restricting_the_receiver() {
+  const Variable A(0), B(1);
+  C_Polyhedron receiver(2);
+  receiver.add_constraint(-A - B >= 2);
+  const C_Polyhedron original(receiver);
+  C_Polyhedron context(2);
+  context.add_constraint(-2*A >= 1);
+  context.add_constraint(A >= -1);
+  context.add_constraint(B >= -1);
+  context.add_constraint(-B >= -2);
+  NNC_Polyhedron expected(2);
+  expected.add_constraint(A == -1);
+  expected.add_constraint(B == -1);
+  return matrix_context_meet(receiver, context, expected, "masked context inequalities")
+    && receiver.contains(original);
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -1052,4 +1073,5 @@ BEGIN_MAIN
   DO_TEST(pending_context_update_histories);
   DO_TEST(nnc_generator_equality_saturation_contexts);
   DO_TEST(nnc_strict_feasible_prefix_contexts);
+  DO_TEST(context_inequalities_contribute_rank_without_restricting_the_receiver);
 END_MAIN
