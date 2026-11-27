@@ -61,11 +61,81 @@ PPL::Polyhedron
   }
 }
 
+PPL::Polyhedron
+PPL::Polyhedron::canonical_NNC_widening_operand() const {
+  // Build the same epsilon constraints from the facets and excluded faces,
+  // even when constraint and generator conversions chose different strict
+  // supporting hyperplanes.
+  PPL_ASSERT(!is_necessarily_closed() && !marked_empty());
+  Polyhedron copy(*this);
+  const Constraint_System& visible = copy.minimized_constraints();
+  Constraint_System relaxed;
+  for (const Constraint& c : visible) {
+    const Linear_Expression form(c.expression());
+    relaxed.insert(c.is_equality() ? form == 0 : form >= 0);
+  }
+  Polyhedron closure(NECESSARILY_CLOSED, space_dim, UNIVERSE);
+  closure.add_recycled_constraints(relaxed);
+  (void) closure.minimize();
+  if (!closure.sat_g_is_up_to_date())
+    closure.update_sat_g();
+  Constraint_System canonical(topology());
+  for (const Constraint& c : closure.con_sys)
+    canonical.insert(c);
+
+  Bit_Row nonsaturating;
+  for (const Constraint& c : visible) {
+    if (!c.is_strict_inequality())
+      continue;
+    // The generators saturating this strict supporting inequality generate
+    // its excluded face in the closure. A closure facet contains the face
+    // when every nonsaturator of that facet is a nonsaturator of this face.
+    nonsaturating.clear();
+    for (dimension_type j = 0; j != closure.gen_sys.num_rows(); ++j) {
+      if (Scalar_Products::reduced_sign(c, closure.gen_sys[j]) != 0)
+        nonsaturating.set(j);
+    }
+    Linear_Expression supporting_form(0);
+    for (dimension_type i = 0; i != closure.con_sys.num_rows(); ++i) {
+      const Constraint& facet = closure.con_sys[i];
+      if (facet.is_inequality() && !facet.is_tautological()
+          && subset_or_equal(closure.sat_g[i], nonsaturating))
+        supporting_form += Linear_Expression(facet.expression());
+    }
+    PPL_ASSERT(!supporting_form.all_homogeneous_terms_are_zero());
+    supporting_form.normalize();
+    canonical.insert(supporting_form > 0);
+  }
+  Polyhedron result(topology(), space_dim, UNIVERSE);
+  result.add_recycled_constraints(canonical);
+  return result;
+}
+
 void
 PPL::Polyhedron
 ::select_H79_constraints(const Polyhedron& y,
                          Constraint_System& cs_selected,
                          Constraint_System& cs_not_selected) const {
+  if (is_necessarily_closed()) {
+    select_H79_saturation_constraints(y, cs_selected, cs_not_selected);
+    return;
+  }
+  Polyhedron normalized_x = canonical_NNC_widening_operand();
+  Polyhedron normalized_y = y.canonical_NNC_widening_operand();
+  // Inclusion of the pointsets is weaker than inclusion of their lifts.
+  // Intersect the previous lift with the current one before comparing rows.
+  (void) normalized_x.minimize();
+  normalized_y.intersection_assign(normalized_x);
+  (void) normalized_y.minimize();
+  normalized_x.select_H79_saturation_constraints(normalized_y,
+                                                 cs_selected, cs_not_selected);
+}
+
+void
+PPL::Polyhedron
+::select_H79_saturation_constraints(const Polyhedron& y,
+                                    Constraint_System& cs_selected,
+                                    Constraint_System& cs_not_selected) const {
   // Private method: the caller must ensure the following conditions
   // (beside the inclusion `y <= x').
   PPL_ASSERT(topology() == y.topology()
@@ -179,35 +249,17 @@ PPL::Polyhedron::H79_widening_assign(const Polyhedron& y, unsigned* tp) {
     return;
   }
 
-  // `y.gen_sys' should be in minimal form and
-  // `y.sat_g' should be up-to-date.
-  if (y.is_necessarily_closed()) {
-    if (!y.minimize()) {
-      // `y' is empty: the result is `x'.
-      return;
-    }
-  }
-  else {
-    // Dealing with a NNC polyhedron.
-    // To obtain a correct reasoning when comparing
-    // the constraints of `x' with the generators of `y',
-    // we enforce the inclusion relation holding between
-    // the two NNC polyhedra `x' and `y' (i.e., `y <= x')
-    // to also hold for the corresponding eps-representations:
-    // this is obtained by intersecting the two eps-representations.
-    Polyhedron& yy = const_cast<Polyhedron&>(y);
-    yy.intersection_assign(x);
-    if (yy.is_empty()) {
-      // The result is `x'.
-      return;
-    }
+  if (!y.minimize()) {
+    // `y' is empty: the result is `x'.
+    return;
   }
 
   // If we only have the generators of `x' and the dimensions of
   // the two polyhedra are the same, we can compute the standard
   // widening by using the specification in [CousotH78], therefore
   // avoiding converting from generators to constraints.
-  if (x.has_pending_generators() || !x.constraints_are_up_to_date()) {
+  if (x.is_necessarily_closed()
+      && (x.has_pending_generators() || !x.constraints_are_up_to_date())) {
     Constraint_System CH78_cs(topol);
     x.select_CH78_constraints(y, CH78_cs);
 
@@ -245,9 +297,7 @@ PPL::Polyhedron::H79_widening_assign(const Polyhedron& y, unsigned* tp) {
     }
   }
 
-  // As the dimension of `x' is strictly greater than the dimension of `y',
-  // we have to compute the standard widening by selecting a subset of
-  // the constraints of `x'.
+  // The saturation-matching path selects a subset of the constraints of x.
   // `x.con_sys' is just required to be up-to-date, because:
   // - if `x.con_sys' is unsatisfiable, then by assumption
   //   also `y' is empty, so that the resulting polyhedron is `x';
@@ -276,7 +326,7 @@ PPL::Polyhedron::H79_widening_assign(const Polyhedron& y, unsigned* tp) {
   }
   else {
     // We selected a strict subset of the constraints of `x'.
-    // NOTE: as `x.con_sys' was not necessarily in minimal form,
+  // NOTE: as `x.con_sys' was not necessarily in minimal form,
     // this does not imply that the result strictly includes `x'.
     // Let `H79' be defined by the constraints in `H79_cs'.
     Polyhedron H79(topol, x.space_dim, UNIVERSE);
@@ -807,15 +857,6 @@ PPL::Polyhedron::BHRZ03_widening_assign(const Polyhedron& y, unsigned* tp) {
   // Copy into `H79_cs' the constraints that are common to `x' and `y',
   // according to the definition of the H79 widening.
   // The other ones are copied into `x_minus_H79_cs'.
-  if (!y.is_necessarily_closed()) {
-    // As in H79_widening_assign(), reconcile the epsilon representations
-    // before strong constraint minimization and saturation matching. NNC
-    // containment alone does not imply containment of those representations.
-    // This preserves y's pointset and therefore its certificate value.
-    Polyhedron& yy = const_cast<Polyhedron&>(y);
-    yy.intersection_assign(x);
-    (void) yy.minimize();
-  }
   const Topology topol = x.topology();
   Constraint_System H79_cs(topol);
   Constraint_System x_minus_H79_cs(topol);

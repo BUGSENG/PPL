@@ -1845,6 +1845,9 @@ Empty is absorbing and the ambient dimension is unchanged. NNC operands retain
 the membership meaning of excluded boundary points. In a generator description,
 finite generators are paired by addition, with an included output point when
 both input generators are included points and a closure point otherwise.
+This pairing can produce as many candidate points as the product of the two
+finite generator counts. Obtaining the generator descriptions and minimizing
+the result can add further cost.
 Ray and line directions from both operands generate the resulting unbounded
 directions. The C++ operation is
 \c Polyhedron::minkowski_sum_assign(). See \cite Fukuda04JSC for background
@@ -1989,11 +1992,9 @@ the H79-widening.
 Both widening operators also support NNC polyhedra, using internal epsilon
 representations to handle excluded boundary points. Containment of the NNC
 pointsets need not imply containment of particular epsilon representations.
-The implementation reconciles these representations before H79 constraint
-selection, including the H79 last resort of BHRZ03. This preparation preserves
-the previous polyhedron's represented set; normalization may update its
-internal caches. Section \ref NNC_Widening_Certificates explains the scope of
-the certificate-compatibility argument and the required normalization.
+H79 constraint selection uses the same normalized epsilon representations
+in both operators. Section \ref NNC_Widening_Certificates explains the
+normalization and the certificate-compatibility argument.
 
 \note
 As is the case for the other operators on polyhedra, the
@@ -2089,13 +2090,22 @@ epsilon witnesses and their zero-epsilon closure points supply the extra
 direction. NNC inclusion P subseteq Q does not imply inclusion of particular
 epsilon representations.
 
-Before saturation selection, intersect the previous epsilon representation
-with the current one. This preserves P, since P subseteq Q, and makes every
-current constraint valid on the intersection E. Ordinary minimization makes
-the visible surviving inequalities facets of E. Strong minimization removes
-epsilon-redundant constraints, retaining a nonredundant visible description of
-P, and ordinary minimization then refreshes generators if necessary. Let K
-denote the resulting epsilon representation.
+Construct each lift from the facets of its closure, using primitive integer
+affine forms relative to the affine hull. Each maximal excluded face is the
+intersection of the closure with all facets containing that face. The sum
+of their forms is nonnegative on the closure and vanishes exactly on the
+face. Normalize the sum and impose it as a strict inequality in the lift.
+This determines the strict supporting half-spaces from the pointset,
+independent of which strict rows were recovered from intermediate generator
+descriptions. The lift still represents the original NNC pointset.
+
+Before saturation selection, intersect the normalized previous lift with the
+normalized current lift. This preserves P, since P subseteq Q, and makes
+every current constraint valid on the intersection E. Ordinary minimization
+makes the visible surviving inequalities facets of E. Strong minimization
+removes epsilon-redundant constraints, retaining a nonredundant visible
+description of P. Ordinary minimization then refreshes generators if
+necessary. Let K denote the resulting epsilon representation.
 
 A retained visible inequality b has a supporting face meeting epsilon = 0:
 for a strict inequality this is the excluded face of cl(P), and for a
@@ -2141,9 +2151,8 @@ progress; BHRZ03_Certificate also reports progress, since lineality cannot
 decrease under inclusion and its constraint-count comparison precedes its
 point/ray comparisons.
 
-H79_widening_assign performs the epsilon intersection before selecting
-rows. For NNC inputs this also makes the current constraints available, so the
-subsequent saturation-selection path has the preparation used above.
+H79_widening_assign uses this normalized epsilon intersection before
+selecting rows for NNC inputs.
 
 \paragraph NNC_Certificates_4_bhrz03_compatibility 4. BHRZ03 compatibility
 
@@ -2152,11 +2161,11 @@ progresses or the two pointsets coincide. Each successful widening heuristic
 is likewise accepted only after is_stabilizing returns true. Otherwise its
 last resort is the H79 constraint selection.
 
-The NNC last-resort path must perform the same epsilon intersection as H79,
-then ordinary minimization, before strong minimization and matching. This
-preparation is required even though both public pointsets were already known
-to be nested. The stored certificate remains valid because the intersection
-and normalization preserve P. The H79 compatibility argument in
+For NNC inputs the same normalized lifts, intersection and saturation
+selection give BHRZ03 the H79 bound even after certificate queries have
+populated the operands' caches. The refinements remain inside that bound.
+The stored certificate remains valid because the intersection and
+normalization preserve P. The H79 compatibility argument in
 \ref NNC_Certificates_3_h79_compatibility therefore supplies strict progress for
 the last resort too. Combined with the finite-growth argument in
 \ref NNC_Certificates_1_geometric_meaning_and_finite_growth, this gives

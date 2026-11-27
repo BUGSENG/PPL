@@ -191,6 +191,58 @@ redundant_strict_guards_do_not_restrict_closed_triangle_widening() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001365 */
+bool
+stable_strict_bounds_survive_warming_either_operand() {
+  const Variable a(0), b(1), c(2);
+  Constraint_System common;
+  common.insert(a > -3);
+  common.insert(a <= 3);
+  common.insert(b > -3);
+  common.insert(b <= 3);
+  common.insert(c >= -3);
+  const NNC_Polyhedron expected(common);
+  for (unsigned history = 0; history != 4; ++history) {
+    NNC_Polyhedron current(common), previous(common);
+    current.add_constraint(c <= 0);
+    previous.add_constraint(2*c <= -1);
+    const NNC_Polyhedron saved_previous(previous);
+    if (history & 1)
+      (void) current.minimized_generators();
+    if (history & 2)
+      (void) previous.minimized_generators();
+    current.H79_widening_assign(previous);
+    if (current != expected || previous != saved_previous)
+      return false;
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001365 */
+bool
+alternate_strict_forms_of_the_same_excluded_face_agree() {
+  const Variable a(0), b(1);
+  Constraint_System common;
+  common.insert(a <= 1);
+  common.insert(b >= 0);
+  common.insert(b <= 1);
+  NNC_Polyhedron current(common);
+  current.add_constraint(a + b > 0);
+
+  NNC_Polyhedron previous(common);
+  previous.add_constraint(a >= 0);
+  NNC_Polyhedron alternate(previous);
+  previous.add_constraint(a + b > 0);
+  alternate.add_constraint(2*a + b > 0);
+  if (NNC_Polyhedron(previous) != NNC_Polyhedron(alternate))
+    return false;
+
+  NNC_Polyhedron widened(current), widened_alternate(current);
+  widened.H79_widening_assign(previous);
+  widened_alternate.H79_widening_assign(alternate);
+  return widened == current && widened_alternate == current;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -198,4 +250,6 @@ BEGIN_MAIN
   DO_TEST(nnc_h79_tokens_preserve_strict_lower_boundary);
   DO_TEST(strict_triangle_h79_widening_preserves_open_facets);
   DO_TEST(redundant_strict_guards_do_not_restrict_closed_triangle_widening);
+  DO_TEST(stable_strict_bounds_survive_warming_either_operand);
+  DO_TEST(alternate_strict_forms_of_the_same_excluded_face_agree);
 END_MAIN

@@ -1211,6 +1211,53 @@ spatial_growth_chain_distinguishes_points_facets_and_lineality() {
   return true;
 }
 
+#if PPL_COEFFICIENT_BITS == 0
+// Test the complete geometry without bounded-coefficient overflow.
+/*! @verifies PPL-SPEC-001366 */
+bool
+nnc_bhrz03_refines_h79_with_warm_or_cold_operands() {
+  const Variable a(0), b(1), c(2);
+  Constraint_System previous_constraints;
+  previous_constraints.insert(-2*c >= 1);
+  previous_constraints.insert(a <= 3);
+  previous_constraints.insert(b <= 3);
+  previous_constraints.insert(c >= -3);
+  previous_constraints.insert(a > -3);
+  previous_constraints.insert(b > -3);
+  Constraint_System current_constraints;
+  current_constraints.insert(-6*a + b - 48*c >= 3);
+  current_constraints.insert(-3*a + b - 28*c >= 2);
+  current_constraints.insert(-a - 6*c >= 0);
+  current_constraints.insert(a <= 3);
+  current_constraints.insert(b <= 3);
+  current_constraints.insert(c <= 0);
+  current_constraints.insert(c >= -3);
+  current_constraints.insert(b - 4*c > -1);
+  current_constraints.insert(b > -3);
+  current_constraints.insert(a > -3);
+  current_constraints.insert(3*a - 12*c > -3);
+  current_constraints.insert(4*a - b - 24*c >= -3);
+  const NNC_Polyhedron entry_current(current_constraints);
+  const NNC_Polyhedron entry_previous(previous_constraints);
+
+  for (unsigned history = 0; history != 4; ++history) {
+    NNC_Polyhedron h79(current_constraints), h79_previous(previous_constraints);
+    if (history & 1)
+      (void) h79.minimized_generators();
+    if (history & 2)
+      (void) h79_previous.minimized_generators();
+    NNC_Polyhedron bhrz03(h79), bhrz03_previous(h79_previous);
+    h79.H79_widening_assign(h79_previous);
+    bhrz03.BHRZ03_widening_assign(bhrz03_previous);
+    if (!h79.contains(bhrz03) || !bhrz03.contains(entry_current)
+        || h79_previous != entry_previous || bhrz03_previous != entry_previous
+        || !BHRZ03_Certificate(entry_previous).is_stabilizing(bhrz03))
+      return false;
+  }
+  return true;
+}
+#endif
+
 } // namespace
 
 BEGIN_MAIN
@@ -1238,4 +1285,7 @@ BEGIN_MAIN
   DO_TEST(spatial_vertex_growth_survives_invertible_coordinate_changes);
   DO_TEST(spatial_certificate_snapshots_survive_assignment_and_donor_replacement);
   DO_TEST(spatial_growth_chain_distinguishes_points_facets_and_lineality);
+#if PPL_COEFFICIENT_BITS == 0
+  DO_TEST(nnc_bhrz03_refines_h79_with_warm_or_cold_operands);
+#endif
 END_MAIN

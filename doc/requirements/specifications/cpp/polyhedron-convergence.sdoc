@@ -20,8 +20,9 @@ distinct operand's set. For closed polyhedra it shall implement the standard wid
 cited Definition 1, including representation-independent handling of redundant
 rows. ``widening_assign`` shall select this H79 operation.
 For NNC operands the named algorithm shall operate on compatible closed
-epsilon representations and project back to the NNC set; no equality with a
-naive geometric NNC adaptation shall be promised.
+epsilon representations built from closure facets and maximal excluded
+faces. The represented result shall be independent of the operand cache
+history.
 
 A nonnull token pointer shall designate an independently writable unsigned
 count. If widening would enlarge the receiver and a token is available, the
@@ -95,11 +96,9 @@ equal dimension and topology. Widening shall contain both values and preserve a
 distinct operand's set. For closed polyhedra it shall implement the improved widening of the
 cited Definition 18: it shall preserve certified limited-growth steps, otherwise
 combine the specified constraint/point/ray improvements under the standard
-widening bound. Its result shall be at least as precise as H79 on the same
-admitted pair.
-For NNC operands the named algorithm shall operate on compatible closed
-epsilon representations and project back to the NNC set; no equality with a
-naive geometric NNC adaptation shall be promised.
+widening bound. For NNC operands it shall use the same normalized epsilon
+representations as H79 for its standard widening bound. Its result shall be
+at least as precise as H79 on the same admitted pair in either topology.
 
 A nonnull token pointer shall designate an independently writable unsigned
 count. If widening would enlarge the receiver and a token is available, the

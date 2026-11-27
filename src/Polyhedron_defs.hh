@@ -3220,14 +3220,25 @@ private:
                                Constraint_System& cs_selection) const;
 
   /*! \brief
-    Splits the constraints of \p *this into two subsets, depending on whether
-    or not they are selected to compute the \ref H79_widening "H79-widening"
-    of \p *this and \p y.
+    Partitions the current constraints for H79 widening of \p *this by \p y.
+    NNC inputs use the canonical lifts of their pointsets.
   @satisfies PPL-SPEC-001365
   */
   void select_H79_constraints(const Polyhedron& y,
                               Constraint_System& cs_selected,
                               Constraint_System& cs_not_selected) const;
+
+  /*! \brief Returns a canonical epsilon lift of a nonempty NNC operand.
+    @satisfies PPL-SPEC-001365
+  */
+  Polyhedron canonical_NNC_widening_operand() const;
+
+  /*! \brief Partitions rows by matching their saturation patterns.
+    @satisfies PPL-SPEC-001365
+  */
+  void select_H79_saturation_constraints(const Polyhedron& y,
+                                        Constraint_System& cs_selected,
+                                        Constraint_System& cs_not_selected) const;
 
   #ifdef PPL_DOXYGEN_INCLUDE_IMPLEMENTATION_DETAILS
   /*!
