@@ -15,6 +15,16 @@ need an identified benefit and compatible contracts.
   and extend binding instantiation/capability selection.  Conversions
   among selected nonrecursive products and powersets are exposed.
 
+- Reconsider sharing disjunct representations in thread-safe powersets.
+  Compare synchronized access to mutable caches with immutable cache
+  snapshots. Check concurrent readers, mutation and exception safety,
+  and measure copy cost, reader contention and memory use against
+  independent copies.
+
+- Evaluate strict-facet matching for NNC H79 widening that can preserve
+  more of the common geometry. Verify stabilization, independence from
+  representation history and the precision relation to BHRZ03.
+
 - Allow GMP-coefficient and checked-integer-coefficient PPL variants
   to coexist in the same application.
 
@@ -32,7 +42,10 @@ need an identified benefit and compatible contracts.
   explicit byte, allocation and computation limits, validate or rebuild
   derived state from the model data, and leave the destination unchanged
   on failure. Consider an opt-in limit for arbitrary-precision numeric
-  conversion as part of the same resource policy.
+  conversion as part of the same resource policy. Compare caller-selected
+  budgets with a fixed allowance for compact exponent syntax. Investigate
+  rounding native inputs with near-cancelling mixed-radix scales without
+  materializing the full exact fraction.
 
 - Complete native exception cleanup before raising through the Prolog
   adapters. Ciao, XSB and YAP have nonlocal exception paths. Preserve the
@@ -47,6 +60,17 @@ need an identified benefit and compatible contracts.
   Compare their costs and results with the current single-row check, including
   models that combine integer and continuous variables.
 
+- Investigate PIP presolve and branching strategies for integer
+  infeasibility that can otherwise keep search running on unbounded
+  problems. Compare status and solution trees with exact bounded
+  enumeration on finite controls, and preserve the existing deterministic
+  work limit.
+
+- Evaluate sparse or lazy handling of dimensions that have no nonzero
+  coefficients in `ppl_pips` input. Check parameter and decision-variable
+  indexing, output trees and memory use before reconsidering the demo's
+  fixed ceiling.
+
 - Recover warm PIP re-solving for constraint additions whose previous
   tableau and solution tree can be updated reliably. Compare retained
   state, including contexts and artificial parameters, with fresh solves
@@ -57,3 +81,17 @@ need an identified benefit and compatible contracts.
   internal budget expires. Carry the caller's weight limit and cancellation
   state across both attempts. Measure the cost of work repeated by the retry
   against solving cold from the start.
+
+## Website
+
+- Reconsider publishing selected third-party material if it serves an
+  identified reader need and redistribution rights are documented. Assess
+  whether authoritative links suffice and test any affected legacy URLs.
+
+- Evaluate an accessible image zoom control for technical figures.
+  Test keyboard operation, focus restoration and a usable fallback when
+  JavaScript is disabled.
+
+- Evaluate a Content Security Policy for exported pages. Verify navigation
+  and search in the current manuals, StrictDoc and the site search before
+  applying any policy to the shared host.

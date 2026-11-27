@@ -260,7 +260,7 @@ bool projected_integer_infeasibility_reaches_weight_timeout() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F32(relaxed_integer_feasibility_finishes_before_weight_timeout);
-  DO_TEST_F32(strict_integer_infeasibility_reaches_weight_timeout);
+  DO_TEST_F16(relaxed_integer_feasibility_finishes_before_weight_timeout);
+  DO_TEST_F16(strict_integer_infeasibility_reaches_weight_timeout);
   DO_TEST_F32(projected_integer_infeasibility_reaches_weight_timeout);
 END_MAIN

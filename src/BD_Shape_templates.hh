@@ -8995,6 +8995,10 @@ IO_Operators::operator<<(std::ostream& s, const BD_Shape<T>& bds) {
 
 /*! \brief Writes the status, difference matrix and reduction record.
     @satisfies PPL-SPEC-001138
+
+  The reduction record is written only when it is current; otherwise an
+  empty matrix is written, so that a dump followed by a load reproduces the
+  same text. ascii_load() still accepts and discards obsolete records.
 */
 template <typename T>
 void
@@ -9003,7 +9007,12 @@ BD_Shape<T>::ascii_dump(std::ostream& s) const {
   s << "\n";
   dbm.ascii_dump(s);
   s << "\n";
-  redundancy_dbm.ascii_dump(s);
+  if (marked_shortest_path_reduced()) {
+    redundancy_dbm.ascii_dump(s);
+  }
+  else {
+    Bit_Matrix().ascii_dump(s);
+  }
 }
 
 PPL_OUTPUT_TEMPLATE_DEFINITIONS(T, BD_Shape<T>)
@@ -9040,7 +9049,11 @@ BD_Shape<T>::ascii_load(std::istream& s) {
   // assumptions than the current native-edge invariant.
   if (!std::numeric_limits<coefficient_type_base>::is_exact
       || std::numeric_limits<coefficient_type_base>::is_bounded) {
-    reset_shortest_path_reduced();
+    if (marked_shortest_path_reduced()) {
+      reset_shortest_path_reduced();
+      // Do not retain the matrix of the discarded record.
+      Bit_Matrix().m_swap(redundancy_dbm);
+    }
     // A legacy closed cache does not certify exact feasibility.
     if (marked_shortest_path_closed()) {
       Affine_Hull_Analysis analysis;

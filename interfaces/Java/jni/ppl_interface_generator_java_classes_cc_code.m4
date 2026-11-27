@@ -233,6 +233,7 @@ JNIEXPORT void JNICALL
 Java_parma_1polyhedra_1library_@1TOPOLOGY@@1CLASS@_build_1cpp_1object__JLparma_1polyhedra_1library_Degenerate_1Element_2
 (JNIEnv* env, jobject j_this, jlong j_dim, jobject j_degenerate_element) try {
   dimension_type ppl_dim = jtype_to_unsigned<dimension_type>(j_dim);
+  require_java_value(j_degenerate_element, "null degenerate element");
   jint j_degenerate_element_int
     = env->CallIntMethod(j_degenerate_element,
                          cached_FMIDs.Degenerate_Element_ordinal_ID);
@@ -278,6 +279,7 @@ Java_parma_1polyhedra_1library_@1TOPOLOGY@@1CLASS@_build_1cpp_1object__Lparma_1p
 (JNIEnv* env, jobject j_this, jobject j_y, jobject j_complexity) try {
   @B_FRIEND@* y_ptr
     = reinterpret_cast<@B_FRIEND@*>(get_domain_ptr(env, j_y));
+  require_java_value(j_complexity, "null complexity class");
   jint j_complexity_int
     = env->CallIntMethod(j_complexity,
                          cached_FMIDs.Complexity_Class_ordinal_ID);
@@ -536,6 +538,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_has_1@UPPERLOWER@_1bound
 (JNIEnv* env, jobject j_this, jobject j_var,
  jobject j_num, jobject j_den, jobject j_ref_boolean) {
   try {
+    require_java_value(j_ref_boolean, "null reference");
     @CPP_CLASS@* this_ptr
       = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
     Variable var = build_cxx_variable(env, j_var);
@@ -567,6 +570,7 @@ Java_parma_1polyhedra_1library_@1CLASS@_@1MAXMIN@__Lparma_1polyhedra_1library_Li
 (JNIEnv* env, jobject j_this, jobject j_le,
  jobject j_num, jobject j_den, jobject j_ref_boolean) {
   try {
+    require_java_value(j_ref_boolean, "null reference");
     @CPP_CLASS@* this_ptr
       = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
     PPL_DIRTY_TEMP_COEFFICIENT(num);
@@ -598,6 +602,8 @@ Java_parma_1polyhedra_1library_@1CLASS@_@1MAXMIN@__Lparma_1polyhedra_1library_Li
 (JNIEnv* env, jobject j_this, jobject j_le,
  jobject j_num, jobject j_den, jobject j_ref_boolean, jobject j_g) {
   try {
+    require_java_value(j_ref_boolean, "null reference");
+    require_java_value(j_g, "null generator");
     @CPP_CLASS@* this_ptr
       = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
     PPL_DIRTY_TEMP_COEFFICIENT(num);
@@ -1244,6 +1250,7 @@ JNIEXPORT void JNICALL Java_parma_1polyhedra_1library_@1CLASS@_drop_1some_1non_1
 (JNIEnv* env, jobject j_this, jobject j_complexity) try {
   @CPP_CLASS@* this_ptr
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
+  require_java_value(j_complexity, "null complexity class");
   jint j_complexity_int
     = env->CallIntMethod(j_complexity,
                          cached_FMIDs.Complexity_Class_ordinal_ID);
@@ -1275,6 +1282,7 @@ JNIEXPORT void JNICALL Java_parma_1polyhedra_1library_@1CLASS@_drop_1some_1non_1
   @CPP_CLASS@* this_ptr
     = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_this));
   Variables_Set v_set = build_cxx_variables_set(env, j_v_set);
+  require_java_value(j_complexity, "null complexity class");
   jint j_complexity_int
     = env->CallIntMethod(j_complexity,
                          cached_FMIDs.Complexity_Class_ordinal_ID);
@@ -1434,6 +1442,7 @@ JNIEXPORT jobject JNICALL
 Java_parma_1polyhedra_1library_@1CLASS@_approximate_1@PARTITION@
 (JNIEnv* env, jclass, jobject j_p, jobject j_q, jobject j_ref_finite_bool) {
   try {
+    require_java_value(j_ref_finite_bool, "null reference");
     @CPP_CLASS@* p_ptr
       = reinterpret_cast<@CPP_CLASS@*>(get_domain_ptr(env, j_p));
     @CPP_CLASS@* q_ptr

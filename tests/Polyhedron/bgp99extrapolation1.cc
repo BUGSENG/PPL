@@ -327,7 +327,7 @@ one_triangle_two_donor_facets() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F16(bgp_extrapolation_fails_to_stabilize_increasing_disjunction);
+  DO_TEST_F8(bgp_extrapolation_fails_to_stabilize_increasing_disjunction);
   DO_TEST(oblique_closed_or_open_ray_history);
   DO_TEST(budget_collapse_retains_oblique_line);
   DO_TEST(one_triangle_two_donor_facets);

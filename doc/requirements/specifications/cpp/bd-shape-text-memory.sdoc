@@ -129,8 +129,9 @@ fields, a newline, its square difference-bound matrix record, a newline,
 and its redundancy-bit matrix record of [LINK: PPL-SPEC-000472]. Status fields shall identify the
 stored ``ZE``, ``EM``, ``SPC`` and ``SPR`` conditions in that order, using
 ``+`` or ``-`` prefixes. The bound-matrix dimension shall be one greater
-than the ambient dimension, including zero-dimensional shapes. A stored
-redundancy record may be inactive when reduction is not certified.
+than the ambient dimension, including zero-dimensional shapes. The export
+shall write the stored redundancy matrix when reduction is certified, and a
+zero-row, zero-column redundancy matrix otherwise.
 
 The matrix payload and mathematical numeric formatting shall follow
 [LINK: PPL-SPEC-000761], including exact finite native decimal values and
@@ -243,8 +244,9 @@ shall return ``false`` before resizing or requesting storage for that extent,
 as specified by [LINK: PPL-SPEC-000762]. A zero-row bound matrix shall be
 rejected.
 When reduction certification is present, its matrix shall have the same row
-and column counts as the bound matrix. Obsolete redundancy matrices are
-consumed without retaining their storage. Inconsistent serialized status
+and column counts as the bound matrix. When reduction is uncertified, the
+loader shall consume the redundancy matrix without retaining its storage.
+That includes inactive matrices written by earlier compatible PPL versions. Inconsistent serialized status
 conditions shall be rejected. Numerical payload rejection shall retain
 [LINK: PPL-SPEC-000762]. Stream masks, numerical policy and recoverable
 resource exceptions shall retain their own propagation channels.

@@ -724,6 +724,7 @@ tests/Polyhedron/saturationreuse1	no	no
 tests/Polyhedron/selectedinteger1	yes	no
 tests/Polyhedron/simplifyusingcontext1	yes	no
 tests/Polyhedron/simplifyusingcontext2	yes	yes
+tests/Polyhedron/simplifyusingcontext3	no	no
 tests/Polyhedron/smm1	no	no
 tests/Polyhedron/systemidentity1	no	no
 tests/Polyhedron/termination1	yes	no
@@ -1054,6 +1055,7 @@ tests/nativespecialconstructionspec1	yes	no
 tests/nnccertificatecompatibility1	no	no
 tests/numberinput1	yes	no
 tests/numericexactnessnostatus1	yes	no
+tests/numericexponentlimit1	no	no
 tests/numericexponentstatus1	no	no
 tests/numericinexactselectionspec1	yes	no
 tests/numericlimitsspec1	yes	no

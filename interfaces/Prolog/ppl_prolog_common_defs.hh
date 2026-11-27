@@ -40,6 +40,22 @@ site: https://bugseng.com/ppl . */
 #include <stdexcept>
 #include <iostream>
 
+#ifndef PPL_PROLOG_DEFERRED_EXCEPTIONS
+// The adapter's Prolog_raise_exception() records the exception and returns:
+// nothing needs to be deferred.
+inline void
+Prolog_begin_exception_deferral() {
+}
+
+inline void
+Prolog_end_exception_deferral() {
+}
+
+inline void
+Prolog_raise_pending_exception() {
+}
+#endif // !defined(PPL_PROLOG_DEFERRED_EXCEPTIONS)
+
 namespace Parma_Polyhedra_Library {
 
 namespace Interfaces {
@@ -492,100 +508,24 @@ void
 handle_exception(const deterministic_timeout_exception&);
 
 /** @satisfies PPL-SPEC-001696 Contains native failures and raises Prolog errors. */
+/*! \brief
+  Translates the active C++ exception into the pending Prolog exception.
+
+  Called from the handler of CATCH_ALL. Adapters whose exception-raising
+  primitive does not return defer the raise until the handler has
+  completed, so that the C++ exception object is destroyed.
+
+  @satisfies PPL-SPEC-001696
+*/
+void handle_current_exception();
+
+/** @satisfies PPL-SPEC-001696 Translates the exception, then raises it
+    after the C++ handler has completed. */
 #define CATCH_ALL \
-  catch (const Prolog_unsigned_out_of_range& e) { \
-    handle_exception(e); \
-  } \
-  catch (const not_unsigned_integer& e) { \
-    handle_exception(e); \
-  } \
-  catch (const not_a_boolean& e) { \
-    handle_exception(e); \
-  } \
-  catch (const non_linear& e) { \
-    handle_exception(e); \
-  } \
-  catch (const not_a_variable& e) { \
-    handle_exception(e); \
-  } \
-  catch (const not_an_integer& e) { \
-    handle_exception(e); \
-  } \
-  catch (const ppl_handle_mismatch& e) { \
-    handle_exception(e); \
-  } \
-  catch (const not_an_optimization_mode& e) {   \
-    handle_exception(e); \
-  } \
-  catch (const not_a_complexity_class& e) { \
-    handle_exception(e); \
-  } \
-  catch (const not_a_bounded_integer_type_width& e) { \
-    handle_exception(e); \
-  } \
-  catch (const not_a_bounded_integer_type_representation& e) { \
-    handle_exception(e); \
-  } \
-  catch (const not_a_bounded_integer_type_overflow& e) { \
-    handle_exception(e); \
-  } \
-  catch (const not_a_control_parameter_name& e) { \
-    handle_exception(e); \
-  } \
-  catch (const not_a_control_parameter_value& e) { \
-    handle_exception(e); \
-  } \
-  catch (const not_a_pip_problem_control_parameter_name& e) { \
-    handle_exception(e); \
-  } \
-  catch (const not_a_pip_problem_control_parameter_value& e) { \
-    handle_exception(e); \
-  } \
-  catch (const not_universe_or_empty& e) { \
-    handle_exception(e); \
-  } \
-  catch (const not_a_relation& e) { \
-    handle_exception(e); \
-  } \
-  catch (const not_a_nil_terminated_list& e) { \
-    handle_exception(e); \
-  } \
-  catch (const PPL_integer_out_of_range& e) { \
-    handle_exception(e); \
-  } \
-  catch (const unknown_interface_error& e) { \
-    handle_exception(e); \
-  } \
-  catch (const timeout_exception& e) { \
-    handle_exception(e); \
-  } \
-  catch (const deterministic_timeout_exception& e) { \
-    handle_exception(e); \
-  } \
-  catch(const std::overflow_error& e) { \
-    handle_exception(e); \
-  } \
-  catch(const std::domain_error& e) { \
-    handle_exception(e); \
-  } \
-  catch(const std::length_error& e) { \
-    handle_exception(e); \
-  } \
-  catch(const std::invalid_argument& e) { \
-    handle_exception(e); \
-  } \
-  catch (const std::logic_error& e) { \
-    handle_exception(e); \
-  } \
-  catch (const std::bad_alloc& e) { \
-    handle_exception(e); \
-  } \
-  catch (const std::exception& e) { \
-    handle_exception(e); \
-  } \
   catch (...) { \
-    handle_exception(); \
+    handle_current_exception(); \
   } \
+  Prolog_raise_pending_exception(); \
   return PROLOG_FAILURE
 
 

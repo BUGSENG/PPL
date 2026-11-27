@@ -2072,6 +2072,16 @@ ascii_dump(std::ostream& s, const T& t);
   stream \p is, possibly rounding as specified by \p dir, assigning the result
   to \p x upon success, and returning the appropriate Result.
 
+  <B>Resource limit.</B> When exact rational expansion is needed,
+  the bits added by uncancelled radix powers are bounded separately
+  on the numerator and denominator. The allowance is \f$2^{26}\f$
+  bits plus twice the combined bit budgets of the literal mantissa
+  digits. A digit's bit budget is the ceiling of the binary logarithm
+  of its radix. This counts zero digits written explicitly. An input
+  exceeding this conservative allowance sets <CODE>failbit</CODE> on
+  \p is and returns <CODE>V_CVT_STR_UNK</CODE>. Native destinations
+  first classify magnitudes where possible without exact expansion.
+
   The input syntax allows the specification of:
   - plain base-10 integer numbers as <CODE>34976098</CODE>,
     <CODE>-77</CODE> and <CODE>+13</CODE>;
@@ -2181,6 +2191,7 @@ input(T& x, std::istream& is, Rounding_Dir dir);
 
 /*! \brief Reads with the policy input default and handles the numeric result.
 
+  Accepts the syntax and applies the resource limit documented for input().
   Syntax rejection sets failbit without invoking the handler. Other returned
   numeric outcomes are dispatched once. Stream and handler exceptions
   propagate; neither implies destination rollback. Return the same stream.

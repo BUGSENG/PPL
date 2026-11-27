@@ -21,7 +21,8 @@ cleanup () {
 }
 trap cleanup 0
 trap 'exit 1' 1 2 3 15
-mkdir "$work/include" "$work/ordinary" "$work/with spaces 'and' [brackets]"
+mkdir "$work/include" "$work/stale" "$work/ordinary" \
+  "$work/with spaces 'and' [brackets]"
 cat >"$work/include/ppl.hh" <<'HEADER'
 #include <cstring>
 #define PPL_VERSION "2.0pre1"
@@ -50,12 +51,18 @@ static inline int ppl_version_minor(void) { return 0; }
 static inline int ppl_version_revision(void) { return 0; }
 static inline int ppl_version_beta(void) { return 1; }
 HEADER
+# An older installation reached through the caller's CPPFLAGS must not be
+# found before the headers selected by ppl-config.
+for header in ppl.hh ppl_c.h; do
+  sed -e 's/"2\.0pre1"/"1.2"/' -e 's/MINOR 0/MINOR 2/' -e 's/MAJOR 2/MAJOR 1/' \
+    -e 's/BETA 1/BETA 0/' "$work/include/$header" >"$work/stale/$header"
+done
 cat >"$work/ppl-config" <<'CONFIG'
 #!/bin/sh
 printf '%s\n' "$*" >>"$PPL_PATH_TEST_LOG"
 case "$*" in
   --cppflags) printf '%s\n' '-I../include' ;;
-  --ldflags|--interface=C\ --ldflags) printf '%s\n' '-L../include' ;;
+  --ldflags|--interface=C\ --ldflags) printf '%s\n' "$PPL_PATH_TEST_LDFLAGS" ;;
   --version) printf '%s\n' 2.0pre1 ;;
   *) exit 1 ;;
 esac
@@ -91,7 +98,7 @@ AS_IF([test "x$CPPFLAGS" != "x$ppl_path_saved_CPPFLAGS" ||
   [AC_MSG_ERROR([executable path probe did not restore caller flags])])
 AS_IF([test "x$ppl_path_found" = xyes], [
   AS_IF([test "x$PPL_CPPFLAGS" != x-I../include ||
-         test "x$PPL_LDFLAGS" != x-L../include],
+         test "x$PPL_LDFLAGS" != "x$PPL_PATH_TEST_LDFLAGS"],
     [AC_MSG_ERROR([selected executable flags were not retained])])
 ])
 AC_OUTPUT
@@ -100,9 +107,10 @@ AUTOCONF
     cat "$driver/autoconf.log" >&2
     exit 1
   fi
-  for path_kind in ordinary spaces missing; do
+  for path_kind in ordinary spaces missing stale split_ldflags; do
     case "$path_kind" in
       ordinary) directory=ordinary; expected=yes; selections='explicit path' ;;
+      stale|split_ldflags) directory=ordinary; expected=yes; selections=explicit ;;
       spaces) directory="with spaces 'and' [brackets]"; expected=yes; selections='explicit path' ;;
       missing) directory=ordinary; expected=no; selections=missing ;;
     esac
@@ -112,6 +120,14 @@ AUTOCONF
       if ! (
         cd "$case_directory"
         unset PPL_CONFIG
+        PPL_PATH_TEST_LDFLAGS=-L../include
+        if test "$path_kind" = split_ldflags; then
+          PPL_PATH_TEST_LDFLAGS='-L ../include'
+        fi
+        export PPL_PATH_TEST_LDFLAGS
+        if test "$path_kind" = stale; then
+          CPPFLAGS=-I../stale; export CPPFLAGS
+        fi
         case "$selection" in
           explicit) PPL_CONFIG="$work/$directory/ppl-config"; export PPL_CONFIG ;;
           path) PATH="$work/$directory:$PATH"; export PATH ;;

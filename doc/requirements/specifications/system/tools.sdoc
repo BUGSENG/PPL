@@ -25,9 +25,10 @@ shall preserve numerical outcomes.
 With GLPK comparison selected, an LP comparison shall preserve the imported
 coefficients and certify primal/dual feasibility and objective equality using
 exact arithmetic rather than treat a floating-point suggestion as proof.
-By default, the optimum comparison shall use a tolerance of 1e-9 times
-(1 + the absolute value of the GLPK optimum). An explicit threshold shall
-set an absolute tolerance.
+By default, the optimum comparison shall use a tolerance of 1e-9 for an
+exactly certified LP optimum and of 1e-9 times (1 + the absolute value of
+the GLPK optimum) for a MIP optimum. An explicit threshold shall set an
+absolute tolerance.
 Failed input or incomplete computation shall be observably distinguished
 from a completed numerical conclusion. Supported options, mode restrictions,
 diagnostics and exit conventions shall be those advertised by the tool.
@@ -79,6 +80,12 @@ parameter regions and leaves describe the lexicographically least feasible
 integer variables; bottom denotes infeasibility. Benchmark iteration mode
 need not print a solution tree.
 
+Both input formats shall reject a problem that declares more than 65536
+variables and parameters in total with no matrix row listing them. Any
+constraint row shall count for all declared variables and parameters; any
+context row shall count for the parameters only. This input limit shall
+apply to the command's parsers.
+
 Where semantic checking is configured, a reference shall be checked against
 the interpreted problem and computed tree. Failed reference checks shall not
 publish a verified result or overwrite the requested result output. Malformed
@@ -98,7 +105,9 @@ RATIONALE: >>>
 Lexicographic parametric solutions are functions of the declared parameters, so format interpretation and guarded output must agree.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check both parsers, context and equality handling, concrete parameter instances, infeasible leaves and literal expected trees. Check malformed/truncated input, reference mismatch and output isolation, parser bounds, benchmark mode and checking-disabled diagnostics.
+Check both parsers, context and equality handling, concrete parameter instances, infeasible leaves and literal expected trees. Check malformed/truncated input, reference mismatch and output isolation,
+parser bounds, declarations at and above the limit with and without context
+rows, benchmark mode and checking-disabled diagnostics.
 <<<
 SOURCE: >>>
 ``demos/ppl_pips/ppl_pips.cc``; ``demos/ppl_pips/ppl_pips_check.cc``; ``demos/ppl_pips/check_parser.sh``; ``demos/ppl_pips/check_semantics.sh``; ``demos/ppl_pips/check_pips_captures.sh``; ``demos/ppl_pips/check_piplib_examples.sh``.

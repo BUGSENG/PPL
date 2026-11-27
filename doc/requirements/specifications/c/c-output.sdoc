@@ -189,9 +189,11 @@ For types with ASCII operations, ``ppl_T_ascii_dump`` shall write the native
 reloadable representation to a live ``FILE``. ``ppl_T_ascii_load`` shall
 replace the mutable owned object's value when the native loader succeeds. A
 native false result or detected stream failure shall report ``PPL_STDIO_ERROR``
-and notify the error handler. Native format/configuration compatibility and
-failure-state guarantees shall apply; failure shall not promise rollback or
-further queries. Borrowed objects shall not be loaded into.
+and notify the error handler. Loading supports trusted records written by
+the corresponding native dumper in a compatible build. Native failure-state
+guarantees shall apply. A failed load may leave a partially replaced object
+whose ownership permits destruction. Rollback and further queries shall not
+be assumed. Borrowed objects shall not be loaded into.
 
 The valid-use and result-category conditions in [LINK: PPL-SPEC-001514] shall
 apply.

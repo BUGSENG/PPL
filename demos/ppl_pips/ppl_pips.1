@@ -89,6 +89,11 @@ The options \fB\-CSECS\fR (\fB\-\-max\-cpu\fR=\fISECS\fR) and
 A CPU limit of 0 adds no limit. A stricter inherited CPU limit remains
 in force.
 .sp
+Each constraint row lists every declared variable and parameter.
+Each context row lists every declared parameter.
+Input is invalid if more than 65536 variables and parameters in total
+appear only in the headers, with no row listing them.
+.sp
 The PolyLib format is as follows:
 .TP
 -

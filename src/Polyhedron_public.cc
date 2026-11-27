@@ -2746,6 +2746,11 @@ PPL::Polyhedron::simplify_using_context_assign(const Polyhedron& y) {
         = non_redundant_ineq_p.size();
       const dimension_type y_cs_num_ineq = y_cs_num_rows - y_cs_num_eq;
 
+      // The equalities of x and y fix the affine hull of z unless some
+      // inequalities are tight on the whole of z (masked equalities).
+      const bool masked_equalities_needed
+        = (num_non_redundant_eq < needed_non_redundant_eq);
+
       // Compute saturation info.
       const dimension_type sat_num_rows = non_redundant_ineq_p_size;
       Bit_Matrix sat(sat_num_rows, z_gs_num_rows);
@@ -2757,20 +2762,25 @@ PPL::Polyhedron::simplify_using_context_assign(const Polyhedron& y) {
             sat_i.set(j);
           }
         }
-        if (sat_i.empty() && (num_non_redundant_eq < needed_non_redundant_eq)) {
-          // `non_redundant_ineq_i' is actually masking an equality
-          // and we are still looking for some masked inequalities.
-          // Check if the equality is independent in eqs.
-          Constraint masked_eq = non_redundant_ineq_i;
-          masked_eq.set_is_line_or_equality();
-          masked_eq.sign_normalize();
-          if (add_to_system_and_check_independence(eqs, masked_eq)) {
-            // Context inequalities still count towards the rank. Only an
-            // inequality from x may be carried into the weakened result.
-            if (i >= y_cs_num_ineq) {
-              non_redundant_eq.insert(non_redundant_ineq_i);
+        if (sat_i.empty() && masked_equalities_needed) {
+          // `non_redundant_ineq_i' is tight on z, i.e., it is masking
+          // an equality.  Count the rank of the equalities found so far.
+          if (num_non_redundant_eq < needed_non_redundant_eq) {
+            Constraint masked_eq = non_redundant_ineq_i;
+            masked_eq.set_is_line_or_equality();
+            masked_eq.sign_normalize();
+            if (add_to_system_and_check_independence(eqs, masked_eq)) {
+              ++num_non_redundant_eq;
             }
-            ++num_non_redundant_eq;
+          }
+          // The affine hull of z is defined by the equalities of x and y
+          // together with ALL the inequalities that are tight on z: the
+          // opposite of a masked inequality may only follow from other
+          // tight inequalities.  Keeping just a rank-increasing subset
+          // of them does not preserve the meet with the context, so keep
+          // every tight inequality of x (those of y come with the context).
+          if (i >= y_cs_num_ineq) {
+            non_redundant_eq.insert(non_redundant_ineq_i);
           }
         }
       }

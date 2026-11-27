@@ -1777,6 +1777,13 @@ ppl_Polyhedron_ascii_dump(ppl_const_Polyhedron_t x, FILE* stream);
 /*! \relates ppl_Polyhedron_tag
   \brief Loads an ascii representation of \p x from \p stream.
 
+  Use trusted records written by the corresponding <CODE>ascii_dump</CODE>
+  function of a compatible build. Altered records can pass the loader's
+  structural checks and give incorrect results in subsequent operations.
+  After a failed load, \p x remains safe to destroy. Further queries require
+  a valid representation. This applies to all <CODE>ascii_load</CODE>
+  functions.
+
   \param x
   The polyhedron operand.
   \param stream

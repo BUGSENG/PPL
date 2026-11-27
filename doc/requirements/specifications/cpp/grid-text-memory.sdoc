@@ -170,12 +170,15 @@ reduction rules; cache reconstruction shall preserve mathematical meaning.
 Trailing input shall remain available after the complete record.
 
 Malformed or truncated fields, unsupported ambient dimensions, invalid
-status/descriptor structures, incompatible current-description dimensions,
-nonempty-state generator descriptions lacking a point, and contradictory
-current congruence/generator descriptions shall return false. On true, the
-receiver shall meet [LINK: PPL-SPEC-001264]; cached descriptions declared
-current shall define the same set. Empty shall retain empty congruence and
-generator views. Validation shall apply with and without enabled assertions.
+status/descriptor structures, incompatible current-description dimensions
+and nonempty-state generator descriptions lacking a point shall return
+false, with and without enabled assertions. For a successful load of a
+trusted record written by [LINK: PPL-SPEC-001261], the receiver shall meet
+[LINK: PPL-SPEC-001264]. Its current descriptions shall define the same set,
+and an empty grid shall retain empty congruence and generator views.
+Structural checks can accept altered records whose descriptions contradict
+one another or disagree with the status. Further operations require a valid
+representation.
 
 Stream, allocation and selected numerical exceptions may propagate.
 After false or an exception, the receiver shall retain ownership sufficient

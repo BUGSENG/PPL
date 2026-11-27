@@ -110,8 +110,10 @@ static const char* ppl_source_version = PPL_VERSION;
 # define PPL_LPSOL_SUPPORTS_TIMINGS
 #endif
 
-#if defined(PPL_HAVE_SYS_RESOURCE_H) \
-  && PPL_CXX_SUPPORTS_LIMITING_MEMORY \
+/* CPU time limits only need setrlimit(RLIMIT_CPU) and a SIGXCPU handler.
+   They do not depend on the address-space limits used by -R. */
+#if defined(PPL_HAVE_SYS_RESOURCE_H) && PPL_HAVE_DECL_SETRLIMIT \
+  && PPL_HAVE_DECL_SIGACTION && defined(RLIMIT_CPU) && defined(SIGXCPU) \
   && (defined(SA_ONESHOT) || defined(SA_RESETHAND))
 # define PPL_LPSOL_SUPPORTS_LIMIT_ON_CPU_TIME
 #endif
@@ -147,7 +149,7 @@ static struct option long_options[] = {
 /* Single-thread mode: at most one input file. */
 #define USAGE_STRING0                                                   \
   "Usage: %s [OPTION]... [FILE]\n"                                      \
-  "Reads a file in MPS format and attempts their solution using the optimization\n" \
+  "Reads a file in MPS format and attempts its solution using the optimization\n" \
   "algorithms provided by the PPL.\n\n"                                 \
   "Options:\n"
 #else /* defined(PPL_LPSOL_MULTI_THREADED) */
@@ -167,9 +169,16 @@ static struct option long_options[] = {
 #define USAGE_STRING1                                                   \
   "  -c, --check[=THRESHOLD] checks the obtained results using GLPK;\n" \
   "                          THRESHOLD sets an absolute tolerance;\n"    \
-  "                          by default, the tolerance is\n"              \
-  "                          %.10g times (1 + |GLPK optimum|)\n"
+  "                          by default, it is %.10g, multiplied by\n"    \
+  "                          (1 + |GLPK optimum|) for MIP optima\n"
 #endif /* defined(PPL_LPSOL_SUPPORTS_CHECK_OPTION) */
+
+#ifdef PPL_LPSOL_SUPPORTS_LIMIT_ON_CPU_TIME
+#define USAGE_STRING_CPU                                                \
+  "  -CSECS, --max-cpu=SECS  limits CPU usage to SECS seconds\n"
+#else
+#define USAGE_STRING_CPU ""
+#endif
 
 #define USAGE_STRING2                                                   \
   "  -i, --incremental       solves the problem incrementally\n"        \
@@ -177,7 +186,7 @@ static struct option long_options[] = {
   "  -M, --max               maximizes the objective function (default)\n" \
   "  -n, --no-optimization   checks for satisfiability only\n"          \
   "  -r, --no-mip            consider integer variables as real variables\n" \
-  "  -CSECS, --max-cpu=SECS  limits CPU usage to SECS seconds\n"        \
+  USAGE_STRING_CPU                                                      \
   "  -RMB, --max-memory=MB   limits memory usage to MB megabytes\n"     \
   "  -h, --help              prints this help text to stdout\n"
 
@@ -230,7 +239,7 @@ static struct option long_options[] = {
   "Report bugs at <https://github.com/BUGSENG/PPL/issues>.\n"
 
 
-#define OPTION_LETTERS "bc::eimnMC:R:ho:p:rstVv:"
+#define OPTION_LETTERS "c::eimnMC:R:ho:p:rstVv:"
 
 /*! @satisfies PPL-SPEC-001705 */
 static const char* program_name = 0;
@@ -440,6 +449,11 @@ process_options(int argc, char* argv[]) {
       break;
 
     case '?':
+      /* getopt() has already described the invalid option. */
+      fprintf(stderr, "Try `%s --help' for more information.\n", argv[0]);
+      my_exit(1);
+      break;
+
     case 'h':
       fprintf(stdout, USAGE_STRING0, argv[0]);
 #ifdef PPL_LPSOL_SUPPORTS_CHECK_OPTION
@@ -455,17 +469,18 @@ process_options(int argc, char* argv[]) {
       my_exit(0);
       break;
 
-#ifdef PPL_LPSOL_SUPPORTS_LIMIT_ON_CPU_TIME
-
     case 'C':
+#ifdef PPL_LPSOL_SUPPORTS_LIMIT_ON_CPU_TIME
       l = strtol(optarg, &endptr, 10);
       if (*endptr || l < 0)
         fatal("a non-negative integer must follow `-C'");
       else
         max_seconds_of_cpu_time = l;
-      break;
-
+#else
+      /* Reject the advertised-elsewhere option instead of aborting. */
+      fatal("CPU time limits (-C, --max-cpu) are unavailable on this platform");
 #endif /* defined (PPL_LPSOL_SUPPORTS_LIMIT_ON_CPU_TIME) */
+      break;
 
     case 'R':
       l = strtol(optarg, &endptr, 10);
@@ -531,7 +546,8 @@ process_options(int argc, char* argv[]) {
       break;
 
     default:
-      abort();
+      /* Every letter in OPTION_LETTERS has a case above. */
+      fatal("unsupported option `-%c'", c);
     }
   }
 
@@ -629,8 +645,8 @@ print_clock(FILE* f, struct timeval* saved_ru_utime) {
 
 #ifdef PPL_LPSOL_SUPPORTS_LIMIT_ON_CPU_TIME
 
-void
-set_alarm_on_cpu_time(unsigned seconds, void (*handler)(int)) {
+static void
+set_alarm_on_cpu_time(unsigned long seconds, void (*handler)(int)) {
   sigset_t mask;
   struct sigaction s;
   struct rlimit t;
@@ -653,8 +669,8 @@ set_alarm_on_cpu_time(unsigned seconds, void (*handler)(int)) {
   if (getrlimit(RLIMIT_CPU, &t) != 0)
     fatal("getrlimit failed: %s", strerror(errno));
 
-  if (seconds < t.rlim_cur) {
-    t.rlim_cur = seconds;
+  if ((rlim_t) seconds < t.rlim_cur) {
+    t.rlim_cur = (rlim_t) seconds;
     if (setrlimit(RLIMIT_CPU, &t) != 0)
       fatal("setrlimit failed: %s", strerror(errno));
   }
@@ -828,7 +844,9 @@ check_result(args_t* args) {
     mpq_sub(difference, args->result_value, reference_value);
     mpq_abs(difference, difference);
     mpq_set_d(tolerance, check_threshold);
-    if (check_relative_tolerance) {
+    /* Only a MIP reference is GLPK's rounded double; an LP reference is
+       certified exactly, so scaling would only weaken that comparison. */
+    if (check_relative_tolerance && !treat_as_lp) {
       mpq_t scaled_tolerance;
       mpq_init(scaled_tolerance);
       mpq_abs(scaled_tolerance, reference_value);
@@ -837,9 +855,12 @@ check_result(args_t* args) {
       mpq_clear(scaled_tolerance);
     }
     if (mpq_cmp(difference, tolerance) > 0) {
+      /* Both optima can round to the same double: also report the exact
+         difference that exceeded the tolerance. */
       error("check failed: for GLPK the problem's optimum is %.20g,"
-            " not %.20g", mpq_get_d(reference_value),
-            mpq_get_d(args->result_value));
+            " not %.20g (difference %.6g exceeds tolerance %.6g)",
+            mpq_get_d(reference_value), mpq_get_d(args->result_value),
+            mpq_get_d(difference), mpq_get_d(tolerance));
       check_results_failed = 1;
     }
   }

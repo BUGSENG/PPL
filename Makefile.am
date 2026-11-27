@@ -81,6 +81,7 @@ ppl_config.sed \
 README.md \
 NEWS.md \
 BUGS.md \
+SECURITY.md \
 CREDITS.md \
 ChangeLog_2001-2008 \
 ChangeLog_2009-2025 \

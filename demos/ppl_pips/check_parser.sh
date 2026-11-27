@@ -200,6 +200,15 @@ for text in \
   printf '%s\n' "$text" >"$workdir/bad input"
   invalid -p "$workdir/bad input"
 done
+# Reject dimensions above the limit when no matrix row lists them.
+printf '0 2\n-1\n0 65539\n' >"$workdir/bad input"
+invalid -P "$workdir/bad input"
+printf '((test) 65536 1 0 0 -1 1 () ())\n' >"$workdir/bad input"
+invalid -p "$workdir/bad input"
+printf '0 4\n-1\n0 7\n' >"$workdir/small.pip"
+valid -P "$workdir/small.pip"
+printf '((test) 3 2 0 0 -1 1 () ())\n' >"$workdir/small.dat"
+valid -p "$workdir/small.dat"
 # Semantic-check availability and reference errors have their own tests.
 if "$PPL_PIPS" --help >"$workdir/help" 2>&1 \
     && ! $GREP 'does not support long options' "$workdir/help" >/dev/null; then

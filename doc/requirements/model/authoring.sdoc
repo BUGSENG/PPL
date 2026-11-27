@@ -306,8 +306,8 @@ PPL and the research underpinning it.
 
 Consult papers linked from the published bibliography at
 https://bugseng.com/ppl/documentation/bibliography/.
-Local copies may also be available in the companion ``w3ppl`` repository under
-``public/documentation/``, relative to its root.
+The PPL website also publishes copies of many of these papers under
+https://bugseng.com/ppl/documentation/.
 Do not infer a paper's identity from its filename alone.
 
 BIBLIOGRAPHY is a String field. Each nonblank line contains an exact BibTeX

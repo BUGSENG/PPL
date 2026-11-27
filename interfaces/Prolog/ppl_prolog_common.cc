@@ -910,6 +910,124 @@ handle_exception() {
   Prolog_raise_exception(et);
 }
 
+namespace {
+
+// Defers raising while the C++ exception is still active.
+struct Prolog_exception_deferral {
+  Prolog_exception_deferral() {
+    Prolog_begin_exception_deferral();
+  }
+  ~Prolog_exception_deferral() {
+    Prolog_end_exception_deferral();
+  }
+  Prolog_exception_deferral(const Prolog_exception_deferral&) = delete;
+  Prolog_exception_deferral& operator=(const Prolog_exception_deferral&) = delete;
+};
+
+} // namespace
+
+/*! @satisfies PPL-SPEC-001696 */
+void
+handle_current_exception() {
+  const Prolog_exception_deferral deferral;
+  try {
+    throw;
+  }
+  catch (const Prolog_unsigned_out_of_range& e) {
+    handle_exception(e);
+  }
+  catch (const not_unsigned_integer& e) {
+    handle_exception(e);
+  }
+  catch (const not_a_boolean& e) {
+    handle_exception(e);
+  }
+  catch (const non_linear& e) {
+    handle_exception(e);
+  }
+  catch (const not_a_variable& e) {
+    handle_exception(e);
+  }
+  catch (const not_an_integer& e) {
+    handle_exception(e);
+  }
+  catch (const ppl_handle_mismatch& e) {
+    handle_exception(e);
+  }
+  catch (const not_an_optimization_mode& e) {
+    handle_exception(e);
+  }
+  catch (const not_a_complexity_class& e) {
+    handle_exception(e);
+  }
+  catch (const not_a_bounded_integer_type_width& e) {
+    handle_exception(e);
+  }
+  catch (const not_a_bounded_integer_type_representation& e) {
+    handle_exception(e);
+  }
+  catch (const not_a_bounded_integer_type_overflow& e) {
+    handle_exception(e);
+  }
+  catch (const not_a_control_parameter_name& e) {
+    handle_exception(e);
+  }
+  catch (const not_a_control_parameter_value& e) {
+    handle_exception(e);
+  }
+  catch (const not_a_pip_problem_control_parameter_name& e) {
+    handle_exception(e);
+  }
+  catch (const not_a_pip_problem_control_parameter_value& e) {
+    handle_exception(e);
+  }
+  catch (const not_universe_or_empty& e) {
+    handle_exception(e);
+  }
+  catch (const not_a_relation& e) {
+    handle_exception(e);
+  }
+  catch (const not_a_nil_terminated_list& e) {
+    handle_exception(e);
+  }
+  catch (const PPL_integer_out_of_range& e) {
+    handle_exception(e);
+  }
+  catch (const unknown_interface_error& e) {
+    handle_exception(e);
+  }
+  catch (const timeout_exception& e) {
+    handle_exception(e);
+  }
+  catch (const deterministic_timeout_exception& e) {
+    handle_exception(e);
+  }
+  catch(const std::overflow_error& e) {
+    handle_exception(e);
+  }
+  catch(const std::domain_error& e) {
+    handle_exception(e);
+  }
+  catch(const std::length_error& e) {
+    handle_exception(e);
+  }
+  catch(const std::invalid_argument& e) {
+    handle_exception(e);
+  }
+  catch (const std::logic_error& e) {
+    handle_exception(e);
+  }
+  catch (const std::bad_alloc& e) {
+    handle_exception(e);
+  }
+  catch (const std::exception& e) {
+    handle_exception(e);
+  }
+  catch (...) {
+    handle_exception();
+  }
+}
+
 /*! @satisfies PPL-SPEC-001696 */
 static Parma_Polyhedra_Library::Watchdog* p_timeout_object = nullptr;
 

@@ -75,8 +75,8 @@ the PPL and the research underpinning it.
 
 Consult papers linked from the
 [published bibliography](https://bugseng.com/ppl/documentation/bibliography/).
-Local copies may also be available in the companion `w3ppl` repository under
-`public/documentation/`, relative to its root. Use the exact entries and passage
+The PPL website also publishes copies of many of these papers under
+<https://bugseng.com/ppl/documentation/>. Use the exact entries and passage
 locators under the
 [bibliography conventions](model/authoring.sdoc); prefer the relevant journal
 publication and include applicable errata.

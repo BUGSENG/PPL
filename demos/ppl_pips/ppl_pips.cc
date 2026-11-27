@@ -163,6 +163,20 @@ public:
                   const Int_Vector& constraint_type,
                   const Int_Vector& ctx_type,
                   const PPL::dimension_type bignum_column) {
+    const auto maximum = PPL::PIP_Problem::max_space_dimension();
+    if (num_params > maximum || num_vars > maximum - num_params) {
+      throw std::length_error("PIP input dimensions exceed the maximum.");
+    }
+    // A constraint row accounts for every variable and parameter; a context
+    // row accounts for the parameters. Bound the dimensions declared only
+    // in the header before allocating storage proportional to their number.
+    const PPL::dimension_type max_unbacked_dimensions = 65536;
+    if (num_constraints == 0) {
+      const auto unbacked_params = num_ctx_rows == 0 ? num_params : 0;
+      if (num_vars + unbacked_params > max_unbacked_dimensions) {
+        return false;
+      }
+    }
 #ifdef PPL_PIPS_HAVE_ISL
     if (check_file_name) {
       canonical_input.variables = num_vars;
@@ -196,10 +210,6 @@ public:
     // without first building another container of owning constraints.
     if (pip.space_dimension() == 0
         && pip.constraints_begin() == pip.constraints_end()) {
-      const auto maximum = PPL::PIP_Problem::max_space_dimension();
-      if (num_params > maximum || num_vars > maximum - num_params) {
-        throw std::length_error("PIP input dimensions exceed the maximum.");
-      }
       const auto max_rows = static_cast<std::size_t>(
         std::numeric_limits<std::ptrdiff_t>::max());
       if (num_constraints > max_rows

@@ -177,9 +177,9 @@ major contributions to the library and its documentation:
 ## People:
 
 - Lucia Alessandrini
-  (University of Parma) provided 4 hour-long lectures on convex polyhedra
-  for the Italian authors. This was crucial for us to acquire and/or refresh
-  the notions needed for developing the PPL library.
+  (University of Parma) gave four one-hour lectures on convex polyhedra to
+  the Italian authors. The lectures were crucial in helping us learn or
+  refresh the mathematics needed to develop the PPL.
 
 - Gianluca Amato
   provided useful bug reports concerning numerical correctness and the Java
@@ -207,7 +207,7 @@ major contributions to the library and its documentation:
   interface in 2007.
 
 - Tevfik Bultan [10]
-  (University of California, Santa Barbara) suggested us to add support for
+  (University of California, Santa Barbara) suggested that we add support for
   generalized affine transfer functions. Discussions with Tevfik have been
   very useful.
 
@@ -276,7 +276,7 @@ major contributions to the library and its documentation:
 
 - Martin Guy
   gave us access to his ARM machine: without this possibility, porting the
-  PPL to the ARM's ABIs would have taken ages.
+  PPL to the ARM ABIs would have taken ages.
 
 - Bruno Haible [17]
   (ILOG) made it possible to use versions of the GMP library installed in
@@ -293,7 +293,7 @@ major contributions to the library and its documentation:
   helped improve Doxygen configuration for generating documentation in 2013.
 
 - Herve Le Verge
-  (r.i.p.) wrote and published an implementation [21] of the
+  (r.i.p.) wrote and published an implementation [21] of
   Chernikova's algorithm [22] that has set the stage for subsequent
   implementation work, including our own.
 
@@ -356,9 +356,8 @@ major contributions to the library and its documentation:
   library in 2009.
 
 - Thomas Reps [30]
-  (University of Wisconsin-Madison), on several occasions we have had
-  interesting discussions with him both on the PPL and on the more general
-  topics of static analysis and numerical abstractions.
+  (University of Wisconsin-Madison) had several discussions with us about
+  the PPL, static analysis and numerical abstractions.
 
 - Mooly Sagiv [31]
   (Tel-Aviv University) stimulated the development of the PPL by providing,

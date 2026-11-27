@@ -1213,6 +1213,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_evaluate_1objective_1function
 (JNIEnv* env, jobject j_this_mip_problem, jobject j_gen,
  jobject j_coeff_num, jobject j_coeff_den) {
   try {
+    require_java_value(j_coeff_num, "null coefficient");
+    require_java_value(j_coeff_den, "null coefficient");
     Generator g = build_cxx_generator(env, j_gen);
     MIP_Problem* mip
       = reinterpret_cast<MIP_Problem*>(get_domain_ptr(env, j_this_mip_problem));
@@ -1264,6 +1266,8 @@ Java_parma_1polyhedra_1library_MIP_1Problem_optimal_1value
 (JNIEnv* env, jobject j_this_mip_problem,
  jobject j_coeff_num, jobject j_coeff_den) {
   try {
+    require_java_value(j_coeff_num, "null coefficient");
+    require_java_value(j_coeff_den, "null coefficient");
     PPL_DIRTY_TEMP_COEFFICIENT(coeff_num);
     PPL_DIRTY_TEMP_COEFFICIENT(coeff_den);
     MIP_Problem* mip

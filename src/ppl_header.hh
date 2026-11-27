@@ -22,6 +22,17 @@ site: https://bugseng.com/ppl . */
 #ifndef PPL_PPL_HH
 #define PPL_PPL_HH 1
 
+// Diagnose an unsupported language mode before the first C++20 construct.
+#if !defined(__cplusplus)
+#error "ppl.hh is the PPL C++ interface: C programs must include ppl_c.h."
+#elif defined(_MSVC_LANG)
+#if _MSVC_LANG < 201709L
+#error "The PPL requires C++20: compile with /std:c++20 or a later standard."
+#endif
+#elif __cplusplus < 201709L
+#error "The PPL requires C++20: compile with -std=c++20 or a later standard."
+#endif
+
 #ifdef NDEBUG
 # define PPL_SAVE_NDEBUG NDEBUG
 # undef NDEBUG

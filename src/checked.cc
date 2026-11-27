@@ -53,6 +53,7 @@ struct number_struct {
   bool neg_mantissa = false;
   bool neg_exponent = false;
   std::string mantissa;
+  unsigned long written_mantissa_digits = 0;
   unsigned int base_for_exponent{};
   unsigned long exponent{};
 };
@@ -204,6 +205,17 @@ parse_number_part(std::istream& is, number_struct& numer) {
   numer.neg_exponent = false;
   (void) numer.mantissa.erase();
   numer.exponent = 0;
+  numer.written_mantissa_digits = 0;
+  const auto append_mantissa_digit = [&](char digit) {
+    if (numer.written_mantissa_digits
+        < std::numeric_limits<unsigned long>::max()) {
+      ++numer.written_mantissa_digits;
+    }
+    if (digit != '0' || !numer.mantissa.empty()) {
+      numer.mantissa += digit;
+    }
+    empty_mantissa = false;
+  };
   char c{};
   do {
     if (!is.get(c)) {
@@ -295,10 +307,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
       // Initial decimal digits may name a radix before "^^"; otherwise
       // they are already the leading digits of the decimal mantissa.
       if (get_digit(c, decimal_radix) >= 0) {
-        if ((c != '0') || !numer.mantissa.empty()) {
-          numer.mantissa += c;
-        }
-        empty_mantissa = false;
+        append_mantissa_digit(c);
         break;
       }
       if (c == '^') {
@@ -320,6 +329,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
         }
         numer.base_for_exponent = numer.base;
         (void) numer.mantissa.erase();
+        numer.written_mantissa_digits = 0;
         empty_mantissa = true;
         state = INTEGER;
         break;
@@ -327,10 +337,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
       goto integer;
     case INTEGER:
       if (get_digit(c, numer.base) >= 0) {
-        if ((c != '0') || !numer.mantissa.empty()) {
-          numer.mantissa += c;
-        }
-        empty_mantissa = false;
+        append_mantissa_digit(c);
         break;
       }
     integer:
@@ -347,10 +354,7 @@ parse_number_part(std::istream& is, number_struct& numer) {
           return V_CVT_STR_UNK;
         }
         --exponent_offset;
-        if ((c != '0') || !numer.mantissa.empty()) {
-          numer.mantissa += c;
-        }
-        empty_mantissa = false;
+        append_mantissa_digit(c);
         break;
       }
     fractional:
@@ -633,6 +637,43 @@ bool input_scale_fits(const mpq_class& value, const Radix_Scale& scale,
   return numer_bits <= bit_limit && denom_bits <= bit_limit;
 }
 
+/*! Bound extra exact expansion beyond the amount of numeric data in
+  the input token. The expanded result of compact exponent syntax must
+  fit this allowance before any remaining radix power is constructed.
+
+  @satisfies PPL-SPEC-000526 */
+constexpr unsigned long input_exponent_bit_allowance = 1UL << 26;
+
+/*! @satisfies PPL-SPEC-000526 */
+bool input_expansion_fits(const Radix_Scale& scale,
+                          const number_struct& numer,
+                          const number_struct& denom) {
+  mpz_class numer_bits = 0;
+  mpz_class denom_bits = 0;
+  for (std::size_t i = 0; i != scale.size(); ++i) {
+    const unsigned int bits = std::bit_width(radix_primes[i].prime - 1);
+    if (scale[i] >= 0) {
+      numer_bits += bits * scale[i];
+    }
+    else {
+      denom_bits -= bits * scale[i];
+    }
+  }
+  // Count the literal digits before normalization. Digit runs already
+  // present in the input can contribute to the scale without amplifying
+  // the written data.
+  mpz_class allowance = numer.written_mantissa_digits;
+  allowance *= std::bit_width(numer.base - 1);
+  if (denom.base != 0) {
+    mpz_class written = denom.written_mantissa_digits;
+    written *= std::bit_width(denom.base - 1);
+    allowance += written;
+  }
+  allowance *= 2;
+  allowance += input_exponent_bit_allowance;
+  return numer_bits <= allowance && denom_bits <= allowance;
+}
+
 } // namespace
 
 /*!
@@ -707,7 +748,8 @@ Result input_mpq(mpq_class& to, std::istream& is, int min_exp, int max_exp) {
       return magnitude;
     }
   }
-  if (!input_scale_fits(to, scale, gmp_input_bit_limit)) {
+  if (!input_expansion_fits(scale, numer, denom)
+      || !input_scale_fits(to, scale, gmp_input_bit_limit)) {
     is.setstate(is.failbit);
     return V_CVT_STR_UNK;
   }

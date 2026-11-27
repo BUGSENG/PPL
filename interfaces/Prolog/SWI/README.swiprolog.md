@@ -13,8 +13,8 @@ PURPOSE.
 
 The SWI-Prolog interface to the Parma Polyhedra Library (PPL) is
 available both as a statically linked module or as a dynamically
-linked one.  Only SWI-Prolog version 5.6.0 and later versions are
-supported.
+linked one.  Configure requires SWI-Prolog version 5.6.0 or later;
+PPL 2.0 was tested with SWI-Prolog 10.0.2.
 
 Running `make check` also requires SWI-Prolog's standard unit-test library,
 `library(plunit)`.  On Debian and Ubuntu this is included in the

@@ -44,7 +44,15 @@ its mantissa. A terminator outside the recognized part shall remain
 available to the stream after successful finite parsing. Type suffixes shall
 not be part of the numeric token. Resources and lexical arithmetic counters
 shall suffice for the requested token and exact value; no configured
-``Coefficient`` width shall limit its mantissa.
+``Coefficient`` width shall limit its mantissa. When exact expansion is
+needed after cancelling radix factors, the expansion budget shall be
+2^26 bits plus twice the combined budget of the literal numerator and
+denominator mantissa digits. Each digit contributes the ceiling of the
+binary logarithm of its radix, including explicitly written zero digits.
+A conservative upper bound on the bits contributed by the remaining
+powers shall be checked separately on the numerator and denominator
+before materializing those powers. The budget applies to native
+destinations when magnitude classification needs exact expansion.
 
 Radix powers contributed by the numerator and denominator and their common
 factors with the opposite mantissa shall be canceled before expanding the
@@ -117,8 +125,9 @@ recognition at EOF. It shall retain ``eofbit`` and shall not clear a genuine
 stream failure. The stream buffer shall support the required character
 putback for successful delimiter retention. If that operation fails, input
 shall report failure through stream state rather than claim a complete
-finite value. Syntax rejection or a conservative expansion bound exceeding
-the supported backend storage limits shall set ``failbit`` and return
+finite value. Syntax rejection, an exponent expansion beyond the bound above
+or a conservative expansion bound exceeding the supported backend storage
+limits shall set ``failbit`` and return
 ``V_CVT_STR_UNK`` when the stream exception mask allows return. Enabled
 stream exceptions shall propagate. A consumed prefix shall not be rolled
 back after failure; no universal unchanged-destination promise shall apply.

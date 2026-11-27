@@ -285,8 +285,6 @@ AC_PROG_MAKE_SET
 AC_PROG_INSTALL
 
 AC_DEFINE_UNQUOTED(PPL_CONFIGURE_OPTIONS, "`echo $ac_configure_args | $SED -e 's/\\\\/\\\\\\\\/g'`", [This contains the options with which `configure' was invoked.])
-PPL_CONFIGURE_OPTIONS="\"$ac_configure_args\""
-AC_SUBST(CONFIGURE_OPTIONS)
 
 
 # Compilation flags.
@@ -999,9 +997,27 @@ AC_CHECK_GMP
 PPL_CONFIGURE_DISTCHECK
 if test x"$have_gmp" = xno
 then
+  case "$ppl_gmp_failure" in
+  runtime)
+    AC_MSG_ERROR([A test program linked with the selected GMP and GMP C++ libraries
+failed at run time (exit status $ppl_gmp_run_status); see config.log.
+The selected libgmpxx was probably built for a different C++ runtime,
+for example the libstdc++ of another GCC version. Rebuild GMP with
+--enable-cxx using the selected C++ compiler, or select a matching GMP.])
+    ;;
+  mismatch)
+    AC_MSG_ERROR([The selected GMP headers and libraries do not match (version or
+bits per limb); see config.log for the values found.])
+    ;;
+  esac
+  if test -n "$with_gmp$with_gmp_include$with_gmp_lib"; then
+    ppl_gmp_location_hint="Check the directories given with --with-gmp, --with-gmp-include and --with-gmp-lib."
+  else
+    ppl_gmp_location_hint="For a non-default GMP installation, specify --with-gmp=DIR."
+  fi
   AC_MSG_ERROR([The GMP 6.3.0-or-later compatibility check failed.
 See config.log for the compiler, linker or runtime diagnostic.
-For a non-default GMP installation, specify --with-gmp=DIR.
+$ppl_gmp_location_hint
 GMP must be built with --enable-cxx and use a compatible C++ ABI and runtime.
 See https://gmplib.org/ for more information.])
 fi
@@ -1346,7 +1362,7 @@ xall)
     explicit_interface_list=yes
   fi
   # Make the list blank-separated and lowercase; turn "c++" into "cxx".
-  required_interfaces=`echo "${enableval}" | sed -e 's/-/_/g' -e 's/[[  ,]][[   ,]]*/ /g' -e 's/c++/cxx/g' | tr '[[:upper:]]' '[[:lower:]]'`
+  required_interfaces=`echo "${enableval}" | tr '[[:upper:]]' '[[:lower:]]' | sed -e 's/-/_/g' -e 's/[[  ,]][[   ,]]*/ /g' -e 's/c++/cxx/g'`
   # Check that the specified interfaces exist.
   for interface in ${required_interfaces}
   do
@@ -1354,7 +1370,7 @@ xall)
     *\ ${interface}\ *)
       ;;
     *)
-      AC_MSG_ERROR([unknown interface ${interface}: must be one of ${available_interfaces}])
+      AC_MSG_ERROR([unknown interface ${interface}: choose among c++ c ocaml java ${prolog_interfaces} (or use all or none alone)])
       ;;
     esac
   done
@@ -1426,23 +1442,15 @@ then
   ac_save_CPPFLAGS="$CPPFLAGS"
   CPPFLAGS="$CPPFLAGS $JNIFLAGS"
   AC_LANG_PUSH(C++)
+  # A compile-time check also gives the right answer when cross compiling.
   AC_MSG_CHECKING([whether jlong can contain data pointers])
-  AC_RUN_IFELSE([AC_LANG_SOURCE([[#include <jni.h>
-
-    int
-    main() {
-      if (sizeof(jlong) >= sizeof(void*))
-        return 0;
-      else
-        return 1;
-    }
-  ]])],
+  AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <jni.h>]],
+    [[static_assert(sizeof(jlong) >= sizeof(void*),
+                    "jlong cannot contain a data pointer");]])],
   ac_jlong_can_contain_pointers=yes
   AC_MSG_RESULT(yes),
   ac_jlong_can_contain_pointers=no
-  AC_MSG_RESULT(no),
-  ac_jlong_can_contain_pointers=no
-  AC_MSG_RESULT([assuming it cannot]))
+  AC_MSG_RESULT(no))
   AC_LANG_POP(C++)
   CPPFLAGS="$ac_save_CPPFLAGS"
 fi
@@ -1597,8 +1605,17 @@ then
   AC_CHECK_CIAO_PROLOG
 fi
 
+# The Ciao module is a dynamically loaded library: interfaces/Prolog/Ciao
+# builds nothing unless shared libraries are enabled.
 if test x${ciao_prolog_interface_enabled} = xyes \
-&& test x$have_ciao_prolog = xyes
+&& test x$have_ciao_prolog = xyes \
+&& test x"$enable_shared" != xyes
+then
+  AC_MSG_WARN([the Ciao Prolog interface requires --enable-shared])
+fi
+if test x${ciao_prolog_interface_enabled} = xyes \
+&& test x$have_ciao_prolog = xyes \
+&& test x"$enable_shared" = xyes
 then
   build_ciao_prolog_interface=yes
 fi
@@ -1669,8 +1686,17 @@ then
   AC_CHECK_YAP_PROLOG
 fi
 
+# The YAP module is a dynamically loaded library: interfaces/Prolog/YAP
+# builds nothing unless shared libraries are enabled.
 if test x${yap_prolog_interface_enabled} = xyes \
-&& test x$have_yap_prolog = xyes
+&& test x$have_yap_prolog = xyes \
+&& test x"$enable_shared" != xyes
+then
+  AC_MSG_WARN([the YAP Prolog interface requires --enable-shared])
+fi
+if test x${yap_prolog_interface_enabled} = xyes \
+&& test x$have_yap_prolog = xyes \
+&& test x"$enable_shared" = xyes
 then
   build_yap_prolog_interface=yes
 fi

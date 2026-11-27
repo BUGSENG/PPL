@@ -77,11 +77,14 @@ Every loaded node shall belong to the destination, with valid parent links.
 A complete prefix may be followed by unrelated stream content.
 
 These records are trusted solver snapshots. Malformed tokens, extents,
-counts, parameter/control selections and inconsistent status, tree or
-tableau structures shall return false in both optimized and debugging builds.
-The loader shall validate leaf dimensions and parameter references against
-the processed model and the path's artificial parameter definitions. False
-shall not promise rollback or further queries. Surviving owned storage shall
+counts, parameter/control selections and status, tree or tableau structures
+inconsistent with the declared dimensions, parameters and status shall return
+false in both optimized and debugging builds. The loader shall validate leaf
+dimensions and parameter references against the processed model and the
+path's artificial parameter definitions. The loader reads the recorded
+tableaux. An altered record can pass those checks with tableaux that fail to
+represent its processed constraints. False shall not promise rollback or
+further queries. Surviving owned storage shall
 remain destructible. Stream and resource exceptions may propagate. Valid
 records can require substantial resources.
 

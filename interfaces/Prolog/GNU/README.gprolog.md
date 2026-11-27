@@ -13,8 +13,9 @@ PURPOSE.
 
 The GNU Prolog interface to the Parma Polyhedra Library (PPL)
 is available both as a PPL-enhanced GNU Prolog interpreter and as a
-library that can be linked to GNU Prolog programs.  Only GNU Prolog
-version 1.3.2(20100322) and later versions are supported.
+library that can be linked to GNU Prolog programs.  GNU Prolog
+version 1.3.2(20100322) or later is required; PPL 2.0 was tested with
+GNU Prolog 1.5.0.
 
 # Configuring the PPL for Building the GNU Prolog Interface
 

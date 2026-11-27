@@ -114,6 +114,8 @@ main(void) {
   OK(ppl_finalize());
   return 0;
 #else
+  printf("SKIP: Pointset_Powerset_Rational_Box is not among the configured "
+         "instantiations (see --enable-instantiations).\n");
   return 77;
 #endif
 }

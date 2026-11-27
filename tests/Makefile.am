@@ -120,6 +120,12 @@ CC_LOG_DRIVER = $(LOG_DRIVER)
 endif HAVE_PYTHON3
 EXTRA_DIST = nodiscard1.cc check_nodiscard.py checked_test_conversions.hh
 EXTRA_DIST += test_sanitizers.hh
+# Client view of the generated header: warnings and language-mode checks.
+TESTS += check_client_header_diagnostics.sh
+EXTRA_DIST += check_client_header_diagnostics.sh
+AM_TESTS_ENVIRONMENT += PPL_CLIENT_CXX='$(CXX)' \
+  PPL_CLIENT_CPPFLAGS='-I$(top_builddir)/src $(CPPFLAGS) @extra_includes@'; \
+  export PPL_CLIENT_CXX PPL_CLIENT_CPPFLAGS;
 if HAVE_PERL
 TESTS += git2cl1.pl
 PL_LOG_COMPILER = $(PERL)
@@ -1946,6 +1952,12 @@ TESTS += numericexponentstatus1
 check_PROGRAMS += numericexponentstatus1
 numericexponentstatus1_SOURCES = numericexponentstatus1.cc
 numericexponentstatus1_LDADD = $(float1_LDADD)
+
+# Reject exponent expansions beyond the documented input limit.
+TESTS += numericexponentlimit1
+check_PROGRAMS += numericexponentlimit1
+numericexponentlimit1_SOURCES = numericexponentlimit1.cc
+numericexponentlimit1_LDADD = $(float1_LDADD)
 
 TESTS += generalizedaffineboundsspec1
 check_PROGRAMS += generalizedaffineboundsspec1

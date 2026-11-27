@@ -213,8 +213,49 @@ large_parameterized_problem_finishes_within_weight_budget() {
 
 }
 
+/*!
+  \brief Checks that a weight limit interrupts a long context search.
+
+  The unbounded parameter context of this three-variable, two-parameter
+  problem can require a long cutting-plane search. The weight limit
+  interrupts the search at a checkpoint. A solver that completes must
+  report the optimized status.
+  \return True when the problem remains valid and solving is interrupted
+  by the limit or returns the optimized status.
+  @verifies PPL-SPEC-000867
+  @verifies PPL-SPEC-000870
+  @verifies PPL-SPEC-001466
+  @verifies PPL-SPEC-001489
+*/
+bool
+unbounded_context_search_observes_weight_limit() {
+  Variable A(0);
+  Variable B(1);
+  Variable C(2);
+  Variable D(3);
+  Variable E(4);
+  Constraint_System cs;
+  cs.insert(B + 2*C - 3*D + 3*E >= 8);
+  cs.insert(A + B - C - 3*E >= -8);
+  cs.insert(A - 3*B + D + E >= -2);
+  cs.insert(3*C >= 2);
+  PIP_Problem pip(5, cs.begin(), cs.end(), Variables_Set(C, D));
+  try {
+    Weightwatch ww(100000000, too_fat);
+    const PIP_Problem_Status status = pip.solve();
+    nout << "solve() completed with status " << status << endl;
+    return status == OPTIMIZED_PIP_PROBLEM && pip.OK();
+  }
+  catch (const Deterministic_Timeout& e) {
+    // Expected with the current solver.
+    nout << endl << e.what() << endl;
+    return pip.OK();
+  }
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST_F32(large_parameterized_problem_finishes_within_weight_budget);
+  DO_TEST(unbounded_context_search_observes_weight_limit);
 END_MAIN

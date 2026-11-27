@@ -162,6 +162,10 @@ public:
   /*! \brief
     Copy constructor.
 
+    In a thread-safe build the copy owns a separate copy of the embedded
+    value, so that copies used by different threads stay independent even
+    when const queries update the internal caches of that value.
+
     @satisfies PPL-SPEC-001388
 
     \param y
@@ -359,7 +363,8 @@ public:
     Register the new reference before releasing the old one, admitting self-
     assignment. Later mutation through either adapter detaches as needed;
     destruction releases a representation only after its last owner is
-    removed.
+    removed. In a thread-safe build the value is copied instead of shared
+    (see the copy constructor).
 
     @satisfies PPL-SPEC-001388
 
@@ -443,7 +448,9 @@ private:
     \ingroup PPL_CXX_interface
     By adopting the <EM>copy-on-write</EM> technique, a single
     representation of the base-level object may be shared by more than
-    one object of the class Determinate.
+    one object of the class Determinate. Thread-safe builds do not share
+    representations between copies, because const queries of the
+    base-level object may update its caches.
     @satisfies PPL-SPEC-001388
   */
   class Rep {

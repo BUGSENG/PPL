@@ -70,6 +70,57 @@ ppl_config_query () {
   "$PPL_CONFIG" "[$]@"
 }
 
+dnl Put the selected installation's flags before the user's CPPFLAGS and
+dnl LDFLAGS in an Autoconf compile or link command, so that another PPL on a
+dnl habitual search path is not found first.  PPL_CPPFLAGS moves before
+dnl $CPPFLAGS; only the -L words of PPL_LDFLAGS are copied before $LDFLAGS,
+dnl and the complete PPL_LDFLAGS still follows the test object.  The inserted
+dnl text keeps the shell quoting of the metadata, which is interpreted only
+dnl when Autoconf evaluates the command.
+ppl_quote_word () {
+  ppl_quoted=$(printf '%s' "[$]1" | sed "s/'/'\\\\''/g")
+  ppl_quoted="'$ppl_quoted'"
+}
+ppl_collect_library_dirs () {
+  ppl_first_ldflags=
+  eval "set -- [$]1"
+  while test "[$]#" -gt 0; do
+    case [$]1 in
+      -L)
+        shift
+        test "[$]#" -gt 0 || break
+        ppl_word="-L[$]1"
+        ;;
+      -L*)
+        ppl_word=[$]1
+        ;;
+      *)
+        shift
+        continue
+        ;;
+    esac
+    ppl_quote_word "$ppl_word"
+    ppl_first_ldflags="$ppl_first_ldflags$ppl_quoted "
+    shift
+  done
+}
+ppl_prefer_selected () {
+  ppl_command=[$]1
+  case $ppl_command in
+    *'$CPPFLAGS'*)
+      ppl_command=${ppl_command%%'$CPPFLAGS'*}"$PPL_CPPFLAGS "'$CPPFLAGS'${ppl_command#*'$CPPFLAGS'}
+      ;;
+    *)
+      ppl_command="$ppl_command $PPL_CPPFLAGS"
+      ;;
+  esac
+  case $ppl_command in
+    *'$LDFLAGS'*)
+      ppl_command=${ppl_command%%'$LDFLAGS'*}$ppl_first_ldflags'$LDFLAGS'${ppl_command#*'$LDFLAGS'}
+      ;;
+  esac
+}
+
 AC_PATH_PROG(PPL_CONFIG, ppl-config, no)
 min_ppl_version=ifelse([$1], ,0.0,$1)
 if test \( "x$min_ppl_version" = "x0.0" \) -o \( "x$min_ppl_version" = "x0.0.0" \)
@@ -100,8 +151,11 @@ dnl (Also sanity checks the results of ppl-config to some extent.)
     ppl_save_ac_compile=$ac_compile
     ppl_save_ac_link=$ac_link
 dnl Insert shell-quoted metadata before Autoconf evaluates the commands.
-    ac_compile="$ac_compile $PPL_CPPFLAGS"
-    ac_link="$ac_link $PPL_CPPFLAGS $PPL_LDFLAGS"
+    ppl_collect_library_dirs "$PPL_LDFLAGS"
+    ppl_prefer_selected "$ac_compile"
+    ac_compile=$ppl_command
+    ppl_prefer_selected "$ac_link"
+    ac_link="$ppl_command $PPL_LDFLAGS"
 
     rm -f conf.ppltest
     AC_RUN_IFELSE([AC_LANG_SOURCE([[
@@ -246,7 +300,9 @@ else
       echo "*** Could not run PPL test program, checking why..."
       AC_LANG_PUSH([C++])
       ppl_save_ac_link=$ac_link
-      ac_link="$ac_link $PPL_CPPFLAGS $PPL_LDFLAGS"
+      ppl_collect_library_dirs "$PPL_LDFLAGS"
+      ppl_prefer_selected "$ac_link"
+      ac_link="$ppl_command $PPL_LDFLAGS"
       AC_LINK_IFELSE([AC_LANG_PROGRAM([[
 #include <ppl.hh>
 using namespace Parma_Polyhedra_Library;

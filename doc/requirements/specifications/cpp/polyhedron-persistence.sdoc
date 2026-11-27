@@ -20,10 +20,14 @@ saturation data, without changing the receiver's represented set.
 ``ascii_load`` of a complete valid description of the receiver's topology shall
 restore that same set and dimension, independently of its previous value and
 cache history. A successful load shall leave a valid representation of the
-receiver's concrete topology. Invalid syntax, dimensions, topology or encoded
-representation invariants shall return false without relying on debug
-assertions. Failure may leave a partially replaced receiver whose ownership
-permits destruction; rollback and further queries shall not be assumed.
+receiver's concrete topology. Invalid syntax, dimensions or topology, and
+descriptor rows or systems that violate their own invariants, shall return
+false without relying on debug assertions. Loading is specified for trusted
+records written by ``ascii_dump`` with a compatible build. The consistency of
+the descriptions with one another and with the status flags is validated by
+the available invariant checks. Altered records can pass those checks.
+Failure may leave a partially replaced receiver whose ownership permits
+destruction. Rollback and further queries shall not be assumed.
 The description headers shall agree with the status flags. A current
 saturation matrix shall match the processed row counts before its entries
 are retained. Obsolete saturation data shall be read without being restored

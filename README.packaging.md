@@ -19,7 +19,12 @@ revisions in use.
 ## 1. Source, toolchain and dependencies
 
 Use an upstream release archive made with `make dist` for a distribution
-release.  It contains generated configure and Makefile.in files.  A Git
+release.  It contains generated configure and Makefile.in files.
+`make dist` also builds the distributed manuals, so it needs the
+documentation tools described in `doc/README.doc.md` (Doxygen and LaTeX)
+even in a build configured with --disable-documentation.  An archive made
+with `make dist DIST_DOCS=` lacks the manuals and the license texts
+`doc/agpl.txt`, `doc/gpl.txt` and `doc/fdl.txt`; it is not a release archive.  A Git
 checkout needs the bootstrap tools and procedure in [README.configure.md](README.configure.md);
 `autoreconf -fi` regenerates the Autoconf, Automake and Libtool files.
 Record the source checksum, downstream changes and build configuration.
@@ -269,7 +274,10 @@ myprogram.o: myprogram.c
 ```
 
 Select `CC` or `CXX` to match the installation's ABI and runtime, and retain
-the numerical compiler options reported by the selected interface. Keep the
+the numerical compiler options reported by the selected interface. These
+options do not select the language standard: compile C++ clients as C++20 or
+later, as `CXXFLAGS = -std=c++20` does above, because the installed `ppl.hh`
+does not compile as C++17 or earlier. Keep the
 selected PPL include and library search paths ahead of paths that may contain
 another installation.
 

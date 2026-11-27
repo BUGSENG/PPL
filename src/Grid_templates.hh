@@ -420,8 +420,7 @@ Grid::reduce_reduced(Swapping_Vector<typename M::row_type>& rows,
               if (shift != 0) {
                 Implementation::Exact_Arithmetic constant(row.expr.get(0));
                 constant.add_product(shift, Coefficient_one());
-                using Native
-                  = std::remove_cvref_t<decltype(shift.raw_value())>;
+                // Native (the coefficient's raw type) is declared above.
                 direct = constant.is_small()
                   && constant.small_value() >= std::numeric_limits<Native>::min()
                   && constant.small_value() <= std::numeric_limits<Native>::max();
@@ -445,7 +444,6 @@ Grid::reduce_reduced(Swapping_Vector<typename M::row_type>& rows,
           Coefficient admitted;
           if constexpr (std::is_same_v<M_row_type, Congruence>) {
             // The proper constant alone may be replaced by a residue.
-            using Native = std::remove_cvref_t<decltype(admitted.raw_value())>;
             if (index == 0 && row.modulus() > 0
                 && (!value.is_small()
                     || value.small_value() < std::numeric_limits<Native>::min()

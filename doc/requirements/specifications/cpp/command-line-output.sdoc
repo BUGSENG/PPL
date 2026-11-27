@@ -71,8 +71,12 @@ false without assigning an item. ``empty`` is a synchronized observation rather
 than a reservation. These operations require the element type's used copy/move
 operations to complete successfully when a completed queue action is required.
 
-For a successfully constructed pool with at least one worker, submissions made
-before ``finalize`` or destruction shall be queued. Workers shall repeatedly
+The pool shall select at least one worker. If starting a worker fails, the
+constructor shall stop and join every worker it has started before propagating
+the exception.
+
+For a successfully constructed pool, submissions made before ``finalize`` or
+destruction shall be queued. Workers shall repeatedly
 claim and invoke queued work. ``finalize`` shall request stopping once the queue
 is drained; destruction shall request that stop and join every worker before
 returning. Work submitted before stopping shall be invoked once when work and
@@ -90,9 +94,9 @@ Internal templates in the conversion tool:
 
 Queue operations: ``empty``, ``push`` and ``try_pop``. Pool operations:
 construction, ``submit``, ``finalize`` and destruction. ``work_type`` names Work.
-The current pool chooses workers from ``std::thread::hardware_concurrency``
-(optionally capped by a positive task count); this protocol assumes that
-choice is positive and worker construction succeeds.
+The pool chooses its worker count from ``std::thread::hardware_concurrency``,
+using one worker if that value is zero and capping the count by a positive
+task count when provided.
 <<<
 RATIONALE: >>>
 Queue locking, stop signalling and joining together determine whether a conversion task is executed and whether its storage remains alive.
@@ -100,8 +104,9 @@ Queue locking, stop signalling and joining together determine whether a conversi
 VERIFICATION_CRITERIA: >>>
 Inspect mutex ownership and FIFO removal, stop/drain ordering, and joins before
 queue destruction. Exercise multiple producers/consumers with uniquely numbered
-nonthrowing work and verify no lost or repeated invocation. Assess separately
-the unsupported zero-worker and partial-construction failure paths.
+nonthrowing work and verify no lost or repeated invocation. Check the
+one-worker fallback and verify that a failure during partial construction
+stops and joins every started worker.
 <<<
 SOURCE: >>>
 ``demos/ppl_lcdd/Thread_Pool_defs.hh``;

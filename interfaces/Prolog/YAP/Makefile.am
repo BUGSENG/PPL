@@ -247,7 +247,8 @@ clpq2_test: yap_clpq2.pl ppl_yap.pl ../tests/clpq2.pl ../tests/script_clpq2 $(EX
 			<script_clpq2 >obtained_clpq2
 	$(AM_V_at)diff -u --ignore-all-space $(EXPECTED_CLPQ2) obtained_clpq2
 
-ppl_prolog_generated_test: yap_prolog_generated_test.pl ppl_yap.pl  ../tests/expected_pgt
+ppl_prolog_generated_test: yap_prolog_generated_test.pl ppl_yap.pl \
+  ../tests/ppl_prolog_generated_test_main.pl ../tests/expected_pgt
 	$(AM_V_at)cp -f $(srcdir)/../tests/ppl_prolog_generated_test_common.pl .
 	$(AM_V_at)if [ $(abs_srcdir) != `pwd` ]; then \
           cp -f $(srcdir)/yap_prolog_generated_test.pl . ; \

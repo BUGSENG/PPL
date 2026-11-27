@@ -17,8 +17,10 @@ STATEMENT: >>>
 Construction from a pointset, constraint system or congruence system
 shall embed the corresponding base-domain value. Copying may share its
 representation, but subsequent mutation through either adapter shall preserve
-the other value. Assignment shall support self-assignment and return its
-receiver. Exchange shall swap the embedded values. ``pointset() const`` shall
+the other value. In a thread-safe build each copy shall own its own
+representation so that const queries on different threads can update the
+embedded values' caches independently. Assignment shall support
+self-assignment and return its receiver. Exchange shall swap the embedded values. ``pointset() const`` shall
 return a borrowed const view. Both ``pointset()`` overloads shall require an
 lvalue wrapper; mutable and const temporary wrappers shall be rejected.
 Mutable ``pointset()`` and ``mutate()`` shall

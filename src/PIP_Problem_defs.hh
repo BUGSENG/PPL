@@ -146,6 +146,16 @@ void swap(PIP_Problem& x, PIP_Problem& y) noexcept;
   retained feasible solution tree, the next solve rebuilds the result
   from the updated model and its parameter context.
 
+  \par Termination and interruption
+  The solver uses cutting planes both to obtain integral solutions and to
+  decide whether parameter contexts contain integer points. When the
+  parameter context or the feasible region is unbounded, these searches
+  can continue indefinitely, even for a problem with few variables,
+  parameters and constraints. To limit work, set a deterministic weight
+  limit or use a supported cancellation mechanism; see the user manual
+  section \ref Parametric_Integer_Search. A completed result retains its
+  exact mathematical meaning.
+
   \par Example problem
   An example PIP problem can be defined the following:
   \code
@@ -789,7 +799,8 @@ public:
     the initial context admits a feasible decision tuple. With a designated
     big parameter, the result follows the asymptotic sign assumptions of
     set_big_parameter_dimension(). Numerical, resource and cancellation
-    failures are not successful mathematical conclusions.
+    failures are not successful mathematical conclusions. The search may
+    not terminate on unbounded problems; see \ref Parametric_Integer_Search.
 
     @satisfies PPL-SPEC-001489
 
@@ -801,6 +812,9 @@ public:
 
   /*! \brief
     Optimizes the PIP problem.
+
+    The search may not terminate on unbounded problems; see
+    \ref Parametric_Integer_Search.
 
     \return
     The infeasible or optimized status in the selected mode, using the

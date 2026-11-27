@@ -284,11 +284,37 @@ bool fresh_parser_allocation_failures_leave_it_retryable() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-001706 */
+bool cli_dimension_limit_counts_only_dimensions_without_rows() {
+  const dimension_type limit = 65536;
+  const PIP_Parser::Coeff_Vector no_coefficients;
+  const PIP_Parser::Int_Vector no_kinds;
+  Prepared_Parser without_context;
+  if (without_context.update_pip(limit, 1, 0, 0,
+                                 no_coefficients, no_coefficients,
+                                 no_kinds, no_kinds, not_a_dimension())) {
+    return false;
+  }
+  if (!without_context.update_pip(limit, 0, 0, 0,
+                                  no_coefficients, no_coefficients,
+                                  no_kinds, no_kinds, not_a_dimension())
+      || without_context.problem().space_dimension() != limit) {
+    return false;
+  }
+  Prepared_Parser with_context;
+  return with_context.update_pip(limit, 1, 0, 1, no_coefficients, {1, 0},
+                                 no_kinds, {1}, not_a_dimension())
+    && with_context.problem().space_dimension() == limit + 1
+    && with_context.problem().parameter_space_dimensions()
+         == Variables_Set(Variable(limit));
+}
+
 } // namespace
 
 BEGIN_MAIN
 DO_TEST(lazy_rows_preserve_parameters_controls_and_owned_mixed_rows);
 DO_TEST(both_input_formats_use_the_same_bulk_model);
+DO_TEST(cli_dimension_limit_counts_only_dimensions_without_rows);
 DO_TEST(failed_read_and_parser_reuse_keep_existing_append_semantics);
 DO_TEST(parser_extent_overflow_is_rejected_without_row_access);
 DO_TEST(fresh_parser_allocation_failures_leave_it_retryable);

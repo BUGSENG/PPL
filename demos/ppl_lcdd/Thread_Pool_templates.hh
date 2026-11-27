@@ -43,13 +43,20 @@ Thread_Pool<Work>::Thread_Pool(const unsigned num_tasks)
   if (num_tasks > 0 && num_tasks < thread_count)
     thread_count = num_tasks;
   try {
+    // Reserve first: a started worker is then never left outside threads.
+    threads.reserve(thread_count);
     for (unsigned i = 0; i < thread_count; ++i) {
-      std::thread worker(&Thread_Pool::worker_thread, this);
-      threads.push_back(std::move(worker));
+      threads.emplace_back(&Thread_Pool::worker_thread, this);
     }
   }
   catch (...) {
+    // The destructor does not run for a failed constructor: stop and join
+    // the workers already started, or their destruction calls terminate.
     done = true;
+    for (auto& t : threads) {
+      if (t.joinable())
+        t.join();
+    }
     throw;
   }
 }

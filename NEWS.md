@@ -225,6 +225,13 @@ search paths before paths to other installations.
   `const_int_nodef` macros can declare equivalent `static constexpr`
   boolean and integer members directly.
 
+- `Octagonal_Shape<T>::max_space_dimension()` now reports the limit of
+  the underlying matrix storage. On 64-bit systems it is much larger
+  than in PPL 1.2 (for `mpz_class` coefficients on 64-bit macOS,
+  536870911 instead of 32767), and constructors given a larger space
+  dimension throw `std::length_error`. `BD_Shape<T>::max_space_dimension()`
+  also changed. Do not hard-code these limits.
+
 - Member functions returning borrowed references or views now require
   lvalue receivers where necessary to prevent references into destroyed
   temporaries. Retain the owning object before obtaining such a view.
@@ -409,7 +416,12 @@ available without that interface where supported.
 - Repaired NNC polyhedron widening convergence by reconciling epsilon
   representations before constraint selection. The compatibility
   arguments for H79/BHRZ03 widenings and convergence certificates are
-  documented in the user's manual.
+  documented in the user's manual. For NNC operands, H79 constraint
+  selection (also used by BHRZ03) now works on canonical epsilon
+  representations determined by the pointsets, so the result no longer
+  depends on cached representations. Strict inequalities of the result
+  can be supporting half-spaces that do not appear in either operand's
+  description, and results can differ from those of PPL 1.2.
 
 - Improved bounded-difference and octagonal affine images and preimages,
   retaining representable bounds and necessary guards across updates.
@@ -451,6 +463,12 @@ available without that interface where supported.
   solution tree, the next solve rebuilds the result from the updated model.
   Earlier versions attempted to extend the previous tree after an append.
   Repeated queries on the unchanged model can reuse the current result.
+
+- PIP solving uses cutting planes for integral solutions and for integer
+  feasibility of parameter contexts. With an unbounded context or feasible
+  region, even a small problem can take a very long time or not terminate,
+  as in earlier versions. Use a deterministic weight limit or supported
+  cancellation to interrupt the search at a solver checkpoint.
 
 - Corrected floating-point simplex pricing and made its comparisons
   reliable for large coefficients.

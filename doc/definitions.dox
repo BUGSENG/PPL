@@ -495,6 +495,16 @@ The solver observes requests at interruption checkpoints, so response time
 depends on when it reaches the next checkpoint. A completed Boolean or
 optimization result retains its exact mathematical meaning.
 
+\subsection Parametric_Integer_Search Parametric Integer Search and Interruption
+
+\c PIP_Problem uses cutting planes to obtain integral solutions and to decide
+whether a parameter context contains integer points. When the parameter
+context or feasible region is unbounded, a search can continue indefinitely,
+even for a problem with few variables, parameters and constraints. Set a
+deterministic weight limit or use a supported cancellation mechanism to limit
+work. Requests are observed at solver checkpoints. Completed results retain
+their exact mathematical meaning.
+
 \subsection Exact_Strict_Mixed_Integer_Feasibility Exact Feasibility with Strict Inequalities
 
 The C++ free function
@@ -2198,8 +2208,9 @@ Let Q have y,z,w &gt;= 0 and the three distinct strict facets
 x + 2y +  z + 2w &gt; 0,
 x + 2y + 2z +  w &gt; 0.</code></pre>
 P is properly contained in Q. P has five nonredundant visible constraints;
-Q has six. The old strict epsilon facet has point saturators at the positive
-x-axis point and the half-unit points on the other three axes. Without first
+Q has six. Taken as written, the strict epsilon facet of P has point
+saturators at the positive x-axis point and the half-unit points on the other
+three axes. Without first
 intersecting the epsilon representations, each new strict row has nonpositive
 products at all four points, including a negative product at one half-unit
 point, and positive products at the same rays as the old row. All three rows
@@ -2208,10 +2219,19 @@ then Q itself and the BHRZ03 certificate does not progress. No heuristic can
 repair this while both enclosing Q and being strictly more precise than that
 last resort.
 
-Epsilon reconciliation before strong minimization prevents this match. The
+Epsilon reconciliation before strong minimization prevents this match.
+With the canonical lifts of
+\ref NNC_Certificates_2_epsilon_preparation_and_saturation_matching,
+the strict row of P becomes x + y + z + w &gt; 0, the normalized sum of the
+four facets through its excluded origin. None of the three strict facets of
+Q matches that row, so H79 returns the common facets y, z, w &gt;= 0.
+Before its last resort, BHRZ03 then tries the strict facets of Q whose
+boundary contains the excluded origin of P, and keeps the first one whose
+addition to the H79 bound still makes its certificate progress; here it
+retains x + y + 2z + 2w &gt; 0 for every representation history. The
 regression checks containment, certificate progress, preserved source
-pointsets and retained strict bounds across different representation
-histories.
+pointsets, the retained strict bound, the inclusion of the BHRZ03 result in
+the H79 result and independence from the representation history.
 
 \paragraph NNC_Certificates_references References
 

@@ -516,6 +516,7 @@ j_int_to_j_integer(JNIEnv* env, jint jint_value) {
 /*! @satisfies PPL-SPEC-001728 */
 jint
 j_integer_to_j_int(JNIEnv* env, jobject j_integer) {
+  require_java_value(j_integer, "null integer");
   jint ret = env->CallIntMethod(j_integer, cached_FMIDs.Integer_intValue_ID);
   CHECK_EXCEPTION_THROW(env);
   return ret;
@@ -922,6 +923,7 @@ build_cxx_constraint(JNIEnv* env, jobject j_constraint) {
     = env->GetObjectField(j_constraint, cached_FMIDs.Constraint_rhs_ID);
   jobject kind
     = env->GetObjectField(j_constraint, cached_FMIDs.Constraint_kind_ID);
+  require_java_value(kind, "null relation symbol");
   Linear_Expression first_le = build_cxx_linear_expression(env, lhs_value);
   Linear_Expression second_le = build_cxx_linear_expression(env, rhs_value);
   jint rel_sym
@@ -1176,6 +1178,7 @@ build_java_linear_expression_coefficient(JNIEnv* env, const Coefficient& c) {
 /*! @satisfies PPL-SPEC-001728 */
 void
 set_generator(JNIEnv* env, jobject dst, jobject src) {
+  require_java_value(dst, "null generator");
   jobject src_gt = env->GetObjectField(src, cached_FMIDs.Generator_gt_ID);
   env->SetObjectField(dst, cached_FMIDs.Generator_gt_ID, src_gt);
   jobject src_le = env->GetObjectField(src, cached_FMIDs.Generator_le_ID);
@@ -1187,6 +1190,7 @@ set_generator(JNIEnv* env, jobject dst, jobject src) {
 /*! @satisfies PPL-SPEC-001728 */
 void
 set_pair_element(JNIEnv* env, jobject dst_pair, int arg, jobject src) {
+  require_java_value(dst_pair, "null pair");
   switch (arg) {
   case 0:
     env->SetObjectField(dst_pair, cached_FMIDs.Pair_first_ID, src);

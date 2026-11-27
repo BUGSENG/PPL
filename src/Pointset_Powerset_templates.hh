@@ -1944,7 +1944,7 @@ collect_certificates(std::map<Cert, size_type,
   // Count one certificate per reduced disjunct, retaining multiplicities
   // when different disjuncts have the same certificate.
   const Pointset_Powerset& x = *this;
-  PPL_ASSERT(x.is_omega_reduced());
+  PPL_ASSERT_HEAVY(x.is_omega_reduced());
   PPL_ASSERT(cert_ms.size() == 0);
   for (const auto& x_disjunct : std::as_const(x)) {
     Cert ph_cert(x_disjunct.pointset());

@@ -111,7 +111,13 @@ Determinate<PSET>::Determinate(const Congruence_System& cgs)
 template <typename PSET>
 inline
 Determinate<PSET>::Determinate(const Determinate& y)
+#ifdef PPL_THREAD_SAFE
+  // Const queries of the embedded value may update its internal caches, so
+  // copies that different threads own must not share a representation.
+  : prep(new Rep(y.prep->pset)) {
+#else
   : prep(y.prep) {
+#endif
   prep->new_reference();
 }
 
@@ -126,11 +132,23 @@ Determinate<PSET>::~Determinate() {
 template <typename PSET>
 inline Determinate<PSET>&
 Determinate<PSET>::operator=(const Determinate& y) {
+#ifdef PPL_THREAD_SAFE
+  // See the copy constructor: copy the value instead of sharing it.
+  if (prep != y.prep) {
+    Rep* const new_prep = new Rep(y.prep->pset);
+    new_prep->new_reference();
+    if (prep->del_reference()) {
+      delete prep;
+    }
+    prep = new_prep;
+  }
+#else
   y.prep->new_reference();
   if (prep->del_reference()) {
     delete prep;
   }
   prep = y.prep;
+#endif
   return *this;
 }
 

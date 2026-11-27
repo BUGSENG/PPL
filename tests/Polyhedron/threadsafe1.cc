@@ -220,12 +220,77 @@ concurrent_detachment_preserves_copied_pointsets() {
   return first.pointset() == expected_low && second.pointset() == expected_high;
 }
 
+/*!
+  Two readers query separate copies without forcing either copy to detach.
+  The generator queries update caches of constraint-built disjuncts.
+
+  @verifies PPL-SPEC-001388
+*/
+bool
+concurrent_queries_preserve_copied_pointset_powersets() {
+  using Powerset = Pointset_Powerset<C_Polyhedron>;
+  const dimension_type dim = 3;
+  Powerset source(dim, EMPTY);
+  for (int i = 0; i < 3; ++i) {
+    C_Polyhedron disjunct(dim);
+    for (dimension_type j = 0; j < dim; ++j) {
+      const Variable v(j);
+      disjunct.add_constraint(v >= 3*i);
+      disjunct.add_constraint(v <= 3*i + 1 + static_cast<int>(j));
+    }
+    source.add_disjunct(disjunct);
+  }
+
+  const Powerset copy(source);
+  Powerset assigned(dim, EMPTY);
+  assigned.add_disjunct(C_Polyhedron(dim));
+  assigned = source;
+  const Powerset& assigned_copy = assigned;
+  if (copy.size() != source.size() || assigned_copy.size() != source.size()) {
+    return false;
+  }
+  // Check both copy paths before any cache access can race.
+  auto first_disjunct = copy.begin();
+  auto second_disjunct = assigned_copy.begin();
+  for (const auto& original : std::as_const(source)) {
+    const auto* first = &first_disjunct->pointset();
+    const auto* second = &second_disjunct->pointset();
+    if (first == second || first == &original.pointset()
+        || second == &original.pointset()) {
+      return false;
+    }
+    ++first_disjunct;
+    ++second_disjunct;
+  }
+
+  bool copy_ok = false;
+  bool assignment_ok = false;
+  std::barrier ready(2);
+  const auto query = [&ready](const Powerset& value, bool& result) {
+    Thread_Init thread;
+    ready.arrive_and_wait();
+    for (const auto& disjunct : value) {
+      if (disjunct.pointset().minimized_generators().empty()) {
+        return;
+      }
+    }
+    result = !value.is_empty() && value.OK();
+  };
+  std::thread first(query, std::cref(copy), std::ref(copy_ok));
+  std::thread second(query, std::cref(assigned_copy), std::ref(assignment_ok));
+  first.join();
+  second.join();
+  return copy_ok && assignment_ok && source.OK()
+    && copy == source && assigned_copy == source;
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(concurrent_manual_thread_initialization_preserves_polyhedra);
   DO_TEST(concurrent_make_threadable_preserves_polyhedra);
   DO_TEST(concurrent_detachment_preserves_copied_pointsets);
+  DO_TEST(concurrent_queries_preserve_copied_pointset_powersets);
 #if !defined(NDEBUG) || !PPL_PROFILE_ADD_WEIGHT
   DO_TEST(weight_accounting_is_thread_local);
 #endif

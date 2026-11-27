@@ -709,13 +709,23 @@ private:
   dimension_type size_;
 
   //! The vector of coefficients.
-  T vec_[
 #if PPL_CXX_SUPPORTS_ZERO_LENGTH_ARRAYS
-          0
-#else
-          1
+  // A zero-length trailing array is a GNU extension.  This header is
+  // installed, so keep -Wpedantic clients of GCC and Clang quiet.
+#if defined(__clang__)
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wzero-length-array"
 #endif
-  ];
+#if defined(__GNUC__)
+  __extension__
+#endif
+  T vec_[0];
+#if defined(__clang__)
+#pragma clang diagnostic pop
+#endif
+#else
+  T vec_[1];
+#endif
 
   //! Copy construction is not allowed.
   /* @satisfies PPL-SPEC-000660 */

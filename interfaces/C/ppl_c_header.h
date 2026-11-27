@@ -1299,7 +1299,7 @@ ppl_io_asprint_##Type PPL_PROTO((char** strp, ppl_const_##Type##_t x));
 int                                                              \
 ppl_##Type##_ascii_dump                                          \
 PPL_PROTO((ppl_const_##Type##_t x, FILE* stream));               \
-/*! \relates ppl_##Type##_tag \brief Loads an ascii representation of \p x from \p stream. @satisfies PPL-SPEC-001522 */ \
+/*! \relates ppl_##Type##_tag \brief Loads an ascii representation of \p x from \p stream. Use trusted records written by the corresponding ascii_dump function of a compatible build. After a failed load, \p x remains safe to destroy. @satisfies PPL-SPEC-001522 */ \
 int                                                              \
 ppl_##Type##_ascii_load                                          \
 PPL_PROTO((ppl_##Type##_t x, FILE* stream));

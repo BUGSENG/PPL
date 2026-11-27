@@ -256,6 +256,7 @@ require_java_value(jobject value, const char* message) {
 
 inline void
 set_coefficient(JNIEnv* env, jobject dst, jobject src) {
+  require_java_value(dst, "null coefficient");
   jobject src_bi
     = env->GetObjectField(src, cached_FMIDs.Coefficient_value_ID);
   env->SetObjectField(dst, cached_FMIDs.Coefficient_value_ID, src_bi);
@@ -264,6 +265,7 @@ set_coefficient(JNIEnv* env, jobject dst, jobject src) {
 /*! @satisfies PPL-SPEC-001728 */
 inline void
 set_by_reference(JNIEnv* env, jobject by_ref_dst, jobject src) {
+  require_java_value(by_ref_dst, "null reference");
   env->SetObjectField(by_ref_dst,
                       cached_FMIDs.By_Reference_obj_ID,
                       src);
@@ -272,6 +274,7 @@ set_by_reference(JNIEnv* env, jobject by_ref_dst, jobject src) {
 /*! @satisfies PPL-SPEC-001728 */
 inline jobject
 get_by_reference(JNIEnv* env, jobject by_reference) {
+  require_java_value(by_reference, "null reference");
   return env->GetObjectField(by_reference, cached_FMIDs.By_Reference_obj_ID);
 }
 

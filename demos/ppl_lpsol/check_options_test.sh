@@ -51,6 +51,14 @@ check () {
 
 check 0 ''
 cp "$workdir/output" "$workdir/help" || exit 1
+$GREP 'attempts its solution\|attempts solution' "$workdir/help" >/dev/null || exit 1
+# An unrecognized option is an error, reported on stderr only.
+check 1 'for more information' -Z
+check 1 'for more information' -b
+if ! $FGREP -e 'does not support long options' "$workdir/help" >/dev/null; then
+  check 1 'for more information' --no-such-option
+fi
+test ! -s "$workdir/output" || exit 1
 check 0 '' -R 0
 check 1 'a non-negative integer' -R ''
 check 1 'a non-negative integer' -R not-a-number
@@ -59,6 +67,37 @@ check 1 'a non-negative integer' -R -1
 # Exceeds LONG_MAX on both 32-bit and 64-bit hosts, and must saturate.
 huge=9999999999999999999999999999999999999999
 check 0 '' -R "$huge"
+
+# CPU time limits are applied where supported and otherwise rejected with
+# a diagnostic; parsing -C must never abort the program.
+if $FGREP -e '--max-cpu' "$workdir/help" >/dev/null; then
+  check 0 '' -C 60
+  check 0 '' -C 0
+  check 1 'a non-negative integer' -C -1
+  cat >"$workdir/tiny.mps" <<'EOF_MPS'
+NAME TINY
+ROWS
+ N COST
+ L LIM
+COLUMNS
+ X COST 1 LIM 1
+RHS
+ RHS1 LIM 4
+ENDATA
+EOF_MPS
+  if ! "$solver" -C 60 -M -v2 "$workdir/tiny.mps" >"$workdir/output" \
+       2>"$workdir/error"; then
+    echo 'ppl_lpsol -C 60 failed on a trivial problem' >&2
+    cat "$workdir/error" >&2
+    exit 1
+  fi
+  $FGREP 'Optimum value: 4' "$workdir/output" >/dev/null || exit 1
+else
+  check 1 'CPU time limits (-C, --max-cpu) are unavailable' -C 60
+  if ! $FGREP -e 'does not support long options' "$workdir/help" >/dev/null; then
+    check 1 'CPU time limits (-C, --max-cpu) are unavailable' --max-cpu=60
+  fi
+fi
 
 # Validate finite comparison tolerances in serial and worker builds.
 if $FGREP '  -c,' "$workdir/help" >/dev/null; then

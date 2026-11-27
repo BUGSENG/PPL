@@ -176,6 +176,6 @@ equal_generator_counts_do_not_hide_different_lineality() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F32(differently_scaled_constraints_describe_same_polygon);
+  DO_TEST_F16(differently_scaled_constraints_describe_same_polygon);
   DO_TEST(equal_generator_counts_do_not_hide_different_lineality);
 END_MAIN

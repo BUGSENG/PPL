@@ -216,8 +216,22 @@ main() {
 ]])],
   AC_MSG_RESULT(yes)
   ac_cv_have_gmp=yes,
-  AC_MSG_RESULT(no)
-  ac_cv_have_gmp=no,
+  [# Tell a program that ran and rejected GMP (exit status 1) from one
+  # that could not start or crashed, e.g. on a C++ runtime mismatch.
+  if test -f conftest$ac_exeext; then
+    ppl_gmp_run_status=$ac_status
+    if test x"$ppl_gmp_run_status" = x1; then
+      ppl_gmp_failure=mismatch
+      AC_MSG_RESULT([no (header/library mismatch, see config.log)])
+    else
+      ppl_gmp_failure=runtime
+      AC_MSG_RESULT([no (test program failed with status $ppl_gmp_run_status)])
+    fi
+  else
+    ppl_gmp_failure=build
+    AC_MSG_RESULT(no)
+  fi
+  ac_cv_have_gmp=no],
   AC_LINK_IFELSE([AC_LANG_SOURCE([[
 #include <gmp.h>
 

@@ -160,6 +160,18 @@ make PPL_CONFIG="/path with spaces/bin/ppl-config"
 Use a C++20 compiler and a C++ ABI and runtime compatible with the PPL and
 GMP installation. Retain the reported numerical compiler options and keep
 library flags after object files in the link recipe.
+With
+.B \-\-application,
+.B \-\-cxxflags
+reports only the options that the installed headers require, such as the
+floating-point mode; it does not select the language standard. Compile C++
+clients as C++20 or later, for example with
+.B \-std=c++20
+in
+.B CXXFLAGS
+as above: the installed
+.I ppl.hh
+does not compile as C++17 or earlier.
 .PP
 For a C application, use
 .B CC,

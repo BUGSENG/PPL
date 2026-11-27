@@ -431,6 +431,62 @@ roundtrip_difference_shape_dump() {
 
 
 /*! @verifies PPL-SPEC-001138
+    @verifies PPL-SPEC-001139 Checks that obsolete reduction records are not
+    dumped, so that dump and load reproduce the same text. */
+bool
+obsolete_reduction_record_is_not_dumped() {
+  Variable A(0);
+  Variable B(1);
+  typedef TBD_Shape::coefficient_type N;
+  const bool rounded = !std::numeric_limits<N>::is_exact
+    || std::numeric_limits<N>::is_bounded;
+  bool ok = true;
+  for (int k = 0; k < 3; ++k) {
+    TBD_Shape x(2);
+    x.add_constraint(A - B <= 3);
+    x.add_constraint(B <= 2);
+    x.add_constraint(A >= -5);
+    (void) x.minimized_constraints();
+    if (k == 1) {
+      // Invalidates the reduction record without discarding its matrix.
+      x.add_constraint(A <= 4);
+    }
+    if (k == 2) {
+      x.add_constraint(A - B >= 4);
+      (void) x.is_empty();
+    }
+    // Take every dump before comparing: comparisons close the operands.
+    std::stringstream s1;
+    x.ascii_dump(s1);
+    const std::string d1 = s1.str();
+    TBD_Shape y(1);
+    std::istringstream i1(d1);
+    const bool loaded_y = y.ascii_load(i1);
+    std::ostringstream s2;
+    y.ascii_dump(s2);
+    const std::string d2 = s2.str();
+    TBD_Shape z(3);
+    std::istringstream i2(d2);
+    const bool loaded_z = z.ascii_load(i2);
+    std::ostringstream s3;
+    z.ascii_dump(s3);
+    const std::string d3 = s3.str();
+    if (!loaded_y || !loaded_z || !y.OK() || !z.OK() || !(x == y) || !(x == z)) {
+      nout << "Round trip " << k << " failed." << endl;
+      ok = false;
+    }
+    // Rounded profiles discard a current reduction record when loading:
+    // the text is stable after that first load.
+    if (d3 != d2 || (!rounded && d2 != d1) || (k != 0 && d2 != d1)) {
+      nout << "Round trip " << k << " changed the text:\n" << d1
+           << "---\n" << d2 << "---\n" << d3 << endl;
+      ok = false;
+    }
+  }
+  return ok;
+}
+
+/*! @verifies PPL-SPEC-001138
     @verifies PPL-SPEC-001139
     @verifies PPL-SPEC-001141 Checks producer records, selected cache repair and valid continued use. */
 bool
@@ -820,6 +876,7 @@ BEGIN_MAIN
   DO_TEST(reject_malformed_infinite_matrix_entry);
   DO_TEST(reject_extra_matrix_payload_after_infinity);
   DO_TEST(roundtrip_difference_shape_dump);
+  DO_TEST(obsolete_reduction_record_is_not_dumped);
   DO_TEST(loaded_large_equality_chain_recomputes_reduction_cache);
   DO_TEST(legacy_float_reduction_mask_preserves_essential_equality);
   DO_TEST(legacy_feasibility_cache_rechecks_negative_cycles);

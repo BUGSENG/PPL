@@ -435,7 +435,7 @@ latent_empty_rate_absorbs_positive_time() {
   ph1.add_constraint(y > 1);
 
   NNC_Polyhedron ph2(2);
-#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS <= 16
   const int lower = 0, upper = 2;
 #else
   const int lower = 255, upper = 257;
@@ -453,9 +453,10 @@ latent_empty_rate_absorbs_positive_time() {
   cs.insert(x < y);
 
   // Adding pending constraints
-#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS <= 16
   // Keep the contradiction pending without requiring an unrepresentable
   // wrapping frequency. The positive-time operation is the subject here.
+  // 16-bit coefficients also overflow when wrapping 8-bit values near 256.
   ph2.add_constraints(cs);
 #else
   ph2.wrap_assign(vars, BITS_8, UNSIGNED, OVERFLOW_WRAPS, &cs, 16, true);

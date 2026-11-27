@@ -118,10 +118,12 @@ notify_error(enum ppl_enum_error_code code, const char* description) {
 
 // Signal-based timeouts use process-wide state and are unavailable
 // in thread-safe builds.
+#ifndef PPL_THREAD_SAFE
 /* @satisfies PPL-SPEC-001552 */
 static Parma_Polyhedra_Library::Watchdog* p_timeout_object = nullptr;
 /* @satisfies PPL-SPEC-001552 */
 static timeout_exception timeout_flag;
+#endif // !defined(PPL_THREAD_SAFE)
 
 /* @satisfies PPL-SPEC-001553 */
 typedef

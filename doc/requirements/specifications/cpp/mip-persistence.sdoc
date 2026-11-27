@@ -20,9 +20,12 @@ and format configuration shall replace the destination problem and preserve its
 constraints, integer coordinates, objective, direction and subsequent query
 meaning. A valid prefix may be followed by unrelated stream content.
 These records are trusted solver snapshots. Malformed tokens, incompatible
-dimensions, invalid counts or indices and inconsistent solver structure shall
-return false rather than succeed or rely on a debugging assertion. The loader
-shall check declared tableau extents against known solver bounds before
+dimensions, invalid counts or indices and structural inconsistencies between
+the status, extents and basis shall return false without relying on debug
+assertions. The loader reads the recorded tableau. An altered record can
+pass those checks with a tableau that fails to represent its processed
+constraints. The loader shall check declared tableau extents against known
+solver bounds before
 loading rows and allocate constraint storage as records are read. False shall
 not promise rollback or further queries. Surviving resources shall remain
 destructible. Stream and resource exceptions may propagate. Valid records can

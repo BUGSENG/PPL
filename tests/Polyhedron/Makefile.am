@@ -141,7 +141,7 @@ refinewithconstraint1 \
 refinewithconstraints1 \
 relations1 relations2 relations3 \
 removespacedims1 removespacedims2 \
-simplifyusingcontext1 simplifyusingcontext2 \
+simplifyusingcontext1 simplifyusingcontext2 simplifyusingcontext3 \
 smm1 \
 termination1 termination2 \
 timeelapse1 timeelapse2 \
@@ -354,6 +354,8 @@ hypercubes_SOURCES = hypercubes.cc
 intersection1_SOURCES = intersection1.cc
 
 simplifyusingcontext1_SOURCES = simplifyusingcontext1.cc
+
+simplifyusingcontext3_SOURCES = simplifyusingcontext3.cc
 
 # Compile allocation sites directly so replacement-new observes both
 # exception scopes in this executable.

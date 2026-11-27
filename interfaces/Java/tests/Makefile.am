@@ -66,7 +66,8 @@ PPL_Test.java \
 ppl_java_tests_common \
 Custom_Variable_Stringifier.java \
 Variable_Output_test1.java \
-Variable_Output_thread_safe1.java
+Variable_Output_thread_safe1.java \
+Null_Arguments_test1.java
 
 if ENABLE_SHARED
 
@@ -234,12 +235,14 @@ check-local: ppl_java_generated_tests.java check_thread_safety check-test-schema
 	    $(srcdir)/PIP_Problem_test1.java \
 	    $(srcdir)/Variable_Output_test1.java \
 	    $(srcdir)/Parma_Polyhedra_Library_test2.java \
+	    $(srcdir)/Null_Arguments_test1.java \
 	  && $(java_test_environment) C_Polyhedron_test1 \
 	  && $(java_test_environment) NNC_Polyhedron_test1 \
 	  && $(java_test_environment) MIP_Problem_test1 \
 	  && $(java_test_environment) PIP_Problem_test1 \
 	  && $(java_test_environment) Variable_Output_test1 \
-	  && $(java_test_environment) Parma_Polyhedra_Library_test2 ;; \
+	  && $(java_test_environment) Parma_Polyhedra_Library_test2 \
+	  && $(java_test_environment) Null_Arguments_test1 ;; \
 	esac
 
 CLEANFILES = \

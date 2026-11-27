@@ -203,10 +203,54 @@ Prolog_construct_cons(Prolog_term_ref& c,
 
 /*!
   Raise a Prolog exception with \p t as the exception term.
+
+  xsb_throw() does not return. While a C++ exception is being translated
+  (see handle_current_exception()), the term is recorded instead and raised
+  by Prolog_raise_pending_exception() once the C++ handler has completed,
+  so that the C++ exception object is destroyed rather than leaked.
 */
+#define PPL_PROLOG_DEFERRED_EXCEPTIONS 1
+
+struct Prolog_deferred_exception {
+  int depth = 0;
+  bool pending = false;
+  Prolog_term_ref term{};
+};
+
+inline Prolog_deferred_exception&
+Prolog_deferred_exception_state() {
+  static thread_local Prolog_deferred_exception state;
+  return state;
+}
+
 inline void
 Prolog_raise_exception(Prolog_term_ref t) {
+  Prolog_deferred_exception& state = Prolog_deferred_exception_state();
+  if (state.depth > 0) {
+    state.term = t;
+    state.pending = true;
+    return;
+  }
   xsb_throw(t);
+}
+
+inline void
+Prolog_begin_exception_deferral() {
+  ++Prolog_deferred_exception_state().depth;
+}
+
+inline void
+Prolog_end_exception_deferral() {
+  --Prolog_deferred_exception_state().depth;
+}
+
+inline void
+Prolog_raise_pending_exception() {
+  Prolog_deferred_exception& state = Prolog_deferred_exception_state();
+  if (state.pending) {
+    state.pending = false;
+    xsb_throw(state.term);
+  }
 }
 
 /*!

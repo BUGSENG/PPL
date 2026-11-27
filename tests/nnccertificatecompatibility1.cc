@@ -167,6 +167,31 @@ four_dimensional_strict_slopes_need_epsilon_reconciliation() {
     }
     if (!retained_strict_bound) return false;
   }
+  // H79 keeps the common facets y, z, w >= 0 (the canonical lift of old
+  // has the strict row x + y + z + w > 0, which no strict facet of current
+  // matches); BHRZ03 must stay inside H79; neither result may depend on the
+  // representation history (PPL-SPEC-001365, PPL-SPEC-001366).
+  NNC_Polyhedron common_facets(4);
+  common_facets.add_constraint(y >= 0);
+  common_facets.add_constraint(z >= 0);
+  common_facets.add_constraint(w >= 0);
+  NNC_Polyhedron first_h79(4, EMPTY);
+  NNC_Polyhedron first_bhrz03(4, EMPTY);
+  for (unsigned cache = 0; cache != 3; ++cache) {
+    const NNC_Polyhedron previous = history(old, cache);
+    NNC_Polyhedron h79 = history(current, cache);
+    h79.H79_widening_assign(previous);
+    NNC_Polyhedron bhrz03 = history(current, cache);
+    bhrz03.BHRZ03_widening_assign(previous);
+    if (!common_facets.contains(h79) || !h79.contains(bhrz03)) return false;
+    if (cache == 0) {
+      first_h79 = h79;
+      first_bhrz03 = bhrz03;
+    }
+    else if (h79 != first_h79 || bhrz03 != first_bhrz03) {
+      return false;
+    }
+  }
   return true;
 }
 

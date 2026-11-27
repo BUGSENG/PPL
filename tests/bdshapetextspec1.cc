@@ -1559,12 +1559,12 @@ local_record_structure_rejections() {
   return okay;
 }
 
-/*! @verifies PPL-SPEC-001139 Checks optional debug cache diagnostics in child
- * processes; arbitrary semantic cache text has no release rejection promise.
+/*! @verifies PPL-SPEC-001139 Checks that records with inconsistent
+ * diagonal, status or reduction caches are rejected (false) in every build,
+ * without an assertion failure.
  */
 bool
 debug_cache_record_diagnostics() {
-#if !defined(PPL_NDEBUG) && (defined(__unix__) || defined(__APPLE__))
   const Model model{2, {{{1, 0}, -1, 0}, {{0, 1}, 0, 1}}};
   const auto source = shape<mpq_class>(model, 2);
   Parsed_Record parsed;
@@ -1597,33 +1597,14 @@ debug_cache_record_diagnostics() {
   }
   rejected.push_back(compose_record(reduced));
   for (const auto& text : rejected) {
-    const pid_t child = fork();
-    if (child == -1) {
-      return false;
-    }
-    if (child == 0) {
-      std::ostringstream diagnostics;
-      Cerr_Guard redirect(diagnostics.rdbuf());
-      BD_Shape<mpq_class> value(0);
-      std::istringstream in(text);
-      try {
-        (void)value.ascii_load(in);
-      } catch (...) {
-        _exit(2);
-      }
-      _exit(0);
-    }
-    int status = 0;
-    pid_t waited;
-    do {
-      waited = waitpid(child, &status, 0);
-    } while (waited == -1 && errno == EINTR);
-    if (waited != child || !WIFSIGNALED(status) ||
-        WTERMSIG(status) != SIGABRT) {
+    std::ostringstream diagnostics;
+    Cerr_Guard redirect(diagnostics.rdbuf());
+    BD_Shape<mpq_class> value(0);
+    std::istringstream in(text);
+    if (value.ascii_load(in)) {
       return false;
     }
   }
-#endif
   return true;
 }
 } // namespace

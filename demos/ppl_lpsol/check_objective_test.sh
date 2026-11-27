@@ -101,7 +101,8 @@ EOF
   if lpsol_run "$workdir/result" -s -m --check=1e-9 "$workdir/scaled.mps" \
        >"$workdir/stdout" 2>"$workdir/stderr" ||
      ! $FGREP "check failed: for GLPK the problem's optimum" \
-       "$workdir/stderr" >/dev/null; then
+       "$workdir/stderr" >/dev/null ||
+     ! $FGREP "exceeds tolerance" "$workdir/stderr" >/dev/null; then
     echo 'The explicit absolute GLPK check should detect the rounding difference.' >&2
     exit 1
   fi
