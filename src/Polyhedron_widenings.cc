@@ -892,7 +892,43 @@ PPL::Polyhedron::BHRZ03_widening_assign(const Polyhedron& y, unsigned* tp) {
 
   PPL_ASSERT_HEAVY(H79.OK() && x.OK() && y.OK());
 
-  // No previous technique was successful: fall back to the H79 widening.
+  // An excluded subface can become the common boundary of several strict
+  // successor facets. Try to retain one such facet if the old certificate
+  // certifies progress, without changing how moving open facets are widened.
+  if (!x.is_necessarily_closed()) {
+    Polyhedron closure(y);
+    closure.topological_closure_assign();
+    const dimension_type previous_dim = closure.affine_dimension();
+    if (previous_dim > 1) {
+      for (const Constraint& previous : y.minimized_constraints()) {
+        if (!previous.is_strict_inequality()) {
+          continue;
+        }
+        Polyhedron face(closure);
+        face.add_constraint(Linear_Expression(previous.expression()) == 0);
+        if (face.is_empty() || face.affine_dimension() >= previous_dim - 1) {
+          continue;
+        }
+        for (const Constraint& c : x_minus_H79_cs) {
+          if (!c.is_strict_inequality()
+              || H79.relation_with(c) != Poly_Con_Relation::strictly_intersects()
+              || !face.relation_with(Linear_Expression(c.expression()) == 0)
+                           .implies(Poly_Con_Relation::is_included())) {
+            continue;
+          }
+          Polyhedron candidate(H79);
+          candidate.add_constraint(c);
+          if (y_cert.is_stabilizing(candidate)) {
+            x.m_swap(candidate);
+            PPL_ASSERT_HEAVY(x.OK(true));
+            return;
+          }
+        }
+      }
+    }
+  }
+
+  // No refinement was successful: fall back to the H79 widening.
   x.m_swap(H79);
   PPL_ASSERT_HEAVY(x.OK(true));
 
