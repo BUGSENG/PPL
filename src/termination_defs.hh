@@ -117,14 +117,12 @@ public:
                                         const PSET& pset_after,
                                         Constraint_System& cs);
   /*! \brief
-    Builds a closed transition relaxation while preserving conjunction
-    emptiness.
+    Builds the closed inequality description of a nonempty paired relation.
 
-    Requires aligned input dimensions and a separate empty output. Strict
-    constraints are retained until feasibility of the conjunction is
-    established, unless a sufficient surjectivity certificate already proves
-    it. Returns true only when nonemptiness is known; false can also mean
-    that it remains uncertified.
+    The conjunction aligns after coordinates first and before coordinates
+    last. Strict constraints are retained until feasibility is established.
+    On true, the separate output contains non-strict inequalities for its
+    closure. On false, the exact conjunction is empty.
   */
   template <typename PSET>
   static bool
@@ -603,8 +601,8 @@ termination_test_PR(const PSET& pset);
 
 /*! \ingroup PPL_CXX_interface
     \brief
-  Like termination_test_MS_2() but using an alternative formalization
-  of the method by Podelski and Rybalchenko \ref BMPZ10 "[BMPZ10]".
+  Like termination_test_MS_2() but using the method by Podelski and
+  Rybalchenko on the aligned transition relation \ref BMPZ10 "[BMPZ10]".
 
   \param pset_before
   The set describing states before the transition.
@@ -649,8 +647,8 @@ one_affine_ranking_function_PR(const PSET& pset, Generator& mu);
 
 /*! \ingroup PPL_CXX_interface
     \brief
-  Like one_affine_ranking_function_MS_2() but using an alternative
-  formalization of the method by Podelski and Rybalchenko
+  Like one_affine_ranking_function_MS_2() but using the method by Podelski
+  and Rybalchenko on the aligned transition relation
   \ref BMPZ10 "[BMPZ10]".
 
   \param pset_before
@@ -700,8 +698,8 @@ all_affine_ranking_functions_PR(const PSET& pset, NNC_Polyhedron& mu_space);
 
 /*! \ingroup PPL_CXX_interface
     \brief
-  Computes the affine ranking function space for two inputs using an
-  alternative formalization of the method by Podelski and Rybalchenko
+  Computes the affine ranking function space on the aligned transition
+  relation using the method by Podelski and Rybalchenko
   \ref BMPZ10 "[BMPZ10]".
   The functions have a uniformly positive decrease and a finite lower bound;
   the unit decrease and nonnegative normalization of the MS space are not

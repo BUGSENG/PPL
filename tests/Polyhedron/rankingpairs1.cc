@@ -24,6 +24,10 @@ namespace {
 
 /*!
   @verifies PPL-SPEC-001506
+  @verifies PPL-SPEC-001507
+  @verifies PPL-SPEC-001508
+  @verifies PPL-SPEC-001511
+  @verifies PPL-SPEC-001512
   @verifies PPL-SPEC-001513
 */
 template <class P>
@@ -41,6 +45,16 @@ empty_pairs(bool strict) {
       NNC_Polyhedron result(0);
       all_affine_ranking_functions_PR_2(before, after, result);
       if (result.space_dimension() != 2 || !result.is_universe()) {
+        return false;
+      }
+      Generator ms_witness = point();
+      Generator pr_witness = point();
+      if (!termination_test_MS_2(before, after)
+          || !termination_test_PR_2(before, after)
+          || !one_affine_ranking_function_MS_2(before, after, ms_witness)
+          || !one_affine_ranking_function_PR_2(before, after, pr_witness)
+          || !ms_witness.is_point() || ms_witness.space_dimension() != 2
+          || !pr_witness.is_point() || pr_witness.space_dimension() != 2) {
         return false;
       }
     }
@@ -85,6 +99,45 @@ nonempty_translation_pairs_preserve_exact_coefficient_space() {
   return translations<C_Polyhedron>() && translations<NNC_Polyhedron>();
 }
 
+/*! @verifies PPL-SPEC-001511
+    @verifies PPL-SPEC-001512
+    @verifies PPL-SPEC-001513 */
+template <class P>
+bool
+transition_side_bound(bool strict) {
+  const Variable next(0), old(1), slope(0);
+  const P before(1, UNIVERSE);
+  for (const int step : {-1, 1}) {
+    P after(2);
+    after.add_constraint(next == old + step);
+    // All pre-states are admitted before alignment. Only the transition
+    // bounds the ranking from below, with slope of opposite sign to step.
+    after.add_constraint(strict ? -step * old > 0 : -step * old >= 0);
+    NNC_Polyhedron expected(2);
+    expected.add_constraint(-step * slope > 0);
+    NNC_Polyhedron paired(0), combined(0);
+    all_affine_ranking_functions_PR_2(before, after, paired);
+    all_affine_ranking_functions_PR(after, combined);
+    Generator witness = point();
+    if (paired != expected || combined != expected
+        || !termination_test_PR_2(before, after)
+        || !one_affine_ranking_function_PR_2(before, after, witness)
+        || !expected.relation_with(witness).implies(Poly_Gen_Relation::subsumes())) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/*! @verifies PPL-SPEC-001511
+    @verifies PPL-SPEC-001512
+    @verifies PPL-SPEC-001513 */
+bool
+paired_pr_uses_bounds_from_the_transition() {
+  return transition_side_bound<C_Polyhedron>(false)
+    && transition_side_bound<NNC_Polyhedron>(true);
+}
+
 /*! @verifies PPL-SPEC-001506
     @verifies PPL-SPEC-001513
 */
@@ -103,5 +156,6 @@ empty_conjunction_respects_two_coordinate_alignment() {
 BEGIN_MAIN
 DO_TEST(closed_and_strict_incompatible_pairs_have_all_coefficients);
 DO_TEST(nonempty_translation_pairs_preserve_exact_coefficient_space);
+DO_TEST(paired_pr_uses_bounds_from_the_transition);
 DO_TEST(empty_conjunction_respects_two_coordinate_alignment);
 END_MAIN

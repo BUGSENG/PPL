@@ -175,10 +175,12 @@ assign_all_inequalities_approximation(const Constraint_System& cs_in,
   \brief
     Certifies that every before-state tuple admits an after-state tuple.
 
-    Each non-tautological row must involve exactly one after-state variable,
-    and different rows must choose different variables. Such rows can be
-    solved independently, including strict inequalities. Failure of this
-    sufficient test does not prove infeasibility.
+    A single row with a nonzero after-state coefficient is solvable for
+    every before-state tuple. In a larger system, each non-tautological
+    row must involve exactly one after-state variable, and different rows
+    must choose different variables. Such rows can be solved independently,
+    including strict inequalities. Failure of the test leaves feasibility
+    undecided.
 
     @satisfies PPL-SPEC-001506
 
@@ -195,13 +197,22 @@ assign_all_inequalities_approximation(const Constraint_System& cs_in,
 */
 inline bool
 after_constraints_are_surjective_MS(const Constraint_System& cs,
-                                     dimension_type n) {
+                                 dimension_type n) {
+  auto row = cs.begin();
+  const auto end = cs.end();
+  if (row == end) {
+    return true;
+  }
+  auto second = row;
+  if (++second == end) {
+    return !row->expression().all_zeroes(dimension_type{1}, n + 1);
+  }
+
   std::vector<bool> used(n, false);
-  for (auto i = cs.begin(),
-         end = cs.end(); i != end; ++i) {
+  for (; row != end; ++row) {
     dimension_type pivot = n;
-    for (auto j = i->expression().begin(),
-           j_end = i->expression().end(); j != j_end; ++j) {
+    for (auto j = row->expression().begin(),
+           j_end = row->expression().end(); j != j_end; ++j) {
       const dimension_type v = j.variable().id();
       if (v >= n) {
         break;
@@ -383,49 +394,45 @@ bool
 Termination_Helpers
 ::assign_all_inequalities_approximation_preserving_emptiness
   (const PSET& pset_before, const PSET& pset_after, Constraint_System& cs) {
-  const Constraint_System& before = pset_before.minimized_constraints();
-  const Constraint_System& after = pset_after.minimized_constraints();
-  const bool transition_is_nonempty = Implementation::Termination
-    ::after_constraints_are_surjective_MS(after, pset_before.space_dimension());
-  if (!transition_is_nonempty
-      && (before.has_strict_inequalities() || after.has_strict_inequalities())) {
-    // Relaxing the operands separately can turn an empty intersection
-    // into a nonempty relation.  Keep strict constraints until feasibility
-    // of their conjunction has been established.
-    cs = before;
-    cs.shift_space_dimensions(Variable(0), before.space_dimension());
-    for (const Constraint& current_constraint : std::as_const(after)) {
-      cs.insert(current_constraint);
-    }
-    if (!Implementation::Termination::strict_constraints_are_satisfiable(cs)) {
-      const dimension_type dim = cs.space_dimension();
-      cs.clear();
-      cs.insert(Linear_Expression::zero() >= 1);
-      cs.set_space_dimension(dim);
+  constexpr bool has_emptiness_query = requires { pset_before.is_empty(); };
+  if constexpr (has_emptiness_query) {
+    // Avoid converting the after description if there are no before states.
+    if (pset_before.is_empty()) {
       return false;
     }
-    else {
-      Constraint_System exact_cs;
-      swap(exact_cs, cs);
-      Implementation::Termination
-        ::assign_all_inequalities_approximation(exact_cs, cs);
-    }
-    return true;
   }
-  Implementation::Termination
-    ::assign_all_inequalities_approximation(before, cs);
-  cs.shift_space_dimensions(Variable(0), cs.space_dimension());
-  Constraint_System cs_after;
-  Implementation::Termination
-    ::assign_all_inequalities_approximation(after, cs_after);
-  // The approximation contains no strict constraints, but a copied NNC
-  // system may retain its epsilon column.  Match the destination topology
-  // before recycling rows; only the redundant epsilon representation changes.
-  cs_after.adjust_topology_and_space_dimension(cs.topology(),
-                                              cs.space_dimension());
-  // Both systems now have matching topology/dimensions and no pending rows.
-  cs.insert(cs_after, Recycle_Input());
-  return transition_is_nonempty;
+
+  const Constraint_System& before = pset_before.minimized_constraints();
+  const Constraint_System& after = pset_after.minimized_constraints();
+  const dimension_type n = before.space_dimension();
+  const bool after_is_surjective = Implementation::Termination
+    ::after_constraints_are_surjective_MS(after, n);
+  if constexpr (!has_emptiness_query) {
+    // A surjective after description still requires a feasible before set.
+    if (after_is_surjective && NNC_Polyhedron(before).is_empty()) {
+      return false;
+    }
+  }
+
+  cs = before;
+  cs.shift_space_dimensions(Variable(dimension_type{0}), n);
+  for (const Constraint& c : std::as_const(after)) {
+    cs.insert(c);
+  }
+  if (!after_is_surjective && NNC_Polyhedron(cs).is_empty()) {
+    return false;
+  }
+
+  // For a nonempty rational polyhedron, relaxing all strict rows gives
+  // the closure. Doing this before the feasibility check can introduce a
+  // spurious boundary-only relation when the exact conjunction is empty.
+  if (cs.has_strict_inequalities() || cs.has_equalities()) {
+    Constraint_System strict_cs;
+    swap(strict_cs, cs);
+    Implementation::Termination
+      ::assign_all_inequalities_approximation(strict_cs, cs);
+  }
+  return true;
 }
 
 /*!
@@ -491,9 +498,10 @@ termination_test_MS_2(const PSET& pset_before, const PSET& pset_after) {
 
   using namespace Implementation::Termination;
   Constraint_System cs;
-  Termination_Helpers
-    ::assign_all_inequalities_approximation(pset_before, pset_after, cs);
-  return termination_test_MS(cs);
+  return !Termination_Helpers
+    ::assign_all_inequalities_approximation_preserving_emptiness
+      (pset_before, pset_after, cs)
+    || termination_test_MS(cs);
 }
 
 template <typename PSET>
@@ -538,8 +546,12 @@ one_affine_ranking_function_MS_2(const PSET& pset_before,
 
   using namespace Implementation::Termination;
   Constraint_System cs;
-  Termination_Helpers
-    ::assign_all_inequalities_approximation(pset_before, pset_after, cs);
+  if (!Termination_Helpers
+      ::assign_all_inequalities_approximation_preserving_emptiness
+        (pset_before, pset_after, cs)) {
+    mu = point(Linear_Expression(Linear_Expression::zero(), before_space_dim + 1));
+    return true;
+  }
   return one_affine_ranking_function_MS(cs, mu);
 }
 
@@ -589,17 +601,15 @@ all_affine_ranking_functions_MS_2(const PSET& pset_before,
     throw std::invalid_argument(s.str());
   }
 
-  if (pset_before.is_empty()) {
+  using namespace Implementation::Termination;
+  Constraint_System cs;
+  if (!Termination_Helpers
+      ::assign_all_inequalities_approximation_preserving_emptiness
+        (pset_before, pset_after, cs)) {
     mu_space = C_Polyhedron(1 + before_space_dim, UNIVERSE);
     return;
   }
-
-  using namespace Implementation::Termination;
-  Constraint_System cs;
-  const bool transition_is_nonempty = Termination_Helpers
-    ::assign_all_inequalities_approximation_preserving_emptiness
-      (pset_before, pset_after, cs);
-  all_affine_ranking_functions_MS(cs, mu_space, transition_is_nonempty);
+  all_affine_ranking_functions_MS(cs, mu_space, true);
 }
 
 template <typename PSET>
@@ -656,29 +666,23 @@ all_affine_quasi_ranking_functions_MS_2(const PSET& pset_before,
     throw std::invalid_argument(s.str());
   }
 
-  if (pset_before.is_empty()) {
+  using namespace Implementation::Termination;
+  Constraint_System cs;
+  if (!Termination_Helpers
+      ::assign_all_inequalities_approximation_preserving_emptiness
+        (pset_before, pset_after, cs)) {
     decreasing_mu_space = C_Polyhedron(1 + before_space_dim, UNIVERSE);
     bounded_mu_space = decreasing_mu_space;
     return;
   }
-
-  using namespace Implementation::Termination;
-  Constraint_System cs;
-  const bool transition_is_nonempty = Termination_Helpers
-    ::assign_all_inequalities_approximation_preserving_emptiness
-      (pset_before, pset_after, cs);
-  all_affine_quasi_ranking_functions_MS(cs,
-                                        decreasing_mu_space,
-                                        bounded_mu_space,
-                                        transition_is_nonempty);
+  all_affine_quasi_ranking_functions_MS(cs, decreasing_mu_space,
+                                        bounded_mu_space, true);
 }
 
 template <typename PSET>
 bool
 termination_test_PR_2(const PSET& pset_before, const PSET& pset_after) {
-  // Use closed inequality approximations to obtain the PR multiplier
-  // certificate. The paired form retains separate before and transition
-  // descriptions; the single form uses the original combined formulation.
+  // Use a closed inequality description for the PR multiplier certificate.
   const dimension_type before_space_dim = pset_before.space_dimension();
   const dimension_type after_space_dim = pset_after.space_dimension();
   if (after_space_dim != (2*before_space_dim)) {
@@ -691,19 +695,17 @@ termination_test_PR_2(const PSET& pset_before, const PSET& pset_after) {
   }
 
   using namespace Implementation::Termination;
-  Constraint_System cs_before;
-  Constraint_System cs_after;
-  assign_all_inequalities_approximation(pset_before, cs_before);
-  assign_all_inequalities_approximation(pset_after, cs_after);
-  return termination_test_PR(cs_before, cs_after);
+  Constraint_System cs;
+  return !Termination_Helpers
+    ::assign_all_inequalities_approximation_preserving_emptiness
+      (pset_before, pset_after, cs)
+    || termination_test_PR_original(cs);
 }
 
 template <typename PSET>
 bool
 termination_test_PR(const PSET& pset) {
-  // Use closed inequality approximations to obtain the PR multiplier
-  // certificate. The paired form retains separate before and transition
-  // descriptions; the single form uses the original combined formulation.
+  // Use a closed inequality description for the PR multiplier certificate.
   const dimension_type space_dim = pset.space_dimension();
   if ((space_dim % 2) != 0) {
     std::ostringstream s;
@@ -724,9 +726,7 @@ bool
 one_affine_ranking_function_PR_2(const PSET& pset_before,
                                  const PSET& pset_after,
                                  Generator& mu) {
-  // Use closed inequality approximations to obtain the PR multiplier
-  // certificate. The paired form retains separate before and transition
-  // descriptions; the single form uses the original combined formulation.
+  // Use a closed inequality description for the PR multiplier certificate.
   const dimension_type before_space_dim = pset_before.space_dimension();
   const dimension_type after_space_dim = pset_after.space_dimension();
   if (after_space_dim != (2*before_space_dim)) {
@@ -740,19 +740,20 @@ one_affine_ranking_function_PR_2(const PSET& pset_before,
   }
 
   using namespace Implementation::Termination;
-  Constraint_System cs_before;
-  Constraint_System cs_after;
-  assign_all_inequalities_approximation(pset_before, cs_before);
-  assign_all_inequalities_approximation(pset_after, cs_after);
-  return one_affine_ranking_function_PR(cs_before, cs_after, mu);
+  Constraint_System cs;
+  if (!Termination_Helpers
+      ::assign_all_inequalities_approximation_preserving_emptiness
+        (pset_before, pset_after, cs)) {
+    mu = point(Linear_Expression(Linear_Expression::zero(), before_space_dim + 1));
+    return true;
+  }
+  return one_affine_ranking_function_PR_original(cs, mu);
 }
 
 template <typename PSET>
 bool
 one_affine_ranking_function_PR(const PSET& pset, Generator& mu) {
-  // Use closed inequality approximations to obtain the PR multiplier
-  // certificate. The paired form retains separate before and transition
-  // descriptions; the single form uses the original combined formulation.
+  // Use a closed inequality description for the PR multiplier certificate.
   const dimension_type space_dim = pset.space_dimension();
   if ((space_dim % 2) != 0) {
     std::ostringstream s;
@@ -780,7 +781,7 @@ all_affine_ranking_functions_PR_2(const PSET& pset_before,
   const dimension_type after_space_dim = pset_after.space_dimension();
   if (after_space_dim != (2*before_space_dim)) {
     std::ostringstream s;
-    s << "PPL::all_affine_ranking_functions_MS_2"
+    s << "PPL::all_affine_ranking_functions_PR_2"
       << "(pset_before, pset_after, mu_space):\n"
       << "pset_before.space_dimension() == " << before_space_dim
       << ", pset_after.space_dimension() == " << after_space_dim
@@ -788,23 +789,15 @@ all_affine_ranking_functions_PR_2(const PSET& pset_before,
     throw std::invalid_argument(s.str());
   }
 
-  if (pset_before.is_empty()) {
-    mu_space = NNC_Polyhedron(1 + before_space_dim);
-    return;
-  }
-
   using namespace Implementation::Termination;
-  const Constraint_System& before = pset_before.minimized_constraints();
-  const Constraint_System& after = pset_after.minimized_constraints();
-  if (!Termination_Helpers::pair_constraints_are_satisfiable(before, after)) {
+  Constraint_System cs;
+  if (!Termination_Helpers
+      ::assign_all_inequalities_approximation_preserving_emptiness
+        (pset_before, pset_after, cs)) {
     mu_space = NNC_Polyhedron(1 + before_space_dim, UNIVERSE);
     return;
   }
-  Constraint_System cs_before;
-  Constraint_System cs_after;
-  assign_all_inequalities_approximation(before, cs_before);
-  assign_all_inequalities_approximation(after, cs_after);
-  all_affine_ranking_functions_PR(cs_before, cs_after, mu_space);
+  all_affine_ranking_functions_PR_original(cs, mu_space);
 }
 
 template <typename PSET>

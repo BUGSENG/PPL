@@ -455,9 +455,11 @@ available without that interface where supported.
 - Corrected floating-point simplex pricing and made its comparisons
   reliable for large coefficients.
 
-- Corrected affine ranking-function synthesis for empty closed
-  transitions, including complete coefficient spaces for vacuous
-  obligations.
+- Corrected affine ranking-function synthesis for empty transitions,
+  including complete coefficient spaces for vacuous obligations. Paired
+  analysis checks the aligned transition for emptiness before relaxing
+  strict inequalities. Paired PR analysis uses the entire transition to
+  establish both a lower bound and uniform decrease.
 
 - Corrected checked arithmetic involving NaNs, incompatible infinities,
   native integer limits and directed rounding. GMP integer division

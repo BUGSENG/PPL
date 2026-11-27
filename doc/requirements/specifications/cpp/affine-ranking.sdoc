@@ -21,7 +21,11 @@ raise ``std::invalid_argument``. Paired inputs shall have dimensions :math:`n`
 and :math:`2n`; otherwise they shall raise ``std::invalid_argument`` before
 analysis. The first input shall restrict before states in its own indices
 :math:`0,\ldots,n-1`; the second shall use the single-input ordering. Their
-aligned conjunction shall define the analyzed relation.
+aligned conjunction shall define the analyzed relation. For paired inputs,
+emptiness of the conjunction shall be determined with strict rows intact
+before relaxation. If the exact conjunction is empty, the paired Boolean
+tests shall succeed and the paired witness operations shall return an
+admissible coefficient point of dimension :math:`n+1`.
 
 The input type shall provide supported minimized linear constraints. Numerical
 guarantees shall concern the rational transition approximation defined by those
@@ -49,7 +53,10 @@ RATIONALE: >>>
 A ranking for a misaligned relation proves nothing about the intended loop; uniform decrease and a lower bound rule out infinite transition sequences.
 <<<
 VERIFICATION_CRITERIA: >>>
-Compare single/paired encodings and independently decoded coefficients, coordinate permutations, odd/mismatched and zero dimensions, discrete input relaxations and strict boundaries.
+Compare single and paired encodings, independently decoded coefficients,
+coordinate permutations, odd or mismatched dimensions, zero dimensions and
+discrete input relaxations. Check a conjunction made empty only by strict
+boundaries through paired Boolean, witness and coefficient-space calls.
 <<<
 BIBLIOGRAPHY: >>>
 BagnaraMPZ12IC | Sections 3–5; journal article author manuscript, ranking conditions and the two synthesis methods.
@@ -116,7 +123,7 @@ BIBLIOGRAPHY: >>>
 BagnaraMPZ12IC | Sections 3–5; journal article author manuscript, ranking conditions and the two synthesis methods.
 <<<
 SOURCE: >>>
-``src/termination.cc``; ``src/termination_defs.hh``; ``src/termination_templates.hh``; ``src/termination_types.hh``; ``tests/Polyhedron/termination1.cc``; ``tests/Polyhedron/termination2.cc``.
+``src/termination.cc``; ``src/termination_defs.hh``; ``src/termination_templates.hh``; ``src/termination_types.hh``; ``tests/Polyhedron/rankingpairs1.cc``; ``tests/Polyhedron/termination1.cc``; ``tests/Polyhedron/termination2.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -176,7 +183,7 @@ BIBLIOGRAPHY: >>>
 BagnaraMPZ12IC | Sections 3–5; journal article author manuscript, ranking conditions and the two synthesis methods.
 <<<
 SOURCE: >>>
-``src/termination.cc``; ``src/termination_defs.hh``; ``src/termination_templates.hh``; ``src/termination_types.hh``; ``tests/Polyhedron/termination1.cc``; ``tests/Polyhedron/termination2.cc``.
+``src/termination.cc``; ``src/termination_defs.hh``; ``src/termination_templates.hh``; ``src/termination_types.hh``; ``tests/Polyhedron/rankingpairs1.cc``; ``tests/Polyhedron/termination1.cc``; ``tests/Polyhedron/termination2.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -340,7 +347,9 @@ VISIBILITY: Public
 STATEMENT: >>>
 A completed true result shall certify an affine ranking with a finite
 lower bound and uniformly positive decrease over the analyzed transition
-approximation. False shall be inconclusive about termination. Unit decrease
+approximation. For the paired form both obligations apply to the aligned
+conjunction, including bounds implied by the transition description. False
+shall be inconclusive about termination. Unit decrease
 and nonnegative normalization shall not be required for the PR certificate.
 The coordinate and valid-use rules in [LINK: PPL-SPEC-001506] shall apply to
 both the single and paired forms.
@@ -367,7 +376,7 @@ BIBLIOGRAPHY: >>>
 BagnaraMPZ12IC | Sections 3–5; journal article author manuscript, ranking conditions and the two synthesis methods.
 <<<
 SOURCE: >>>
-``src/termination.cc``; ``src/termination_defs.hh``; ``src/termination_templates.hh``; ``src/termination_types.hh``; ``tests/Polyhedron/termination1.cc``; ``tests/Polyhedron/termination2.cc``.
+``src/termination.cc``; ``src/termination_defs.hh``; ``src/termination_templates.hh``; ``src/termination_types.hh``; ``tests/Polyhedron/rankingpairs1.cc``; ``tests/Polyhedron/termination1.cc``; ``tests/Polyhedron/termination2.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -427,7 +436,7 @@ BIBLIOGRAPHY: >>>
 BagnaraMPZ12IC | Sections 3–5; journal article author manuscript, ranking conditions and the two synthesis methods.
 <<<
 SOURCE: >>>
-``src/termination.cc``; ``src/termination_defs.hh``; ``src/termination_templates.hh``; ``src/termination_types.hh``; ``tests/Polyhedron/termination1.cc``; ``tests/Polyhedron/termination2.cc``.
+``src/termination.cc``; ``src/termination_defs.hh``; ``src/termination_templates.hh``; ``src/termination_types.hh``; ``tests/Polyhedron/rankingpairs1.cc``; ``tests/Polyhedron/termination1.cc``; ``tests/Polyhedron/termination2.cc``.
 <<<
 RELATIONS:
 - TYPE: Parent
@@ -462,7 +471,9 @@ STATEMENT: >>>
 The output shall replace its prior value with an NNC polyhedron of
 dimension :math:`n+1` describing the affine coefficient tuples with a finite
 lower bound and a uniform decrease :math:`\delta>0` over the rational relation
-defined by the input constraints. The additive constant shall be unrestricted.
+defined by the input constraints. For the paired form both obligations apply to the
+same aligned conjunction. In particular, the lower bound may follow from
+the transition description. The additive constant shall be unrestricted.
 No unit-decrease or nonnegative normalization shall be imposed. For an empty
 relation the space shall be universe, including empty aligned conjunctions of
 individually nonempty paired inputs. Strict boundaries shall not be discarded
