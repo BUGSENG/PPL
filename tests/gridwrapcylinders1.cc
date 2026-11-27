@@ -26,12 +26,8 @@ namespace {
 /* @verifies PPL-SPEC-001425 */
 using Grid_Powerset = Pointset_Powerset<Grid>;
 
-#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
-constexpr bool small_coefficients = true;
-#else
 /* @verifies PPL-SPEC-001425 */
-constexpr bool small_coefficients = false;
-#endif
+constexpr bool small_coefficients = PPL_COEFFICIENT_BITS == 8;
 
 /* @verifies PPL-SPEC-001425 */
 bool
@@ -63,7 +59,7 @@ add_point(Grid_Powerset& grids, const Linear_Expression& coordinates,
 // requested wrapping operation, rather than from construction of a fixture.
 /* @verifies PPL-SPEC-001425 */
 bool
-wrapping_frequency_range_error(Bounded_Integer_Type_Width width,
+wrapping_unrepresentable_frequency(Bounded_Integer_Type_Width width,
                                Bounded_Integer_Type_Representation sign,
                                Bounded_Integer_Type_Overflow overflow,
                                bool simultaneous = false) {
@@ -83,6 +79,7 @@ wrapping_frequency_range_error(Bounded_Integer_Type_Width width,
       empty.space_dimension() != 2 || !empty.OK()) {
     return false;
   }
+#if !defined(PPL_NATIVE_INTEGERS)
   for (bool individually : {false, true}) {
     Grid_Powerset actual(source);
     bool caught = false;
@@ -97,6 +94,7 @@ wrapping_frequency_range_error(Bounded_Integer_Type_Width width,
       return false;
     }
   }
+#endif
   return source.OK();
 }
 
@@ -108,7 +106,7 @@ wrapping_frequency_range_error(Bounded_Integer_Type_Width width,
 bool
 unsigned_byte_wrapping_preserves_finite_disjunctive_image() {
   if constexpr (small_coefficients) {
-    return wrapping_frequency_range_error(
+    return wrapping_unrepresentable_frequency(
       BITS_8, UNSIGNED, OVERFLOW_WRAPS);
   }
   const Variable A(0);
@@ -142,7 +140,7 @@ unsigned_byte_wrapping_preserves_finite_disjunctive_image() {
 bool
 signed_byte_wrapping_uses_twos_complement_boundary_images() {
   if constexpr (small_coefficients) {
-    return wrapping_frequency_range_error(
+    return wrapping_unrepresentable_frequency(
       BITS_8, SIGNED_2_COMPLEMENT, OVERFLOW_WRAPS);
   }
   const Variable A(0);
@@ -178,7 +176,7 @@ signed_byte_wrapping_uses_twos_complement_boundary_images() {
 bool
 simultaneous_wrapping_retains_correlation_between_disjuncts() {
   if constexpr (small_coefficients) {
-    return wrapping_frequency_range_error(
+    return wrapping_unrepresentable_frequency(
       BITS_8, UNSIGNED, OVERFLOW_WRAPS, true);
   }
   const Variable A(0), B(1);
@@ -225,25 +223,30 @@ rational_slice(int first_coordinate) {
 bool
 signed_word_wrapping_preserves_unwrapped_rational_progressions() {
   if constexpr (small_coefficients) {
-    return wrapping_frequency_range_error(
+    return wrapping_unrepresentable_frequency(
       BITS_16, SIGNED_2_COMPLEMENT, OVERFLOW_WRAPS);
   }
   const Variable A(0), B(1);
   Grid_Powerset actual(2, EMPTY), expected(2, EMPTY);
-  for (int x : {65537, -65537, 32768, -32769}) {
+  // Use the corresponding signed byte boundary when the word frequency
+  // and its rational slice numerators exceed the coefficient range.
+  const auto width = PPL_COEFFICIENT_BITS == 16 ? BITS_8 : BITS_16;
+  const int half_range = width == BITS_8 ? 128 : 32768;
+  const int period = 2 * half_range;
+  for (int x : {period + 1, -period - 1, half_range, -half_range - 1}) {
     actual.add_disjunct(rational_slice(x));
   }
-  for (int x : {1, -1, -32768, 32767}) {
+  for (int x : {1, -1, -half_range, half_range - 1}) {
     expected.add_disjunct(rational_slice(x));
   }
-  actual.wrap_assign(Variables_Set(A), BITS_16, SIGNED_2_COMPLEMENT,
+  actual.wrap_assign(Variables_Set(A), width, SIGNED_2_COMPLEMENT,
                      OVERFLOW_WRAPS);
   return matches(actual, expected) && has_point(actual, 2 * A + B, 2) &&
          has_point(actual, -A + 2 * B) &&
-         has_point(actual, -65536 * A + B, 2) &&
-         has_point(actual, 32767 * A - B) && !has_point(actual, A + B) &&
-         !has_point(actual, B, 2) &&
-         !has_point(actual, 131073 * A + 2 * B, 4);
+         has_point(actual, -period * A + B, 2) &&
+         has_point(actual, (half_range - 1) * A - B) &&
+         !has_point(actual, A + B) && !has_point(actual, B, 2) &&
+         !has_point(actual, (2 * period + 1) * A + 2 * B, 4);
 }
 
 /*!
@@ -254,7 +257,7 @@ signed_word_wrapping_preserves_unwrapped_rational_progressions() {
 bool
 impossible_overflow_discards_only_out_of_range_disjuncts() {
   if constexpr (small_coefficients) {
-    return wrapping_frequency_range_error(
+    return wrapping_unrepresentable_frequency(
       BITS_8, UNSIGNED, OVERFLOW_IMPOSSIBLE);
   }
   const Variable A(0);

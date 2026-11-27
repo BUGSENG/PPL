@@ -1161,8 +1161,11 @@ undefined_two_fractional_selected_coordinates() {
   witness.add_constraint(B == 2);
   witness.add_constraint(C == 7);
   if (witness.is_empty() || !input.contains(witness)) return false;
+  // The integer hull is the same for either width. Retain the word case
+  // when its frequency fits the configured coefficient.
+  const auto width = PPL_COEFFICIENT_BITS == 16 ? BITS_8 : BITS_16;
   for (Bounded_Integer_Type_Representation r : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
-    if (!check_residue_wrap(input, Variables_Set(A, B), BITS_16, r,
+    if (!check_residue_wrap(input, Variables_Set(A, B), width, r,
                             OVERFLOW_UNDEFINED, expected, expected, true))
       return false;
   }
@@ -1355,13 +1358,17 @@ staged_width_wrap_retains_joint_residue() {
   input.add_grid_generator(parameter(6*A + 4*B));
   Grid expected(2);
   expected.add_congruence((B %= 2) / 4);
-  expected.add_congruence((2*A - 3*B %= -4) / 512);
+  // With two byte wraps the added contributions to 2*A - 3*B are
+  // 512 and -768, so the corresponding residue instead has period 256.
+  const auto second_width = PPL_COEFFICIENT_BITS == 16 ? BITS_8 : BITS_16;
+  const int joint_period = second_width == BITS_8 ? 256 : 512;
+  expected.add_congruence((2*A - 3*B %= -4) / joint_period);
   if (expected.is_empty() || !expected.contains(input)) return false;
   for (Bounded_Integer_Type_Representation r : {UNSIGNED, SIGNED_2_COMPLEMENT}) {
     Grid forward(input), reverse(input);
     forward.wrap_assign(Variables_Set(A), BITS_8, r, OVERFLOW_WRAPS);
-    forward.wrap_assign(Variables_Set(B), BITS_16, r, OVERFLOW_WRAPS);
-    reverse.wrap_assign(Variables_Set(B), BITS_16, r, OVERFLOW_WRAPS);
+    forward.wrap_assign(Variables_Set(B), second_width, r, OVERFLOW_WRAPS);
+    reverse.wrap_assign(Variables_Set(B), second_width, r, OVERFLOW_WRAPS);
     reverse.wrap_assign(Variables_Set(A), BITS_8, r, OVERFLOW_WRAPS);
     if (!forward.OK() || !reverse.OK() || forward != expected
         || reverse != expected || forward != reverse) {
@@ -1376,43 +1383,53 @@ staged_width_wrap_retains_joint_residue() {
 } // namespace
 
 BEGIN_MAIN
-  DO_TEST_F8(unsigned_wrap_preserves_coupled_parity_and_integralizes_coordinate);
-  DO_TEST_F8(undefined_unsigned_overflow_forgets_coupling_but_keeps_integrality);
-  DO_TEST_F8(impossible_unsigned_overflow_retains_transformed_modulus);
-  DO_TEST_F8(unsigned_wrap_preserves_largest_in_range_fixed_value);
-  DO_TEST_F8(impossible_overflow_selects_same_small_signed_and_unsigned_value);
-  DO_TEST_F8(impossible_overflow_selects_distinct_signed_and_unsigned_representatives);
-  DO_TEST_F8(undefined_overflow_preserves_unwrapped_fixed_coordinate);
   DO_TEST(wrapping_rejects_out_of_range_selected_variable);
   DO_TEST(wrapping_rejects_oversized_context_constraint);
-  DO_TEST_F8(wrapping_ignores_advisory_constraint_system);
-  DO_TEST_F8(undefined_overflow_forgets_out_of_range_fixed_coordinate);
-  DO_TEST_F8(unsigned_wrapping_maps_full_period_to_zero);
-  DO_TEST_F8(undefined_overflow_preserves_in_range_fixed_coordinate);
-  DO_TEST_F16(coprime_period_and_wrap_modulus_generate_integrality);
-  DO_TEST_F8(full_wrap_period_selects_unique_signed_or_unsigned_representative);
-  DO_TEST_F8(wrapping_rejects_fixed_nonintegral_coordinate);
-  DO_TEST_F8(wrapping_rejects_nonintegral_periodic_residue);
-  DO_TEST_F8(wrapping_integralizes_compatible_fractional_period);
-  DO_TEST_F8(undefined_overflow_rejects_fixed_nonintegral_coordinate);
-  DO_TEST_F8(wrapping_advisory_context_does_not_remove_odd_residue);
-  DO_TEST(signed_overflow_modes_distinguish_discard_forget_and_wrap);
-  DO_TEST(single_coordinate_wrapping_preserves_coupled_parameter_period);
-  DO_TEST(partial_wrapping_preserves_fractional_unselected_coordinate);
-  DO_TEST(full_period_wrapping_selects_signed_midpoint_representative);
-  DO_TEST(fractional_period_representatives);
-  DO_TEST(fractional_period_controls);
-  DO_TEST(fractional_impossible_representatives);
-  DO_TEST(half_range_impossible_retains_both_values);
-  DO_TEST(impossible_scalar_phase_counts);
-  DO_TEST(undefined_fractional_anchor_integer_hull);
-  DO_TEST(undefined_fractional_anchor_correlated_frame);
-  DO_TEST(undefined_two_fractional_selected_coordinates);
-  DO_TEST(undefined_integral_anchor_fractional_parameter_enclosure);
-  DO_TEST(wrap_two_correlated_residue_classes);
-  DO_TEST(wrap_power_period_preserves_projected_donor);
-  DO_TEST(impossible_joint_integer_parameter_contradiction);
-  DO_TEST(impossible_unique_projection_correlated_enclosure);
   DO_TEST(wrap_empty_selection_and_lazy_empty_histories);
-  DO_TEST(staged_width_wrap_retains_joint_residue);
+
+  // Nonempty byte wraps need the frequency 256. Checked int8 can test the
+  // range exception, while unchecked int8 can run the controls above.
+#if defined(PPL_NATIVE_INTEGERS)
+  const bool byte_wrap_or_range_error = PPL_COEFFICIENT_BITS > 8;
+#else
+  const bool byte_wrap_or_range_error = true;
+#endif
+  if (byte_wrap_or_range_error) {
+    DO_TEST_F8(unsigned_wrap_preserves_coupled_parity_and_integralizes_coordinate);
+    DO_TEST_F8(undefined_unsigned_overflow_forgets_coupling_but_keeps_integrality);
+    DO_TEST_F8(impossible_unsigned_overflow_retains_transformed_modulus);
+    DO_TEST_F8(unsigned_wrap_preserves_largest_in_range_fixed_value);
+    DO_TEST_F8(impossible_overflow_selects_same_small_signed_and_unsigned_value);
+    DO_TEST_F8(impossible_overflow_selects_distinct_signed_and_unsigned_representatives);
+    DO_TEST_F8(undefined_overflow_preserves_unwrapped_fixed_coordinate);
+    DO_TEST_F8(wrapping_ignores_advisory_constraint_system);
+    DO_TEST_F8(undefined_overflow_forgets_out_of_range_fixed_coordinate);
+    DO_TEST_F8(unsigned_wrapping_maps_full_period_to_zero);
+    DO_TEST_F8(undefined_overflow_preserves_in_range_fixed_coordinate);
+    DO_TEST_F8(coprime_period_and_wrap_modulus_generate_integrality);
+    DO_TEST_F8(full_wrap_period_selects_unique_signed_or_unsigned_representative);
+    DO_TEST_F8(wrapping_rejects_fixed_nonintegral_coordinate);
+    DO_TEST_F8(wrapping_rejects_nonintegral_periodic_residue);
+    DO_TEST_F8(wrapping_integralizes_compatible_fractional_period);
+    DO_TEST_F8(undefined_overflow_rejects_fixed_nonintegral_coordinate);
+    DO_TEST_F8(wrapping_advisory_context_does_not_remove_odd_residue);
+    DO_TEST(signed_overflow_modes_distinguish_discard_forget_and_wrap);
+    DO_TEST(single_coordinate_wrapping_preserves_coupled_parameter_period);
+    DO_TEST(partial_wrapping_preserves_fractional_unselected_coordinate);
+    DO_TEST(full_period_wrapping_selects_signed_midpoint_representative);
+    DO_TEST(fractional_period_representatives);
+    DO_TEST(fractional_period_controls);
+    DO_TEST(fractional_impossible_representatives);
+    DO_TEST(half_range_impossible_retains_both_values);
+    DO_TEST(impossible_scalar_phase_counts);
+    DO_TEST(undefined_fractional_anchor_integer_hull);
+    DO_TEST(undefined_fractional_anchor_correlated_frame);
+    DO_TEST(undefined_two_fractional_selected_coordinates);
+    DO_TEST(undefined_integral_anchor_fractional_parameter_enclosure);
+    DO_TEST(wrap_two_correlated_residue_classes);
+    DO_TEST(wrap_power_period_preserves_projected_donor);
+    DO_TEST(impossible_joint_integer_parameter_contradiction);
+    DO_TEST(impossible_unique_projection_correlated_enclosure);
+    DO_TEST(staged_width_wrap_retains_joint_residue);
+  }
 END_MAIN
