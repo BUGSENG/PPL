@@ -323,7 +323,8 @@ CLEANFILES = \
 run_tests.stamp
 
 DISTCLEANFILES = \
-dirty_marker
+dirty_marker \
+test-suite-*.log
 
 $(top_builddir)/utils/libppl_utils.a:
 	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C $(top_builddir)/utils libppl_utils.a

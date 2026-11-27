@@ -642,33 +642,25 @@ CREDITS.cc: $(top_builddir)/utils/text2cxxarray.pl $(top_srcdir)/CREDITS.md CRED
 
 else !HAVE_PERL
 
-ppl.hh.sed: Makefile
-	$(AM_V_GEN)echo "/^\/\* BEGIN ppl-config.h \*\/$$/ {"    >$@
-	$(AM_V_at)echo "  r $(top_builddir)/ppl-config.h"      >>$@
-	$(AM_V_at)echo "  : loop"                              >>$@
-	$(AM_V_at)echo "  /\n\/\* END ppl-config.h \*\/$$/ !{" >>$@
-	$(AM_V_at)echo "    N"                                 >>$@
-	$(AM_V_at)echo "    b loop"                            >>$@
-	$(AM_V_at)echo "  }"                                   >>$@
-	$(AM_V_at)echo "  d"                                   >>$@
-	$(AM_V_at)echo "}"                                     >>$@
+ppl.hh:	$(srcdir)/ppl.hh.dist $(top_builddir)/ppl-config.h Makefile
+	$(AM_V_GEN)$(SED) \
+	  -e '/^\/\* BEGIN ppl-config[.]h \*\/$$/r $(top_builddir)/ppl-config.h' \
+	  -e '/^\/\* BEGIN ppl-config[.]h \*\/$$/,/^\/\* END ppl-config[.]h \*\/$$/d' \
+	  "$(srcdir)/ppl.hh.dist" >$@.tmp && mv -f $@.tmp $@ \
+	  || { rm -f $@.tmp; exit 1; }
 
-ppl.hh:	ppl.hh.dist ppl.hh.sed
-	$(AM_V_GEN)$(SED) -f ppl.hh.sed ppl.hh.dist >$@
-	$(AM_V_at)rm -f ppl.hh.sed
-
-BUGS.hh:	BUGS.hh.dist
-	$(AM_V_GEN)cp -f BUGS.hh.dist $@
-BUGS.cc:	BUGS.cc.dist
-	$(AM_V_GEN)cp -f BUGS.cc.dist $@
-COPYING.hh:	COPYING.hh.dist
-	$(AM_V_GEN)cp -f COPYING.hh.dist $@
-COPYING.cc:	COPYING.cc.dist
-	$(AM_V_GEN)cp -f COPYING.cc.dist $@
-CREDITS.hh:	CREDITS.hh.dist
-	$(AM_V_GEN)cp -f CREDITS.hh.dist $@
-CREDITS.cc:	CREDITS.cc.dist
-	$(AM_V_GEN)cp -f CREDITS.cc.dist $@
+BUGS.hh:	$(srcdir)/BUGS.hh.dist
+	$(AM_V_GEN)cp -f "$<" "$@"
+BUGS.cc:	$(srcdir)/BUGS.cc.dist
+	$(AM_V_GEN)cp -f "$<" "$@"
+COPYING.hh:	$(srcdir)/COPYING.hh.dist
+	$(AM_V_GEN)cp -f "$<" "$@"
+COPYING.cc:	$(srcdir)/COPYING.cc.dist
+	$(AM_V_GEN)cp -f "$<" "$@"
+CREDITS.hh:	$(srcdir)/CREDITS.hh.dist
+	$(AM_V_GEN)cp -f "$<" "$@"
+CREDITS.cc:	$(srcdir)/CREDITS.cc.dist
+	$(AM_V_GEN)cp -f "$<" "$@"
 
 endif !HAVE_PERL
 
@@ -698,10 +690,12 @@ CREDITS.hh \
 CREDITS.cc
 
 # ppl.hh is not distributed.
-# ppl.hh.dist, which is distributed, is a copy of ppl.hh;
+# ppl.hh.dist omits the distributor's local configure command.
 # likewise for BUGS.cc.dist, COPYING.cc.dist and CREDITS.cc.dist.
 dist-hook:
-	$(AM_V_at)mv -f $(distdir)/ppl.hh $(distdir)/ppl.hh.dist
+	$(AM_V_at)$(SED) 's/^#define PPL_CONFIGURE_OPTIONS .*/#define PPL_CONFIGURE_OPTIONS ""/' \
+	  "$(distdir)/ppl.hh" > "$(distdir)/ppl.hh.dist"
+	$(AM_V_at)rm -f "$(distdir)/ppl.hh"
 	$(AM_V_at)mv -f $(distdir)/BUGS.hh $(distdir)/BUGS.hh.dist
 	$(AM_V_at)mv -f $(distdir)/BUGS.cc $(distdir)/BUGS.cc.dist
 	$(AM_V_at)mv -f $(distdir)/COPYING.hh $(distdir)/COPYING.hh.dist

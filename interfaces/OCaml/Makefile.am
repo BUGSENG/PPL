@@ -237,7 +237,7 @@ endif OCAML_SHARED
 ppl_ocaml.cmxs: ppl_ocaml.cmxa libppl_ocaml.a Makefile
 	$(AM_V_GEN)$(OCAMLOPT_ENV) $(OCAMLOPT) -shared -linkall $(OCAML_NATIVE_PLUGIN_CC) \
 	  $(OCAMLOPT_COMPILE_FLAGS) -ccopt "-L$(top_builddir)/src/.libs" \
-	  -ccopt "-L." -o $@ ppl_ocaml.cmxa
+	  -ccopt "-L." -ccopt "$(LDFLAGS)" -o $@ ppl_ocaml.cmxa
 
 AM_CPPFLAGS = \
 -I$(OCAMLLIB) \

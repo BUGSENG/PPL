@@ -58,7 +58,12 @@ do
     $MAKE clean || exit $?
   fi
   touch dirty_marker || exit $?
-  check_profile TESTS="$check_PROGRAMS" TEST_CPPFLAGS="-DBOX_INSTANCE=$instance" XFAIL_TESTS=$xfail_tests || exit 1
+  suite_log=test-suite-$instance.log
+  result=0
+  check_profile TESTS="$check_PROGRAMS" TEST_CPPFLAGS="-DBOX_INSTANCE=$instance" XFAIL_TESTS=$xfail_tests \
+    >"$suite_log" 2>&1 || result=$?
+  cat "$suite_log" || exit $?
+  test "$result" = 0 || exit 1
   $MAKE clean || exit $?
   rm dirty_marker || exit $?
 done

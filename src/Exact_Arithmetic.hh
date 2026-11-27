@@ -66,10 +66,19 @@ public:
   }
   friend int sgn(const Exact_Arithmetic& x) { return x.sign(); }
   friend void neg_assign(Exact_Arithmetic& x) { x.negate(); }
-  bool operator==(int zero) const { PPL_ASSERT(zero == 0); return sign() == 0; }
+  bool operator==([[maybe_unused]] int zero) const {
+    PPL_ASSERT(zero == 0);
+    return sign() == 0;
+  }
   bool operator!=(int zero) const { return !(*this == zero); }
-  bool operator<(int zero) const { PPL_ASSERT(zero == 0); return sign() < 0; }
-  bool operator>(int zero) const { PPL_ASSERT(zero == 0); return sign() > 0; }
+  bool operator<([[maybe_unused]] int zero) const {
+    PPL_ASSERT(zero == 0);
+    return sign() < 0;
+  }
+  bool operator>([[maybe_unused]] int zero) const {
+    PPL_ASSERT(zero == 0);
+    return sign() > 0;
+  }
 
   void negate() {
     if (!large_) {

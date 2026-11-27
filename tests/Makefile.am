@@ -615,9 +615,8 @@ installcheck-local:
 	      ppl_client_cppflags=-DPPL_NO_AUTOMATIC_INITIALIZATION ;; \
 	  esac; \
 	  $(CXX) -I"$(DESTDIR)$(includedir)" $(CPPFLAGS) @extra_includes@ \
-	    $(CXXFLAGS) $$ppl_client_cppflags $(LDFLAGS) \
-	    "$(srcdir)/$$ppl_client_source" \
-	    -L"$(DESTDIR)$(libdir)" -lppl @extra_libraries@ \
+	    $(CXXFLAGS) $$ppl_client_cppflags -L"$(DESTDIR)$(libdir)" $(LDFLAGS) \
+	    "$(srcdir)/$$ppl_client_source" -lppl @extra_libraries@ \
 	    -o $$ppl_client-installed$(EXEEXT) || exit 1; \
 	  LD_LIBRARY_PATH="$(DESTDIR)$(libdir)$${LD_LIBRARY_PATH:+:$$LD_LIBRARY_PATH}" \
 	  DYLD_LIBRARY_PATH="$(DESTDIR)$(libdir)$${DYLD_LIBRARY_PATH:+:$$DYLD_LIBRARY_PATH}" \

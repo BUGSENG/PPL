@@ -63,7 +63,12 @@ do
     rm -f frequency1.ii frequency1.s \
       frequency1-frequency1.ii frequency1-frequency1.s || exit $?
   fi
-  if ! check_profile TESTS="$check_PROGRAMS" TEST_CPPFLAGS="-DBD_SHAPE_INSTANCE=$instance" XFAIL_TESTS=$xfail_tests; then
+  suite_log=test-suite-$instance.log
+  result=0
+  check_profile TESTS="$check_PROGRAMS" TEST_CPPFLAGS="-DBD_SHAPE_INSTANCE=$instance" XFAIL_TESTS=$xfail_tests \
+    >"$suite_log" 2>&1 || result=$?
+  cat "$suite_log" || exit $?
+  if test "$result" != 0; then
     echo "BD_Shape profile failed: $instance"
     evidence_dir=
     if test "${PPL_BD_COMPILE_EVIDENCE-no}" = yes; then

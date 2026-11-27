@@ -205,7 +205,7 @@ ppl_xsb.xwam: ppl_xsb.H ppl_xsb.cc libppl_xsb.la Makefile
 	$(AM_V_GEN)rm -f $@ ppl_xsb.so ppl_xsb.dylib ppl_xsb.dll
 	$(AM_V_at)cp -f ppl_xsb.cc ppl_xsb.c
 	$(AM_V_at)printf '%s\n' "$(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -fPIC" >ppl_xsb_cc.rsp
-	$(AM_V_at)printf '%s\n' "$(AM_LDFLAGS) $(LDFLAGS) -L.libs -lppl_xsb -L$(top_builddir)/src/.libs -lppl @extra_libraries@ $(LIBS)" >ppl_xsb_ld.rsp
+	$(AM_V_at)printf '%s\n' "-L.libs -L$(top_builddir)/src/.libs $(AM_LDFLAGS) $(LDFLAGS) -lppl_xsb -lppl @extra_libraries@ $(LIBS)" >ppl_xsb_ld.rsp
 	$(AM_V_at)echo "catch((consult(ppl_xsb," \
 	  "[cc('$(CXX)'), cc_opts('@ppl_xsb_cc.rsp'), " \
 	    "ld_opts('@ppl_xsb_ld.rsp')]) " \

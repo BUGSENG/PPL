@@ -103,7 +103,7 @@ int main(int argc, char** argv) {
 EOF
     $CC -I"$PPL_INSTALLED_INCLUDEDIR" $CPPFLAGS $PPL_INSTALLED_INCLUDES $CFLAGS \
       -c consumer.c -o consumer.o
-    $CC $CFLAGS $LDFLAGS consumer.o -L"$PPL_INSTALLED_LIBDIR" \
+    $CC $CFLAGS -L"$PPL_INSTALLED_LIBDIR" $LDFLAGS consumer.o \
       -lppl_c -lppl $PPL_INSTALLED_LIBS -o consumer-c
     ./consumer-c "$PPL_INSTALLED_VERSION"
     ;;
@@ -139,7 +139,7 @@ EOF
     test -f "$adapter" || adapter=$(native_module libppl_gprolog)
     "$GPLC" --c-compiler "$CXX" --no-top-level -o consumer-gnu \
       "$PPL_INSTALLED_DATADIR/ppl_gprolog.pl" consumer-gnu.pl "$adapter" \
-      -L "$CXXFLAGS $LDFLAGS -L$PPL_INSTALLED_LIBDIR -lppl $PPL_INSTALLED_LIBS" \
+      -L "-L$PPL_INSTALLED_LIBDIR $CXXFLAGS $LDFLAGS -lppl $PPL_INSTALLED_LIBS" \
       >prolog.out 2>&1
     ./consumer-gnu >>prolog.out 2>&1
     $GREP 'ppl-installed-ok' prolog.out >/dev/null

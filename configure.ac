@@ -847,9 +847,7 @@ AC_CHECK_SIZEOF(size_t)
 AC_CHECK_SIZEOF(float)
 AC_CHECK_SIZEOF(double)
 AC_CHECK_SIZEOF(long double)
-# The following are required to validate an horrible kludge working
-# around an horrible bug in <gprolog.h> (see
-# http://www.cs.unipr.it/pipermail/ppl-devel/2008-August/012277.html).
+# Check the pointer sizes used by the GNU Prolog header compatibility declarations.
 AC_CHECK_SIZEOF([int*])
 AC_CHECK_SIZEOF([fp], [], [typedef int *(*fp)();])
 
@@ -991,11 +989,11 @@ AC_CHECK_GMP
 PPL_CONFIGURE_DISTCHECK
 if test x"$have_gmp" = xno
 then
-  AC_MSG_ERROR([Cannot find GMP version 6.3.0 or higher.
-GMP is the GNU Multi-Precision library:
-see https://gmplib.org/ for more information.
-When compiling the GMP library, do not forget to enable the C++ interface:
-add --enable-cxx to the configuration options.])
+  AC_MSG_ERROR([The GMP 6.3.0-or-later compatibility check failed.
+See config.log for the compiler, linker or runtime diagnostic.
+For a non-default GMP installation, specify --with-gmp=DIR.
+GMP must be built with --enable-cxx and use a compatible C++ ABI and runtime.
+See https://gmplib.org/ for more information.])
 fi
 
 # Probe the GMP headers selected above, including nonstandard installations.
@@ -1012,11 +1010,9 @@ CPPFLAGS="$ppl_gmp_members_save_CPPFLAGS"
 
 if test x"$gmp_has_changed" = xyes
 then
-  AC_MSG_ERROR([GMP HAS CHANGED:
-*** The PPL exploits some implementation details of GMP that were current
-*** until (at least) version 4.1.4 of GMP.  You seem to be using a version
-*** where these details have changed.
-*** Please report this at https://github.com/BUGSENG/PPL/issues.])
+  AC_MSG_ERROR([The GMP headers are missing fields of __mpz_struct required by PPL.
+See config.log for the checks of _mp_alloc, _mp_size and _mp_d.
+Please report this at https://github.com/BUGSENG/PPL/issues.])
 fi
 
 extra_includes="${extra_includes}${extra_includes:+ }${gmp_include_options}"
@@ -1309,7 +1305,8 @@ available_interfaces="${non_prolog_interfaces} ${prolog_interfaces}"
 default_interfaces=${available_interfaces}
 
 enableval=not_specified
-AC_MSG_CHECKING([which interfaces are enabled])
+explicit_interface_list=no
+AC_MSG_CHECKING([which interfaces were requested])
 AC_ARG_ENABLE(interfaces,
   AS_HELP_STRING([--enable-interfaces=INTERFACES],
                  [enable some or all the library interfaces]))
@@ -1335,6 +1332,8 @@ xall)
   if test x"${enableval}" = xnot_specified
   then
     enableval=${default_interfaces}
+  else
+    explicit_interface_list=yes
   fi
   # Make the list blank-separated and lowercase; turn "c++" into "cxx".
   required_interfaces=`echo "${enableval}" | sed -e 's/-/_/g' -e 's/[[  ,]][[   ,]]*/ /g' -e 's/c++/cxx/g' | tr '[[:upper:]]' '[[:lower:]]'`
@@ -1630,8 +1629,7 @@ then
   AC_CHECK_SWI_PROLOG
 fi
 
-# Under Cygwin, SWI-Prolog does not work with foreign code:
-# see http://www.cs.unipr.it/pipermail/ppl-devel/2006-January/007838.html
+# Exclude the SWI-Prolog foreign-code adapter on Cygwin.
 if test x${swi_prolog_interface_enabled} = xyes \
 && test x$have_swi_prolog = xyes \
 && test x"${host_os}" != xcygwin
@@ -1681,6 +1679,23 @@ then
 fi
 AM_CONDITIONAL(BUILD_SOME_PROLOG_INTERFACES,
                test x$build_some_prolog_interfaces = xyes)
+
+built_interface_list=
+missing_interface_list=
+for interface in $available_interfaces
+do
+  eval ppl_build_interface=\$build_${interface}_interface
+  eval ppl_requested_interface=\$${interface}_interface_enabled
+  if test x"$ppl_build_interface" = xyes; then
+    built_interface_list="${built_interface_list}${built_interface_list:+ }${interface}"
+  elif test x"$ppl_requested_interface" = xyes; then
+    missing_interface_list="${missing_interface_list}${missing_interface_list:+ }${interface}"
+  fi
+done
+AC_MSG_NOTICE([Interfaces to be built: ${built_interface_list:-none}])
+if test x"$explicit_interface_list" = xyes && test -n "$missing_interface_list"; then
+  AC_MSG_WARN([Requested interfaces unavailable: $missing_interface_list. See the dependency checks above and config.log.])
+fi
 
 if test x$build_documentation = xyes \
 || test x$build_c_interface = xyes \
@@ -1916,6 +1931,10 @@ fi
 AC_LANG_PUSH(C)
 AC_CHECK_HEADERS([glpk.h glpk/glpk.h], have_glpk=yes)
 AM_CONDITIONAL(HAVE_GLPK, test x$have_glpk = xyes)
+if test x"$build_ppl_lpsol" = xyes && test x"$build_c_interface" = xyes \
+   && test x"$have_glpk" != xyes; then
+  AC_MSG_WARN([ppl_lpsol will be skipped because the GLPK headers were not found. Set CPPFLAGS and LDFLAGS for the GLPK installation.])
+fi
 if test x$have_glpk = xyes
 then
   ac_save_LIBS="$LIBS"

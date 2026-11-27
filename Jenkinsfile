@@ -26,7 +26,7 @@ pipeline {
         }
         stage('Bootstrap') {
             steps {
-                sh 'autoreconf -fi'
+                sh 'autoreconf -f'
             }
         }
         stage('Configure') {
@@ -50,11 +50,11 @@ pipeline {
                 '''
             }
         }
-//        stage('Test') {
-//            steps {
-//                sh 'make -C "$BUILDDIR" -j "$JOBS" check'
-//            }
-//        }
+        stage('Test') {
+            steps {
+                sh 'make -C "$BUILDDIR" -j "$JOBS" check'
+            }
+        }
     }
 
     post {

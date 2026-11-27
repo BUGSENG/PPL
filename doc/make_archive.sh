@@ -37,6 +37,7 @@ gzip_tmp=$output.$$.gz-tmp
 trap 'rm -f "$tar_tmp" "$gzip_tmp"' 0
 trap 'exit 1' 1 2 3 15
 "$doc_tar" --sort=name --format=posix \
+  --exclude='*.map' \
   --pax-option=exthdr.name=%d/PaxHeaders/%f,delete=atime,delete=ctime \
   --mtime="@$epoch" --owner=0 --group=0 --numeric-owner \
   --mode=u=rw,go=r,a+X -cf "$tar_tmp" -- "$input"

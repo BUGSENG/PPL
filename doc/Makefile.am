@@ -117,7 +117,7 @@ ppl.bib \
 user.tex \
 ppl.sty \
 ppl-manual.sty \
-../src/ppl_header.hh ../src/ppl_include_files.hh
+../src/ppl_header.hh ../src/ppl.hh
 
 DEVREF_CORE_STUFF = \
 $(DOX_FILES) \
@@ -2133,7 +2133,7 @@ endif BUILD_DOCUMENTATION
 # documentation. Regeneration also uses the render dependencies above, so a
 # recursive archive build cannot race another consumer of the same HTML tree.
 
-manual_source_inputs = $(addprefix $(srcdir)/,$(filter-out $(pdf_manual_headers) ../src/ppl_include_files.hh,$(1)))
+manual_source_inputs = $(addprefix $(srcdir)/,$(filter-out $(pdf_manual_headers) ../src/ppl.hh,$(1)))
 manual_registry_sources = $(requirement_registry_inputs) $(srcdir)/requirements_to_doxygen.pl \
 $(srcdir)/run_doxygen.sh $(srcdir)/fix_html_navigation.pl $(srcdir)/Makefile.am $(top_srcdir)/configure.ac
 
@@ -2269,5 +2269,14 @@ requirements.dox requirements.dox.*.tmp \
 $(USER_CORE_HTML_DIR).tag \
 $(DEVREF_CORE_HTML_DIR).tag
 
-../src/ppl_include_files.hh:
-	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C ../src ppl_include_files.hh
+../ppl-config.h: ../config.h $(srcdir)/../ppl_config.sed
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C .. ppl-config.h
+
+../utils/build_header.pl: $(srcdir)/../utils/build_header.pl.in
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C ../utils build_header.pl
+
+# Let the src Makefile check the complete set of public-header inputs.
+# An up-to-date header keeps its timestamp, so cached manuals remain valid.
+.PHONY: check-ppl-header
+../src/ppl.hh: check-ppl-header ../ppl-config.h ../utils/build_header.pl
+	$(AM_V_at)$(MAKE) $(AM_MAKEFLAGS) -C ../src ppl.hh

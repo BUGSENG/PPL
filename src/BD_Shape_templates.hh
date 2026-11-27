@@ -47,6 +47,7 @@ site: https://bugseng.com/ppl . */
 #include <cmath>
 #include <cstdint>
 #include <type_traits>
+#include <utility>
 
 namespace Parma_Polyhedra_Library {
 
@@ -76,11 +77,8 @@ extend_bd_redundancy(Bit_Matrix& redundancy, const dimension_type new_rows) {
   if (new_rows > Bit_Matrix::max_num_rows()) {
     return false;
   }
-  if constexpr (std::numeric_limits<dimension_type>::digits
-                > std::numeric_limits<unsigned long>::digits) {
-    if (new_rows > std::numeric_limits<unsigned long>::max()) {
-      return false;
-    }
+  if (!std::in_range<unsigned long>(new_rows)) {
+    return false;
   }
   const dimension_type old_rows = redundancy.num_rows();
   Bit_Row added_columns;

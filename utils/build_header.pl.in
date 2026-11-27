@@ -33,6 +33,7 @@ use Getopt::Long;
 sub filter($$$$);
 sub filter($$$$) {
     my ($file, $dirs, $level, $files) = @_;
+    my ($source_name) = $file =~ m{([^/]+)$};
     return if (exists($$files{$file}));
     $$files{$file} = undef;
     my $fh;
@@ -55,7 +56,7 @@ sub filter($$$$) {
 	}
 	if ($level > 0) {
 	    if ($print_from) {
-		print "/* Automatically generated from PPL source file $file line $.. */\n";
+		print "/* Automatically generated from PPL source file $source_name line $.. */\n";
 		$print_from = 0;
 	    }
 	    next if ($line =~ '^\s*#\s*ifndef\s+PPL_[A-Za-z0-9_]+_(?:hh?|HH)\s*$');

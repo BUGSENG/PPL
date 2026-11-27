@@ -37,11 +37,11 @@ AC_ARG_WITH(ppl-exec-prefix,
     [exec-prefix used to configure the PPL]),
   ppl_exec_prefix="$withval",
   ppl_exec_prefix="")
-AC_ARG_ENABLE(ppl-test,
+AC_ARG_ENABLE([ppl-test], [], [legacy_ppltest=$enableval], [legacy_ppltest=yes])
+AC_ARG_ENABLE([ppltest],
   AS_HELP_STRING([--disable-ppltest],
     [do not try to compile and run a test PPL program]),
-  ,
-  enable_ppltest=yes)
+  [enable_ppltest=$enableval], [enable_ppltest=$legacy_ppltest])
 
 if test "x$ppl_exec_prefix" != x
 then

@@ -28,6 +28,7 @@ SH_LOG_DRIVER = $(LOG_DRIVER)
 SUBDIRS = examples
 
 EXTRA_DIST = \
+ppl_lpsol.1 \
 ppl_lpsol.c \
 check_output.sh \
 lpsol_test_functions.sh \
@@ -51,11 +52,10 @@ expected_int32_a \
 expected_int64 \
 expected_int64_a
 
-dist_man_MANS = \
-ppl_lpsol.1
-
 if BUILD_C_INTERFACE
 if HAVE_GLPK
+
+man_MANS = ppl_lpsol.1
 
 AM_CPPFLAGS = \
 -I$(top_builddir)/interfaces/C \
