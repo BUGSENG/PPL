@@ -31,7 +31,7 @@ public:
   /* @verifies PPL-SPEC-000869
      @verifies PPL-SPEC-000870 */
   const char* what() const noexcept override {
-    return "Timeout in refine1.cc";
+    return "Timeout in mipproblem2.cc";
   }
 
   /*!
@@ -63,11 +63,10 @@ public:
 */
 Timeout t;
 
-/*! \brief Checks exact witnesses and cooperative interruption of integer search.
+/*! \brief Checks exact witnesses and infeasibility after adding integrality.
 
-    The equation \f$2C+2D=9\f$ has no integral solution. Interrupting at
-    the next computational-weight checkpoint keeps this search within
-    the coefficient profile's arithmetic range.
+    The equation \f$2C+2D=9\f$ becomes infeasible once both variables
+    are constrained to be integers.
 
     @verifies PPL-SPEC-001466
     @verifies PPL-SPEC-000867
@@ -141,17 +140,31 @@ bool incremental_integrality_detects_half_integral_equality_infeasibility() {
     return false;
 
   // Set Variable D to be constrained to have an integer value.
-  // This will cause branch-and-bound not to terminate any longer.
   mip.add_to_integer_space_dimensions(Variables_Set(D));
+  return mip.solve() == UNFEASIBLE_MIP_PROBLEM && mip.OK();
+}
+
+/*! \brief Checks cooperative interruption on a bounded integer problem.
+
+    @verifies PPL-SPEC-001466
+    @verifies PPL-SPEC-000867
+    @verifies PPL-SPEC-000869
+    @verifies PPL-SPEC-000870 */
+bool bounded_integer_search_observes_weight_requests() {
+  Variable A(0);
+  Constraint_System cs;
+  cs.insert(2*A >= 1);
+  cs.insert(A <= 2);
+  MIP_Problem mip(cs.space_dimension(), cs, Linear_Expression(A), MINIMIZATION);
+  mip.add_to_integer_space_dimensions(Variables_Set(A));
 
   try {
     // Stop at the next computational-weight checkpoint.
     Threshold_Watcher<Weightwatch_Traits>
       w(1, abandon_expensive_computations, t);
 
-    pg = mip.optimizing_point();
+    (void) mip.solve();
 
-    // We should never get here.
     abandon_expensive_computations = nullptr;
     nout << "unexpected termination" << endl;
     return false;
@@ -172,4 +185,5 @@ bool incremental_integrality_detects_half_integral_equality_infeasibility() {
 
 BEGIN_MAIN
   DO_TEST(incremental_integrality_detects_half_integral_equality_infeasibility);
+  DO_TEST(bounded_integer_search_observes_weight_requests);
 END_MAIN

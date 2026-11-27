@@ -27,3 +27,11 @@ need an identified benefit and compatible contracts.
 
 - Add support for "Eventual Linear Ranking Functions"
   [BagnaraM13, LiZF16].
+
+## Solvers
+
+- Extend mixed-integer infeasibility presolve to detect incompatibilities
+  among several integer equalities, for example by exact lattice reduction.
+  Evaluate complete search strategies for unbounded mixed-integer problems.
+  Compare their costs and results with the current single-row check, including
+  models that combine integer and continuous variables.

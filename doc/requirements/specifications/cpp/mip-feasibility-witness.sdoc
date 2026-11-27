@@ -14,8 +14,9 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
-The three-argument ``is_mixed_integer_satisfiable`` shall decide the exact
-feasibility defined by [LINK: PPL-SPEC-001669], preserving both inputs.
+A successfully completed three-argument ``is_mixed_integer_satisfiable``
+shall report the exact feasibility defined by [LINK: PPL-SPEC-001669],
+preserving both inputs.
 True shall assign a ``POINT`` of the original ambient dimension that
 satisfies every original row and designated integrality restriction.
 False shall preserve the supplied ``witness``. The output shall own its

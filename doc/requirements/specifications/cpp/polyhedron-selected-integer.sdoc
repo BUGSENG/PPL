@@ -14,8 +14,8 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
-``contains_integer_point(integer_dimensions)`` shall return true exactly
-when the entry polyhedron contains a point whose selected coordinates are
+A successfully completed ``contains_integer_point(integer_dimensions)``
+shall return true exactly when the entry polyhedron contains a point whose selected coordinates are
 integers. Other coordinates shall remain real, and excluded NNC boundaries
 shall not be introduced. Empty selection shall test nonemptiness; selecting
 all coordinates shall have the existing [LINK: PPL-SPEC-001330] meaning.
@@ -25,7 +25,9 @@ A selected index outside the ambient dimension shall raise
 The represented value shall be preserved; logically const constraint extraction
 may normalize caches under [LINK: PPL-SPEC-001327]. If a required mixed
 feasibility encoding exceeds the MIP dimension limit, ``std::length_error``
-shall be raised under [LINK: PPL-SPEC-001669].
+shall be raised under [LINK: PPL-SPEC-001669]. When the query uses the
+mixed-integer solver, the equality divisibility and interruption conditions in
+[LINK: PPL-SPEC-001475] shall apply.
 
 The initialization, lifetime, synchronization, arithmetic-profile and failure
 conditions of [LINK: PPL-SPEC-001316] shall apply, including intermediate

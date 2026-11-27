@@ -332,6 +332,72 @@ unsigned mip_recursion_level = 0;
 
 namespace {
 
+/*! Rejects an equality whose integer coefficients have a common divisor that
+    does not divide its constant. Every nonzero variable coefficient must
+    refer to an integer coordinate.
+    @satisfies PPL-SPEC-001475
+    @satisfies PPL-SPEC-001476
+*/
+bool
+mip_integer_equality_is_impossible(const PPL::Constraint& row,
+                                   const PPL::Variables_Set& integers) {
+  using namespace Parma_Polyhedra_Library;
+  const Coefficient& constant = row.inhomogeneous_term();
+  if (constant == 0) {
+    return false;
+  }
+
+#ifdef PPL_GMP_INTEGERS
+  PPL_DIRTY_TEMP(mpz_class, divisor);
+  divisor = 0;
+#else
+  // The most negative coefficient's magnitude may exceed the positive
+  // signed range. Compute magnitudes in uint64_t.
+  const auto magnitude = [](Coefficient_traits::const_reference coefficient) {
+    const int64_t value = raw_value(coefficient);
+    return value < 0 ? uint64_t(0) - uint64_t(value) : uint64_t(value);
+  };
+  uint64_t divisor = 0;
+#endif
+  const auto expression = row.expression();
+  const dimension_type end = row.space_dimension() + 1;
+  for (dimension_type i = expression.first_nonzero(1, end); i != end;
+       i = expression.first_nonzero(i + 1, end)) {
+    if (integers.find(i - 1) == integers.end()) {
+      return false;
+    }
+    const auto& coefficient = expression.get(Variable(i - 1));
+#ifdef PPL_GMP_INTEGERS
+    mpz_gcd(divisor.get_mpz_t(), divisor.get_mpz_t(), coefficient.get_mpz_t());
+#else
+    divisor = std::gcd(divisor, magnitude(coefficient));
+#endif
+    if (divisor == 1) {
+      return false;
+    }
+  }
+
+  // A nonzero constant with no variable terms is also infeasible.
+#ifdef PPL_GMP_INTEGERS
+  return divisor == 0
+    || !mpz_divisible_p(constant.get_mpz_t(), divisor.get_mpz_t());
+#else
+  return divisor == 0 || magnitude(constant) % divisor != 0;
+#endif
+}
+
+bool
+mip_has_impossible_integer_equality(const PPL::MIP_Problem& problem) {
+  const PPL::Variables_Set& integers = problem.integer_space_dimensions();
+  const auto end = problem.constraints_end();
+  for (auto it = problem.constraints_begin(); it != end; ++it) {
+    if (it->is_equality() && mip_integer_equality_is_impossible(*it, integers)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 /*! Tests the nonzero variable support, ignoring trailing zero coordinates.
     Require a live constraint and a valid integer-index set.
     @satisfies PPL-SPEC-001671
@@ -649,6 +715,11 @@ PPL::MIP_Problem::is_satisfiable() const {
       if (x.i_variables.empty()) {
         return x.is_lp_satisfiable();
       }
+      if (mip_has_impossible_integer_equality(x)) {
+        x.status = UNSATISFIABLE;
+        PPL_ASSERT(x.OK());
+        return false;
+      }
       // MIP case.
       {
         // Temporarily relax the MIP into an LP problem.
@@ -701,6 +772,14 @@ PPL::MIP_Problem::solve() const{
             return OPTIMIZED_MIP_PROBLEM;
           }
         }
+        return UNFEASIBLE_MIP_PROBLEM;
+      }
+
+      // SATISFIABLE already certifies a feasible integer point.
+      if (x.status == PARTIALLY_SATISFIABLE
+          && mip_has_impossible_integer_equality(x)) {
+        x.status = UNSATISFIABLE;
+        PPL_ASSERT(x.OK());
         return UNFEASIBLE_MIP_PROBLEM;
       }
 

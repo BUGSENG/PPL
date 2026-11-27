@@ -20,6 +20,18 @@ shall include feasible problems with unbounded objective. The query may update
 solver caches without changing the problem. A real-relaxation witness alone
 shall not establish mixed integer feasibility.
 
+Before solving the real relaxation for a pending result, check each stored
+equality whose nonzero variable coefficients all belong to declared integer
+coordinates. If the greatest common divisor of those coefficients fails to
+divide the constant, report infeasibility. The check shall preserve stored
+constraints and use exact working integers. Equalities with a nonzero
+coefficient on a continuous coordinate are outside this check. Use the
+current constraints and integer selection after model changes.
+
+An integer search over an unbounded real relaxation may run indefinitely.
+Configured deterministic weight limits and supported cancellation are
+observed at solver checkpoints under [LINK: PPL-SPEC-001466].
+
 When the initial auxiliary objective is zero, the feasibility phase shall
 recognize that its upper bound is attained without pricing. Before removing
 basic artificial variables, it shall discard this completed objective. Cleanup
@@ -51,6 +63,10 @@ The mixed integer feasible region can be empty even when its real relaxation is 
 <<<
 VERIFICATION_CRITERIA: >>>
 Check real-relaxation-only solutions, exact integral witnesses, infeasible and unbounded problems, repeated queries and queries before/after solve.
+Exercise an incompatible equality over integer coordinates with an unbounded
+real relaxation, a divisible equality, an equality involving continuous
+coordinates, and a previously queried problem after constraints or integer
+selections change.
 
 Check homogeneous equalities with a certified feasible origin, dependent rows,
 and all pricing rules, both fresh and after a feasibility query. Include
@@ -103,6 +119,8 @@ nonempty region whose objective is unbounded in the requested direction, and
 shall be mutually exclusive. Repeated queries and admissible pricing choices
 shall preserve the mathematical outcome; search effort or arithmetic failure
 shall not be reported as one of these successful conclusions.
+The equality divisibility check and the search and interruption conditions in
+[LINK: PPL-SPEC-001475] shall apply.
 
 For a bounded coefficient profile, simplex row elimination shall evaluate
 complete two-product combinations and cancel the resulting row's positive

@@ -14,8 +14,8 @@ VERIFICATION_METHODS: Test, Analysis, Inspection
 LANGUAGE: CPP
 VISIBILITY: Public
 STATEMENT: >>>
-``is_mixed_integer_satisfiable(cs, integer_dimensions)`` shall return true
-exactly when :math:`\{x\in\mathbb R^n\mid cs(x),\ x_i\in\mathbb Z
+A successfully completed ``is_mixed_integer_satisfiable(cs, integer_dimensions)``
+shall return true exactly when :math:`\{x\in\mathbb R^n\mid cs(x),\ x_i\in\mathbb Z
 \text{ for selected }i\}` is nonempty, where :math:`n` is the system's ambient
 dimension. Other coordinates shall remain real, and every strict boundary shall
 retain its membership meaning. The inputs shall be preserved.
@@ -34,6 +34,9 @@ a shared continuous slack :math:`s`, with :math:`a_i x+b_i\ge s`,
 remain unchanged and shall exclude :math:`s`. Infeasibility or optimum zero
 shall yield false; a positive exact optimum shall yield true. This interface
 shall not optimize an arbitrary user objective over an open feasible set.
+
+The underlying mixed-integer search shall follow the equality divisibility and
+interruption conditions of [LINK: PPL-SPEC-001475].
 
 The initialization, lifetime, synchronization, arithmetic-profile and failure
 conditions of [LINK: PPL-SPEC-001466] shall apply, including intermediate

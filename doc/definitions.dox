@@ -472,6 +472,24 @@ Constraint views and reloadable storage expose the canonical closed rows;
 the input descriptors are preserved. These rows can participate in ordinary
 exact feasibility checking and optimization with \c MIP_Problem.
 
+\subsection Mixed_Integer_Search Mixed-Integer Search and Interruption
+
+For a mixed-integer query that needs a new result, the solver checks stored
+equalities before solving the real relaxation. If every variable with a
+nonzero coefficient in an equality is declared integer, the greatest common
+divisor of those coefficients must divide the constant for an integer
+solution to exist. For example, \f$2x-2y=1\f$ proves infeasibility when
+both coordinates are integer. An equality involving a continuous coordinate
+is outside this check. The stored constraints retain their values.
+
+Unbounded real relaxations can lead to integer searches that continue
+indefinitely. This applies to \c MIP_Problem and to queries that use its
+mixed-integer solver, including integer-point queries. To limit work,
+set a deterministic weight limit or use a supported cancellation mechanism.
+The solver observes requests at interruption checkpoints, so response time
+depends on when it reaches the next checkpoint. A completed Boolean or
+optimization result retains its exact mathematical meaning.
+
 \subsection Exact_Strict_Mixed_Integer_Feasibility Exact Feasibility with Strict Inequalities
 
 The C++ free function

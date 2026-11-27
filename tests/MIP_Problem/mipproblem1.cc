@@ -28,6 +28,96 @@ namespace {
   @verifies PPL-SPEC-001476
 */
 bool
+integer_equalities_require_divisibility() {
+  const Variable x(0), y(1);
+  const Variables_Set integers(x, y);
+  Coefficient factor = 2;
+#ifdef PPL_GMP_INTEGERS
+  factor <<= 100;
+#endif
+  MIP_Problem feasibility(2);
+  feasibility.add_constraint(factor*x - factor*y == 1);
+  feasibility.add_to_integer_space_dimensions(integers);
+  MIP_Problem optimization(feasibility);
+  optimization.set_objective_function(x);
+  return !feasibility.is_satisfiable() && feasibility.OK()
+    && optimization.solve() == UNFEASIBLE_MIP_PROBLEM && optimization.OK();
+}
+
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
+bool
+equality_divisibility_respects_continuous_support() {
+  const Variable x(0), y(1);
+  MIP_Problem problem(2);
+  problem.add_constraint(2*x - 2*y == -1);
+  problem.add_constraint(x == 0);
+  problem.add_to_integer_space_dimensions(Variables_Set(x));
+  problem.set_objective_function(y);
+
+  if (!problem.is_satisfiable() || problem.solve() != OPTIMIZED_MIP_PROBLEM) {
+    return false;
+  }
+  Coefficient numerator, denominator;
+  problem.optimal_value(numerator, denominator);
+  if (numerator != 1 || denominator != 2) {
+    return false;
+  }
+
+  // Integrality can change after an existing row has entered the tableau.
+  problem.add_to_integer_space_dimensions(Variables_Set(y));
+  return problem.solve() == UNFEASIBLE_MIP_PROBLEM && problem.OK();
+}
+
+/*!
+  @verifies PPL-SPEC-001669
+  @verifies PPL-SPEC-001670
+  @verifies PPL-SPEC-001680
+  @verifies PPL-SPEC-001682
+*/
+bool
+mixed_queries_preserve_outputs_for_indivisible_equalities() {
+  const Variable x(0), y(1), z(2);
+  const Variables_Set integers(x, y);
+  Constraint_System constraints;
+  constraints.set_space_dimension(3);
+  constraints.insert(2*x - 2*y == 1);
+  if (C_Polyhedron(constraints).contains_integer_point(integers)) {
+    return false;
+  }
+
+  const Generator original = point(z);
+  for (bool strict : {false, true}) {
+    if (strict) {
+      constraints.insert(z > 0);
+      constraints.insert(z < 1);
+    }
+    Generator witness(original);
+    if (is_mixed_integer_satisfiable(constraints, integers)
+        || is_mixed_integer_satisfiable(constraints, integers, witness)
+        || witness != original) {
+      return false;
+    }
+    for (const auto& objective : {Linear_Expression(0), Linear_Expression(z)}) {
+      Coefficient numerator = 7, denominator = 3;
+      if (optimize_mixed_integer(constraints, integers, objective,
+                                 MAXIMIZATION, numerator, denominator, witness)
+          != Mixed_Integer_Optimization_Status::INFEASIBLE
+          || numerator != 7 || denominator != 3 || witness != original) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+/*!
+  @verifies PPL-SPEC-001475
+  @verifies PPL-SPEC-001476
+*/
+bool
 large_coefficient_optimum_then_incremental_infeasibility() {
   Variable X01(0);
   Variable X02(1);
@@ -1732,6 +1822,9 @@ optimize_integer_pairwise_sum_polyhedron() {
 } // namespace
 
 BEGIN_MAIN
+  DO_TEST(integer_equalities_require_divisibility);
+  DO_TEST(equality_divisibility_respects_continuous_support);
+  DO_TEST(mixed_queries_preserve_outputs_for_indivisible_equalities);
   // Overflowing fixtures require unbounded or checked coefficients.
 #ifndef PPL_NATIVE_INTEGERS
   DO_TEST_F64(large_coefficient_optimum_then_incremental_infeasibility);

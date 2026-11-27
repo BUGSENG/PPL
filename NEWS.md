@@ -159,6 +159,14 @@ improvements.
   epsilon. See the user manual for auxiliary-dimension capacity,
   coefficient-range and exceptional-completion conditions.
 
+- Mixed-integer feasibility and optimization first check equalities whose
+  nonzero variable coefficients all belong to declared integer coordinates.
+  If their greatest common divisor does not divide the constant, the
+  equality proves infeasibility before branch-and-bound. An unbounded real
+  relaxation can still lead to an indefinite integer search. Use a
+  deterministic weight limit or supported cancellation to interrupt the
+  search at a solver checkpoint.
+
 ### Compatibility and migration from PPL 1.2
 
 #### Toolchains and dependencies

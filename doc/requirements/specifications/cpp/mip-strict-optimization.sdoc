@@ -101,7 +101,8 @@ original strict feasible set. The scalar output objects shall be distinct.
 An integer index or objective dimension outside the system's ambient dimension
 shall raise ``std::invalid_argument``. The inputs shall be preserved.
 
-The result type ``Mixed_Integer_Optimization_Status`` shall distinguish:
+A successfully completed query shall report a ``Mixed_Integer_Optimization_Status``
+that distinguishes:
 ``INFEASIBLE`` (no original feasible point), ``UNBOUNDED`` (feasible and
 unbounded in the requested direction), ``ATTAINED`` (finite attained optimum),
 and ``UNATTAINED`` (finite supremum/infimum that is not attained).
@@ -112,6 +113,8 @@ integer restriction at that value. An unattained result shall return a
 ``CLOSURE_POINT`` at that value, satisfying the weakened rows and belonging to
 the closure of a nonempty original fiber at the returned integer coordinates.
 Infeasible and unbounded results shall preserve all three outputs.
+The underlying mixed-integer search shall follow the equality divisibility and
+interruption conditions of [LINK: PPL-SPEC-001475].
 
 A constant objective shall use [LINK: PPL-SPEC-001680] and shall be attained
 exactly when the original set is nonempty. Without continuously supported
