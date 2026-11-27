@@ -40,9 +40,9 @@ PPL_TLS constinit abandon_type interruptible_request(nullptr);
 /*! @satisfies PPL-SPEC-001733 */
 typedef std::map<std::thread::id, abandon_type*> Abandon_Ptr_Map;
 /*! @satisfies PPL-SPEC-001733 */
-Abandon_Ptr_Map abandon_ptrs;
+static Abandon_Ptr_Map abandon_ptrs;
 /*! @satisfies PPL-SPEC-001733 */
-std::mutex abandon_ptrs_mutex;
+static std::mutex abandon_ptrs_mutex;
 
 /*! @satisfies PPL-SPEC-001733 */
 Abandon_Init::Abandon_Init() {
