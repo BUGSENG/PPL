@@ -27,6 +27,14 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+// The binary roundings of one third require denominators beyond the native
+// narrow coefficient types. Use an exact dyadic fraction in those profiles.
+#if defined(PPL_NATIVE_INTEGERS) && PPL_COEFFICIENT_BITS <= 16
+constexpr int fixture_divisor = 4;
+#else
+constexpr int fixture_divisor = 3;
+#endif
+
 // Tests incompatible dimensions.
 /*!
   \brief Check polyhedral linear form refinement rejects dimension mismatch.
@@ -145,17 +153,17 @@ polyhedral_rational_refinement_tightens_interval_store() {
   FP_Linear_Form lb(B);
 
   FP_Interval tmp(2);
-  tmp /= FP_Interval(3);
+  tmp /= FP_Interval(fixture_divisor);
 
   C_Polyhedron ph(2);
   ph.generalized_refine_with_linear_form_inequality(
     FP_Linear_Form(tmp), la, GREATER_THAN);
   tmp = -1;
-  tmp /= FP_Interval(3);
+  tmp /= FP_Interval(fixture_divisor);
   ph.generalized_refine_with_linear_form_inequality(
     FP_Linear_Form(tmp), -la, GREATER_OR_EQUAL);
   tmp = 1;
-  tmp /= FP_Interval(3);
+  tmp /= FP_Interval(fixture_divisor);
   ph.generalized_refine_with_linear_form_inequality(
     lb, FP_Linear_Form(tmp), LESS_OR_EQUAL);
   tmp = 0;
@@ -163,10 +171,10 @@ polyhedral_rational_refinement_tightens_interval_store() {
     -lb, FP_Linear_Form(tmp), LESS_THAN);
 
   C_Polyhedron known_result1(2);
-  known_result1.add_constraint(3*A >= 1);
-  known_result1.add_constraint(3*A <= 2);
+  known_result1.add_constraint(fixture_divisor*A >= 1);
+  known_result1.add_constraint(fixture_divisor*A <= 2);
   known_result1.add_constraint(B >= 0);
-  known_result1.add_constraint(3*B <= 1);
+  known_result1.add_constraint(fixture_divisor*B <= 1);
   print_constraints(known_result1, "*** known_result1 ***");
 
   Box<FP_Interval> box(ph);
@@ -190,7 +198,7 @@ polyhedral_rational_refinement_tightens_interval_store() {
 
 }
 
-// Tests (2/3)*B + [-0.5, 0.5] >= (1/3)*A
+// Tests (2/d)*B + [-0.5, 0.5] >= (1/d)*A, with d the fixture divisor.
 // where A = B = [-1, 1].
 /*!
   \brief Check nnc uncertain rational relation tightens interval store.
@@ -208,7 +216,7 @@ nnc_uncertain_rational_relation_tightens_interval_store() {
   store.set_interval(A, tmp0);
   store.set_interval(B, tmp0);
   FP_Interval tmp(1);
-  tmp /= FP_Interval(3);
+  tmp /= FP_Interval(fixture_divisor);
   FP_Linear_Form la(A);
   la *= tmp;
   FP_Linear_Form lb(B);
@@ -227,7 +235,7 @@ nnc_uncertain_rational_relation_tightens_interval_store() {
   print_constraints(ph, "*** ph ***");
 
   NNC_Polyhedron known_result1(2);
-  known_result1.add_constraint(2*A <= 4*B + 3);
+  known_result1.add_constraint(2*A <= 4*B + fixture_divisor);
   known_result1.add_constraint(A >= -1);
   known_result1.add_constraint(A <= 1);
   known_result1.add_constraint(B >= -1);
@@ -616,12 +624,16 @@ BEGIN_MAIN
   DO_TEST(polyhedral_linear_form_refinement_rejects_dimension_mismatch);
   DO_TEST(polyhedral_linear_form_refinement_imposes_constant_upper_bound);
   DO_TEST(polyhedral_mixed_linear_form_relations_preserve_equalities);
+#if defined(PPL_NATIVE_INTEGERS) && PPL_COEFFICIENT_BITS <= 16
+  DO_TEST(polyhedral_rational_refinement_tightens_interval_store);
+  DO_TEST(nnc_uncertain_rational_relation_tightens_interval_store);
+#else
   if (sizeof(ANALYZER_FP_FORMAT) == 4) {
 #if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 32
     DO_TEST(polyhedral_rational_refinement_tightens_interval_store);
     DO_TEST(nnc_uncertain_rational_relation_tightens_interval_store);
 #else
-    DO_TEST_F32(polyhedral_rational_refinement_tightens_interval_store);
+    DO_TEST_F32A(polyhedral_rational_refinement_tightens_interval_store);
 #ifdef NDEBUG
     DO_TEST_F16(nnc_uncertain_rational_relation_tightens_interval_store);
 #else
@@ -637,6 +649,7 @@ BEGIN_MAIN
     DO_TEST_F64(polyhedral_rational_refinement_tightens_interval_store);
     DO_TEST_F64(nnc_uncertain_rational_relation_tightens_interval_store);
   }
+#endif
   DO_TEST(finite_max_difference_preserves_negative_halfline);
   DO_TEST(finite_max_difference_preserves_positive_halfline);
   DO_TEST(finite_max_difference_preserves_strict_negative_halfline);

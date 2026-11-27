@@ -23,6 +23,14 @@ site: https://bugseng.com/ppl . */
 
 namespace {
 
+// The binary roundings of one third require denominators beyond the native
+// narrow coefficient types. Use an exact dyadic fraction in those profiles.
+#if defined(PPL_NATIVE_INTEGERS) && PPL_COEFFICIENT_BITS <= 16
+constexpr int fixture_divisor = 4;
+#else
+constexpr int fixture_divisor = 3;
+#endif
+
 // Tests ph.affine_form_image(B, 3).
 /*!
   \brief Check polyhedral assign constant linear form.
@@ -130,7 +138,7 @@ polyhedral_affine_form_half_scale_translated_quadrant() {
   return ok;
 }
 
-// Tests ph.affine_form_image(A, (B + 2) / (-3)).
+// Tests the image of A under a negative multiple of B + 2.
 /*!
   \brief Check polyhedral negative divisor image contains exact singleton.
   \return True when the stated verification or condition succeeds.
@@ -142,7 +150,7 @@ polyhedral_negative_divisor_image_contains_exact_singleton() {
   Variable B(1);
   FP_Interval_Abstract_Store store(2);
   FP_Interval tmp(-1);
-  tmp /= FP_Interval(3);
+  tmp /= FP_Interval(fixture_divisor);
   store.set_interval(A, tmp);
   store.set_interval(B, tmp);
   C_Polyhedron ph(2, EMPTY);
@@ -152,10 +160,10 @@ polyhedral_negative_divisor_image_contains_exact_singleton() {
   tmp += tmp;
   l += tmp;
   ph.affine_form_image(A, l);
-  print_constraints(ph, "*** ph.affine_form_image(A, (B + 2) / (-3)) ***");
+  print_constraints(ph, "*** ph after the negative-divisor image of A ***");
 
   C_Polyhedron known_result(2, EMPTY);
-  known_result.add_generator(point(-2*A, 3));
+  known_result.add_generator(point(-2*A, fixture_divisor));
   print_constraints(known_result, "*** known_result ***");
 
   bool ok = (ph.contains(known_result));
@@ -163,7 +171,7 @@ polyhedral_negative_divisor_image_contains_exact_singleton() {
   return ok;
 }
 
-// Tests ph.affine_form_image(B, (A - B + 2) / (-3)).
+// Tests the image of B under a negative multiple of A - B + 2.
 /*!
   \brief Check polyhedral negative divisor self image contains exact polygon.
   \return True when the stated verification or condition succeeds.
@@ -185,17 +193,19 @@ polyhedral_negative_divisor_self_image_contains_exact_polygon() {
   FP_Linear_Form l(A);
   l += tmp;
   l -= B;
-  l /= FP_Interval(-3);
+  l /= FP_Interval(-fixture_divisor);
 
   ph.affine_form_image(B, l);
   print_constraints(ph,
-    "*** ph.affine_form_image(B, (A - B + 2) / (-3)) ***");
+    "*** ph after the negative-divisor image of B ***");
 
   C_Polyhedron known_result(2, EMPTY);
   known_result.add_generator(point(2*A));
-  known_result.add_generator(point(2*A - B));
-  known_result.add_generator(point(9*A + B, 3));
-  known_result.add_generator(point(9*A - 4*B, 3));
+  known_result.add_generator(
+    point(2*fixture_divisor*A - 3*B, fixture_divisor));
+  known_result.add_generator(point(3*fixture_divisor*A + B, fixture_divisor));
+  known_result.add_generator(
+    point(3*fixture_divisor*A - 4*B, fixture_divisor));
   print_constraints(known_result, "*** known_result ***");
 
   bool ok = (ph.contains(known_result));
@@ -294,9 +304,17 @@ BEGIN_MAIN
   DO_TEST(polyhedral_assign_constant_linear_form);
   DO_TEST(polyhedral_affine_form_shear_preserves_triangle);
   DO_TEST(polyhedral_affine_form_half_scale_translated_quadrant);
+#if defined(PPL_NATIVE_INTEGERS) && PPL_COEFFICIENT_BITS <= 16
+  DO_TEST(polyhedral_negative_divisor_image_contains_exact_singleton);
+  DO_TEST(polyhedral_negative_divisor_self_image_contains_exact_polygon);
+#else
   if (sizeof(ANALYZER_FP_FORMAT) == 4) {
     DO_TEST_F32A(polyhedral_negative_divisor_image_contains_exact_singleton);
+#if defined(PPL_NATIVE_INTEGERS) && PPL_COEFFICIENT_BITS == 32 && defined(NDEBUG)
+    DO_TEST(polyhedral_negative_divisor_self_image_contains_exact_polygon);
+#else
     DO_TEST_F64A(polyhedral_negative_divisor_self_image_contains_exact_polygon);
+#endif
   }
   else if (sizeof(ANALYZER_FP_FORMAT) == 8) {
     DO_TEST_F64A(polyhedral_negative_divisor_image_contains_exact_singleton);
@@ -306,6 +324,7 @@ BEGIN_MAIN
     DO_TEST_F64(polyhedral_negative_divisor_image_contains_exact_singleton);
     DO_TEST_F64(polyhedral_negative_divisor_self_image_contains_exact_polygon);
   }
+#endif
   DO_TEST(polyhedral_double_negation_linear_form_translates_square);
   DO_TEST(nnc_affine_form_images_preserve_strict_halfline_boundaries);
 END_MAIN
