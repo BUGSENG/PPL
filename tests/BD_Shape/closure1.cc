@@ -558,13 +558,20 @@ rounded_floyd_closure_can_tighten_on_third_pass() {
     typedef TBD_Shape BDS;
     typedef BDS::coefficient_type Coeff;
 
+    // The original graph can close to 187/210, which cannot be exported
+    // as a constraint with signed 8-bit coefficients. Exercise the same
+    // reconstruction passes with exact dyadic bounds in that profile.
+    constexpr bool dyadic_bounds = PPL_COEFFICIENT_BITS == 8;
+    const int d3 = dyadic_bounds ? 4 : 3;
+    const int d5 = dyadic_bounds ? 8 : 5;
+    const int d7 = dyadic_bounds ? 16 : 7;
     Coeff f_1, f_2, f_3, f_5, f_7;
     Coeff f_1_2, f_1_3, f_1_5, f_1_7;
     assign_r(f_1, 1, ROUND_UP);
     assign_r(f_2, 2, ROUND_DOWN);
-    assign_r(f_3, 3, ROUND_DOWN);
-    assign_r(f_5, 5, ROUND_DOWN);
-    assign_r(f_7, 7, ROUND_DOWN);
+    assign_r(f_3, d3, ROUND_DOWN);
+    assign_r(f_5, d5, ROUND_DOWN);
+    assign_r(f_7, d7, ROUND_DOWN);
     div_assign_r(f_1_2, f_1, f_2, ROUND_UP);
     div_assign_r(f_1_3, f_1, f_3, ROUND_UP);
     div_assign_r(f_1_5, f_1, f_5, ROUND_UP);
@@ -572,9 +579,9 @@ rounded_floyd_closure_can_tighten_on_third_pass() {
 
     nout << "*** Possible up-approximations ***\n";
     nout << "1/2 = " << f_1_2 << "\n";
-    nout << "1/3 = " << f_1_3 << "\n";
-    nout << "1/5 = " << f_1_5 << "\n";
-    nout << "1/7 = " << f_1_7 << "\n";
+    nout << "1/" << d3 << " = " << f_1_3 << "\n";
+    nout << "1/" << d5 << " = " << f_1_5 << "\n";
+    nout << "1/" << d7 << " = " << f_1_7 << "\n";
 
     mpq_class q_1_2, q_1_3, q_1_5, q_1_7;
     fixture_stored_rational<typename BDS::coefficient_type_base>(q_1_2, f_1_2);
@@ -584,9 +591,9 @@ rounded_floyd_closure_can_tighten_on_third_pass() {
 
     nout << "\n*** Corresponding mpq_class values ***\n";
     nout << "1/2 = " << q_1_2 << "\n";
-    nout << "1/3 = " << q_1_3 << "\n";
-    nout << "1/5 = " << q_1_5 << "\n";
-    nout << "1/7 = " << q_1_7 << "\n\n";
+    nout << "1/" << d3 << " = " << q_1_3 << "\n";
+    nout << "1/" << d5 << " = " << q_1_5 << "\n";
+    nout << "1/" << d7 << " = " << q_1_7 << "\n\n";
 
     Variable A(0);
     Variable B(1);
@@ -665,7 +672,7 @@ rounded_floyd_closure_can_tighten_on_third_pass() {
     nout << "coefficients_digits = " << coefficients_digits << endl;
 
     bool imprecise_coefficients_12
-      = !coefficients_exact;
+      = !dyadic_bounds && !coefficients_exact;
     // && (coefficients_digits == 24
     //                          || coefficients_digits == 64);
 
@@ -679,7 +686,7 @@ rounded_floyd_closure_can_tighten_on_third_pass() {
       && fixture_rows_tighten(rows1, rows2, imprecise_coefficients_12);
 
     bool imprecise_coefficients_23
-      = !coefficients_exact && coefficients_digits <= 24;
+      = !dyadic_bounds && !coefficients_exact && coefficients_digits <= 24;
 
     bool bds2_contains_bds3 = bds2.contains(bds3);
     bool bds3_contains_bds2 = bds3.contains(bds2);
