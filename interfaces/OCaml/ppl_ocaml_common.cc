@@ -22,7 +22,9 @@ site: https://bugseng.com/ppl . */
 #include "ppl_ocaml_common_defs.hh"
 #include <algorithm>
 #include <climits>
+#include <cstdlib>
 #include <deque>
+#include <memory>
 #include <ranges>
 #include <unordered_set>
 #include <utility>
@@ -66,6 +68,118 @@ reset_deterministic_timeout() {
   if (abandon_expensive_computations == &deterministic_timeout_flag) {
     abandon_expensive_computations = nullptr;
   }
+}
+
+namespace {
+
+Pending_OCaml_Exception
+copy_exception_message(const char* name, const char* message) noexcept {
+  const std::size_t size = std::strlen(message);
+  if (size > static_cast<std::size_t>(Max_long)) {
+    return {};
+  }
+  // Allocate a byte for the empty diagnostic as well. A null message
+  // otherwise denotes a constant exception with no payload.
+  char* copy = static_cast<char*>(std::malloc(size + 1));
+  if (copy == nullptr) {
+    return {};
+  }
+  std::memcpy(copy, message, size + 1);
+  return {name, copy, size};
+}
+
+} // anonymous namespace
+
+/*! @satisfies PPL-SPEC-001694 Captures the native exception without entering OCaml. */
+Pending_OCaml_Exception
+capture_ocaml_exception() noexcept {
+  try {
+    throw;
+  }
+  catch (const std::bad_alloc&) {
+    return {};
+  }
+  catch (const std::invalid_argument& e) {
+    return copy_exception_message("PPL_invalid_argument", e.what());
+  }
+  catch (const std::overflow_error& e) {
+    return copy_exception_message("PPL_arithmetic_overflow", e.what());
+  }
+  catch (const std::domain_error& e) {
+    return copy_exception_message("PPL_domain_error", e.what());
+  }
+  catch (const std::length_error& e) {
+    return copy_exception_message("PPL_length_error", e.what());
+  }
+  catch (const std::logic_error& e) {
+    return copy_exception_message("PPL_logic_error", e.what());
+  }
+  catch (const std::runtime_error& e) {
+    return copy_exception_message("PPL_internal_error", e.what());
+  }
+  catch (const std::exception& e) {
+    return copy_exception_message("PPL_unknown_standard_exception", e.what());
+  }
+  catch (const timeout_exception&) {
+    return {"PPL_timeout_exception", nullptr, 0, reset_timeout};
+  }
+  catch (const deterministic_timeout_exception&) {
+    return {"PPL_timeout_exception", nullptr, 0, reset_deterministic_timeout};
+  }
+  catch (...) {
+    return copy_exception_message("PPL_unexpected_error",
+                                  "Unexpected non-standard C++ exception");
+  }
+}
+
+/*! @satisfies PPL-SPEC-001694 Releases the native diagnostic before raising. */
+[[noreturn]] void
+raise_ocaml_exception(Pending_OCaml_Exception exception) {
+  if (exception.name == nullptr) {
+    caml_raise_out_of_memory();
+  }
+  if (exception.reset_watchdog != nullptr) {
+    exception.reset_watchdog();
+  }
+
+  const value* constructor = caml_named_value(exception.name);
+  const bool has_message = exception.message != nullptr;
+  value payload = Val_unit;
+  {
+    const std::unique_ptr<char, decltype(&std::free)>
+      message(exception.message, &std::free);
+    if (has_message && constructor != nullptr) {
+      const value* allocate = caml_named_value("PPL_allocate_exception_message");
+      if (allocate == nullptr) {
+        constructor = nullptr;
+      }
+      else {
+        // The protected callback returns a managed allocation exception to us.
+        // Either outcome reaches the diagnostic owner's destructor.
+        payload = caml_callback_exn(*allocate, Val_long(exception.message_size));
+        if (!Is_exception_result(payload)) {
+          if (!Is_block(payload) || Tag_val(payload) != String_tag
+              || caml_string_length(payload) != exception.message_size) {
+            constructor = nullptr;
+          }
+          else {
+            std::memcpy(Bytes_val(payload), message.get(), exception.message_size);
+          }
+        }
+      }
+    }
+  }
+
+  if (constructor == nullptr) {
+    caml_failwith("PPL OCaml exception translation is unavailable.");
+  }
+  if (!has_message) {
+    caml_raise_constant(*constructor);
+  }
+  if (Is_exception_result(payload)) {
+    caml_raise(Extract_exception(payload));
+  }
+  caml_raise_with_arg(*constructor, payload);
 }
 
 namespace {
@@ -1108,7 +1222,7 @@ extern "C"
 CAMLprim value
 ppl_new_MIP_Problem_from_space_dimension(value d) {
   CAMLparam0();
-  try {
+  PPL_OCAML_TRY {
     const dimension_type dd = value_to_ppl_dimension(d);
     // Construction makes no managed allocation. Initialize before any GC point.
     value result = caml_alloc_custom(&MIP_Problem_custom_operations,
@@ -1122,7 +1236,7 @@ ppl_new_MIP_Problem_from_space_dimension(value d) {
     }
     CAMLreturn(result);
   }
-  CATCH_ALL
+  PPL_OCAML_CATCH
 }
 
 extern "C"
@@ -1131,7 +1245,7 @@ CAMLprim value
 ppl_new_MIP_Problem(value d, value caml_cs, value caml_cost, value caml_opt_mode) {
   value result = Val_unit;
   CAMLparam3(caml_cs, caml_cost, result);
-  try {
+  PPL_OCAML_TRY {
     const dimension_type dd = value_to_ppl_dimension(d);
     result = allocate_owned_MIP_Problem();
     const Constraint_System ppl_cs = build_ppl_Constraint_System(caml_cs);
@@ -1140,7 +1254,7 @@ ppl_new_MIP_Problem(value d, value caml_cs, value caml_cost, value caml_opt_mode
     p_MIP_Problem_val(result) = new MIP_Problem(dd, ppl_cs, ppl_cost, ppl_opt_mode);
     CAMLreturn(result);
   }
-  CATCH_ALL
+  PPL_OCAML_CATCH
 }
 
 
@@ -1148,346 +1262,392 @@ extern "C"
 /*! @satisfies PPL-SPEC-001468
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_MIP_Problem_space_dimension(value ph) try {
+ppl_MIP_Problem_space_dimension(value ph) {
   CAMLparam1(ph);
-  const MIP_Problem& pph = *p_MIP_Problem_val(ph);
-  dimension_type d = pph.space_dimension();
-  CAMLreturn(ppl_dimension_to_value(d));
+  PPL_OCAML_TRY {
+    const MIP_Problem& pph = *p_MIP_Problem_val(ph);
+    dimension_type d = pph.space_dimension();
+    CAMLreturn(ppl_dimension_to_value(d));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001473
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_MIP_Problem_integer_space_dimensions(value caml_mip) try {
+ppl_MIP_Problem_integer_space_dimensions(value caml_mip) {
   CAMLparam1(caml_mip);
   CAMLlocal2(result, new_tail);
-  MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
-  const Variables_Set& ppl_ivars = ppl_mip.integer_space_dimensions();
-  result = Val_emptylist;
-  for (const auto& dimension : std::views::reverse(std::as_const(ppl_ivars))) {
-    new_tail = caml_alloc_tuple(2);
-    Store_field(new_tail, 0, ppl_dimension_to_value(dimension));
-    Store_field(new_tail, 1, result);
-    result = new_tail;
+  PPL_OCAML_TRY {
+    MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
+    const Variables_Set& ppl_ivars = ppl_mip.integer_space_dimensions();
+    result = Val_emptylist;
+    for (const auto& dimension : std::views::reverse(std::as_const(ppl_ivars))) {
+      new_tail = caml_alloc_tuple(2);
+      Store_field(new_tail, 0, ppl_dimension_to_value(dimension));
+      Store_field(new_tail, 1, result);
+      result = new_tail;
+    }
+    CAMLreturn(result);
   }
-  CAMLreturn(result);
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001471
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_MIP_Problem_constraints(value caml_mip) try {
+ppl_MIP_Problem_constraints(value caml_mip) {
   CAMLparam1(caml_mip);
-  const MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
-  Constraint_System cs;
-  for (const auto& constraint :
-       std::ranges::subrange(ppl_mip.constraints_begin(),
-                             ppl_mip.constraints_end())) {
-    cs.insert(constraint);
+  PPL_OCAML_TRY {
+    const MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
+    Constraint_System cs;
+    for (const auto& constraint :
+         std::ranges::subrange(ppl_mip.constraints_begin(),
+                               ppl_mip.constraints_end())) {
+      cs.insert(constraint);
+    }
+    CAMLreturn(build_ocaml_constraint_system(cs));
   }
-  CAMLreturn(build_ocaml_constraint_system(cs));
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001472
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_MIP_Problem_add_space_dimensions_and_embed(value caml_mip, value dim) try {
+ppl_MIP_Problem_add_space_dimensions_and_embed(value caml_mip, value dim) {
   CAMLparam2(caml_mip, dim);
-  const dimension_type ppl_dim = value_to_ppl_dimension(dim);
-  MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
-  ppl_mip.add_space_dimensions_and_embed(ppl_dim);
-  CAMLreturn(Val_unit);
+  PPL_OCAML_TRY {
+    const dimension_type ppl_dim = value_to_ppl_dimension(dim);
+    MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
+    ppl_mip.add_space_dimensions_and_embed(ppl_dim);
+    CAMLreturn(Val_unit);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001473
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_add_to_integer_space_dimensions(value caml_mip,
-                                                value caml_ivars) try {
+                                                value caml_ivars) {
   CAMLparam2(caml_mip, caml_ivars);
-  MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
-  ppl_mip.add_to_integer_space_dimensions(build_ppl_Variables_Set(caml_ivars));
-  CAMLreturn(Val_unit);
+  PPL_OCAML_TRY {
+    MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
+    ppl_mip.add_to_integer_space_dimensions(build_ppl_Variables_Set(caml_ivars));
+    CAMLreturn(Val_unit);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001472
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_add_constraint(value caml_mip,
-                               value caml_constraint) try {
+                               value caml_constraint) {
   CAMLparam2(caml_mip, caml_constraint);
-  MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
-  ppl_mip.add_constraint(build_ppl_Constraint(caml_constraint));
-  CAMLreturn(Val_unit);
+  PPL_OCAML_TRY {
+    MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
+    ppl_mip.add_constraint(build_ppl_Constraint(caml_constraint));
+    CAMLreturn(Val_unit);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001472
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_add_constraints(value caml_mip,
-                                value caml_constraints) try {
+                                value caml_constraints) {
   CAMLparam2(caml_mip, caml_constraints);
-  MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
-  ppl_mip.add_constraints(build_ppl_Constraint_System(caml_constraints));
-  CAMLreturn(Val_unit);
+  PPL_OCAML_TRY {
+    MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
+    ppl_mip.add_constraints(build_ppl_Constraint_System(caml_constraints));
+    CAMLreturn(Val_unit);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001474
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_set_objective_function(value caml_mip,
-                                       value caml_cost) try {
+                                       value caml_cost) {
   CAMLparam2(caml_mip, caml_cost);
-  MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
-  ppl_mip.set_objective_function(build_ppl_Linear_Expression(caml_cost));
-  CAMLreturn(Val_unit);
+  PPL_OCAML_TRY {
+    MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
+    ppl_mip.set_objective_function(build_ppl_Linear_Expression(caml_cost));
+    CAMLreturn(Val_unit);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001475
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_MIP_Problem_is_satisfiable(value caml_mip) try {
+ppl_MIP_Problem_is_satisfiable(value caml_mip) {
   CAMLparam1(caml_mip);
-  MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
-  CAMLreturn(Val_bool(ppl_mip.is_satisfiable()));
+  PPL_OCAML_TRY {
+    MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
+    CAMLreturn(Val_bool(ppl_mip.is_satisfiable()));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001476
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_MIP_Problem_solve(value caml_mip) try {
+ppl_MIP_Problem_solve(value caml_mip) {
   CAMLparam1(caml_mip);
-  MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
-  MIP_Problem_Status mip_status = ppl_mip.solve();
-  switch (mip_status) {
-  case UNFEASIBLE_MIP_PROBLEM:
-    CAMLreturn(Val_int(0));
-  case UNBOUNDED_MIP_PROBLEM:
-    CAMLreturn(Val_int(1));
-  case OPTIMIZED_MIP_PROBLEM:
-    CAMLreturn(Val_int(2));
+  PPL_OCAML_TRY {
+    MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
+    MIP_Problem_Status mip_status = ppl_mip.solve();
+    switch (mip_status) {
+    case UNFEASIBLE_MIP_PROBLEM:
+      CAMLreturn(Val_int(0));
+    case UNBOUNDED_MIP_PROBLEM:
+      CAMLreturn(Val_int(1));
+    case OPTIMIZED_MIP_PROBLEM:
+      CAMLreturn(Val_int(2));
+    }
+    PPL_UNREACHABLE;
   }
-  PPL_UNREACHABLE;
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001471
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_MIP_Problem_optimization_mode(value caml_mip) try {
+ppl_MIP_Problem_optimization_mode(value caml_mip) {
   CAMLparam1(caml_mip);
-  MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
-  Optimization_Mode opt_mode = ppl_mip.optimization_mode();
-  switch (opt_mode) {
-  case MINIMIZATION:
-    CAMLreturn(Val_int(0));
-  case MAXIMIZATION:
-    CAMLreturn(Val_int(1));
+  PPL_OCAML_TRY {
+    MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
+    Optimization_Mode opt_mode = ppl_mip.optimization_mode();
+    switch (opt_mode) {
+    case MINIMIZATION:
+      CAMLreturn(Val_int(0));
+    case MAXIMIZATION:
+      CAMLreturn(Val_int(1));
+    }
+    PPL_UNREACHABLE;
   }
-  PPL_UNREACHABLE;
- }
-CATCH_ALL
+  PPL_OCAML_CATCH
+}
 
 extern "C"
 /*! @satisfies PPL-SPEC-001480
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_set_control_parameter(value caml_mip,
-                                      value caml_cp_value) try {
+                                      value caml_cp_value) {
   CAMLparam2(caml_mip, caml_cp_value);
-  MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
-  MIP_Problem::Control_Parameter_Value ppl_cp_value
-    = build_ppl_control_parameter_value(caml_cp_value);
-  ppl_mip.set_control_parameter(ppl_cp_value);
-  CAMLreturn(Val_unit);
- }
-CATCH_ALL
+  PPL_OCAML_TRY {
+    MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
+    MIP_Problem::Control_Parameter_Value ppl_cp_value
+      = build_ppl_control_parameter_value(caml_cp_value);
+    ppl_mip.set_control_parameter(ppl_cp_value);
+    CAMLreturn(Val_unit);
+  }
+  PPL_OCAML_CATCH
+}
 
 extern "C"
 /*! @satisfies PPL-SPEC-001480
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_get_control_parameter(value caml_mip,
-                                      value caml_cp_name) try {
+                                      value caml_cp_name) {
   CAMLparam2(caml_mip, caml_cp_name);
-  MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
-  MIP_Problem::Control_Parameter_Name ppl_cp_name
-    = build_ppl_mip_problem_control_parameter_name(caml_cp_name);
-  MIP_Problem::Control_Parameter_Value ppl_cp_value
-    = ppl_mip.get_control_parameter(ppl_cp_name);
-  switch (ppl_cp_value) {
-  case MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT:
-    CAMLreturn(Val_int(0));
-  case MIP_Problem::PRICING_STEEPEST_EDGE_EXACT:
-    CAMLreturn(Val_int(1));
-  case MIP_Problem::PRICING_TEXTBOOK:
-    CAMLreturn(Val_int(2));
+  PPL_OCAML_TRY {
+    MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
+    MIP_Problem::Control_Parameter_Name ppl_cp_name
+      = build_ppl_mip_problem_control_parameter_name(caml_cp_name);
+    MIP_Problem::Control_Parameter_Value ppl_cp_value
+      = ppl_mip.get_control_parameter(ppl_cp_name);
+    switch (ppl_cp_value) {
+    case MIP_Problem::PRICING_STEEPEST_EDGE_FLOAT:
+      CAMLreturn(Val_int(0));
+    case MIP_Problem::PRICING_STEEPEST_EDGE_EXACT:
+      CAMLreturn(Val_int(1));
+    case MIP_Problem::PRICING_TEXTBOOK:
+      CAMLreturn(Val_int(2));
+    }
+    PPL_UNREACHABLE;
   }
-  PPL_UNREACHABLE;
- }
-CATCH_ALL
+  PPL_OCAML_CATCH
+}
 
 extern "C"
 /*! @satisfies PPL-SPEC-001478
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_MIP_Problem_feasible_point(value caml_mip) try {
+ppl_MIP_Problem_feasible_point(value caml_mip) {
   CAMLparam1(caml_mip);
-  MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
-  CAMLreturn(build_ocaml_generator(ppl_mip.feasible_point()));
+  PPL_OCAML_TRY {
+    MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
+    CAMLreturn(build_ocaml_generator(ppl_mip.feasible_point()));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001479
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_MIP_Problem_optimizing_point(value caml_mip) try {
+ppl_MIP_Problem_optimizing_point(value caml_mip) {
   CAMLparam1(caml_mip);
-  MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
-  CAMLreturn(build_ocaml_generator(ppl_mip.optimizing_point()));
+  PPL_OCAML_TRY {
+    MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
+    CAMLreturn(build_ocaml_generator(ppl_mip.optimizing_point()));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001479
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_MIP_Problem_optimal_value(value caml_mip) try {
+ppl_MIP_Problem_optimal_value(value caml_mip) {
   CAMLparam1(caml_mip);
   CAMLlocal1(caml_return_value);
-  MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
-  PPL_DIRTY_TEMP_COEFFICIENT(num);
-  PPL_DIRTY_TEMP_COEFFICIENT(den);
-  ppl_mip.optimal_value(num, den);
-  caml_return_value = caml_alloc(2,0);
-  Store_field(caml_return_value, 0, build_ocaml_coefficient(num));
-  Store_field(caml_return_value, 1, build_ocaml_coefficient(den));
-  CAMLreturn(caml_return_value);
+  PPL_OCAML_TRY {
+    MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
+    PPL_DIRTY_TEMP_COEFFICIENT(num);
+    PPL_DIRTY_TEMP_COEFFICIENT(den);
+    ppl_mip.optimal_value(num, den);
+    caml_return_value = caml_alloc(2,0);
+    Store_field(caml_return_value, 0, build_ocaml_coefficient(num));
+    Store_field(caml_return_value, 1, build_ocaml_coefficient(den));
+    CAMLreturn(caml_return_value);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001477
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_MIP_Problem_evaluate_objective_function(value caml_mip,
-                                            value caml_generator) try {
+                                            value caml_generator) {
   CAMLparam2(caml_mip, caml_generator);
   CAMLlocal1(caml_return_value);
-  Generator g = build_ppl_Generator(caml_generator);
-  MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
-  PPL_DIRTY_TEMP_COEFFICIENT(num);
-  PPL_DIRTY_TEMP_COEFFICIENT(den);
-  ppl_mip.evaluate_objective_function(g, num, den);
-  caml_return_value = caml_alloc(2,0);
-  Store_field(caml_return_value, 0, build_ocaml_coefficient(num));
-  Store_field(caml_return_value, 1, build_ocaml_coefficient(den));
-  CAMLreturn(caml_return_value);
+  PPL_OCAML_TRY {
+    Generator g = build_ppl_Generator(caml_generator);
+    MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
+    PPL_DIRTY_TEMP_COEFFICIENT(num);
+    PPL_DIRTY_TEMP_COEFFICIENT(den);
+    ppl_mip.evaluate_objective_function(g, num, den);
+    caml_return_value = caml_alloc(2,0);
+    Store_field(caml_return_value, 0, build_ocaml_coefficient(num));
+    Store_field(caml_return_value, 1, build_ocaml_coefficient(den));
+    CAMLreturn(caml_return_value);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001482
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_MIP_Problem_OK(value caml_mip) try {
+ppl_MIP_Problem_OK(value caml_mip) {
   CAMLparam1(caml_mip);
-  MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
-  CAMLreturn(Val_bool(ppl_mip.OK()));
+  PPL_OCAML_TRY {
+    MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
+    CAMLreturn(Val_bool(ppl_mip.OK()));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001471
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_MIP_Problem_objective_function(value caml_mip) try {
+ppl_MIP_Problem_objective_function(value caml_mip) {
   CAMLparam1(caml_mip);
   CAMLlocal4(homogeneous_term, inhomogeneous_term, sum, coeff);
-  const MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
-  const Linear_Expression& ppl_obj_func = ppl_mip.objective_function();
-  homogeneous_term = get_linear_expression(ppl_obj_func);
-  inhomogeneous_term
-    = build_ocaml_coefficient(ppl_obj_func.inhomogeneous_term());
-  coeff = caml_alloc(1,1);
-  Store_field(coeff, 0, inhomogeneous_term);
-  sum = caml_alloc(2,4);
-  Store_field(sum, 0, homogeneous_term);
-  Store_field(sum, 1, coeff);
-  CAMLreturn(sum);
+  PPL_OCAML_TRY {
+    const MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
+    const Linear_Expression& ppl_obj_func = ppl_mip.objective_function();
+    homogeneous_term = get_linear_expression(ppl_obj_func);
+    inhomogeneous_term
+      = build_ocaml_coefficient(ppl_obj_func.inhomogeneous_term());
+    coeff = caml_alloc(1,1);
+    Store_field(coeff, 0, inhomogeneous_term);
+    sum = caml_alloc(2,4);
+    Store_field(sum, 0, homogeneous_term);
+    Store_field(sum, 1, coeff);
+    CAMLreturn(sum);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001470
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_MIP_Problem_clear(value caml_mip) try {
+ppl_MIP_Problem_clear(value caml_mip) {
   CAMLparam1(caml_mip);
-  MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
-  ppl_mip.clear();
-  CAMLreturn(Val_unit);
+  PPL_OCAML_TRY {
+    MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
+    ppl_mip.clear();
+    CAMLreturn(Val_unit);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001474
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_MIP_Problem_set_optimization_mode(value caml_mip, value caml_opt_mode) try{
+ppl_MIP_Problem_set_optimization_mode(value caml_mip, value caml_opt_mode) {
   CAMLparam2(caml_mip, caml_opt_mode);
-  Optimization_Mode ppl_opt_mode= build_ppl_opt_mode(caml_opt_mode);
-  MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
-  ppl_mip.set_optimization_mode(ppl_opt_mode);
-  CAMLreturn(Val_unit);
+  PPL_OCAML_TRY {
+    Optimization_Mode ppl_opt_mode= build_ppl_opt_mode(caml_opt_mode);
+    MIP_Problem& ppl_mip = *p_MIP_Problem_val(caml_mip);
+    ppl_mip.set_optimization_mode(ppl_opt_mode);
+    CAMLreturn(Val_unit);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001470
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_MIP_Problem_swap(value caml_mip1, value caml_mip2) try{
+ppl_MIP_Problem_swap(value caml_mip1, value caml_mip2) {
   CAMLparam2(caml_mip1, caml_mip2);
-  MIP_Problem& ppl_mip1 = *p_MIP_Problem_val(caml_mip1);
-  MIP_Problem& ppl_mip2 = *p_MIP_Problem_val(caml_mip2);
-  swap(ppl_mip1, ppl_mip2);
-  CAMLreturn(Val_unit);
+  PPL_OCAML_TRY {
+    MIP_Problem& ppl_mip1 = *p_MIP_Problem_val(caml_mip1);
+    MIP_Problem& ppl_mip2 = *p_MIP_Problem_val(caml_mip2);
+    swap(ppl_mip1, ppl_mip2);
+    CAMLreturn(Val_unit);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001481
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_MIP_Problem_ascii_dump(value caml_mip) try {
+ppl_MIP_Problem_ascii_dump(value caml_mip) {
   CAMLparam1(caml_mip);
-  MIP_Problem& mip = *p_MIP_Problem_val(caml_mip);
-  std::ostringstream s;
-  mip.ascii_dump(s);
-  CAMLreturn(caml_copy_string(s.str().c_str()));
+  PPL_OCAML_TRY {
+    MIP_Problem& mip = *p_MIP_Problem_val(caml_mip);
+    std::ostringstream s;
+    mip.ascii_dump(s);
+    CAMLreturn(caml_copy_string(s.str().c_str()));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /** @satisfies PPL-SPEC-001693 Publishes native ownership only after managed allocation. */
@@ -1495,13 +1655,13 @@ CAMLprim value
 ppl_new_PIP_Problem_from_space_dimension(value d) {
   value result = Val_unit;
   CAMLparam1(result);
-  try {
+  PPL_OCAML_TRY {
     const dimension_type dd = value_to_ppl_dimension(d);
     result = allocate_native_ocaml_owner<PIP_Problem>(&PIP_Problem_custom_operations);
     raw_p_PIP_Problem_val(result) = new PIP_Problem(dd);
     CAMLreturn(wrap_owned_PIP_Problem(result));
   }
-  CATCH_ALL
+  PPL_OCAML_CATCH
 }
 
 extern "C"
@@ -1510,7 +1670,7 @@ CAMLprim value
 ppl_new_PIP_Problem(value d, value caml_cs, value caml_vset) {
   value result = Val_unit;
   CAMLparam3(caml_cs, caml_vset, result);
-  try {
+  PPL_OCAML_TRY {
     const dimension_type dd = value_to_ppl_dimension(d);
     result = allocate_native_ocaml_owner<PIP_Problem>(&PIP_Problem_custom_operations);
     {
@@ -1521,7 +1681,7 @@ ppl_new_PIP_Problem(value d, value caml_cs, value caml_vset) {
     }
     CAMLreturn(wrap_owned_PIP_Problem(result));
   }
-  CATCH_ALL
+  PPL_OCAML_CATCH
 }
 
 
@@ -1529,307 +1689,347 @@ extern "C"
 /*! @satisfies PPL-SPEC-001484
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_PIP_Problem_space_dimension(value pip) try {
+ppl_PIP_Problem_space_dimension(value pip) {
   CAMLparam1(pip);
-  const PIP_Problem& ppip = *p_PIP_Problem_val(pip);
-  const dimension_type d = ppip.space_dimension();
-  CAMLreturn(ppl_dimension_to_value(d));
+  PPL_OCAML_TRY {
+    const PIP_Problem& ppip = *p_PIP_Problem_val(pip);
+    const dimension_type d = ppip.space_dimension();
+    CAMLreturn(ppl_dimension_to_value(d));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001487
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_PIP_Problem_parameter_space_dimensions(value caml_pip) try {
+ppl_PIP_Problem_parameter_space_dimensions(value caml_pip) {
   CAMLparam1(caml_pip);
   CAMLlocal2(result, new_tail);
-  PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
-  const Variables_Set& ppl_ivars = ppl_pip.parameter_space_dimensions();
-  result = Val_emptylist;
-  for (const auto& dimension : std::views::reverse(std::as_const(ppl_ivars))) {
-    new_tail = caml_alloc_tuple(2);
-    Store_field(new_tail, 0, ppl_dimension_to_value(dimension));
-    Store_field(new_tail, 1, result);
-    result = new_tail;
+  PPL_OCAML_TRY {
+    PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
+    const Variables_Set& ppl_ivars = ppl_pip.parameter_space_dimensions();
+    result = Val_emptylist;
+    for (const auto& dimension : std::views::reverse(std::as_const(ppl_ivars))) {
+      new_tail = caml_alloc_tuple(2);
+      Store_field(new_tail, 0, ppl_dimension_to_value(dimension));
+      Store_field(new_tail, 1, result);
+      result = new_tail;
+    }
+    CAMLreturn(result);
   }
-  CAMLreturn(result);
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001487
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_PIP_Problem_constraints(value caml_pip) try {
+ppl_PIP_Problem_constraints(value caml_pip) {
   CAMLparam1(caml_pip);
-  const PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
-  Constraint_System cs;
-  for (const auto& constraint :
-       std::ranges::subrange(ppl_pip.constraints_begin(),
-                             ppl_pip.constraints_end())) {
-    cs.insert(constraint);
+  PPL_OCAML_TRY {
+    const PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
+    Constraint_System cs;
+    for (const auto& constraint :
+         std::ranges::subrange(ppl_pip.constraints_begin(),
+                               ppl_pip.constraints_end())) {
+      cs.insert(constraint);
+    }
+    CAMLreturn(build_ocaml_constraint_system(cs));
   }
-  CAMLreturn(build_ocaml_constraint_system(cs));
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001486
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_add_space_dimensions_and_embed(value caml_pip,
-                                               value vdim, value pdim) try {
+                                               value vdim, value pdim) {
   CAMLparam3(caml_pip, vdim, pdim);
-  dimension_type ppl_vdim = value_to_ppl_dimension(vdim);
-  dimension_type ppl_pdim = value_to_ppl_dimension(pdim);
-  PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
-  invalidate_PIP_Problem_views(caml_pip);
-  ppl_pip.add_space_dimensions_and_embed(ppl_vdim, ppl_pdim);
-  CAMLreturn(Val_unit);
+  PPL_OCAML_TRY {
+    dimension_type ppl_vdim = value_to_ppl_dimension(vdim);
+    dimension_type ppl_pdim = value_to_ppl_dimension(pdim);
+    PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
+    invalidate_PIP_Problem_views(caml_pip);
+    ppl_pip.add_space_dimensions_and_embed(ppl_vdim, ppl_pdim);
+    CAMLreturn(Val_unit);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001487
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_add_to_parameter_space_dimensions(value caml_pip,
-                                                  value caml_ivars) try {
+                                                  value caml_ivars) {
   CAMLparam2(caml_pip, caml_ivars);
-  PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
-  invalidate_PIP_Problem_views(caml_pip);
-  ppl_pip.add_to_parameter_space_dimensions
-    (build_ppl_Variables_Set(caml_ivars));
-  CAMLreturn(Val_unit);
+  PPL_OCAML_TRY {
+    PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
+    invalidate_PIP_Problem_views(caml_pip);
+    ppl_pip.add_to_parameter_space_dimensions
+      (build_ppl_Variables_Set(caml_ivars));
+    CAMLreturn(Val_unit);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001488
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_add_constraint(value caml_pip,
-                               value caml_constraint) try {
+                               value caml_constraint) {
   CAMLparam2(caml_pip, caml_constraint);
-  PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
-  invalidate_PIP_Problem_views(caml_pip);
-  ppl_pip.add_constraint(build_ppl_Constraint(caml_constraint));
-  CAMLreturn(Val_unit);
+  PPL_OCAML_TRY {
+    PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
+    invalidate_PIP_Problem_views(caml_pip);
+    ppl_pip.add_constraint(build_ppl_Constraint(caml_constraint));
+    CAMLreturn(Val_unit);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001488
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_add_constraints(value caml_pip,
-                                value caml_constraints) try {
+                                value caml_constraints) {
   CAMLparam2(caml_pip, caml_constraints);
-  PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
-  invalidate_PIP_Problem_views(caml_pip);
-  ppl_pip.add_constraints(build_ppl_Constraint_System(caml_constraints));
-  CAMLreturn(Val_unit);
+  PPL_OCAML_TRY {
+    PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
+    invalidate_PIP_Problem_views(caml_pip);
+    ppl_pip.add_constraints(build_ppl_Constraint_System(caml_constraints));
+    CAMLreturn(Val_unit);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001492
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_set_big_parameter_dimension(value caml_pip,
-                                            value caml_dim) try {
+                                            value caml_dim) {
   CAMLparam2(caml_pip, caml_dim);
-  const dimension_type ppl_dim = value_to_ppl_dimension(caml_dim);
-  PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
-  invalidate_PIP_Problem_views(caml_pip);
-  ppl_pip.set_big_parameter_dimension(ppl_dim);
-  CAMLreturn(Val_unit);
-}
-CATCH_ALL
-
-extern "C"
-/*! @satisfies PPL-SPEC-001492
-    @satisfies PPL-SPEC-001693 */
-CAMLprim value
-ppl_PIP_Problem_get_big_parameter_dimension(value caml_pip) try {
-  CAMLparam1(caml_pip);
-  PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
-  dimension_type d = ppl_pip.get_big_parameter_dimension();
-  if (d == not_a_dimension())
-    throw std::invalid_argument("ppl_PIP_Problem_get_big_parameter_dimension"
-                                "(pip):\n"
-                                "big parameter dimension has not been set.");
-  CAMLreturn(ppl_dimension_to_value(d));
-}
-CATCH_ALL
-
-extern "C"
-/*! @satisfies PPL-SPEC-001492
-    @satisfies PPL-SPEC-001693 */
-CAMLprim value
-ppl_PIP_Problem_has_big_parameter_dimension(value caml_pip) try {
-  CAMLparam1(caml_pip);
-  PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
-  dimension_type d = ppl_pip.get_big_parameter_dimension();
-  CAMLreturn(Val_bool(d != not_a_dimension()));
-}
-CATCH_ALL
-
-extern "C"
-/*! @satisfies PPL-SPEC-001489
-    @satisfies PPL-SPEC-001693 */
-CAMLprim value
-ppl_PIP_Problem_is_satisfiable(value caml_pip) try {
-  CAMLparam1(caml_pip);
-  PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
-  CAMLreturn(Val_bool(ppl_pip.is_satisfiable()));
-}
-CATCH_ALL
-
-extern "C"
-/*! @satisfies PPL-SPEC-001489
-    @satisfies PPL-SPEC-001693 */
-CAMLprim value
-ppl_PIP_Problem_solve(value caml_pip) try {
-  CAMLparam1(caml_pip);
-  PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
-  PIP_Problem_Status pip_status = ppl_pip.solve();
-  switch (pip_status) {
-  case UNFEASIBLE_PIP_PROBLEM:
-    CAMLreturn(Val_int(0));
-  case OPTIMIZED_PIP_PROBLEM:
-    CAMLreturn(Val_int(1));
+  PPL_OCAML_TRY {
+    const dimension_type ppl_dim = value_to_ppl_dimension(caml_dim);
+    PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
+    invalidate_PIP_Problem_views(caml_pip);
+    ppl_pip.set_big_parameter_dimension(ppl_dim);
+    CAMLreturn(Val_unit);
   }
-  PPL_UNREACHABLE;
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
+
+extern "C"
+/*! @satisfies PPL-SPEC-001492
+    @satisfies PPL-SPEC-001693 */
+CAMLprim value
+ppl_PIP_Problem_get_big_parameter_dimension(value caml_pip) {
+  CAMLparam1(caml_pip);
+  PPL_OCAML_TRY {
+    PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
+    dimension_type d = ppl_pip.get_big_parameter_dimension();
+    if (d == not_a_dimension())
+      throw std::invalid_argument("ppl_PIP_Problem_get_big_parameter_dimension"
+                                  "(pip):\n"
+                                  "big parameter dimension has not been set.");
+    CAMLreturn(ppl_dimension_to_value(d));
+  }
+  PPL_OCAML_CATCH
+}
+
+extern "C"
+/*! @satisfies PPL-SPEC-001492
+    @satisfies PPL-SPEC-001693 */
+CAMLprim value
+ppl_PIP_Problem_has_big_parameter_dimension(value caml_pip) {
+  CAMLparam1(caml_pip);
+  PPL_OCAML_TRY {
+    PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
+    dimension_type d = ppl_pip.get_big_parameter_dimension();
+    CAMLreturn(Val_bool(d != not_a_dimension()));
+  }
+  PPL_OCAML_CATCH
+}
+
+extern "C"
+/*! @satisfies PPL-SPEC-001489
+    @satisfies PPL-SPEC-001693 */
+CAMLprim value
+ppl_PIP_Problem_is_satisfiable(value caml_pip) {
+  CAMLparam1(caml_pip);
+  PPL_OCAML_TRY {
+    PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
+    CAMLreturn(Val_bool(ppl_pip.is_satisfiable()));
+  }
+  PPL_OCAML_CATCH
+}
+
+extern "C"
+/*! @satisfies PPL-SPEC-001489
+    @satisfies PPL-SPEC-001693 */
+CAMLprim value
+ppl_PIP_Problem_solve(value caml_pip) {
+  CAMLparam1(caml_pip);
+  PPL_OCAML_TRY {
+    PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
+    PIP_Problem_Status pip_status = ppl_pip.solve();
+    switch (pip_status) {
+    case UNFEASIBLE_PIP_PROBLEM:
+      CAMLreturn(Val_int(0));
+    case OPTIMIZED_PIP_PROBLEM:
+      CAMLreturn(Val_int(1));
+    }
+    PPL_UNREACHABLE;
+  }
+  PPL_OCAML_CATCH
+}
 
 extern "C"
 /*! @satisfies PPL-SPEC-001491
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_set_control_parameter(value caml_pip,
-                                      value caml_cp_value) try {
+                                      value caml_cp_value) {
   CAMLparam2(caml_pip, caml_cp_value);
-  PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
-  PIP_Problem::Control_Parameter_Value ppl_cp_value
-    = build_ppl_pip_problem_control_parameter_value(caml_cp_value);
-  invalidate_PIP_Problem_views(caml_pip);
-  ppl_pip.set_control_parameter(ppl_cp_value);
-  CAMLreturn(Val_unit);
- }
-CATCH_ALL
+  PPL_OCAML_TRY {
+    PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
+    PIP_Problem::Control_Parameter_Value ppl_cp_value
+      = build_ppl_pip_problem_control_parameter_value(caml_cp_value);
+    invalidate_PIP_Problem_views(caml_pip);
+    ppl_pip.set_control_parameter(ppl_cp_value);
+    CAMLreturn(Val_unit);
+  }
+  PPL_OCAML_CATCH
+}
 
 extern "C"
 /*! @satisfies PPL-SPEC-001491
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Problem_get_control_parameter(value caml_pip,
-                                      value caml_cp_name) try {
+                                      value caml_cp_name) {
   CAMLparam2(caml_pip, caml_cp_name);
-  PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
-  PIP_Problem::Control_Parameter_Name ppl_cp_name
-    = build_ppl_pip_problem_control_parameter_name(caml_cp_name);
-  PIP_Problem::Control_Parameter_Value ppl_cp_value
-    = ppl_pip.get_control_parameter(ppl_cp_name);
-  switch (ppl_cp_value) {
-  case PIP_Problem::CUTTING_STRATEGY_FIRST:
-    CAMLreturn(Val_int(0));
-  case PIP_Problem::CUTTING_STRATEGY_DEEPEST:
-    CAMLreturn(Val_int(1));
-  case PIP_Problem::CUTTING_STRATEGY_ALL:
-    CAMLreturn(Val_int(2));
-  case PIP_Problem::PIVOT_ROW_STRATEGY_FIRST:
-    CAMLreturn(Val_int(3));
-  case PIP_Problem::PIVOT_ROW_STRATEGY_MAX_COLUMN:
-    CAMLreturn(Val_int(4));
-  default:
-    PPL_UNREACHABLE;
-    CAMLreturn(Val_int(5));
+  PPL_OCAML_TRY {
+    PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
+    PIP_Problem::Control_Parameter_Name ppl_cp_name
+      = build_ppl_pip_problem_control_parameter_name(caml_cp_name);
+    PIP_Problem::Control_Parameter_Value ppl_cp_value
+      = ppl_pip.get_control_parameter(ppl_cp_name);
+    switch (ppl_cp_value) {
+    case PIP_Problem::CUTTING_STRATEGY_FIRST:
+      CAMLreturn(Val_int(0));
+    case PIP_Problem::CUTTING_STRATEGY_DEEPEST:
+      CAMLreturn(Val_int(1));
+    case PIP_Problem::CUTTING_STRATEGY_ALL:
+      CAMLreturn(Val_int(2));
+    case PIP_Problem::PIVOT_ROW_STRATEGY_FIRST:
+      CAMLreturn(Val_int(3));
+    case PIP_Problem::PIVOT_ROW_STRATEGY_MAX_COLUMN:
+      CAMLreturn(Val_int(4));
+    default:
+      PPL_UNREACHABLE;
+      CAMLreturn(Val_int(5));
+    }
   }
- }
-CATCH_ALL
+  PPL_OCAML_CATCH
+}
 
 extern "C"
 /*! @satisfies PPL-SPEC-001490
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_PIP_Problem_solution(value caml_pip) try {
+ppl_PIP_Problem_solution(value caml_pip) {
   CAMLparam1(caml_pip);
   CAMLlocal1(token);
-  PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
-  token = Field(caml_pip, 1);
-  const PIP_Tree_Node* ppl_node = ppl_pip.solution();
-  CAMLreturn(unregistered_value_p_PIP_Tree_Node(ppl_node, caml_pip, token));
+  PPL_OCAML_TRY {
+    PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
+    token = Field(caml_pip, 1);
+    const PIP_Tree_Node* ppl_node = ppl_pip.solution();
+    CAMLreturn(unregistered_value_p_PIP_Tree_Node(ppl_node, caml_pip, token));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001490
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_PIP_Problem_optimizing_solution(value caml_pip) try {
+ppl_PIP_Problem_optimizing_solution(value caml_pip) {
   CAMLparam1(caml_pip);
   CAMLlocal1(token);
-  PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
-  token = Field(caml_pip, 1);
-  const PIP_Tree_Node* ppl_node = ppl_pip.optimizing_solution();
-  CAMLreturn(unregistered_value_p_PIP_Tree_Node(ppl_node, caml_pip, token));
+  PPL_OCAML_TRY {
+    PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
+    token = Field(caml_pip, 1);
+    const PIP_Tree_Node* ppl_node = ppl_pip.optimizing_solution();
+    CAMLreturn(unregistered_value_p_PIP_Tree_Node(ppl_node, caml_pip, token));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001495
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_PIP_Problem_OK(value caml_pip) try {
+ppl_PIP_Problem_OK(value caml_pip) {
   CAMLparam1(caml_pip);
-  PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
-  CAMLreturn(Val_bool(ppl_pip.OK()));
+  PPL_OCAML_TRY {
+    PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
+    CAMLreturn(Val_bool(ppl_pip.OK()));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001485
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_PIP_Problem_clear(value caml_pip) try {
+ppl_PIP_Problem_clear(value caml_pip) {
   CAMLparam1(caml_pip);
-  PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
-  invalidate_PIP_Problem_views(caml_pip);
-  ppl_pip.clear();
-  CAMLreturn(Val_unit);
+  PPL_OCAML_TRY {
+    PIP_Problem& ppl_pip = *p_PIP_Problem_val(caml_pip);
+    invalidate_PIP_Problem_views(caml_pip);
+    ppl_pip.clear();
+    CAMLreturn(Val_unit);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001485
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_PIP_Problem_swap(value caml_pip1, value caml_pip2) try{
+ppl_PIP_Problem_swap(value caml_pip1, value caml_pip2) {
   CAMLparam2(caml_pip1, caml_pip2);
-  PIP_Problem& ppl_pip1 = *p_PIP_Problem_val(caml_pip1);
-  PIP_Problem& ppl_pip2 = *p_PIP_Problem_val(caml_pip2);
-  invalidate_PIP_Problem_views(caml_pip1);
-  invalidate_PIP_Problem_views(caml_pip2);
-  swap(ppl_pip1, ppl_pip2);
-  CAMLreturn(Val_unit);
+  PPL_OCAML_TRY {
+    PIP_Problem& ppl_pip1 = *p_PIP_Problem_val(caml_pip1);
+    PIP_Problem& ppl_pip2 = *p_PIP_Problem_val(caml_pip2);
+    invalidate_PIP_Problem_views(caml_pip1);
+    invalidate_PIP_Problem_views(caml_pip2);
+    swap(ppl_pip1, ppl_pip2);
+    CAMLreturn(Val_unit);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001494
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_PIP_Problem_ascii_dump(value caml_pip) try {
+ppl_PIP_Problem_ascii_dump(value caml_pip) {
   CAMLparam1(caml_pip);
-  PIP_Problem& pip = *p_PIP_Problem_val(caml_pip);
-  std::ostringstream s;
-  pip.ascii_dump(s);
-  CAMLreturn(caml_copy_string(s.str().c_str()));
+  PPL_OCAML_TRY {
+    PIP_Problem& pip = *p_PIP_Problem_val(caml_pip);
+    std::ostringstream s;
+    pip.ascii_dump(s);
+    CAMLreturn(caml_copy_string(s.str().c_str()));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 /*! @satisfies PPL-SPEC-001496
     @satisfies PPL-SPEC-001497
@@ -1855,16 +2055,18 @@ extern "C"
     @satisfies PPL-SPEC-001692
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_PIP_Tree_Node_constraints(value caml_node) try {
+ppl_PIP_Tree_Node_constraints(value caml_node) {
   CAMLparam1(caml_node);
-  const PIP_Tree_Node* ppl_node = p_PIP_Tree_Node_val(caml_node);
-  if (ppl_node == 0)
-    throw std::invalid_argument("ppl_PIP_Tree_Node_constraints(node):\n"
-                                "node is bottom.");
-  const Constraint_System& ppl_cs = ppl_node->constraints();
-  CAMLreturn(build_ocaml_constraint_system(ppl_cs));
+  PPL_OCAML_TRY {
+    const PIP_Tree_Node* ppl_node = p_PIP_Tree_Node_val(caml_node);
+    if (ppl_node == 0)
+      throw std::invalid_argument("ppl_PIP_Tree_Node_constraints(node):\n"
+                                  "node is bottom.");
+    const Constraint_System& ppl_cs = ppl_node->constraints();
+    CAMLreturn(build_ocaml_constraint_system(ppl_cs));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001496
@@ -1872,12 +2074,14 @@ extern "C"
     @satisfies PPL-SPEC-001692
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_PIP_Tree_Node_is_bottom(value caml_node) try {
+ppl_PIP_Tree_Node_is_bottom(value caml_node) {
   CAMLparam1(caml_node);
-  const PIP_Tree_Node* ppl_node = p_PIP_Tree_Node_val(caml_node);
-  CAMLreturn(Val_bool(ppl_node == 0));
+  PPL_OCAML_TRY {
+    const PIP_Tree_Node* ppl_node = p_PIP_Tree_Node_val(caml_node);
+    CAMLreturn(Val_bool(ppl_node == 0));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001496
@@ -1885,13 +2089,15 @@ extern "C"
     @satisfies PPL-SPEC-001692
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_PIP_Tree_Node_is_solution(value caml_node) try {
+ppl_PIP_Tree_Node_is_solution(value caml_node) {
   CAMLparam1(caml_node);
-  const PIP_Tree_Node* ppl_node = p_PIP_Tree_Node_val(caml_node);
-  CAMLreturn(Val_bool(ppl_node != 0
-                      && ppl_node->as_solution() != 0));
+  PPL_OCAML_TRY {
+    const PIP_Tree_Node* ppl_node = p_PIP_Tree_Node_val(caml_node);
+    CAMLreturn(Val_bool(ppl_node != 0
+                        && ppl_node->as_solution() != 0));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001496
@@ -1899,13 +2105,15 @@ extern "C"
     @satisfies PPL-SPEC-001692
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_PIP_Tree_Node_is_decision(value caml_node) try {
+ppl_PIP_Tree_Node_is_decision(value caml_node) {
   CAMLparam1(caml_node);
-  const PIP_Tree_Node* ppl_node = p_PIP_Tree_Node_val(caml_node);
-  CAMLreturn(Val_bool(ppl_node != 0
-                      && ppl_node->as_decision() != 0));
+  PPL_OCAML_TRY {
+    const PIP_Tree_Node* ppl_node = p_PIP_Tree_Node_val(caml_node);
+    CAMLreturn(Val_bool(ppl_node != 0
+                        && ppl_node->as_decision() != 0));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001496
@@ -1913,27 +2121,29 @@ extern "C"
     @satisfies PPL-SPEC-001692
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_PIP_Tree_Node_artificials(value caml_node) try {
+ppl_PIP_Tree_Node_artificials(value caml_node) {
   CAMLparam1(caml_node);
   CAMLlocal2(result, new_tail);
-  const PIP_Tree_Node* ppl_node = p_PIP_Tree_Node_val(caml_node);
-  if (ppl_node == 0)
-    throw std::invalid_argument("ppl_PIP_Tree_Node_artificials(node):\n"
-                                "node is bottom.");
-  result = Val_emptylist;
-  // Prepending reverses traversal order: visit the stored sequence backwards.
-  auto first = ppl_node->art_parameter_begin();
-  auto current = ppl_node->art_parameter_end();
-  while (current != first) {
-    --current;
-    new_tail = caml_alloc_tuple(2);
-    Store_field(new_tail, 0, build_ocaml_artificial_parameter(*current));
-    Store_field(new_tail, 1, result);
-    result = new_tail;
+  PPL_OCAML_TRY {
+    const PIP_Tree_Node* ppl_node = p_PIP_Tree_Node_val(caml_node);
+    if (ppl_node == 0)
+      throw std::invalid_argument("ppl_PIP_Tree_Node_artificials(node):\n"
+                                  "node is bottom.");
+    result = Val_emptylist;
+    // Prepending reverses traversal order: visit the stored sequence backwards.
+    auto first = ppl_node->art_parameter_begin();
+    auto current = ppl_node->art_parameter_end();
+    while (current != first) {
+      --current;
+      new_tail = caml_alloc_tuple(2);
+      Store_field(new_tail, 0, build_ocaml_artificial_parameter(*current));
+      Store_field(new_tail, 1, result);
+      result = new_tail;
+    }
+    CAMLreturn(result);
   }
-  CAMLreturn(result);
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001496
@@ -1941,15 +2151,17 @@ extern "C"
     @satisfies PPL-SPEC-001692
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_PIP_Tree_Node_OK(value caml_node) try {
+ppl_PIP_Tree_Node_OK(value caml_node) {
   CAMLparam1(caml_node);
-  const PIP_Tree_Node* ppl_node = p_PIP_Tree_Node_val(caml_node);
-  if (ppl_node == 0)
-    throw std::invalid_argument("ppl_PIP_Tree_Node_OK(node):\n"
-                                "node is bottom.");
-  CAMLreturn(Val_bool(ppl_node->OK()));
+  PPL_OCAML_TRY {
+    const PIP_Tree_Node* ppl_node = p_PIP_Tree_Node_val(caml_node);
+    if (ppl_node == 0)
+      throw std::invalid_argument("ppl_PIP_Tree_Node_OK(node):\n"
+                                  "node is bottom.");
+    CAMLreturn(Val_bool(ppl_node->OK()));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001496
@@ -1957,17 +2169,19 @@ extern "C"
     @satisfies PPL-SPEC-001692
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_PIP_Tree_Node_ascii_dump(value caml_node) try {
+ppl_PIP_Tree_Node_ascii_dump(value caml_node) {
   CAMLparam1(caml_node);
-  const PIP_Tree_Node* ppl_node = p_PIP_Tree_Node_val(caml_node);
-  if (ppl_node == 0)
-    throw std::invalid_argument("ppl_PIP_Tree_Node_ascii_dump(node):\n"
-                                "node is bottom.");
-  std::ostringstream s;
-  ppl_node->ascii_dump(s);
-  CAMLreturn(caml_copy_string(s.str().c_str()));
+  PPL_OCAML_TRY {
+    const PIP_Tree_Node* ppl_node = p_PIP_Tree_Node_val(caml_node);
+    if (ppl_node == 0)
+      throw std::invalid_argument("ppl_PIP_Tree_Node_ascii_dump(node):\n"
+                                  "node is bottom.");
+    std::ostringstream s;
+    ppl_node->ascii_dump(s);
+    CAMLreturn(caml_copy_string(s.str().c_str()));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001496
@@ -1976,23 +2190,25 @@ extern "C"
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
 ppl_PIP_Tree_Node_parametric_values(value caml_node,
-                                        value caml_dim) try {
+                                        value caml_dim) {
   CAMLparam2(caml_node, caml_dim);
-  const PIP_Tree_Node* ppl_node = p_PIP_Tree_Node_val(caml_node);
-  if (ppl_node == 0)
-    throw std::invalid_argument("ppl_PIP_Tree_Node_get_parametric_values"
-                                "(node, dim):\n"
-                                "node is not a solution node (bottom).");
-  const PIP_Solution_Node* ppl_sol = ppl_node->as_solution();
-  if (ppl_sol == 0)
-    throw std::invalid_argument("ppl_PIP_Tree_Node_get_parametric_values"
-                                "(node, dim):\n"
-                                "node is not a solution node (decision).");
-  Variable var(value_to_ppl_dimension(caml_dim));
-  const Linear_Expression& ppl_le = ppl_sol->parametric_values(var);
-  CAMLreturn(build_ocaml_affine_expression(ppl_le));
+  PPL_OCAML_TRY {
+    const PIP_Tree_Node* ppl_node = p_PIP_Tree_Node_val(caml_node);
+    if (ppl_node == 0)
+      throw std::invalid_argument("ppl_PIP_Tree_Node_get_parametric_values"
+                                  "(node, dim):\n"
+                                  "node is not a solution node (bottom).");
+    const PIP_Solution_Node* ppl_sol = ppl_node->as_solution();
+    if (ppl_sol == 0)
+      throw std::invalid_argument("ppl_PIP_Tree_Node_get_parametric_values"
+                                  "(node, dim):\n"
+                                  "node is not a solution node (decision).");
+    Variable var(value_to_ppl_dimension(caml_dim));
+    const Linear_Expression& ppl_le = ppl_sol->parametric_values(var);
+    CAMLreturn(build_ocaml_affine_expression(ppl_le));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001496
@@ -2000,14 +2216,16 @@ extern "C"
     @satisfies PPL-SPEC-001692
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_PIP_Tree_Node_true_child(value caml_node) try {
+ppl_PIP_Tree_Node_true_child(value caml_node) {
   CAMLparam1(caml_node);
-  const PIP_Tree_Node* ppl_node = p_PIP_Tree_Node_val(caml_node);
-  const PIP_Tree_Node* child = ppl_PIP_Tree_Node_get_child(ppl_node, true);
-  CAMLreturn(unregistered_value_p_PIP_Tree_Node(child, Field(caml_node, 1),
-                                              Field(caml_node, 2)));
+  PPL_OCAML_TRY {
+    const PIP_Tree_Node* ppl_node = p_PIP_Tree_Node_val(caml_node);
+    const PIP_Tree_Node* child = ppl_PIP_Tree_Node_get_child(ppl_node, true);
+    CAMLreturn(unregistered_value_p_PIP_Tree_Node(child, Field(caml_node, 1),
+                                                Field(caml_node, 2)));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001496
@@ -2015,68 +2233,82 @@ extern "C"
     @satisfies PPL-SPEC-001692
     @satisfies PPL-SPEC-001693 */
 CAMLprim value
-ppl_PIP_Tree_Node_false_child(value caml_node) try {
+ppl_PIP_Tree_Node_false_child(value caml_node) {
   CAMLparam1(caml_node);
-  const PIP_Tree_Node* ppl_node = p_PIP_Tree_Node_val(caml_node);
-  const PIP_Tree_Node* child = ppl_PIP_Tree_Node_get_child(ppl_node, false);
-  CAMLreturn(unregistered_value_p_PIP_Tree_Node(child, Field(caml_node, 1),
-                                              Field(caml_node, 2)));
+  PPL_OCAML_TRY {
+    const PIP_Tree_Node* ppl_node = p_PIP_Tree_Node_val(caml_node);
+    const PIP_Tree_Node* child = ppl_PIP_Tree_Node_get_child(ppl_node, false);
+    CAMLreturn(unregistered_value_p_PIP_Tree_Node(child, Field(caml_node, 1),
+                                                Field(caml_node, 2)));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001578 */
 CAMLprim value
-ppl_version_major(value unit) try {
+ppl_version_major(value unit) {
   CAMLparam1(unit);
-  CAMLreturn(Val_long(version_major()));
+  PPL_OCAML_TRY {
+    CAMLreturn(Val_long(version_major()));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001578 */
 CAMLprim value
-ppl_version_minor(value unit) try {
+ppl_version_minor(value unit) {
   CAMLparam1(unit);
-  CAMLreturn(Val_long(version_minor()));
+  PPL_OCAML_TRY {
+    CAMLreturn(Val_long(version_minor()));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001578 */
 CAMLprim value
-ppl_version_revision(value unit) try {
+ppl_version_revision(value unit) {
   CAMLparam1(unit);
-  CAMLreturn(Val_long(version_revision()));
+  PPL_OCAML_TRY {
+    CAMLreturn(Val_long(version_revision()));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001578 */
 CAMLprim value
-ppl_version_beta(value unit) try {
+ppl_version_beta(value unit) {
   CAMLparam1(unit);
-  CAMLreturn(Val_long(version_beta()));
+  PPL_OCAML_TRY {
+    CAMLreturn(Val_long(version_beta()));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001578 */
 CAMLprim value
-ppl_version(value unit) try {
+ppl_version(value unit) {
   CAMLparam1(unit);
-  CAMLreturn(caml_copy_string(version()));
+  PPL_OCAML_TRY {
+    CAMLreturn(caml_copy_string(version()));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001578 */
 CAMLprim value
-ppl_banner(value unit) try {
+ppl_banner(value unit) {
   CAMLparam1(unit);
-  CAMLreturn(caml_copy_string(banner()));
+  PPL_OCAML_TRY {
+    CAMLreturn(caml_copy_string(banner()));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001577 */
@@ -2084,202 +2316,236 @@ CAMLprim value
 ppl_io_wrap_string(value src,
                    value indent_depth,
                    value preferred_first_line_length,
-                   value preferred_line_length) try {
+                   value preferred_line_length) {
   CAMLparam4(src, indent_depth, preferred_first_line_length,
              preferred_line_length);
-  unsigned cpp_indent_depth
-    = value_to_unsigned<unsigned>(indent_depth);
-  unsigned cpp_preferred_first_line_length
-    = value_to_unsigned<unsigned>(preferred_first_line_length);
-  unsigned cpp_preferred_line_length
-    = value_to_unsigned<unsigned>(preferred_line_length);
-  using IO_Operators::wrap_string;
-  CAMLreturn(caml_copy_string(wrap_string(String_val(src),
-                                          cpp_indent_depth,
-                                          cpp_preferred_first_line_length,
-                                          cpp_preferred_line_length
-                                          ).c_str()));
-}
-CATCH_ALL
-
-extern "C"
-/*! @satisfies PPL-SPEC-000041 */
-CAMLprim value
-ppl_Coefficient_bits(value unit) try {
-  CAMLparam1(unit);
-  CAMLreturn(Val_long(PPL_COEFFICIENT_BITS));
-}
-CATCH_ALL
-
-extern "C"
-/*! @satisfies PPL-SPEC-000041 */
-CAMLprim value
-ppl_Coefficient_is_bounded(value unit) try {
-  CAMLparam1(unit);
-  CAMLreturn(std::numeric_limits<Coefficient>::is_bounded
-             ? Val_true : Val_false);
-}
-CATCH_ALL
-
-extern "C"
-/*! @satisfies PPL-SPEC-000041 */
-CAMLprim value
-ppl_Coefficient_min(value unit) try {
-  CAMLparam1(unit);
-  if (std::numeric_limits<Coefficient>::is_bounded) {
-    const Coefficient& min = std::numeric_limits<Coefficient>::min();
-    CAMLreturn(build_ocaml_coefficient(min));
+  PPL_OCAML_TRY {
+    unsigned cpp_indent_depth
+      = value_to_unsigned<unsigned>(indent_depth);
+    unsigned cpp_preferred_first_line_length
+      = value_to_unsigned<unsigned>(preferred_first_line_length);
+    unsigned cpp_preferred_line_length
+      = value_to_unsigned<unsigned>(preferred_line_length);
+    using IO_Operators::wrap_string;
+    CAMLreturn(caml_copy_string(wrap_string(String_val(src),
+                                            cpp_indent_depth,
+                                            cpp_preferred_first_line_length,
+                                            cpp_preferred_line_length
+                                            ).c_str()));
   }
-  else
-    CAMLreturn(Val_unit);
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-000041 */
 CAMLprim value
-ppl_Coefficient_max(value unit) try {
+ppl_Coefficient_bits(value unit) {
   CAMLparam1(unit);
-  if (std::numeric_limits<Coefficient>::is_bounded) {
-    const Coefficient& max = std::numeric_limits<Coefficient>::max();
-    CAMLreturn(build_ocaml_coefficient(max));
+  PPL_OCAML_TRY {
+    CAMLreturn(Val_long(PPL_COEFFICIENT_BITS));
   }
-  else
-    CAMLreturn(Val_unit);
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
+
+extern "C"
+/*! @satisfies PPL-SPEC-000041 */
+CAMLprim value
+ppl_Coefficient_is_bounded(value unit) {
+  CAMLparam1(unit);
+  PPL_OCAML_TRY {
+    CAMLreturn(std::numeric_limits<Coefficient>::is_bounded
+               ? Val_true : Val_false);
+  }
+  PPL_OCAML_CATCH
+}
+
+extern "C"
+/*! @satisfies PPL-SPEC-000041 */
+CAMLprim value
+ppl_Coefficient_min(value unit) {
+  CAMLparam1(unit);
+  PPL_OCAML_TRY {
+    if (std::numeric_limits<Coefficient>::is_bounded) {
+      const Coefficient& min = std::numeric_limits<Coefficient>::min();
+      CAMLreturn(build_ocaml_coefficient(min));
+    }
+    else
+      CAMLreturn(Val_unit);
+  }
+  PPL_OCAML_CATCH
+}
+
+extern "C"
+/*! @satisfies PPL-SPEC-000041 */
+CAMLprim value
+ppl_Coefficient_max(value unit) {
+  CAMLparam1(unit);
+  PPL_OCAML_TRY {
+    if (std::numeric_limits<Coefficient>::is_bounded) {
+      const Coefficient& max = std::numeric_limits<Coefficient>::max();
+      CAMLreturn(build_ocaml_coefficient(max));
+    }
+    else
+      CAMLreturn(Val_unit);
+  }
+  PPL_OCAML_CATCH
+}
 
 extern "C"
 /*! @satisfies PPL-SPEC-001644 */
 CAMLprim value
-ppl_max_space_dimension(value unit) try {
+ppl_max_space_dimension(value unit) {
   CAMLparam1(unit);
-  dimension_type d = max_space_dimension();
-  CAMLreturn(ppl_dimension_to_value(d));
+  PPL_OCAML_TRY {
+    dimension_type d = max_space_dimension();
+    CAMLreturn(ppl_dimension_to_value(d));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-000071 */
 CAMLprim value
-ppl_Linear_Expression_is_zero(value ocaml_le) try {
+ppl_Linear_Expression_is_zero(value ocaml_le) {
   CAMLparam1(ocaml_le);
-  CAMLreturn(build_ppl_Linear_Expression(ocaml_le).is_zero()
-             ? Val_true : Val_false);
+  PPL_OCAML_TRY {
+    CAMLreturn(build_ppl_Linear_Expression(ocaml_le).is_zero()
+               ? Val_true : Val_false);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-000071 */
 CAMLprim value
-ppl_Linear_Expression_all_homogeneous_terms_are_zero(value ocaml_le) try {
+ppl_Linear_Expression_all_homogeneous_terms_are_zero(value ocaml_le) {
   CAMLparam1(ocaml_le);
-  CAMLreturn(build_ppl_Linear_Expression(ocaml_le).
-    all_homogeneous_terms_are_zero()
-             ? Val_true : Val_false);
+  PPL_OCAML_TRY {
+    CAMLreturn(build_ppl_Linear_Expression(ocaml_le).
+      all_homogeneous_terms_are_zero()
+               ? Val_true : Val_false);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-000034 */
 CAMLprim value
-ppl_set_rounding_for_PPL(value unit) try {
+ppl_set_rounding_for_PPL(value unit) {
   CAMLparam1(unit);
-  set_rounding_for_PPL();
-  CAMLreturn(Val_unit);
+  PPL_OCAML_TRY {
+    set_rounding_for_PPL();
+    CAMLreturn(Val_unit);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-000034 */
 CAMLprim value
-ppl_restore_pre_PPL_rounding(value unit) try {
+ppl_restore_pre_PPL_rounding(value unit) {
   CAMLparam1(unit);
-  restore_pre_PPL_rounding();
-  CAMLreturn(Val_unit);
+  PPL_OCAML_TRY {
+    restore_pre_PPL_rounding();
+    CAMLreturn(Val_unit);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-000503 */
 CAMLprim value
-ppl_irrational_precision(value unit) try {
+ppl_irrational_precision(value unit) {
   CAMLparam1(unit);
-  CAMLreturn(Val_long(irrational_precision()));
+  PPL_OCAML_TRY {
+    CAMLreturn(Val_long(irrational_precision()));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-000503 */
 CAMLprim value
-ppl_set_irrational_precision(value p) try {
+ppl_set_irrational_precision(value p) {
   CAMLparam1(p);
-  unsigned cxx_p = value_to_unsigned<unsigned>(p);
-  set_irrational_precision(cxx_p);
-  CAMLreturn(Val_unit);
+  PPL_OCAML_TRY {
+    unsigned cxx_p = value_to_unsigned<unsigned>(p);
+    set_irrational_precision(cxx_p);
+    CAMLreturn(Val_unit);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001694 */
 CAMLprim value
-ppl_set_timeout(value time) try {
+ppl_set_timeout(value time) {
   CAMLparam1(time);
-  // In case a timeout was already set.
-  reset_timeout();
-  unsigned cpp_time = value_to_unsigned<unsigned>(time);
-  using Parma_Polyhedra_Library::Watchdog;
-  p_timeout_object = new Watchdog(cpp_time, abandon_expensive_computations, timeout_flag);
-  CAMLreturn(Val_unit);
+  PPL_OCAML_TRY {
+    // In case a timeout was already set.
+    reset_timeout();
+    unsigned cpp_time = value_to_unsigned<unsigned>(time);
+    using Parma_Polyhedra_Library::Watchdog;
+    p_timeout_object = new Watchdog(cpp_time, abandon_expensive_computations, timeout_flag);
+    CAMLreturn(Val_unit);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001694 */
 CAMLprim value
-ppl_reset_timeout(value unit) try {
+ppl_reset_timeout(value unit) {
   CAMLparam1(unit);
-  reset_timeout();
-  CAMLreturn(Val_unit);
+  PPL_OCAML_TRY {
+    reset_timeout();
+    CAMLreturn(Val_unit);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001694 */
 CAMLprim value
-ppl_set_deterministic_timeout(value unscaled_weight, value scale) try {
+ppl_set_deterministic_timeout(value unscaled_weight, value scale) {
   CAMLparam2(unscaled_weight, scale);
-  // In case a timeout was already set.
-  reset_deterministic_timeout();
-  unsigned long cpp_unscaled_weight
-    = value_to_unsigned<unsigned long>(unscaled_weight);
-  unsigned cpp_scale = value_to_unsigned<unsigned>(scale);
-  typedef Parma_Polyhedra_Library::Weightwatch_Traits Traits;
-  p_deterministic_timeout_object
-    = new Weightwatch(Traits::compute_delta(cpp_unscaled_weight, cpp_scale),
-                      abandon_expensive_computations, deterministic_timeout_flag);
-  CAMLreturn(Val_unit);
+  PPL_OCAML_TRY {
+    // In case a timeout was already set.
+    reset_deterministic_timeout();
+    unsigned long cpp_unscaled_weight
+      = value_to_unsigned<unsigned long>(unscaled_weight);
+    unsigned cpp_scale = value_to_unsigned<unsigned>(scale);
+    typedef Parma_Polyhedra_Library::Weightwatch_Traits Traits;
+    p_deterministic_timeout_object
+      = new Weightwatch(Traits::compute_delta(cpp_unscaled_weight, cpp_scale),
+                        abandon_expensive_computations, deterministic_timeout_flag);
+    CAMLreturn(Val_unit);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 extern "C"
 /*! @satisfies PPL-SPEC-001694 */
 CAMLprim value
-ppl_reset_deterministic_timeout(value unit) try {
+ppl_reset_deterministic_timeout(value unit) {
   CAMLparam1(unit);
-  reset_deterministic_timeout();
-  CAMLreturn(Val_unit);
+  PPL_OCAML_TRY {
+    reset_deterministic_timeout();
+    CAMLreturn(Val_unit);
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL
 
 /*! @satisfies PPL-SPEC-001669 */
 extern "C" CAMLprim value
 ppl_is_mixed_integer_satisfiable(value dimension, value constraints,
-                                value integers) try {
+                                value integers) {
   CAMLparam3(dimension, constraints, integers);
-  const dimension_type dim = value_to_ppl_dimension(dimension);
-  const bool result = Interfaces::mixed_integer_satisfiable_for_interfaces(
-    dim, build_ppl_Constraint_System(constraints), build_ppl_Variables_Set(integers));
-  CAMLreturn(Val_bool(result));
+  PPL_OCAML_TRY {
+    const dimension_type dim = value_to_ppl_dimension(dimension);
+    const bool result = Interfaces::mixed_integer_satisfiable_for_interfaces(
+      dim, build_ppl_Constraint_System(constraints), build_ppl_Variables_Set(integers));
+    CAMLreturn(Val_bool(result));
+  }
+  PPL_OCAML_CATCH
 }
-CATCH_ALL

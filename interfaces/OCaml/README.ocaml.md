@@ -154,6 +154,13 @@ the configured coefficient rules at each operation. Large expressions require
 corresponding heap storage and processing time, with native stack usage
 independent of tree depth.
 
+## Exceptions from native operations
+
+The binding releases native temporaries before raising the corresponding
+OCaml exception. String-bearing exceptions carry the native diagnostic.
+After catching an exception, follow the called operation's documented
+failure guarantees when reusing a native object.
+
 ## Migrating clients from MLGMP
 
 Coefficients now have Zarith's Z.t type, replacing Gmp.Z.t. Rebuild clients

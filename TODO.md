@@ -34,6 +34,11 @@ need an identified benefit and compatible contracts.
   on failure. Consider an opt-in limit for arbitrary-precision numeric
   conversion as part of the same resource policy.
 
+- Complete native exception cleanup before raising through the Prolog
+  adapters. Ciao, XSB and YAP have nonlocal exception paths. Preserve the
+  existing exception terms and verify adapters that return from their
+  exception-reporting API as well.
+
 ## Solvers
 
 - Extend mixed-integer infeasibility presolve to detect incompatibilities

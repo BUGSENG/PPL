@@ -52,6 +52,10 @@ exception PPL_unexpected_error of string
 let _ = Callback.register_exception "PPL_unexpected_error"
           (PPL_unexpected_error "any string")
 
+(* Private entries for translating native diagnostics after C++ unwinding. *)
+let () = Callback.register_exception "PPL_invalid_argument" (Invalid_argument "")
+let () = Callback.register "PPL_allocate_exception_message" Bytes.create
+
 type degenerate_element =
     Universe
   | Empty

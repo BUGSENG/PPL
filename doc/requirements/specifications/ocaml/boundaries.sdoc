@@ -174,10 +174,14 @@ unexpected native exceptions shall raise ``PPL_unexpected_error``.
 Supported timeout exceptions shall reset the triggering binding-owned timer
 and raise ``PPL_timeout_exception``.
 
-Resources acquired before a host exception is raised shall obey the common
-failure-cleanup guarantees; raising an exception does not promise rollback
-beyond an operation's contract. Well-typed host representations, lifecycle,
-range and synchronization preconditions still apply.
+Native handlers and scoped native resources shall finish cleanup before the
+host exception is raised. If native unwinding leaves local root records from
+exited frames, the bridge shall restore the prior root chain before any
+runtime allocation. Diagnostic creation shall preserve the exception type
+and message when allocation succeeds. Allocation failure during translation
+shall be reported through the OCaml runtime after native cleanup. Raising an
+exception does not promise rollback beyond an operation's contract. Well-typed
+host representations, lifecycle, range and synchronization preconditions apply.
 <<<
 INTERFACE: >>>
 Module ``Ppl_ocaml``: the exception constructors above, as declared in
@@ -189,7 +193,12 @@ RATIONALE: >>>
 OCaml callers need a host exception rather than native unwinding across the runtime boundary.
 <<<
 VERIFICATION_CRITERIA: >>>
-Check invalid arguments, invalid dimensions, checked coefficient overflow and supported deterministic/wall-clock interruption. Inspect all translation categories and temporary-resource cleanup; inject allocation and otherwise unreachable native failures in a controlled boundary test.
+Check invalid arguments, invalid dimensions, checked coefficient overflow and
+supported deterministic or wall-clock interruption. Check diagnostics and
+recovery after exceptions from handwritten and generated entry points,
+including a subsequent collection and native call. Inspect all translation
+categories, local-root lifetimes and temporary-resource cleanup. Exercise
+allocation failure in the exception bridge in a controlled boundary test.
 <<<
 SOURCE: >>>
 ``interfaces/OCaml/ppl_ocaml_common_defs.hh``; ``interfaces/OCaml/ppl_ocaml_globals.ml``; ``interfaces/OCaml/tests/zarith1.ml``; ``interfaces/OCaml/tests/test1.ml``; ``interfaces/OCaml/tests/boundary_contracts1.ml``.

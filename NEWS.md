@@ -520,7 +520,8 @@ available without that interface where supported.
   exception propagation and PIP finalizer resolution.
 
 - Corrected OCaml Boolean results, parameter-free PIP construction and
-  timeout/reset handling.
+  timeout/reset handling. OCaml exception translation now releases native
+  temporaries and restores the runtime's local-root chain before raising.
 
 - Repaired Prolog module discovery, compilation, installation and loading
   across supported runtimes. GNU Prolog builds respect the runtime's

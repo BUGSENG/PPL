@@ -247,56 +247,39 @@ void reset_timeout();
 
 void reset_deterministic_timeout();
 
+// Trivially destructible so no C++ owner is live when the runtime raises.
+struct Pending_OCaml_Exception {
+  const char* name = nullptr;
+  char* message = nullptr;
+  std::size_t message_size = 0;
+  void (*reset_watchdog)() = nullptr;
+};
+
+Pending_OCaml_Exception capture_ocaml_exception() noexcept;
+
+[[noreturn]] void raise_ocaml_exception(Pending_OCaml_Exception exception);
+
 } // namespace OCaml
 
 } // namespace Interfaces
 
 } // namespace Parma_Polyhedra_Library
 
-/** @satisfies PPL-SPEC-001694 Contains and translates supported native exceptions. */
-#define CATCH_ALL                                                       \
-catch(std::bad_alloc&) {                                                \
-  caml_raise_out_of_memory();                                           \
-}                                                                       \
-catch(std::invalid_argument& e) {                                       \
-  caml_invalid_argument(const_cast<char*>(e.what()));                   \
-}                                                                       \
-catch(std::overflow_error& e) {                                         \
-  caml_raise_with_string(*caml_named_value("PPL_arithmetic_overflow"),  \
-                         (const_cast<char*>(e.what())));                \
-}                                                                       \
-catch(std::domain_error& e) {                                   \
-  caml_raise_with_string(*caml_named_value("PPL_domain_error"),  \
-                         (const_cast<char*>(e.what())));                \
-}                                                                       \
-catch(std::length_error& e) {                                   \
-  caml_raise_with_string(*caml_named_value("PPL_length_error"),  \
-                         (const_cast<char*>(e.what())));                \
-}                                                                       \
-catch(std::logic_error& e) {                                            \
-  caml_raise_with_string(*caml_named_value("PPL_logic_error"),          \
-                         (const_cast<char*>(e.what())));                \
-}                                                                       \
-catch(std::runtime_error& e) {                                          \
-  caml_raise_with_string(*caml_named_value("PPL_internal_error"),       \
-                         (const_cast<char*>(e.what())));                \
-}                                                                       \
-catch(std::exception& e) {                                              \
-  caml_raise_with_string(*caml_named_value("PPL_unknown_standard_exception"), \
-                         (const_cast<char*>(e.what())));                \
-}                                                                       \
-catch(timeout_exception&) {                                             \
-  reset_timeout();                                                      \
-  caml_raise_constant(*caml_named_value("PPL_timeout_exception"));      \
-}                                                                       \
-catch(deterministic_timeout_exception&) {                               \
-  reset_deterministic_timeout();                                        \
-  caml_raise_constant(*caml_named_value("PPL_timeout_exception"));      \
-}                                                                       \
-catch(...) {                                                            \
-  caml_raise_with_string(*caml_named_value("PPL_unexpected_error"),       \
-                        "Unexpected non-standard C++ exception");         \
-}
+/** @satisfies PPL-SPEC-001694 Opens a native scope after the primitive's CAML roots. */
+#define PPL_OCAML_TRY                                                   \
+  ::Parma_Polyhedra_Library::Interfaces::OCaml::Pending_OCaml_Exception \
+    ppl_pending_exception;                                              \
+  try
+
+/** @satisfies PPL-SPEC-001694 Unwinds native work before raising into OCaml. */
+#define PPL_OCAML_CATCH                                                          \
+  catch (...) {                                                                  \
+    ppl_pending_exception                                                        \
+      = ::Parma_Polyhedra_Library::Interfaces::OCaml::capture_ocaml_exception(); \
+  }                                                                              \
+  CAMLdrop;                                                                      \
+  ::Parma_Polyhedra_Library::Interfaces::OCaml::raise_ocaml_exception(           \
+    ppl_pending_exception);
 
 #include "ppl_ocaml_common_inlines.hh"
 

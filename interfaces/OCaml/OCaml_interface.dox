@@ -61,6 +61,11 @@ expression. Supply finite, acyclic expressions. Native stack usage is
 independent of tree depth. Large expressions require corresponding heap
 storage and processing time.
 
+Native exception translation releases native temporaries before raising
+the corresponding OCaml exception. Exceptions with a string payload carry
+the native diagnostic. The called operation's failure guarantees govern
+whether its arguments remain usable after an exception.
+
 Powerset iterators and disjunct views retain their owning powerset. A view
 is valid only while its owner has not been released or used by an operation
 that can change or normalize its disjunct sequence. Such operations may invalidate

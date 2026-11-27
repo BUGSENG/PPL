@@ -1,6 +1,7 @@
 (** @file
     @verifies PPL-SPEC-001692 check_relations and check_generators compare literal mathematical meanings.
     @verifies PPL-SPEC-001694 check_invalid_arguments checks native boundary exception categories.
+    @verifies PPL-SPEC-001694 check_exception_translation checks diagnostics and GC during translation, allocation failure, and recovery.
 *)
 (* Copyright (C) 2026 BUGSENG srl (http://bugseng.com)
    Distributed under the GNU Affero General Public License, version 3 only. *)
@@ -88,4 +89,48 @@ let check_invalid_arguments () =
        failwith "zero ray accepted"
    with Invalid_argument _ -> ())
 
-let () = check_relations (); check_generators (); check_invalid_arguments (); Gc.full_major ()
+let with_diagnostic_allocator allocator check =
+  let name = "PPL_allocate_exception_message" in
+  Callback.register name allocator;
+  match check () with
+  | () -> Callback.register name Bytes.create
+  | exception exn -> Callback.register name Bytes.create; raise exn
+
+let check_exception_translation () =
+  let p = ppl_new_C_Polyhedron_from_space_dimension 1 Universe in
+  let bad_dimension () = ignore (ppl_new_MIP_Problem_from_space_dimension (-1)) in
+  let bad_constraint () = ppl_Polyhedron_add_constraint p (Greater_Or_Equal (y,c 0)) in
+  let check_diagnostic call expected =
+    match call () with
+    | () -> failwith "invalid argument accepted"
+    | exception Invalid_argument message ->
+        check "native diagnostic changed during translation" (message = expected)
+  in
+  let handwritten = "PPL OCaml interface invalid argument error:\n\
+                     argument is negative (expecting a non-negative integer)." in
+  let generated = "PPL::C_Polyhedron::add_constraint(c):\n\
+                   this->space_dimension() == 1, c.space_dimension() == 2." in
+
+  (* Translation allocates after either native entry point has unwound. *)
+  with_diagnostic_allocator (fun size -> Gc.compact (); Bytes.create size)
+    (fun () ->
+      check_diagnostic bad_dimension handwritten;
+      check_diagnostic bad_constraint generated);
+
+  (* Exercise the failure path without exhausting memory. *)
+  with_diagnostic_allocator (fun _ -> raise Out_of_memory)
+    (fun () ->
+      match bad_constraint () with
+      | () -> failwith "diagnostic allocation failure was ignored"
+      | exception Out_of_memory -> ());
+
+  check_diagnostic bad_constraint generated;
+  ppl_Polyhedron_add_constraint p (Greater_Or_Equal (x,c 0));
+  check "failed calls damaged the live polyhedron" (ppl_Polyhedron_OK p)
+
+let () =
+  check_relations ();
+  check_generators ();
+  check_invalid_arguments ();
+  check_exception_translation ();
+  Gc.full_major ()
