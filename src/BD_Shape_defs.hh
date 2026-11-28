@@ -1138,6 +1138,10 @@ public:
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
 
+    \exception std::overflow_error
+    Thrown in checked coefficient configurations if the reduced numerator or
+    denominator of the computed bound does not fit in <CODE>Coefficient</CODE>.
+
     If \p *this is empty, \p expr is not bounded from above,
     or overflow during closure prevents boundedness from being detected,
     <CODE>false</CODE> is returned and \p sup_n, \p sup_d
@@ -1219,6 +1223,10 @@ public:
 
     \exception std::invalid_argument
     Thrown if \p expr and \p *this are dimension-incompatible.
+
+    \exception std::overflow_error
+    Thrown in checked coefficient configurations if the reduced numerator or
+    denominator of the computed bound does not fit in <CODE>Coefficient</CODE>.
 
     If \p *this is empty, \p expr is not bounded from below,
     or overflow during closure prevents boundedness from being detected,

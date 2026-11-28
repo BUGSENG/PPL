@@ -975,6 +975,45 @@ constant_extrema_reject_declared_dimension_mismatch() {
   return true;
 }
 
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+/*! @verifies PPL-SPEC-001070 */
+bool
+bounded_coefficients_require_representable_extrema() {
+  const Variable A(0), B(1);
+  BD_Shape<int64_t> shape(2);
+  shape.add_constraint(B >= -52);
+  shape.add_constraint(B <= 100);
+  shape.add_constraint(B-A == 100);
+
+  Coefficient num;
+  Coefficient den;
+  bool included = false;
+  for (bool maximize : {false, true}) {
+    try {
+      if (maximize) {
+        shape.maximize(-A, num, den, included);
+      }
+      else {
+        shape.minimize(A, num, den, included);
+      }
+      return false;
+    }
+    catch (const std::overflow_error&) {
+      if (!shape.OK()) {
+        return false;
+      }
+    }
+  }
+  // Although the lower bound alone does not fit in Coefficient, adding
+  // the inhomogeneous term brings the optimum back into range.
+  return shape.OK()
+    && shape.minimize(A+100, num, den, included)
+    && num == -52 && den == 1 && included
+    && shape.maximize(A, num, den, included)
+    && num == 0 && den == 1 && included;
+}
+#endif
+
 } // namespace
 
 BEGIN_MAIN
@@ -1003,4 +1042,7 @@ BEGIN_MAIN
   DO_TEST(unbounded_diagonal_has_attained_constant_affine_objectives);
   DO_TEST(constant_extrema_survive_free_projection_and_recovery_histories);
   DO_TEST(constant_extrema_reject_declared_dimension_mismatch);
+#if defined(PPL_CHECKED_INTEGERS) && PPL_COEFFICIENT_BITS == 8
+  DO_TEST(bounded_coefficients_require_representable_extrema);
+#endif
 END_MAIN
