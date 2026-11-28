@@ -31,6 +31,7 @@ site: https://bugseng.com/ppl . */
 #include "Shape_Congruence_Queries.hh"
 #include "assertions.hh"
 #include <vector>
+#include <array>
 #include <memory>
 #include <cstdint>
 #include <cmath>
@@ -7191,7 +7192,7 @@ Octagonal_Shape<T>::refine(const Variable var,
             }
           }
           else if (sign_i < 0) {
-            neg_assign_r(minus_sc_i, sc_i, ROUND_NOT_NEEDED);
+            neg_assign(minus_sc_i, sc_i);
             assign_r(minus_coeff_i, minus_sc_i, ROUND_UP);
             // Approximating `sc_expr'.
             if (pinf_count <= 1) {
@@ -7818,6 +7819,94 @@ Octagonal_Shape<T>
 
 template <typename T>
 void
+Octagonal_Shape<T>::affine_unit_copy(dimension_type target,
+                                    dimension_type source,
+                                    std::int32_t offset) {
+  // Eliminate the old target's two signed nodes from the difference graph.
+  // On the surviving variables the graph is coherent: any feasible pair
+  // assigned to the eliminated nodes can be averaged with its complemented
+  // pair to obtain opposite values. Thus eliminating the two nodes also
+  // projects the octagonal constraints. Round outwards only when storing
+  // the new bounds.
+  using Finite_Range = Checked::Extended_Int<
+    typename Native_Checked_From_Wrapper<N>::Policy, T>;
+  using Bound = std::int32_t;
+  constexpr Bound infinity = std::numeric_limits<Bound>::max();
+  const auto read = [](const N& entry) -> Bound {
+    return is_plus_infinity(entry) ? infinity : raw_value(entry);
+  };
+  const auto sum = [](Bound x, Bound y) -> Bound {
+    // A path here has at most three edges with 8- or 16-bit weights.
+    return x == infinity || y == infinity ? infinity : x + y;
+  };
+  const dimension_type first = 2 * target;
+  const dimension_type second = first + 1;
+  if (marked_strongly_closed()) {
+    // The closure already contains every path through the old target.
+    // Removing its two nodes therefore needs no graph projection.
+    forget_all_octagonal_constraints(target);
+    raw_value(matrix_at(source, first)) = static_cast<T>(offset);
+    raw_value(matrix_at(first, source)) = static_cast<T>(-offset);
+    reset_strongly_closed();
+    incremental_strong_closure_assign(Variable(target));
+    PPL_ASSERT(OK());
+    return;
+  }
+  const Bound first_to_second = read(matrix_at(first, second));
+  const Bound second_to_first = read(matrix_at(second, first));
+  if (sum(first_to_second, second_to_first) < 0) {
+    set_empty();
+    return;
+  }
+
+  std::vector<std::array<Bound, 2>> outgoing(matrix.num_rows());
+  for (dimension_type j = 0; j < matrix.num_rows(); ++j) {
+    outgoing[j] = {read(matrix_at(first, j)), read(matrix_at(second, j))};
+  }
+  for (auto row = matrix.row_begin(), end = matrix.row_end();
+       row != end; ++row) {
+    const dimension_type i = row.index();
+    if (i == first || i == second) {
+      continue;
+    }
+    const Bound to_first = read(matrix_at(i, first));
+    const Bound to_second = read(matrix_at(i, second));
+    const Bound via_first = std::min(to_first, sum(to_second, second_to_first));
+    const Bound via_second = std::min(to_second, sum(to_first, first_to_second));
+    if (via_first == infinity && via_second == infinity) {
+      continue;
+    }
+    auto entries = *row;
+    for (dimension_type j = 0; j < row.row_size(); ++j) {
+      if (j == first || j == second) {
+        continue;
+      }
+      const Bound projected = std::min(sum(via_first, outgoing[j][0]),
+                                       sum(via_second, outgoing[j][1]));
+      N& entry = entries[j];
+      if (i == j) {
+        if (projected < 0) {
+          set_empty();
+          return;
+        }
+      }
+      else if (projected <= Finite_Range::max && projected < read(entry)) {
+        raw_value(entry) = static_cast<T>(
+          std::max(projected, static_cast<Bound>(Finite_Range::min)));
+      }
+    }
+  }
+
+  forget_all_octagonal_constraints(target);
+  // The two opposite bounds encode target = signed source + offset.
+  raw_value(matrix_at(source, first)) = static_cast<T>(offset);
+  raw_value(matrix_at(first, source)) = static_cast<T>(-offset);
+  reset_strongly_closed();
+  PPL_ASSERT(OK());
+}
+
+template <typename T>
+void
 Octagonal_Shape<T>::affine_image(const Variable var,
                                  const Linear_Expression& expr,
                                  Coefficient_traits::const_reference
@@ -7841,6 +7930,29 @@ Octagonal_Shape<T>::affine_image(const Variable var,
     throw_dimension_incompatible("affine_image(v, e, d)", var_id + 1);
   }
 
+  if constexpr (std::is_integral_v<T> && std::is_signed_v<T>
+                && std::numeric_limits<T>::digits <= 15) {
+    if (marked_empty()) {
+      return;
+    }
+    const dimension_type end = expr.last_nonzero();
+    if (denominator == 1 && end != 0 && end != var_id + 1
+        && expr.all_zeroes(1, end)) {
+      const auto& coefficient = expr.get(Variable(end - 1));
+      if (coefficient == 1 || coefficient == -1) {
+        using Finite_Range = Checked::Extended_Int<
+          typename Native_Checked_From_Wrapper<N>::Policy, T>;
+        std::int32_t offset;
+        if (assign_r(offset, expr.inhomogeneous_term(), ROUND_CHECK) == V_EQ
+            && offset >= -Finite_Range::max && offset <= Finite_Range::max
+            && offset >= Finite_Range::min && -offset >= Finite_Range::min) {
+          const dimension_type source = 2 * (end - 1) + (coefficient < 0);
+          affine_unit_copy(var_id, source, offset);
+          return;
+        }
+      }
+    }
+  }
   if (affine_transfer_with_wider_bounds(
         expr, Linear_Expression::zero(), denominator,
         [&](auto& working) {
@@ -7896,7 +8008,7 @@ Octagonal_Shape<T>::affine_image(const Variable var,
   }
 
   PPL_DIRTY_TEMP_COEFFICIENT(minus_denom);
-  neg_assign_r(minus_denom, denominator, ROUND_NOT_NEEDED);
+  neg_assign(minus_denom, denominator);
 
   if (t == 1) {
     // The one and only non-zero homogeneous coefficient in `expr'.
@@ -8013,11 +8125,6 @@ Octagonal_Shape<T>::affine_image(const Variable var,
   // Note: approximating `-expr' from above and then negating the
   // result is the same as approximating `expr' from below.
   const bool is_sc = (denominator > 0);
-  PPL_DIRTY_TEMP_COEFFICIENT(minus_b);
-  neg_assign_r(minus_b, b, ROUND_NOT_NEEDED);
-
-  const Coefficient& sc_b = is_sc ? b : minus_b;
-  const Coefficient& minus_sc_b = is_sc ? minus_b : b;
   const Coefficient& sc_denom = is_sc ? denominator : minus_denom;
   const Coefficient& minus_sc_denom = is_sc ? minus_denom : denominator;
   // NOTE: here, for optimization purposes, `minus_expr' is only assigned
@@ -8025,7 +8132,9 @@ Octagonal_Shape<T>::affine_image(const Variable var,
   // it has been correctly assigned.
   Linear_Expression minus_expr;
   if (!is_sc) {
-    minus_expr = -expr;
+    minus_expr = expr;
+    minus_expr.set_inhomogeneous_term(0);
+    minus_expr = -minus_expr;
   }
   const Linear_Expression& sc_expr = is_sc ? expr : minus_expr;
 
@@ -8039,8 +8148,13 @@ Octagonal_Shape<T>::affine_image(const Variable var,
   dimension_type neg_pinf_count = 0;
 
   // Approximate the inhomogeneous term.
-  assign_r(pos_sum, sc_b, ROUND_UP);
-  assign_r(neg_sum, minus_sc_b, ROUND_UP);
+  // The negated constant may exceed the configured Coefficient range
+  // even when the bound and the final result are representable.
+  PPL_DIRTY_TEMP(mpz_class, minus_b);
+  assign_r(minus_b, b, ROUND_NOT_NEEDED);
+  minus_b = -minus_b;
+  assign_r(is_sc ? pos_sum : neg_sum, b, ROUND_UP);
+  assign_r(is_sc ? neg_sum : pos_sum, minus_b, ROUND_UP);
 
   // Approximate the homogeneous part of `sc_expr'.
   PPL_DIRTY_TEMP(N, coeff_i);
@@ -8076,7 +8190,7 @@ Octagonal_Shape<T>::affine_image(const Variable var,
           div_2exp_assign_r(half, double_up, 1, ROUND_UP);
           if (half != 0) {
             if (sign_i < 0) {
-              neg_assign_r(minus_sc_i, sc_i, ROUND_NOT_NEEDED);
+              neg_assign(minus_sc_i, sc_i);
             }
             coeff_dir
               = (std::numeric_limits<coefficient_type_base>::is_signed
@@ -8102,7 +8216,7 @@ Octagonal_Shape<T>::affine_image(const Variable var,
                 && half < 0) ? ROUND_DOWN : ROUND_UP;
             if ((coeff_dir != dir) && !coeff_exact) {
               if ((coeff_dir == ROUND_NOT_NEEDED) && (sign_i < 0)) {
-                neg_assign_r(minus_sc_i, sc_i, ROUND_NOT_NEEDED);
+                neg_assign(minus_sc_i, sc_i);
               }
               assign_r(coeff_i, (sign_i > 0) ? sc_i : minus_sc_i, dir);
             }
@@ -8146,7 +8260,7 @@ Octagonal_Shape<T>::affine_image(const Variable var,
       }
     }
     else if (sign_i < 0) {
-      neg_assign_r(minus_sc_i, sc_i, ROUND_NOT_NEEDED);
+      neg_assign(minus_sc_i, sc_i);
       assign_r(minus_coeff_i, minus_sc_i, ROUND_UP);
       // Approximating `sc_expr'.
       if (pos_pinf_count <= 1) {
@@ -8912,7 +9026,7 @@ Octagonal_Shape<T>
   }
 
   PPL_DIRTY_TEMP_COEFFICIENT(minus_denom);
-  neg_assign_r(minus_denom, denominator, ROUND_NOT_NEEDED);
+  neg_assign(minus_denom, denominator);
 
   if (t == 1) {
     // The one and only non-zero homogeneous coefficient in `expr'.
@@ -9704,7 +9818,7 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
   }
 
   PPL_DIRTY_TEMP_COEFFICIENT(minus_denom);
-  neg_assign_r(minus_denom, denominator, ROUND_NOT_NEEDED);
+  neg_assign(minus_denom, denominator);
 
   if (t == 1) {
     // The one and only non-zero homogeneous coefficient in `lb_expr'.
@@ -9779,10 +9893,6 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
   // Note: approximating `-expr' from above and then negating the
   // result is the same as approximating `expr' from below.
   const bool is_sc = (denominator > 0);
-  PPL_DIRTY_TEMP_COEFFICIENT(minus_b);
-  neg_assign_r(minus_b, b, ROUND_NOT_NEEDED);
-
-  const Coefficient& minus_sc_b = is_sc ? minus_b : b;
   const Coefficient& sc_denom = is_sc ? denominator : minus_denom;
   const Coefficient& minus_sc_denom = is_sc ? minus_denom : denominator;
   // NOTE: here, for optimization purposes, `minus_expr' is only assigned
@@ -9790,7 +9900,9 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
   // it has been correctly assigned.
   Linear_Expression minus_expr;
   if (!is_sc) {
-    minus_expr = -lb_expr;
+    minus_expr = lb_expr;
+    minus_expr.set_inhomogeneous_term(0);
+    minus_expr = -minus_expr;
   }
   const Linear_Expression& sc_expr = is_sc ? lb_expr : minus_expr;
 
@@ -9801,7 +9913,16 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
   dimension_type neg_pinf_count = 0;
 
   // Approximate the inhomogeneous term.
-  assign_r(neg_sum, minus_sc_b, ROUND_UP);
+  // The negated constant may exceed the configured Coefficient range.
+  if (is_sc) {
+    PPL_DIRTY_TEMP(mpz_class, minus_b);
+    assign_r(minus_b, b, ROUND_NOT_NEEDED);
+    minus_b = -minus_b;
+    assign_r(neg_sum, minus_b, ROUND_UP);
+  }
+  else {
+    assign_r(neg_sum, b, ROUND_UP);
+  }
 
   // Approximate the homogeneous part of `sc_expr'.
   PPL_DIRTY_TEMP(N, coeff_i);
@@ -9828,7 +9949,7 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
           div_2exp_assign_r(half, double_up, 1, ROUND_UP);
           if (half != 0) {
             if (sign_i < 0) {
-              neg_assign_r(minus_sc_i, sc_i, ROUND_NOT_NEEDED);
+              neg_assign(minus_sc_i, sc_i);
             }
             const Rounding_Dir dir
               = (std::numeric_limits<coefficient_type_base>::is_signed
@@ -9861,7 +9982,7 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
       }
     }
     else if (sign_i < 0) {
-      neg_assign_r(minus_sc_i, sc_i, ROUND_NOT_NEEDED);
+      neg_assign(minus_sc_i, sc_i);
       assign_r(minus_coeff_i, minus_sc_i, ROUND_UP);
       // Approximating `-sc_expr'.
       if (neg_pinf_count <= 1) {

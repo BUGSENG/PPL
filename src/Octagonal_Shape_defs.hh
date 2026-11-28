@@ -3021,6 +3021,10 @@ private:
   template <typename U>
   Octagonal_Shape(const Octagonal_Shape<U>& y, Unclosed_Copy);
 
+  //! Projects the overwritten coordinate before adding a signed copy equality.
+  void affine_unit_copy(dimension_type target, dimension_type source,
+                        std::int32_t offset);
+
   //! Uses wider bound arithmetic when a native transfer may overflow.
   template <typename Transfer>
   bool

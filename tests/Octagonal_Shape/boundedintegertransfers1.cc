@@ -269,8 +269,26 @@ bool repeated_narrow_transfers_match_exact() {
   exact.affine_image(A, A - 1);
   narrow.affine_image(B, C + 1);
   exact.affine_image(B, C + 1);
+  (void) narrow.is_empty();
+  (void) exact.is_empty();
+  narrow.affine_image(C, -A + 2);
+  exact.affine_image(C, -A + 2);
   return narrow.OK() && !narrow.is_empty()
     && narrow == Octagonal_Shape<T>(exact);
+}
+
+// A checked-byte Coefficient can be negated while the wider-bound fallback
+// processes an equality between expressions.  The intermediate negation
+// must not trigger an assertion in a checked-coefficient build.
+/*! @verifies PPL-SPEC-001208 */
+bool checked_coefficient_image_equality() {
+  const Variable B(1), C(2);
+  Octagonal_Shape<int16_t> narrow(3);
+  Octagonal_Shape<mpq_class> exact(3);
+  narrow.generalized_affine_image(3*C + 93, EQUAL, -B - 35);
+  exact.generalized_affine_image(3*C + 93, EQUAL, -B - 35);
+  return narrow.OK() && exact.OK()
+    && Octagonal_Shape<mpq_class>(narrow).contains(exact);
 }
 
 } // namespace
@@ -279,6 +297,7 @@ BEGIN_MAIN
   DO_TEST(small_transfer_with_wide_guard_arithmetic);
   DO_TEST(repeated_narrow_transfers_match_exact<int8_t>);
   DO_TEST(repeated_narrow_transfers_match_exact<int16_t>);
+  DO_TEST(checked_coefficient_image_equality);
   DO_TEST(int8_image_beyond_the_bound_range);
   DO_TEST(int8_image_with_representable_result);
   DO_TEST(constant_transfers_use_the_bound_type_range);
