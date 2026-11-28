@@ -7756,7 +7756,7 @@ Octagonal_Shape<T>
         Working_Shape working(*this, typename Working_Shape::Unclosed_Copy{});
         transfer(working);
         if constexpr (std::is_same_v<Bound, std::int64_t>) {
-          if (!working.marked_strongly_closed() && !working.marked_empty()) {
+          if (!working.marked_empty()) {
             using Finite_Range = Checked::Extended_Int<
               typename Native_Checked_From_Wrapper<N>::Policy, T>;
             const auto fits = [](const auto& entry) {
@@ -7764,10 +7764,14 @@ Octagonal_Shape<T>
               return is_plus_infinity(entry)
                 || (value >= Finite_Range::min && value <= Finite_Range::max);
             };
-            // An exact copy needs no closure before narrowing.
+            // Copying every bound exactly preserves any existing closure.
+            // A clipped bound needs the normal conversion path instead.
             if (std::all_of(working.matrix.element_begin(),
                             working.matrix.element_end(), fits)) {
               Octagonal_Shape result(working, Unclosed_Copy{});
+              if (working.marked_strongly_closed()) {
+                result.set_strongly_closed();
+              }
               m_swap(result);
               return;
             }
