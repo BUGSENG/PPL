@@ -3188,10 +3188,10 @@ Octagonal_Shape<T>::max_min(const Linear_Expression& expr,
   dimension_type i = 0;
   dimension_type j = 0;
   PPL_DIRTY_TEMP_COEFFICIENT(coeff);
-  PPL_DIRTY_TEMP_COEFFICIENT(term);
+  // The scaled constant is not needed (and its double may not fit).
   if (!Octagonal_Shape_Helper
     ::extract_octagonal_difference(c, c.space_dimension(), num_vars,
-                                   i, j, coeff, term)) {
+                                   i, j, coeff)) {
     // `c' is not an octagonal constraint: use the MIP solver.
     Optimization_Mode max_min = (maximize) ? MAXIMIZATION : MINIMIZATION;
     MIP_Problem mip(space_dim, constraints(), expr, max_min);
@@ -3226,38 +3226,25 @@ Octagonal_Shape<T>::max_min(const Linear_Expression& expr,
         // positive coefficient upward is unsound when the bound is negative;
         // evaluation in a bounded coefficient type can also overflow.
         // Unary cells bound twice the variable: halve exactly, even when
-        // an integral cell contains an odd bound.
-        PPL_DIRTY_TEMP_COEFFICIENT(numer);
-        PPL_DIRTY_TEMP_COEFFICIENT(denom);
-        if (std::numeric_limits<coefficient_type_base>::is_integer) {
-          assign_r(numer, m_i[j], ROUND_NOT_NEEDED);
-          denom = 1;
-        }
-        else {
-          numer_denom(m_i[j], numer, denom);
-        }
+        // an integral cell contains an odd bound. Evaluate in rationals:
+        // neither the cell nor the intermediate products need fit in a
+        // bounded Coefficient when the optimum does. As in numer_denom(),
+        // storing an optimum that does not fit throws std::overflow_error.
+        PPL_DIRTY_TEMP(mpq_class, value);
+        PPL_DIRTY_TEMP(mpq_class, operand);
+        assign_r(value, m_i[j], ROUND_NOT_NEEDED);
         if (num_vars == 1) {
-          denom *= 2;
+          value /= 2;
         }
-        const Coefficient& coeff_i = expr.coefficient(Variable(i/2));
-        if (coeff_i > 0) {
-          numer *= coeff_i;
-        }
-        else {
-          numer *= -coeff_i;
-        }
+        assign_r(operand, expr.coefficient(Variable(i/2)), ROUND_NOT_NEEDED);
+        value *= abs(operand);
         if (!maximize) {
-          neg_assign(numer);
+          value = -value;
         }
-        if (denom == 1) {
-          numer += expr.inhomogeneous_term();
-          ext_n = numer;
-          ext_d = 1;
-        }
-        else {
-          add_mul_assign(numer, expr.inhomogeneous_term(), denom);
-          normalize2(numer, denom, ext_n, ext_d);
-        }
+        assign_r(operand, expr.inhomogeneous_term(), ROUND_NOT_NEEDED);
+        value += operand;
+        ext_n = value.get_num();
+        ext_d = value.get_den();
         included = true;
         return true;
       }
@@ -7013,7 +7000,11 @@ Octagonal_Shape<T>::refine(const Variable var,
   const row_iterator m_begin = matrix.row_begin();
   const dimension_type n_var = 2*var_id;
   PPL_DIRTY_TEMP_COEFFICIENT(minus_denom);
-  neg_assign(minus_denom, denominator);
+  if (t != 0) {
+    // A constant expression needs no negated denominator, which a
+    // bounded Coefficient may not be able to store.
+    neg_assign(minus_denom, denominator);
+  }
 
   // Since we are only able to record octagonal differences, we can
   // precisely deal with the case of a single variable only if its
@@ -7026,27 +7017,9 @@ Octagonal_Shape<T>::refine(const Variable var,
   }
   if (t == 0) {
     // Case 1: expr == b.
-    PPL_DIRTY_TEMP_COEFFICIENT(two_b);
-    two_b = 2*b;
-    switch (relsym) {
-    case EQUAL:
-      // Add the constraint `var == b/denominator'.
-      add_octagonal_constraint(n_var + 1, n_var, two_b, denominator);
-      add_octagonal_constraint(n_var, n_var + 1, two_b, minus_denom);
-      break;
-    case LESS_OR_EQUAL:
-      // Add the constraint `var <= b/denominator'.
-      add_octagonal_constraint(n_var + 1, n_var, two_b, denominator);
-      break;
-    case GREATER_OR_EQUAL:
-      // Add the constraint `var >= b/denominator',
-      // i.e., `-var <= -b/denominator',
-      add_octagonal_constraint(n_var, n_var + 1, two_b, minus_denom);
-      break;
-    default:
-      // We already dealt with the other cases.
-      PPL_UNREACHABLE;
-    }
+    // Add `var relsym b/denominator'. As in affine_image(), form the
+    // doubled bound exactly: 2*b need not fit in a bounded Coefficient.
+    add_affine_constant_bounds(var_id, b, denominator, relsym);
   }
   else if (t == 1) {
     // Value of the one and only non-zero coefficient in `expr'.
@@ -7768,7 +7741,7 @@ template <typename T>
 template <typename Transfer>
 bool
 Octagonal_Shape<T>
-::exact_affine_transfer_if_needed(const Linear_Expression& e1,
+::affine_transfer_with_wider_bounds(const Linear_Expression& e1,
                                   const Linear_Expression& e2,
                                   Coefficient_traits::const_reference d,
                                   Transfer transfer) {
@@ -7777,14 +7750,49 @@ Octagonal_Shape<T>
     if (!marked_empty() && space_dim != 0
         && Implementation::Octagonal_Shapes
              ::affine_transfer_may_overflow<T>(matrix, e1, e2, d)) {
-      // The public conversion constructor closes the input in its original
-      // arithmetic. Widen the stored bounds first so closure runs exactly.
-      using Exact_Octagon = Octagonal_Shape<mpq_class>;
-      Exact_Octagon exact(*this, Exact_Octagon::Unclosed_Copy{});
-      transfer(exact);
-      Octagonal_Shape result(exact);
-      result.strong_closure_assign();
-      m_swap(result);
+      // Convert the stored bounds before closure in the working type.
+      const auto transfer_with_bounds = [&]<typename Bound>() {
+        using Working_Shape = Octagonal_Shape<Bound>;
+        Working_Shape working(*this, typename Working_Shape::Unclosed_Copy{});
+        transfer(working);
+        if constexpr (std::is_same_v<Bound, std::int64_t>) {
+          if (!working.marked_strongly_closed() && !working.marked_empty()) {
+            using Finite_Range = Checked::Extended_Int<
+              typename Native_Checked_From_Wrapper<N>::Policy, T>;
+            const auto fits = [](const auto& entry) {
+              const auto value = raw_value(entry);
+              return is_plus_infinity(entry)
+                || (value >= Finite_Range::min && value <= Finite_Range::max);
+            };
+            // An exact copy needs no closure before narrowing.
+            if (std::all_of(working.matrix.element_begin(),
+                            working.matrix.element_end(), fits)) {
+              Octagonal_Shape result(working, Unclosed_Copy{});
+              m_swap(result);
+              return;
+            }
+          }
+        }
+        Octagonal_Shape result(working);
+        if constexpr (std::is_same_v<Bound, mpq_class>) {
+          result.strong_closure_assign();
+        }
+        m_swap(result);
+      };
+      if constexpr (std::is_integral_v<T> && std::is_signed_v<T>
+                    && std::numeric_limits<T>::digits <= 15
+                    && (!std::numeric_limits<Coefficient>::is_bounded
+                        || std::numeric_limits<Coefficient>::digits
+                           >= std::numeric_limits<std::int64_t>::digits)) {
+        using Wide_Bound = std::int64_t;
+        if (space_dim <= Octagonal_Shape<Wide_Bound>::max_space_dimension()
+            && !Implementation::Octagonal_Shapes::affine_transfer_may_overflow
+                 <Wide_Bound>(matrix, e1, e2, d)) {
+          transfer_with_bounds.template operator()<Wide_Bound>();
+          return true;
+        }
+      }
+      transfer_with_bounds.template operator()<mpq_class>();
       return true;
     }
   }
@@ -7841,10 +7849,10 @@ Octagonal_Shape<T>::affine_image(const Variable var,
     throw_dimension_incompatible("affine_image(v, e, d)", var_id + 1);
   }
 
-  if (exact_affine_transfer_if_needed(
+  if (affine_transfer_with_wider_bounds(
         expr, Linear_Expression::zero(), denominator,
-        [&](Octagonal_Shape<mpq_class>& exact) {
-          exact.affine_image(var, expr, denominator);
+        [&](auto& working) {
+          working.affine_image(var, expr, denominator);
         })) {
     return;
   }
@@ -8718,10 +8726,10 @@ Octagonal_Shape<T>::affine_preimage(const Variable var,
     throw_dimension_incompatible("affine_preimage(v, e, d)", var_id + 1);
   }
 
-  if (exact_affine_transfer_if_needed(
+  if (affine_transfer_with_wider_bounds(
         expr, Linear_Expression::zero(), denominator,
-        [&](Octagonal_Shape<mpq_class>& exact) {
-          exact.affine_preimage(var, expr, denominator);
+        [&](auto& working) {
+          working.affine_preimage(var, expr, denominator);
         })) {
     return;
   }
@@ -8856,10 +8864,10 @@ Octagonal_Shape<T>
     return;
   }
 
-  if (exact_affine_transfer_if_needed(
+  if (affine_transfer_with_wider_bounds(
         expr, Linear_Expression::zero(), denominator,
-        [&](Octagonal_Shape<mpq_class>& exact) {
-          exact.generalized_affine_image(var, relsym, expr, denominator);
+        [&](auto& working) {
+          working.generalized_affine_image(var, relsym, expr, denominator);
         })) {
     return;
   }
@@ -9468,10 +9476,10 @@ Octagonal_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
                            "r is the disequality relation symbol");
   }
 
-  if (exact_affine_transfer_if_needed(
+  if (affine_transfer_with_wider_bounds(
         lhs, rhs, Coefficient_one(),
-        [&](Octagonal_Shape<mpq_class>& exact) {
-          exact.generalized_affine_image(lhs, relsym, rhs);
+        [&](auto& working) {
+          working.generalized_affine_image(lhs, relsym, rhs);
         })) {
     return;
   }
@@ -9648,10 +9656,10 @@ Octagonal_Shape<T>::bounded_affine_image(const Variable var,
                                  "ub", ub_expr);
   }
 
-  if (exact_affine_transfer_if_needed(
+  if (affine_transfer_with_wider_bounds(
         lb_expr, ub_expr, denominator,
-        [&](Octagonal_Shape<mpq_class>& exact) {
-          exact.bounded_affine_image(var, lb_expr, ub_expr, denominator);
+        [&](auto& working) {
+          working.bounded_affine_image(var, lb_expr, ub_expr, denominator);
         })) {
     return;
   }
@@ -10016,10 +10024,10 @@ Octagonal_Shape<T>
     return;
   }
 
-  if (exact_affine_transfer_if_needed(
+  if (affine_transfer_with_wider_bounds(
         expr, Linear_Expression::zero(), denominator,
-        [&](Octagonal_Shape<mpq_class>& exact) {
-          exact.generalized_affine_preimage(var, relsym, expr, denominator);
+        [&](auto& working) {
+          working.generalized_affine_preimage(var, relsym, expr, denominator);
         })) {
     return;
   }
@@ -10093,10 +10101,10 @@ Octagonal_Shape<T>
     throw_invalid_argument("generalized_affine_preimage(e1, r, e2)",
                            "r is the disequality relation symbol");
   }
-  if (exact_affine_transfer_if_needed(
+  if (affine_transfer_with_wider_bounds(
         lhs, rhs, Coefficient_one(),
-        [&](Octagonal_Shape<mpq_class>& exact) {
-          exact.generalized_affine_preimage(lhs, relsym, rhs);
+        [&](auto& working) {
+          working.generalized_affine_preimage(lhs, relsym, rhs);
         })) {
     return;
   }
@@ -10282,10 +10290,10 @@ Octagonal_Shape<T>::bounded_affine_preimage(const Variable var,
                                  "ub", ub_expr);
   }
 
-  if (exact_affine_transfer_if_needed(
+  if (affine_transfer_with_wider_bounds(
         lb_expr, ub_expr, denominator,
-        [&](Octagonal_Shape<mpq_class>& exact) {
-          exact.bounded_affine_preimage(var, lb_expr, ub_expr, denominator);
+        [&](auto& working) {
+          working.bounded_affine_preimage(var, lb_expr, ub_expr, denominator);
         })) {
     return;
   }

@@ -383,10 +383,25 @@ protected:
       && rows <= Int_Vector().max_size();
   }
 
+  // Read a decimal integer with GMP's extractor, as the default
+  // configuration does. The extractor of checked-integer coefficients
+  // accepts the full numeric syntax of Checked_Number input and would round
+  // fractions, exponents and other radices silently.
+  /* @satisfies PPL-SPEC-001706 */
+  static bool read_integer(std::istream& in, PPL::Coefficient& value) {
+    mpz_class integer;
+    if (!(in >> integer)) {
+      return false;
+    }
+    // A checked-integer coefficient reports overflow as before.
+    value = PPL::Coefficient(integer);
+    return true;
+  }
+
   /* @satisfies PPL-SPEC-001706 */
   static bool read_coefficient(std::istream& in, Coeff_Vector& coefficients) {
     PPL::Coefficient value;
-    if (!(in >> value)) {
+    if (!read_integer(in, value)) {
       return false;
     }
     coefficients.push_back(std::move(value));
@@ -670,7 +685,7 @@ protected:
       }
     }
     PPL::Coefficient constant;
-    if (!(iss >> constant)) {
+    if (!read_integer(iss, constant)) {
       return false;
     }
     for (PPL::dimension_type i = cst_col + 1; i < row_size; ++i) {

@@ -472,7 +472,7 @@ process_options(int argc, char* argv[]) {
     case 'C':
 #ifdef PPL_LPSOL_SUPPORTS_LIMIT_ON_CPU_TIME
       l = strtol(optarg, &endptr, 10);
-      if (*endptr || l < 0)
+      if (endptr == optarg || *endptr || l < 0)
         fatal("a non-negative integer must follow `-C'");
       else
         max_seconds_of_cpu_time = l;

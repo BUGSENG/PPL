@@ -22,7 +22,11 @@ site: https://bugseng.com/ppl . */
 #include "ppl_test.hh"
 #include <barrier>
 #include <future>
+#include <set>
+#include <sstream>
+#include <string>
 #include <thread>
+#include <vector>
 
 namespace {
 
@@ -284,6 +288,127 @@ concurrent_queries_preserve_copied_pointset_powersets() {
     && copy == source && assigned_copy == source;
 }
 
+// Copies of model made by the copy constructor, by assignment, from const
+// disjunct views and of one disjunct must own their disjuncts; two workers
+// query or refine only their own copies, against references computed first.
+template <typename PSET>
+bool
+copy_paths_stay_independent(const Pointset_Powerset<PSET>& model) {
+  using Powerset = Pointset_Powerset<PSET>;
+  using Disjunct = typename Powerset::value_type;
+  const dimension_type dim = model.space_dimension();
+  // References, computed on private copies before any worker starts.
+  const auto queries = [](const Powerset& value) {
+    std::ostringstream out;
+    value.omega_reduce();
+    out << value.size() << value.is_empty() << value.is_bounded()
+        << value.contains(value) << value.OK()
+        << value.relation_with(Variable(0) >= 3)
+             .implies(Poly_Con_Relation::is_included());
+    for (const auto& disjunct : value) {
+      out << disjunct.pointset().affine_dimension()
+          << disjunct.pointset().minimized_constraints().empty();
+    }
+    return out.str();
+  };
+  const auto refine = [](Powerset& value) {
+    value.refine_with_constraint(Variable(0) >= 1);
+    value.refine_with_constraint(Variable(1) <= 9);
+  };
+  std::string expected;
+  std::string expected_refined;
+  {
+    const Powerset reference(model);
+    expected = queries(reference);
+    Powerset refined(model);
+    refine(refined);
+    expected_refined = queries(refined);
+  }
+  // The copies under test; their disjuncts are still unminimized.
+  const Powerset by_copy(model);
+  Powerset by_assignment(dim, EMPTY);
+  by_assignment = model;
+  Powerset by_views(dim, EMPTY);
+  for (const auto& disjunct : model) {
+    by_views.add_disjunct(disjunct.pointset());
+  }
+  const Disjunct first_disjunct(*model.begin());
+  const std::vector<const Powerset*> copies
+    = { &model, &by_copy, &by_assignment, &by_views };
+  std::set<const PSET*> seen;
+  std::size_t views = 0;
+  for (const Powerset* value : copies) {
+    for (const auto& disjunct : *value) {
+      seen.insert(&disjunct.pointset());
+      ++views;
+    }
+  }
+  seen.insert(&first_disjunct.pointset());
+  if (seen.size() != views + 1) {
+    return false;
+  }
+  bool first_ok = false;
+  bool second_ok = false;
+  std::barrier ready(2);
+  std::thread first([&] {
+    Thread_Init thread;
+    ready.arrive_and_wait();
+    first_ok = queries(by_copy) == expected
+      && queries(by_views) == expected
+      && !first_disjunct.is_bottom() && first_disjunct.OK();
+  });
+  std::thread second([&] {
+    Thread_Init thread;
+    ready.arrive_and_wait();
+    refine(by_assignment);
+    second_ok = queries(by_assignment) == expected_refined;
+  });
+  first.join();
+  second.join();
+  return first_ok && second_ok && model.OK() && by_copy == model
+    && by_views == model && queries(model) == expected;
+}
+
+template <typename PSET>
+Pointset_Powerset<PSET>
+copy_paths_model() {
+  // Unminimized disjuncts with redundant rows, plus a duplicate disjunct.
+  // (Grids keep only the equality; their caches are still exercised.)
+  const dimension_type dim = 3;
+  Pointset_Powerset<PSET> model(dim, EMPTY);
+  for (int k = 0; k < 3; ++k) {
+    PSET disjunct(dim);
+    for (dimension_type i = 0; i < dim; ++i) {
+      const Variable v(i);
+      disjunct.refine_with_constraint(v >= 2*k);
+      disjunct.refine_with_constraint(v <= 2*k + 1 + static_cast<int>(i));
+      disjunct.refine_with_constraint(v <= 2*k + 20);
+    }
+    disjunct.refine_with_constraint(Variable(0) - Variable(1) <= 1);
+    disjunct.refine_with_constraint(Variable(2) == k + 2);
+    model.add_disjunct(disjunct);
+  }
+  model.add_disjunct(model.begin()->pointset());
+  return model;
+}
+
+/*!
+  Every copy path of every powerset kind gives an independent value in a
+  thread-safe build: the copies share no disjunct, and concurrent queries and
+  refinements of separate copies agree with sequentially computed results.
+
+  @verifies PPL-SPEC-001388
+*/
+bool
+concurrent_copy_paths_of_powerset_kinds_stay_independent() {
+  return copy_paths_stay_independent(copy_paths_model<C_Polyhedron>())
+    && copy_paths_stay_independent(copy_paths_model<NNC_Polyhedron>())
+    && copy_paths_stay_independent(copy_paths_model<BD_Shape<mpq_class>>())
+    && copy_paths_stay_independent(copy_paths_model<Octagonal_Shape<mpq_class>>())
+    && copy_paths_stay_independent(copy_paths_model<Rational_Box>())
+    && copy_paths_stay_independent(copy_paths_model<Grid>());
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -291,6 +416,7 @@ BEGIN_MAIN
   DO_TEST(concurrent_make_threadable_preserves_polyhedra);
   DO_TEST(concurrent_detachment_preserves_copied_pointsets);
   DO_TEST(concurrent_queries_preserve_copied_pointset_powersets);
+  DO_TEST(concurrent_copy_paths_of_powerset_kinds_stay_independent);
 #if !defined(NDEBUG) || !PPL_PROFILE_ADD_WEIGHT
   DO_TEST(weight_accounting_is_thread_local);
 #endif

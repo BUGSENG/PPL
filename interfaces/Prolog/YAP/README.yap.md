@@ -84,13 +84,19 @@ export LDFLAGS="-L$yap_prefix/lib -Wl,-rpath,$yap_prefix/lib"
 ```
 
 On this YAP revision the default top level hung when the PPL test drivers
-fed commands through standard input. The source archive leaves the choice
+fed commands through standard input. Do not run the stock `make check` of
+the YAP interface with such a runtime: its driver can also grow without
+bound, by several GB of memory within seconds. The source archive leaves the choice
 of a batch runner to the builder. For the verified `distcheck`, the
 `YAP_PROLOG` make variable selected a batch runner. It consulted each driver and called
 `main` through `yap -q -g`, exiting with success or failure. It passed the
 rest of the script as input after consuming the initial `main.` line.
 It ran the CLPQ drivers from temporary copies beside the build-tree loader.
-For CLPQ2 it consumed the newline left by `read_term/2` and supplied a
+These drivers load `../tests/clpq.pl` or `../tests/clpq2.pl` relative to
+the copy; in a separate build directory, copy those files temporarily from
+`interfaces/Prolog/tests` in the source tree.
+For CLPQ2 it consumed the newline left by `read_term/2`, by replacing the
+driver's empty `eat_eol/0` with one that reads a pending newline, and supplied a
 final `halt.` input command. The runner pointed `DYLD_LIBRARY_PATH` at the
 unpacked build's `src/.libs` for these tests and used the staged library
 directory for the installed-client check.

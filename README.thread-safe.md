@@ -6,7 +6,11 @@ See below for the copying conditions.
 
 Configure the library with `--enable-thread-safe`. Use the resulting installed
 headers and library together. Defining `PPL_THREAD_SAFE` only when compiling a
-client does not turn an ordinary library into a thread-safe library.
+client does not turn an ordinary library into a thread-safe library. In an
+ordinary library the thread state is process-wide and belongs to the library
+initialization: do not create `Thread_Init` guards there (a guard re-creates
+and then destroys that shared state), and use the library only from the
+thread that initialized it.
 
 Keep the first initialization owner alive until every worker has finished its
 PPL work, destroyed its dependent objects and finalized its thread state. The

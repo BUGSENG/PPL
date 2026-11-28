@@ -3021,10 +3021,10 @@ private:
   template <typename U>
   Octagonal_Shape(const Octagonal_Shape<U>& y, Unclosed_Copy);
 
-  //! Uses exact boundary arithmetic when the native transfer may overflow.
+  //! Uses wider bound arithmetic when a native transfer may overflow.
   template <typename Transfer>
   bool
-  exact_affine_transfer_if_needed(const Linear_Expression& e1,
+  affine_transfer_with_wider_bounds(const Linear_Expression& e1,
                                   const Linear_Expression& e2,
                                   Coefficient_traits::const_reference d,
                                   Transfer transfer);

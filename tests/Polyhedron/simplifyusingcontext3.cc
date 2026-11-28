@@ -150,6 +150,61 @@ nnc_tight_pair_2d() {
   return meet_is_preserved(x, y, "NNC 2-D tight pair");
 }
 
+#if PPL_COEFFICIENT_BITS == 0 || PPL_COEFFICIENT_BITS >= 32
+// An NNC receiver described only by generators: its weakly minimized
+// constraints contain strict rows combined with the epsilon dimension.
+// The result must still be a simplification, i.e., have no more
+// minimized constraints than the receiver.  Printing or querying the
+// receiver may strongly minimize its cached constraints, so every check
+// starts from a fresh generator-only receiver.
+NNC_Polyhedron
+generator_only_receiver() {
+  Variable A(0), B(1), C(2);
+  Generator_System gs;
+  gs.insert(closure_point(-12*A - 6*B - 3*C, 4));
+  gs.insert(point(-9*A + 2*B + C, 3));
+  gs.insert(closure_point(-9*A + 4*B + 2*C, 3));
+  gs.insert(closure_point(-6*A - 3*B + 6*C, 2));
+  gs.insert(closure_point(-6*A + 5*B + 6*C, 2));
+  gs.insert(point(-3*A + 2*B + 3*C));
+  gs.insert(point(3*A - B + 3*C));
+  gs.insert(closure_point(6*A - 3*B + 6*C, 2));
+  gs.insert(point(6*A - 2*B - C, 2));
+  gs.insert(closure_point(6*A + 5*B + 6*C, 2));
+  gs.insert(closure_point(9*A + 4*B + 2*C, 3));
+  gs.insert(closure_point(12*A - 6*B - 3*C, 4));
+  return NNC_Polyhedron(gs);
+}
+
+/*! @verifies PPL-SPEC-001344 */
+bool
+nnc_generator_receiver_is_simplified() {
+  Variable A(0), B(1), C(2);
+  NNC_Polyhedron y(3);
+  y.add_constraint(A >= -3);
+  y.add_constraint(A <= 3);
+  y.add_constraint(B >= -3);
+  y.add_constraint(B <= 3);
+  y.add_constraint(C >= -3);
+  y.add_constraint(C <= 3);
+  NNC_Polyhedron r = generator_only_receiver();
+  (void) r.simplify_using_context_assign(y);
+  const Constraint_System& r_cs = r.minimized_constraints();
+  const auto r_rows = std::distance(r_cs.begin(), r_cs.end());
+  NNC_Polyhedron x = generator_only_receiver();
+  const Constraint_System& x_cs = x.minimized_constraints();
+  const auto x_rows = std::distance(x_cs.begin(), x_cs.end());
+  nout << "minimized rows: receiver " << x_rows << ", result " << r_rows
+       << endl;
+  NNC_Polyhedron self = generator_only_receiver();
+  return self.simplify_using_context_assign(self) && self.is_universe()
+    && r_rows <= x_rows
+    && meet_is_preserved(generator_only_receiver(), y,
+                         "NNC receiver from generators");
+}
+
+#endif // PPL_COEFFICIENT_BITS == 0 || PPL_COEFFICIENT_BITS >= 32
+
 // Pointset_Powerset<C_Polyhedron> simplifies each disjunct with the
 // polyhedron operation and inherits its meet preservation.
 /*! @verifies PPL-SPEC-001344 */
@@ -182,5 +237,8 @@ BEGIN_MAIN
   DO_TEST(three_dimensional_point_meets);
   DO_TEST(four_dimensional_point_meet);
   DO_TEST(nnc_tight_pair_2d);
+#if PPL_COEFFICIENT_BITS == 0 || PPL_COEFFICIENT_BITS >= 32
+  DO_TEST(nnc_generator_receiver_is_simplified);
+#endif
   DO_TEST(powerset_singleton_context);
 END_MAIN

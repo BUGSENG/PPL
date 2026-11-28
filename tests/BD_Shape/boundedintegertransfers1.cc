@@ -137,6 +137,64 @@ int64_generalized_transfers() {
     Coefficient("4611686018427387000"));
 }
 
+// Shapes that are not closed may carry negative edges and negative cycles.
+// Near the guard limit their transfers must agree with the exact shape, and
+// a negative cycle must still give the empty image.
+/*! @verifies PPL-SPEC-001111 */
+bool
+unclosed_negative_edges_near_the_limit() {
+  Variable A(0), B(1), C(2);
+  const Coefficient big("4000000000000000");
+  bool ok = true;
+  {
+    BD_Shape<int64_t> x(3);
+    BD_Shape<mpq_class> q(3);
+    Constraint_System cs;
+    cs.insert(A - B <= -big);
+    cs.insert(B <= big);
+    cs.insert(A >= -big);
+    cs.insert(C - A <= -1);
+    cs.insert(C >= -big);
+    x.add_constraints(cs);
+    q.add_constraints(cs);
+    x.affine_image(A, A + 1);
+    q.affine_image(A, A + 1);
+    x.affine_image(C, B + 3);
+    q.affine_image(C, B + 3);
+    x.affine_image(B, B - 2);
+    q.affine_image(B, B - 2);
+    nout << "feasible: " << x << endl;
+    ok = x.OK() && !x.is_empty() && x == BD_Shape<int64_t>(q) && ok;
+  }
+  {
+    BD_Shape<int64_t> x(3);
+    x.add_constraint(A - B <= -big);
+    x.add_constraint(B - C <= big / 2);
+    x.add_constraint(C - A <= big / 2 - 1);
+    x.affine_image(A, A + 1);
+    nout << "cycle: " << x << endl;
+    ok = x.OK() && x.is_empty() && ok;
+  }
+  {
+    // Every ordered pair carries a negative edge: the closure values of
+    // this inconsistent matrix grow quickly in magnitude.
+    const dimension_type n = 8;
+    const Coefficient edge("4000000000000000");
+    BD_Shape<int64_t> x(n);
+    for (dimension_type i = 0; i < n; ++i) {
+      for (dimension_type j = 0; j < n; ++j) {
+        if (i != j) {
+          x.add_constraint(Variable(i) - Variable(j) <= -edge);
+        }
+      }
+    }
+    x.affine_image(Variable(0), Variable(0) + 1);
+    nout << "complete: " << x << endl;
+    ok = x.OK() && x.is_empty() && ok;
+  }
+  return ok;
+}
+
 #endif // PPL_COEFFICIENT_BITS == 0
 
 // Small magnitudes keep the native transfer and its closure cache.
@@ -163,15 +221,38 @@ small_translation_keeps_closure_cache() {
   return x.OK() && closed && x == expected;
 }
 
+// Exercise a guarded translation and a copy that changes the updated variable.
+/*! @verifies PPL-SPEC-001111 */
+template <typename T>
+bool repeated_narrow_transfers_match_exact() {
+  const Variable A(0), B(1), C(2);
+  BD_Shape<T> narrow(3);
+  narrow.add_constraint(A >= 0);
+  narrow.add_constraint(B - A <= 3);
+  narrow.add_constraint(C - B <= 4);
+  BD_Shape<mpq_class> exact(narrow);
+  narrow.refine_with_constraint(A >= 2);
+  exact.refine_with_constraint(A >= 2);
+  narrow.affine_image(A, A - 1);
+  exact.affine_image(A, A - 1);
+  narrow.affine_image(B, C + 1);
+  exact.affine_image(B, C + 1);
+  return narrow.OK() && !narrow.is_empty()
+    && narrow == BD_Shape<T>(exact);
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(small_transfer_with_wide_guard_arithmetic);
+  DO_TEST(repeated_narrow_transfers_match_exact<int8_t>);
+  DO_TEST(repeated_narrow_transfers_match_exact<int16_t>);
 #if PPL_COEFFICIENT_BITS == 0
   DO_TEST(int8_preimage_of_reflected_bound);
   DO_TEST(int8_image_of_sum_upper_bound);
   DO_TEST(int8_generalized_transfers);
   DO_TEST(int64_generalized_transfers);
+  DO_TEST(unclosed_negative_edges_near_the_limit);
 #endif // PPL_COEFFICIENT_BITS == 0
   DO_TEST(small_translation_keeps_closure_cache);
 END_MAIN

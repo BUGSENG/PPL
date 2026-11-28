@@ -222,6 +222,24 @@ PPL::Bit_Matrix::ascii_load_cache(std::istream& s, bool current,
     : load_entries(s, false, not_a_dimension(), not_a_dimension());
 }
 
+namespace {
+
+// Consumes blanks up to and including the next newline.
+bool
+skip_to_end_of_line(std::istream& s) {
+  for (;;) {
+    const int c = s.get();
+    if (c == '\n') {
+      return true;
+    }
+    if (c != ' ' && c != '\t' && c != '\r') {
+      return false;
+    }
+  }
+}
+
+} // namespace
+
 /*! @satisfies PPL-SPEC-000472 */
 bool
 PPL::Bit_Matrix::load_entries(std::istream& s, bool retain,
@@ -250,7 +268,22 @@ PPL::Bit_Matrix::load_entries(std::istream& s, bool retain,
     loaded.row_size = ncols;
   }
   if (ncols == 0) {
-    if (retain) {
+    if (retain && expected_rows == not_a_dimension() && nrows != 0) {
+      // Without entries, only the line that ascii_dump() writes for each
+      // row (after the header line) substantiates the declared row count.
+      // Allocate rows as their lines are read, not on the header's word.
+      if (!skip_to_end_of_line(s)) {
+        return false;
+      }
+      for (dimension_type i = 0; i < nrows; ++i) {
+        if (!skip_to_end_of_line(s)) {
+          return false;
+        }
+        loaded.rows.emplace_back();
+      }
+    }
+    else if (retain) {
+      // An expected count is bounded by the enclosing object's data.
       loaded.rows.resize(nrows);
     }
   }

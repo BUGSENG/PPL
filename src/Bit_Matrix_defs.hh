@@ -257,7 +257,10 @@ public:
   @satisfies PPL-SPEC-000472 Loads shape and row-major integer truth values.
     Integer zero denotes false; every nonzero integer denotes true. Consume
     exactly the shape's entry count and leave following input available.
-    The matrix remains live and valid after parse failure.
+    The matrix remains live and valid after parse failure. A matrix with
+    rows but no columns must provide, after the shape line, the line that
+    ascii_dump() writes for each row, so that the storage allocated is
+    proportional to the input read.
 
   */
   bool ascii_load(std::istream& s);

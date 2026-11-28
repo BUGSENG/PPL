@@ -128,7 +128,9 @@ public:
 
     A library owner must remain alive. A direct guard requires that this
     thread has no active PPL thread lifetime; guards must not be copied,
-    moved or assigned.
+    moved or assigned. Use guards only with a library configured with
+    <CODE>--enable-thread-safe</CODE>: otherwise the thread state is
+    process-wide and owned by the library initialization.
 
     @satisfies PPL-SPEC-000033 Establishes thread constants, precision and formatter.
     @satisfies PPL-SPEC-000034 Saves and establishes the configured rounding direction.

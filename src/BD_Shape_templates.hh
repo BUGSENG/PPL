@@ -4394,7 +4394,11 @@ BD_Shape<T>
                           Coefficient_traits::const_reference sc_denom,
                           const N& ub_v) {
   PPL_ASSERT(sc_denom > 0);
-  PPL_ASSERT(!is_plus_infinity(ub_v));
+  // A floating-point sum can overflow to +inf although every contributing
+  // bound is finite: such an upper bound gives nothing to deduce.
+  if (is_plus_infinity(ub_v)) {
+    return;
+  }
   // Deduce constraints of the form `v - u', where `u != v'.
   // Note: the shortest-path closure is able to deduce the constraint
   // `v - u <= ub_v - lb_u'. We can be more precise if variable `u'
@@ -4467,7 +4471,11 @@ BD_Shape<T>
                           Coefficient_traits::const_reference sc_denom,
                           const N& minus_lb_v) {
   PPL_ASSERT(sc_denom > 0);
-  PPL_ASSERT(!is_plus_infinity(minus_lb_v));
+  // As in deduce_v_minus_u_bounds(), an overflowed bound gives nothing to
+  // deduce.
+  if (is_plus_infinity(minus_lb_v)) {
+    return;
+  }
   // Deduce constraints of the form `u - v', where `u != v'.
   // Note: the shortest-path closure is able to deduce the constraint
   // `u - v <= ub_u - lb_v'. We can be more precise if variable `u'
@@ -5053,14 +5061,18 @@ namespace BD_Shapes {
   Allow twice the matrix size times the largest edge magnitude for closure
   sums, and eight times the squared sum of input coefficient magnitudes
   for the transfer and its guards. Keep a further factor of four for sums,
-  rounding and the possible extra dimension. When the matrix has not been
-  closed, admit only nonnegative edges: a negative cycle can otherwise
-  violate the simple-path bound during intermediate closure steps.
+  rounding and the possible extra dimension. The same limit applies when
+  the matrix has not been closed: every native transfer first closes it.
+  Without a negative cycle the closed entries are simple-path sums within
+  the allowance above. A negative cycle can drive intermediate closure
+  values beyond it, but upward rounding then yields the least finite
+  value, the cycle still leaves a negative diagonal entry (or fails the
+  feasibility certification) and the transfer returns the empty shape.
 */
 template <typename T, typename N>
 bool
 affine_transfer_needs_wider_bounds(
-    const DB_Matrix<N>& dbm, bool closed,
+    const DB_Matrix<N>& dbm,
     const Linear_Expression& first, const Linear_Expression& second,
     Coefficient_traits::const_reference denominator) {
   PPL_DIRTY_TEMP(mpz_class, term);
@@ -5115,7 +5127,7 @@ affine_transfer_needs_wider_bounds(
         return true;
       }
       if constexpr (std::numeric_limits<T>::is_signed) {
-        if (value < (closed ? -limit : 0)) {
+        if (value < -limit) {
           return true;
         }
       }
@@ -5174,7 +5186,7 @@ transfer_operands_are_exact(const Linear_Expression& e1,
 template <typename T>
 template <typename Transfer>
 bool
-BD_Shape<T>::try_exact_affine_transfer(
+BD_Shape<T>::affine_transfer_with_wider_bounds(
     const Linear_Expression& first, const Linear_Expression& second,
     Coefficient_traits::const_reference denominator, Transfer transfer) {
   if (marked_empty()) {
@@ -5185,7 +5197,7 @@ BD_Shape<T>::try_exact_affine_transfer(
     if constexpr (std::numeric_limits<T>::is_integer
                   && std::numeric_limits<T>::is_bounded) {
       return affine_transfer_needs_wider_bounds<T>(
-        dbm, marked_shortest_path_closed(), first, second, denominator);
+        dbm, first, second, denominator);
     }
     else if constexpr (!std::numeric_limits<T>::is_exact) {
       return !transfer_operands_are_exact<N>(first, second, denominator);
@@ -5199,17 +5211,64 @@ BD_Shape<T>::try_exact_affine_transfer(
   }
   if constexpr (std::numeric_limits<T>::is_bounded
                 || !std::numeric_limits<T>::is_exact) {
-    // Widen the stored bounds before closing the matrix. The public
-    // cross-type constructor first closes the source at its original width.
-    (void) BD_Shape<mpq_class>::checked_space_dimension(
-      space_dimension(), "BD_Shape::exact_affine_transfer()");
-    BD_Shape<mpq_class> exact;
-    DB_Matrix<typename BD_Shape<mpq_class>::N> wide_dbm(dbm);
-    exact.dbm.m_swap(wide_dbm);
-    transfer(exact);
-    BD_Shape result(exact);
-    result.shortest_path_closure_assign();
-    m_swap(result);
+    // Convert the stored bounds before computing closure. The public
+    // cross-type constructor would close the source at its original width.
+    const auto transfer_with_bounds = [&]<typename Bound>() {
+      using Working_Shape = BD_Shape<Bound>;
+      (void) Working_Shape::checked_space_dimension(
+        space_dimension(), "BD_Shape::affine_transfer()");
+      Working_Shape working;
+      DB_Matrix<typename Working_Shape::N> working_dbm(dbm);
+      working.dbm.m_swap(working_dbm);
+      transfer(working);
+      if constexpr (std::is_same_v<Bound, std::int64_t>) {
+        if (!working.marked_shortest_path_closed() && !working.marked_empty()
+            && working.space_dimension() != 0) {
+          using Finite_Range = Checked::Extended_Int<
+            typename Native_Checked_From_Wrapper<N>::Policy, T>;
+          const auto fits = [](const auto& entry) {
+            const auto value = raw_value(entry);
+            return is_plus_infinity(entry)
+              || (value >= Finite_Range::min && value <= Finite_Range::max);
+          };
+          const auto size = working.dbm.num_rows();
+          bool exact_copy = true;
+          for (dimension_type i = 0; i < size && exact_copy; ++i) {
+            const auto& row = working.dbm[i];
+            exact_copy = std::all_of(row.begin(), row.end(), fits);
+          }
+          // An exact copy needs no closure before narrowing.
+          if (exact_copy) {
+            BD_Shape result;
+            DB_Matrix<N> converted(working.dbm);
+            result.dbm.m_swap(converted);
+            m_swap(result);
+            return;
+          }
+        }
+      }
+      BD_Shape result(working);
+      if constexpr (std::is_same_v<Bound, mpq_class>) {
+        result.shortest_path_closure_assign();
+      }
+      m_swap(result);
+    };
+    if constexpr (std::is_integral_v<T> && std::is_signed_v<T>
+                  && std::numeric_limits<T>::digits <= 15
+                  && (!std::numeric_limits<Coefficient>::is_bounded
+                      || std::numeric_limits<Coefficient>::digits
+                         >= std::numeric_limits<std::int64_t>::digits)) {
+      // Small bound types frequently need wider intermediates. Keep native
+      // integer arithmetic when the same safety test admits 64-bit bounds.
+      using Wide_Bound = std::int64_t;
+      if (space_dimension() <= BD_Shape<Wide_Bound>::max_space_dimension()
+          && !Implementation::BD_Shapes::affine_transfer_needs_wider_bounds
+               <Wide_Bound>(dbm, first, second, denominator)) {
+        transfer_with_bounds.template operator()<Wide_Bound>();
+        return true;
+      }
+    }
+    transfer_with_bounds.template operator()<mpq_class>();
     return true;
   }
   return false;
@@ -5237,10 +5296,57 @@ BD_Shape<T>::affine_image(const Variable var,
   if (v > space_dim) {
     throw_dimension_incompatible("affine_image(v, e, d)", var.id());
   }
-  if (try_exact_affine_transfer(
+  if constexpr (std::is_integral_v<T> && std::is_signed_v<T>
+                && std::numeric_limits<T>::digits <= 15) {
+    // A unit translation changes only the bounds incident on the variable.
+    // If both offsets fit every stored bound, it is exact on the original
+    // matrix, including when closure is pending.
+    if (!marked_empty() && denominator == 1 && expr.last_nonzero() == v
+        && expr.all_zeroes(1, v) && expr.get(var) == 1) {
+      using Finite_Range = Checked::Extended_Int<
+        typename Native_Checked_From_Wrapper<N>::Policy, T>;
+      std::int32_t shift = 0;
+      const auto& constant = expr.inhomogeneous_term();
+      if (assign_r(shift, constant, ROUND_CHECK) == V_EQ
+          && shift >= std::numeric_limits<T>::min()
+          && shift <= std::numeric_limits<T>::max()) {
+        if (shift == 0) {
+          return;
+        }
+        const auto fits = [](const N& entry, std::int32_t offset) {
+          const std::int32_t adjusted = raw_value(entry) + offset;
+          return is_plus_infinity(entry)
+            || (adjusted >= Finite_Range::min && adjusted <= Finite_Range::max);
+        };
+        bool representable = true;
+        for (dimension_type i = 0; i <= space_dim && representable; ++i) {
+          if (i != v) {
+            representable = fits(dbm[v][i], -shift) && fits(dbm[i][v], shift);
+          }
+        }
+        if (representable) {
+          // The checks above certify every finite result before any write.
+          const auto translate = [](N& entry, std::int32_t offset) {
+            if (!is_plus_infinity(entry)) {
+              raw_value(entry) = static_cast<T>(raw_value(entry) + offset);
+            }
+          };
+          for (dimension_type i = 0; i <= space_dim; ++i) {
+            if (i != v) {
+              translate(dbm[v][i], -shift);
+              translate(dbm[i][v], shift);
+            }
+          }
+          reset_shortest_path_closed();
+          return;
+        }
+      }
+    }
+  }
+  if (affine_transfer_with_wider_bounds(
         expr, Linear_Expression::zero(), denominator,
-        [&](auto& exact) {
-          exact.affine_image(var, expr, denominator);
+        [&](auto& working) {
+          working.affine_image(var, expr, denominator);
         })) {
     return;
   }
@@ -6545,7 +6651,7 @@ BD_Shape<T>::affine_preimage(const Variable var,
   if (v > space_dim) {
     throw_dimension_incompatible("affine_preimage(v, e, d)", var.id());
   }
-  if (try_exact_affine_transfer(
+  if (affine_transfer_with_wider_bounds(
         expr, Linear_Expression::zero(), denominator,
         [&](auto& exact) {
           exact.affine_preimage(var, expr, denominator);
@@ -6735,7 +6841,7 @@ BD_Shape<T>
     throw_dimension_incompatible("bounded_affine_image(v, lb, ub, d)",
                                  "ub", ub_expr);
   }
-  if (try_exact_affine_transfer(
+  if (affine_transfer_with_wider_bounds(
         lb_expr, ub_expr, denominator,
         [&](auto& exact) {
           exact.bounded_affine_image(var, lb_expr, ub_expr, denominator);
@@ -7000,7 +7106,7 @@ BD_Shape<T>
     throw_dimension_incompatible("bounded_affine_preimage(v, lb, ub, d)",
                                  "ub", ub_expr);
   }
-  if (try_exact_affine_transfer(
+  if (affine_transfer_with_wider_bounds(
         lb_expr, ub_expr, denominator,
         [&](auto& exact) {
           exact.bounded_affine_preimage(var, lb_expr, ub_expr, denominator);
@@ -7092,7 +7198,7 @@ BD_Shape<T>::generalized_affine_image(const Variable var,
     return;
   }
 
-  if (try_exact_affine_transfer(
+  if (affine_transfer_with_wider_bounds(
         expr, Linear_Expression::zero(), denominator,
         [&](auto& exact) {
           exact.generalized_affine_image(var, relsym, expr, denominator);
@@ -7525,7 +7631,7 @@ BD_Shape<T>::generalized_affine_image(const Linear_Expression& lhs,
     throw_invalid_argument("generalized_affine_image(e1, r, e2)",
                            "r is the disequality relation symbol");
   }
-  if (try_exact_affine_transfer(
+  if (affine_transfer_with_wider_bounds(
         lhs, rhs, Coefficient_one(),
         [&](auto& exact) {
           exact.generalized_affine_image(lhs, relsym, rhs);
@@ -7712,7 +7818,7 @@ BD_Shape<T>::generalized_affine_preimage(const Variable var,
     return;
   }
 
-  if (try_exact_affine_transfer(
+  if (affine_transfer_with_wider_bounds(
         expr, Linear_Expression::zero(), denominator,
         [&](auto& exact) {
           exact.generalized_affine_preimage(var, relsym, expr, denominator);
@@ -7786,7 +7892,7 @@ BD_Shape<T>::generalized_affine_preimage(const Linear_Expression& lhs,
     throw_invalid_argument("generalized_affine_preimage(e1, r, e2)",
                            "r is the disequality relation symbol");
   }
-  if (try_exact_affine_transfer(
+  if (affine_transfer_with_wider_bounds(
         lhs, rhs, Coefficient_one(),
         [&](auto& exact) {
           exact.generalized_affine_preimage(lhs, relsym, rhs);

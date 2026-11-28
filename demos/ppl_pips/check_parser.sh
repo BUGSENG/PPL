@@ -209,6 +209,15 @@ printf '0 4\n-1\n0 7\n' >"$workdir/small.pip"
 valid -P "$workdir/small.pip"
 printf '((test) 3 2 0 0 -1 1 () ())\n' >"$workdir/small.dat"
 valid -p "$workdir/small.dat"
+# Coefficients are decimal integers in every coefficient configuration:
+# fractions, exponents and other radices are invalid, not rounded.
+for coefficient in 1/2 1.5 1e1 0x2 '2^^11' inf nan; do
+  printf '0 3\n-1\n1 3\n1 1 %s\n' "$coefficient" >"$workdir/bad input"
+  invalid -P "$workdir/bad input"
+  printf '((test) 1 0 1 0 -1 1 (#[ 1 %s ]) ())\n' "$coefficient" \
+    >"$workdir/bad input"
+  invalid -p "$workdir/bad input"
+done
 # Semantic-check availability and reference errors have their own tests.
 if "$PPL_PIPS" --help >"$workdir/help" 2>&1 \
     && ! $GREP 'does not support long options' "$workdir/help" >/dev/null; then

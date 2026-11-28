@@ -67,6 +67,22 @@ float_coefficient_beyond_the_range() {
 
 #endif
 
+#if PPL_SUPPORTED_FLOAT && PPL_COEFFICIENT_BITS == 0
+// Every operand is exact, but the upper bound 4*2^126 + 2 of the image
+// overflows the float range: the image has no upper bound, and nothing
+// can be deduced from the infinite bound.
+/*! @verifies PPL-SPEC-001111 */
+bool
+float_upper_bound_overflows_the_range() {
+  Variable A(0);
+  BD_Shape<float> s(1);
+  Coefficient m;
+  mul_2exp_assign(m, Coefficient_one(), 126);
+  s.refine_with_constraint(A <= m);
+  return sound_image(s, A, 4*A + 2, 1);
+}
+#endif
+
 #if PPL_SUPPORTED_FLOAT && (PPL_COEFFICIENT_BITS == 0 || PPL_COEFFICIENT_BITS >= 32)
 // 2^25 + 1 is rounded up to 2^25 + 4: multiplied by the negative bound of
 // A this gave an upper bound below the exact image.
@@ -138,6 +154,7 @@ BEGIN_MAIN
 #endif
 #if PPL_SUPPORTED_FLOAT && PPL_COEFFICIENT_BITS == 0
   DO_TEST(float_coefficient_beyond_the_range);
+  DO_TEST(float_upper_bound_overflows_the_range);
 #endif
 #if PPL_SUPPORTED_FLOAT && (PPL_COEFFICIENT_BITS == 0 || PPL_COEFFICIENT_BITS >= 32)
   DO_TEST(float_inexact_coefficient_times_negative_bound);

@@ -664,6 +664,28 @@ ascii_round_trips_and_rejections() {
   return true;
 }
 
+/*! @verifies PPL-SPEC-000472 Checks that the rows of a matrix without
+ * columns are allocated only as the lines written for them are read.
+ */
+bool
+zero_column_rows_need_their_lines() {
+  Bit_Matrix matrix;
+  // A declared row count with no row lines used to allocate every row.
+  for (const char* invalid_record :
+       {"3 x 0\n", "2 x 0\n\n", "2 x 0 1\n\n\n"}) {
+    std::istringstream input(invalid_record);
+    if (matrix.ascii_load(input) || !matrix.OK()) {
+      return false;
+    }
+  }
+  std::istringstream input("2 x 0 \n \n\t\n next");
+  if (!matrix.ascii_load(input) || !matches(matrix, Array(2, 0))) {
+    return false;
+  }
+  std::string next;
+  return (input >> next) && next == "next";
+}
+
 /*! @verifies PPL-SPEC-000461 Checks recoverable incomplete-owner cleanup
    through observable C++ allocations.
     @verifies PPL-SPEC-000463 Checks copy-construction failure preserves its
@@ -765,6 +787,7 @@ main() {
     {"sorting/membership", sorting_and_membership},
     {"recycled ownership", recycled_row_ownership},
     {"ASCII representation", ascii_round_trips_and_rejections},
+    {"ASCII rows without columns", zero_column_rows_need_their_lines},
     {"allocation/memory", allocation_failure_and_memory_queries}};
   for (const Case& test : cases) {
     if (!test.run()) {

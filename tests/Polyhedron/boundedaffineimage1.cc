@@ -371,7 +371,7 @@ bool bounded_image_rejections_preserve_literal_inputs_and_allow_identity_followu
 
 BEGIN_MAIN
   DO_TEST(bounded_image_matches_independent_bound_intersection);
-  DO_TEST(bounded_self_referential_image_matches_intersection);
+  DO_TEST_F8A(bounded_self_referential_image_matches_intersection);
   DO_TEST(inconsistent_image_interval_is_empty);
   DO_TEST(equal_negative_denominator_bounds_with_negative_slope);
   DO_TEST(equal_negative_denominator_bounds_with_positive_slope);

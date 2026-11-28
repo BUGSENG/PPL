@@ -2417,6 +2417,14 @@ PPL::Polyhedron::simplify_using_context_assign(const Polyhedron& y) {
     return false;
   }
 
+  // In its own nonempty context the universe is a valid simplification.
+  // Handle aliasing before strong minimization can invalidate y's generators.
+  if (&x == &y) {
+    Polyhedron ph(x.topology(), x.space_dim, UNIVERSE);
+    m_swap(ph);
+    return true;
+  }
+
   // If `x' is empty, the intersection is empty.
   if (!x.minimize()) {
     // Search for a constraint of `y' that is not a tautology.
@@ -2447,6 +2455,15 @@ PPL::Polyhedron::simplify_using_context_assign(const Polyhedron& y) {
     }
     // `y' is the universe: `x' cannot be enlarged.
     return false;
+  }
+
+  // For NNC polyhedra, select from the strongly minimized constraints
+  // (those returned by minimized_constraints()). A weakly minimized
+  // system can contain strict inequalities combined with the epsilon
+  // dimension; carrying them into the result can make it larger than
+  // the minimized constraint system of `x' (not a simplification).
+  if (!x.is_necessarily_closed()) {
+    (void) x.strongly_minimize_constraints();
   }
 
   PPL_ASSERT(x.constraints_are_minimized()

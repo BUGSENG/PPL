@@ -13,8 +13,8 @@
 # for more details. See COPYING or <https://www.gnu.org/licenses/>.
 #
 # The installed header must compile without warnings in -Wall -Wextra
-# -Wpedantic clients (C++20 and, where available, C++23), and it must
-# reject pre-C++20 modes with a clear diagnostic.
+# -Wpedantic -Wshadow clients (C++20 and, where available, C++23), and
+# it must reject pre-C++20 modes with a clear diagnostic.
 
 : "${GREP:=grep}"
 : "${FGREP:=$GREP -F}"
@@ -75,9 +75,10 @@ for standard in c++20 c++23; do
      && ! compile -std=c++23 "$workdir/probe.cc"; then
     continue
   fi
-  if ! compile -std=$standard -Wall -Wextra -Wpedantic "$workdir/client.cc" \
+  if ! compile -std=$standard -Wall -Wextra -Wpedantic -Wshadow \
+       "$workdir/client.cc" \
      || $GREP -i 'warning' "$workdir/output" >/dev/null; then
-    echo "ppl.hh is not warning-free with -std=$standard -Wall -Wextra -Wpedantic:" >&2
+    echo "ppl.hh is not warning-free with -std=$standard -Wall -Wextra -Wpedantic -Wshadow:" >&2
     cat "$workdir/output" >&2
     exit 1
   fi

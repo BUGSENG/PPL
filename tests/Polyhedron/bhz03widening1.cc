@@ -1145,6 +1145,37 @@ both_bottom_widening_contract() {
     && previous.is_empty() && current.geometrically_equals(previous);
 }
 
+// Omega reduction is deferred: the previous iterate may still hold a
+// disjunct entailed by another one. Certificates must be counted on the
+// reduced value (assertion builds aborted in collect_certificates()).
+/*!
+ * @verifies PPL-SPEC-001428
+ */
+bool
+widening_with_unreduced_previous_iterate() {
+  const Variable A(0);
+  typedef Pointset_Powerset<C_Polyhedron> PSet;
+  C_Polyhedron narrow(1);
+  narrow.add_constraint(A >= 0);
+  narrow.add_constraint(A <= 1);
+  C_Polyhedron wide(1);
+  wide.add_constraint(A >= 0);
+  wide.add_constraint(A <= 2);
+  PSet previous(1, EMPTY);
+  previous.add_disjunct(narrow);
+  previous.add_disjunct(wide);
+  PSet current(1, EMPTY);
+  current.add_disjunct(narrow);
+  current.add_disjunct(wide);
+  current.BHZ03_widening_assign<BHRZ03_Certificate>
+    (previous, widen_fun_ref(&Polyhedron::H79_widening_assign));
+  const PSet expected(wide);
+  print_constraints(current, "*** current ***");
+  return current.OK() && previous.OK()
+    && current.geometrically_equals(expected)
+    && previous.geometrically_equals(expected);
+}
+
 // Previous hull: A>=0, B>=0, A+B<=4 (three facets).
 // Current hull: A>=0, B>=0, B<=4, A+B<=5, 3*A+2*B<=12
 // (five facets). H79 component widening removes the two new upper facets
@@ -1251,4 +1282,5 @@ BEGIN_MAIN
   DO_TEST(oblique_cone_axis_ray_progress);
   DO_TEST(both_bottom_widening_contract);
   DO_TEST(h79_lazy_disjunct_certificates_after_hull_facet_growth);
+  DO_TEST(widening_with_unreduced_previous_iterate);
 END_MAIN

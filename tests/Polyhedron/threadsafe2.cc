@@ -21,13 +21,16 @@ site: https://bugseng.com/ppl . */
 
 #include "ppl_test.hh"
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cfenv>
 #include <memory>
+#include <random>
 #include <utility>
 #include <future>
 #include <sstream>
 #include <thread>
+#include <vector>
 
 namespace {
 
@@ -421,6 +424,104 @@ threadable_restores_worker_rounding_after_return_and_exception() {
 #endif // PPL_CAN_CONTROL_FPU && defined(FE_TOWARDZERO)
 }
 
+/*! @verifies PPL-SPEC-001733 */
+struct Stress_Request : public Throwable {
+  unsigned target = 0;
+  /*! @verifies PPL-SPEC-001733 */
+  void throw_me() const override {
+    throw *this;
+  }
+};
+
+/*!
+  Random interrupt requests and withdrawals hit workers that run one
+  make_interruptible task after another. At quiet points the controller
+  stops sending requests and each worker runs a verification task: a
+  request aimed at an earlier task must not interrupt it.
+
+  @verifies PPL-SPEC-001733
+*/
+bool
+random_requests_never_outlive_their_registration() {
+  const unsigned num_workers = 2;
+  const dimension_type expected = build_polyhedron(5);
+  std::vector<Stress_Request> requests(num_workers);
+  std::vector<std::atomic<unsigned>> quiet(num_workers);
+  std::vector<std::atomic<unsigned>> verified(num_workers);
+  std::atomic<bool> done(false);
+  std::atomic<unsigned> failures(0);
+  std::atomic<unsigned> interrupted(0);
+  for (unsigned w = 0; w < num_workers; ++w) {
+    requests[w].target = w;
+    quiet[w] = 0;
+    verified[w] = 0;
+  }
+  std::vector<std::thread> workers;
+  workers.reserve(num_workers);
+  for (unsigned w = 0; w < num_workers; ++w) {
+    workers.emplace_back([&, w]() {
+      unsigned seen = 0;
+      while (!done.load()) {
+        const unsigned phase = quiet[w].load();
+        const bool verify = phase != seen;
+        seen = phase;
+        try {
+          dimension_type result = 0;
+          make_interruptible([&]() {
+            result = build_polyhedron(verify ? 5 : 4 + (phase % 3));
+          })();
+          if (verify && result != expected) {
+            ++failures;
+          }
+        }
+        catch (const Stress_Request& request) {
+          if (verify || request.target != w) {
+            ++failures;
+          }
+          ++interrupted;
+        }
+        catch (...) {
+          ++failures;
+        }
+        if (verify) {
+          verified[w] = phase;
+        }
+      }
+    });
+  }
+  std::minstd_rand random(20261127);
+  bool acknowledged = true;
+  for (unsigned cycle = 1; cycle <= 300 && acknowledged; ++cycle) {
+    for (unsigned w = 0; w < num_workers; ++w) {
+      const unsigned choice = random() % 4;
+      if (choice < 3) {
+        (void) interrupt_thread(workers[w], choice == 0 ? nullptr : &requests[w]);
+      }
+    }
+    std::this_thread::sleep_for(std::chrono::microseconds(random() % 200));
+    if (cycle % 25 == 0) {
+      for (unsigned w = 0; w < num_workers; ++w) {
+        quiet[w] = cycle;
+      }
+      const auto deadline = std::chrono::steady_clock::now()
+        + std::chrono::seconds(10);
+      for (unsigned w = 0; w < num_workers; ++w) {
+        while (verified[w].load() != cycle
+               && std::chrono::steady_clock::now() < deadline) {
+          std::this_thread::sleep_for(std::chrono::microseconds(100));
+        }
+        acknowledged = acknowledged && verified[w].load() == cycle;
+      }
+    }
+  }
+  done = true;
+  for (auto& worker : workers) {
+    worker.join();
+  }
+  nout << "interrupted tasks: " << interrupted.load() << std::endl;
+  return acknowledged && failures.load() == 0;
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -432,4 +533,5 @@ BEGIN_MAIN
   DO_TEST(normal_return_unregisters_before_the_worker_thread_exits);
   DO_TEST(threadable_forwards_move_only_arguments_and_returns_their_ownership);
   DO_TEST(threadable_restores_worker_rounding_after_return_and_exception);
+  DO_TEST(random_requests_never_outlive_their_registration);
 END_MAIN

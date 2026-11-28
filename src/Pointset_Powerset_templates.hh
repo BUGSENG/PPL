@@ -2019,6 +2019,12 @@ Pointset_Powerset<PSET>::BHZ03_widening_assign(const Pointset_Powerset& y,
   }
 #endif
 
+  // Certificates count the disjuncts of omega-reduced values (see
+  // collect_certificates()). Reduction may still be deferred in either
+  // iterate, so reduce both before inspecting them.
+  x.omega_reduce();
+  y.omega_reduce();
+
   // First widening technique: do nothing.
 
   // If `y' is the empty collection, do nothing.

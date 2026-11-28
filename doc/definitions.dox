@@ -3473,6 +3473,10 @@ a point in a disjunct of \f$\cS_1\f$.
 If \f$\cS_1\f$ geometrically covers \f$\cS_2\f$
 and \f$\cS_2\f$ geometrically covers \f$\cS_1\f$,
 then we say that they are <EM>geometrically equal</EM>.
+These tests can be very expensive. For powersets of grids they partition
+the disjuncts into cosets, whose number grows with the magnitude (not the
+bit length) of the coefficients and moduli involved: the cost can therefore
+be exponential in the size of the input.
 
 
 \anchor pps_pairwise_merge

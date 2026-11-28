@@ -648,7 +648,11 @@ public:
     Thrown if \p *this and \p y are dimension-incompatible.
 
     \warning
-    This may be <EM>really</EM> expensive!
+    This may be <EM>really</EM> expensive! For powersets of grids the
+    test partitions each disjunct of \p y into cosets of the disjuncts of
+    \p *this: the number of cosets, hence the time and memory, grows with
+    the magnitude (not the bit length) of the coefficients and moduli, so it
+    can be exponential in the size of the input.
 
   @satisfies PPL-SPEC-001403
 
@@ -670,7 +674,9 @@ public:
     Thrown if \p *this and \p y are dimension-incompatible.
 
     \warning
-    This may be <EM>really</EM> expensive!
+    This may be <EM>really</EM> expensive! For powersets of grids the cost
+    grows with the magnitude of the coefficients and moduli, as explained
+    for geometrically_covers().
 
   @satisfies PPL-SPEC-001403
 
@@ -1899,6 +1905,11 @@ check_containment(const NNC_Polyhedron& ph,
     and the singleton set that contains \p q is stored in
     <CODE>r.second</CODE>r.
 
+  \warning
+  A finite partition contains one grid per coset of the intersection in
+  \p q, so its size grows with the magnitude (not the bit length) of the
+  coefficients and moduli of \p p and \p q.
+
   @satisfies PPL-SPEC-001430
 
   \param p
@@ -1928,6 +1939,11 @@ approximate_partition(const Grid& p, const Grid& q, bool& finite_partition);
   the grids \p ps contains the grid \p g.
 
   \relates Pointset_Powerset
+
+  \warning
+  The finite partitions computed by approximate_partition() have one grid
+  per coset: their number, hence the time and memory used here, grows with
+  the magnitude (not the bit length) of the coefficients and moduli.
 
   @satisfies PPL-SPEC-001403
 

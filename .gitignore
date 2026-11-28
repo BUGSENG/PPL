@@ -5,6 +5,7 @@
 *.lo
 *.loT
 *.lzma
+*.xz
 *.o
 *.zip
 *~

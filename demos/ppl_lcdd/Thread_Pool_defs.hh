@@ -15,6 +15,10 @@
     C++ Concurrency in Action: Practical Multithreading
     Manning Publications, February 2012, ISBN 9781933988771
 
+  Manning's first-edition companion archive includes those examples and
+  their Boost Software License 1.0 text:
+  https://www.manning.com/downloads/355
+
   Distributed under the Boost Software License, Version 1.0.
   See COPYING.BSL-1.0 or https://www.boost.org/LICENSE_1_0.txt.
 

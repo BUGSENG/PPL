@@ -1338,9 +1338,11 @@ AC_MSG_CHECKING([which interfaces were requested])
 AC_ARG_ENABLE(interfaces,
   AS_HELP_STRING([--enable-interfaces=INTERFACES],
                  [enable some or all the library interfaces]))
+# Interface names, all and none are case-insensitive.
+enableval=`printf '%s\n' "${enableval}" | tr '[[:upper:]]' '[[:lower:]]'`
 case x"${enableval}" in
 xyes | x)
-  AC_MSG_ERROR([--enable-interfaces needs at least one argument chosen among ${available_interfaces}, none and all])
+  AC_MSG_ERROR([--enable-interfaces needs at least one argument chosen among c++ c ocaml java ${prolog_interfaces}, none and all])
   ;;
 xnone | xno)
   for interface in ${available_interfaces}
@@ -1363,8 +1365,8 @@ xall)
   else
     explicit_interface_list=yes
   fi
-  # Make the list blank-separated and lowercase; turn "c++" into "cxx".
-  required_interfaces=`echo "${enableval}" | tr '[[:upper:]]' '[[:lower:]]' | sed -e 's/-/_/g' -e 's/[[  ,]][[   ,]]*/ /g' -e 's/c++/cxx/g'`
+  # Make the list blank-separated and turn "c++" into "cxx".
+  required_interfaces=`printf '%s\n' "${enableval}" | sed -e 's/-/_/g' -e 's/[[  ,]][[   ,]]*/ /g' -e 's/c++/cxx/g'`
   # Check that the specified interfaces exist.
   for interface in ${required_interfaces}
   do

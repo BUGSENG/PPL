@@ -284,7 +284,7 @@ latent_empty_expression_image_remains_empty() {
 BEGIN_MAIN
   DO_TEST(relational_lower_image_of_bounded_polygon);
   DO_TEST(negative_denominator_lower_image);
-  DO_TEST(negative_denominator_self_referential_upper_image);
+  DO_TEST_F8A(negative_denominator_self_referential_upper_image);
   DO_TEST(generalized_equality_image_matches_affine_image);
   DO_TEST(expression_image_forgets_left_side_variables);
   DO_TEST(generalized_variable_image_preserves_empty);

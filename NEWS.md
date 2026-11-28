@@ -496,6 +496,11 @@ available without that interface where supported.
 
 ### Efficiency
 
+- With GMP or 64-bit coefficients, affine transfers in signed 8- and
+  16-bit bounded-difference shapes and octagons use wider integer
+  arithmetic when the overflow check permits it. Transfers that exceed
+  its safe range use rational arithmetic.
+
 - Reduced temporary systems, coefficient copying, repeated normalization
   and allocation across polyhedra, grids and numerical shapes.
 

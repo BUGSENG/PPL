@@ -106,6 +106,39 @@ constant_transfers_use_the_bound_type_range() {
     && fraction_axis.upper == mpq_class(-1, 2);
 }
 
+// A constant preimage refines the shape with `var relsym b/d' before
+// forgetting var. Doubling b must not need a Coefficient wider than b.
+/*! @verifies PPL-SPEC-001209
+    @verifies PPL-SPEC-001213 */
+bool
+constant_preimages_use_the_bound_type_range() {
+  using Octagon = Octagonal_Shape<int64_t>;
+  const Variable A(0);
+  const Variable B(1);
+  Octagon below(2), above(2), bounded(2), feasible(2), expected(2);
+  below.add_constraint(A >= 71);
+  below.add_constraint(B >= 0);
+  below.generalized_affine_preimage(A, LESS_OR_EQUAL, Linear_Expression(70));
+  above.add_constraint(A <= 69);
+  above.add_constraint(B >= 0);
+  above.generalized_affine_preimage(A, GREATER_OR_EQUAL,
+                                    Linear_Expression(70));
+  bounded.add_constraint(A >= 73);
+  bounded.add_constraint(B >= 0);
+  bounded.bounded_affine_preimage(A, Linear_Expression(70),
+                                  Linear_Expression(72));
+  feasible.add_constraint(A <= 72);
+  feasible.add_constraint(B >= 0);
+  feasible.generalized_affine_preimage(A, LESS_OR_EQUAL,
+                                       Linear_Expression(70));
+  expected.add_constraint(B >= 0);
+  nout << "below: " << below << endl << "above: " << above << endl
+       << "bounded: " << bounded << endl << "feasible: " << feasible << endl;
+  return below.OK() && above.OK() && bounded.OK() && feasible.OK()
+    && below.is_empty() && above.is_empty() && bounded.is_empty()
+    && feasible == expected;
+}
+
 #if PPL_COEFFICIENT_BITS == 0
 // These boundary fixtures compare with an exact public Polyhedron. Its
 // inputs and intermediates use the configured Coefficient rather than T.
@@ -187,16 +220,73 @@ int64_all_transfers() {
 
 #endif // PPL_COEFFICIENT_BITS == 0
 
+// A unary cell stores twice the bound: with an 8-bit Coefficient the cell
+// value 200 does not fit, although the optimum 100 does.
+/*! @verifies PPL-SPEC-001160 */
+bool
+unary_optimum_with_doubled_cell_beyond_coefficient_range() {
+  using Octagon = Octagonal_Shape<int64_t>;
+  const Variable A(0);
+  const Variable B(1);
+  Octagon o(2);
+  o.add_constraint(B >= 100);
+  o.add_constraint(B <= 110);
+  o.add_constraint(A - B <= 7);
+  Coefficient n;
+  Coefficient d;
+  bool included = false;
+  bool ok = o.minimize(Linear_Expression(B), n, d, included)
+    && n == 100 && d == 1 && included;
+  nout << "min B = " << n << "/" << d << endl;
+  included = false;
+  ok = o.maximize(Linear_Expression(B), n, d, included)
+    && n == 110 && d == 1 && included && ok;
+  nout << "max B = " << n << "/" << d << endl;
+  included = false;
+  ok = o.maximize(-B + 3, n, d, included)
+    && n == -97 && d == 1 && included && ok;
+  nout << "max -B + 3 = " << n << "/" << d << endl;
+  included = false;
+  ok = o.maximize(A - B, n, d, included)
+    && n == 7 && d == 1 && included && ok;
+  nout << "max A - B = " << n << "/" << d << endl;
+  return ok;
+}
+
+// Exercise a guarded translation and a copy that changes the updated variable.
+/*! @verifies PPL-SPEC-001206 */
+template <typename T>
+bool repeated_narrow_transfers_match_exact() {
+  const Variable A(0), B(1), C(2);
+  Octagonal_Shape<T> narrow(3);
+  narrow.add_constraint(A >= 0);
+  narrow.add_constraint(B - A <= 3);
+  narrow.add_constraint(C - B <= 4);
+  Octagonal_Shape<mpq_class> exact(narrow);
+  narrow.refine_with_constraint(A >= 2);
+  exact.refine_with_constraint(A >= 2);
+  narrow.affine_image(A, A - 1);
+  exact.affine_image(A, A - 1);
+  narrow.affine_image(B, C + 1);
+  exact.affine_image(B, C + 1);
+  return narrow.OK() && !narrow.is_empty()
+    && narrow == Octagonal_Shape<T>(exact);
+}
+
 } // namespace
 
 BEGIN_MAIN
   DO_TEST(small_transfer_with_wide_guard_arithmetic);
+  DO_TEST(repeated_narrow_transfers_match_exact<int8_t>);
+  DO_TEST(repeated_narrow_transfers_match_exact<int16_t>);
   DO_TEST(int8_image_beyond_the_bound_range);
   DO_TEST(int8_image_with_representable_result);
   DO_TEST(constant_transfers_use_the_bound_type_range);
+  DO_TEST(constant_preimages_use_the_bound_type_range);
 #if PPL_COEFFICIENT_BITS == 0
   DO_TEST(int8_all_transfers);
   DO_TEST(int16_all_transfers);
   DO_TEST(int64_all_transfers);
 #endif // PPL_COEFFICIENT_BITS == 0
+  DO_TEST(unary_optimum_with_doubled_cell_beyond_coefficient_range);
 END_MAIN

@@ -2844,7 +2844,7 @@ private:
 
   //! Apply a transfer to a widened copy when native arithmetic is unsafe.
   template <typename Transfer>
-  bool try_exact_affine_transfer(
+  bool affine_transfer_with_wider_bounds(
       const Linear_Expression& first, const Linear_Expression& second,
       Coefficient_traits::const_reference denominator, Transfer transfer);
 

@@ -21,14 +21,24 @@ need an identified benefit and compatible contracts.
   and measure copy cost, reader contention and memory use against
   independent copies.
 
-- Extend interruption tests with bounded stress coverage for concurrent
-  requests and withdrawals across successive callback registrations.
-  Require at least one delivered interruption and retain the deterministic
-  request-lifetime tests.
+- Make the interruption stress schedule guarantee that at least one
+  request is delivered even under heavy load. Keep the separate
+  deterministic request-lifetime tests.
 
 - Evaluate strict-facet matching for NNC H79 widening that can preserve
   more of the common geometry. Verify stabilization, independence from
   representation history and the precision relation to BHRZ03.
+
+- Avoid intermediate overflow in octagon relation and bounds queries
+  and remaining affine preimages with bounded coefficients. Compare
+  exact intermediate arithmetic with representability checks and a
+  fallback to the exact domain. Preserve rounding and report overflow
+  when a requested result is outside the coefficient range.
+
+- Evaluate direct elimination of the overwritten coordinate for copy
+  assignments in small bounded shapes. Compare its cost and precision
+  with wider working matrices, including pending closure, clipping and
+  inconsistent shapes.
 
 - Allow GMP-coefficient and checked-integer-coefficient PPL variants
   to coexist in the same application.

@@ -94,8 +94,9 @@ template <typename T>
 inline
 EList<T>::~EList() {
   // Erase and deallocate all the elements.
-  for (iterator i = begin(), lend = end(), next; i != lend; i = next) {
-    next = erase(i);
+  for (iterator i = begin(), lend = end(), following; i != lend;
+       i = following) {
+    following = erase(i);
     delete &*i;
   }
 }

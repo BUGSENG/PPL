@@ -112,6 +112,22 @@ int main() {
           "explicit trailing zeros remain valid");
   }
 
+  {
+    // Written zero digits count even when they are not significant: the
+    // single significant digit is displaced by 17000001 places, which needs
+    // more than the 2^26-bit allowance alone.
+    Q x;
+    std::istringstream is("0." + std::string(17000000, '0') + "1 next");
+    mpz_class denominator;
+    mpz_ui_pow_ui(denominator.get_mpz_t(), 10, 17000001);
+    check(input(x, is, PPL::ROUND_CHECK) == PPL::V_EQ && !is.fail()
+          && raw_value(x) == mpq_class(mpz_class(1), denominator),
+          "long written fraction remains valid");
+    std::string rest;
+    is >> rest;
+    check(rest == "next", "long written fraction delimiter retained");
+  }
+
   // Native range classification can finish before any exact expansion.
   {
     D x;

@@ -1289,8 +1289,11 @@ public:
     \param y
     The other input value.
     \return
-    \c true if this represented set includes the other operand; \c false
-    otherwise.
+    \c true if each reduced component of \p *this contains the
+    corresponding reduced component of \p y; \c false otherwise.
+    Under a sharing reduction the result can be \c false even when the
+    set represented by \p y is included in the one represented by
+    \p *this (see widening_assign()).
   */
   bool contains(const Partially_Reduced_Product& y) const;
 
@@ -1910,8 +1913,14 @@ public:
     component of \p y and the same token pointer \p tp. The first callable
     is invoked before the second; callables are forwarded without copying.
     Selected component widening preconditions apply, including compatible
-    dimensions and containment. If a component callable throws, earlier
-    effects remain and the result is marked for lazy reduction.
+    dimensions and containment. Unlike widening_assign(), this function
+    does not join components first: after upper_bound_assign() under a
+    sharing reduction, a reduced component of \p *this may not contain the
+    corresponding reduced component of \p y, so a callable that requires
+    containment should first replace its first argument by the upper bound
+    of both arguments when the containment does not hold. If a component
+    callable throws, earlier effects remain and the result is marked for
+    lazy reduction.
 
     The convergence qualifications of widening_assign() also apply.
 

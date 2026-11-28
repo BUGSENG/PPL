@@ -74,6 +74,8 @@ if $FGREP -e '--max-cpu' "$workdir/help" >/dev/null; then
   check 0 '' -C 60
   check 0 '' -C 0
   check 1 'a non-negative integer' -C -1
+  check 1 'a non-negative integer' -C ''
+  check 1 'a non-negative integer' -C not-a-number
   cat >"$workdir/tiny.mps" <<'EOF_MPS'
 NAME TINY
 ROWS
@@ -85,13 +87,16 @@ RHS
  RHS1 LIM 4
 ENDATA
 EOF_MPS
-  if ! "$solver" -C 60 -M -v2 "$workdir/tiny.mps" >"$workdir/output" \
-       2>"$workdir/error"; then
+  # Use the build's output protocol: thread-safe (worker) builds require -o.
+  . "${0%/*}/lpsol_test_functions.sh"
+  lpsol_init || exit 1
+  if ! lpsol_run "$workdir/result" -C 60 -M -v2 "$workdir/tiny.mps" \
+       >"$workdir/output" 2>"$workdir/error"; then
     echo 'ppl_lpsol -C 60 failed on a trivial problem' >&2
     cat "$workdir/error" >&2
     exit 1
   fi
-  $FGREP 'Optimum value: 4' "$workdir/output" >/dev/null || exit 1
+  $FGREP 'Optimum value: 4' "$workdir/result" >/dev/null || exit 1
 else
   check 1 'CPU time limits (-C, --max-cpu) are unavailable' -C 60
   if ! $FGREP -e 'does not support long options' "$workdir/help" >/dev/null; then
