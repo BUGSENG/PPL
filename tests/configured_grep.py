@@ -218,7 +218,7 @@ def audit(root, documentation=True):
         if not documentation and (name.startswith("doc/") or name == "devtools/generate_dox_biblio.sh"):
             continue
         if (name in UPSTREAM or not path.is_file() or path.is_symlink()
-                or path.name in {"configure", "aclocal.m4", "libtool"}
+                or path.name in {"configure", "config.status", "aclocal.m4", "libtool"}
                 or path.name == "Makefile.in" or path.name.endswith("~")):
             continue
         raw = path.read_bytes()
@@ -264,6 +264,15 @@ def self_test():
     assert template_calls("result=$(shell grep x file)\n")
     assert python_calls("import subprocess\nsubprocess.run(['grep', 'x'])\n")
     assert not python_calls("message = 'grep x'\n")
+
+    with tempfile.TemporaryDirectory(prefix="ppl-grep-in-source-") as tmp:
+        root = Path(tmp)
+        generated = "#!/bin/sh\nsed -n 's,^am--depfiles:.*,X,p' Makefile | grep X\n"
+        (root / "config.status").write_text(generated)
+        assert not audit(root)
+        (root / "helper.sh").write_text(generated)
+        issues = audit(root)
+        assert len(issues) == 1 and issues[0].startswith("helper.sh:"), issues
 
     with tempfile.TemporaryDirectory(prefix="ppl-grep-includes-") as tmp:
         root = Path(tmp)
