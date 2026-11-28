@@ -29,11 +29,12 @@ need an identified benefit and compatible contracts.
   more of the common geometry. Verify stabilization, independence from
   representation history and the precision relation to BHRZ03.
 
-- Avoid intermediate overflow in octagon relation and bounds queries
-  and remaining affine preimages with bounded coefficients. Compare
-  exact intermediate arithmetic with representability checks and a
-  fallback to the exact domain. Preserve rounding and report overflow
-  when a requested result is outside the coefficient range.
+- Avoid intermediate overflow in general shape queries and affine
+  transfers with bounded coefficients. Include witness-producing BD
+  extrema, where the MIP computation can exceed the coefficient range even
+  if the requested optimum fits. Compare exact intermediate arithmetic
+  with representability checks and a fallback to an exact solver.
+  Preserve rounding and report overflow for unrepresentable results.
 
 - Evaluate direct elimination of the overwritten coordinate for copy
   assignments in small bounded shapes. Compare its cost and precision

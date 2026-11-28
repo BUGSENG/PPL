@@ -821,6 +821,34 @@ empty_shapes_satisfy_every_constant_constraint_relation() {
     && constant_relation_matrix(2, true);
 }
 
+template <typename T>
+bool
+check_large_unary_constraint_thresholds() {
+  const Variable A(0), B(1);
+  Octagonal_Shape<T> range(2);
+  range.add_constraint(A >= -100);
+  range.add_constraint(A <= 100);
+  range.add_constraint(B >= 0);
+  return range.relation_with(A <= 100) == Poly_Con_Relation::is_included()
+    && range.relation_with(A >= -100) == Poly_Con_Relation::is_included()
+    && range.relation_with(A < 100) == Poly_Con_Relation::strictly_intersects()
+    && range.relation_with(A > 100) == Poly_Con_Relation::is_disjoint()
+    && range.bounds_from_above(A-100)
+    && range.bounds_from_below(A+100)
+    && !range.bounds_from_above(B-100)
+    && range.OK();
+}
+
+/*!
+    @verifies PPL-SPEC-001157
+    @verifies PPL-SPEC-001160
+*/
+bool
+unary_queries_allow_bounds_with_large_doubles() {
+  return check_large_unary_constraint_thresholds<int64_t>()
+    && check_large_unary_constraint_thresholds<mpq_class>();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -852,4 +880,5 @@ BEGIN_MAIN
   DO_TEST(constant_weak_inequalities_use_literal_truth_and_zero_saturation);
   DO_TEST(constant_strict_inequalities_separate_saturation_from_inclusion);
   DO_TEST(empty_shapes_satisfy_every_constant_constraint_relation);
+  DO_TEST(unary_queries_allow_bounds_with_large_doubles);
 END_MAIN

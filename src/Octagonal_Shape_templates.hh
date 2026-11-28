@@ -3099,10 +3099,9 @@ Octagonal_Shape<T>::bounds(const Linear_Expression& expr,
   dimension_type i = 0;
   dimension_type j = 0;
   PPL_DIRTY_TEMP_COEFFICIENT(coeff);
-  PPL_DIRTY_TEMP_COEFFICIENT(term);
   if (Octagonal_Shape_Helper
     ::extract_octagonal_difference(c, c.space_dimension(), num_vars,
-                                   i, j, coeff, term)) {
+                                   i, j, coeff)) {
     if (num_vars == 0) {
       return true;
     }
@@ -3443,10 +3442,9 @@ Octagonal_Shape<T>::relation_with(const Congruence& cg) const {
     dimension_type i = 0;
     dimension_type j = 0;
     PPL_DIRTY_TEMP_COEFFICIENT(coeff);
-    PPL_DIRTY_TEMP_COEFFICIENT(term);
     if (!Octagonal_Shape_Helper
         ::extract_octagonal_difference(c, c.space_dimension(), num_vars,
-                                      i, j, coeff, term)) {
+                                      i, j, coeff)) {
       return mip_relation(*this, le, modulus);
     }
     const auto get_bound = [&](dimension_type row,
@@ -3498,10 +3496,9 @@ Octagonal_Shape<T>::relation_with(const Congruence& cg) const {
   dimension_type i = 0;
   dimension_type j = 0;
   PPL_DIRTY_TEMP_COEFFICIENT(coeff);
-  PPL_DIRTY_TEMP_COEFFICIENT(term);
   if (!Octagonal_Shape_Helper
       ::extract_octagonal_difference(c, c.space_dimension(), num_vars,
-                                    i, j, coeff, term)) {
+                                    i, j, coeff)) {
     return mip_relation(*this, le, modulus);
   }
   if (num_vars == 0) {
@@ -3579,10 +3576,9 @@ Octagonal_Shape<T>::relation_with(const Constraint& c) const {
   dimension_type i = 0;
   dimension_type j = 0;
   PPL_DIRTY_TEMP_COEFFICIENT(coeff);
-  PPL_DIRTY_TEMP_COEFFICIENT(c_term);
   if (!Octagonal_Shape_Helper
     ::extract_octagonal_difference(c, c_space_dim, num_vars,
-                                   i, j, coeff, c_term)) {
+                                   i, j, coeff)) {
     // Constraints that are not octagonal differences.
     // Use maximize() and minimize() to do much of the work.
 
@@ -3733,8 +3729,6 @@ Octagonal_Shape<T>::relation_with(const Constraint& c) const {
   typename OR_Matrix<N>::const_row_reference_type m_ci = *i_iter;
   using namespace Implementation::Octagonal_Shapes;
   const N& m_ci_cj = m_ci[coherent_index(j)];
-  PPL_DIRTY_TEMP_COEFFICIENT(numer);
-  PPL_DIRTY_TEMP_COEFFICIENT(denom);
   // The following variables of mpq_class type are used to be precise
   // when the octagon is defined by integer constraints.
   PPL_DIRTY_TEMP(mpq_class, q_x);
@@ -3742,12 +3736,15 @@ Octagonal_Shape<T>::relation_with(const Constraint& c) const {
   PPL_DIRTY_TEMP(mpq_class, d);
   PPL_DIRTY_TEMP(mpq_class, d1);
   PPL_DIRTY_TEMP(mpq_class, c_denom);
-  PPL_DIRTY_TEMP(mpq_class, q_denom);
   assign_r(c_denom, coeff, ROUND_NOT_NEEDED);
-  assign_r(d, c_term, ROUND_NOT_NEEDED);
-  neg_assign_r(d1, d, ROUND_NOT_NEEDED);
-  div_assign_r(d, d, c_denom, ROUND_NOT_NEEDED);
-  div_assign_r(d1, d1, c_denom, ROUND_NOT_NEEDED);
+  assign_r(d, c.inhomogeneous_term(), ROUND_NOT_NEEDED);
+  // Unary cells bound twice the variable. Scale the threshold directly
+  // in rationals so a representable public constant may have a larger double.
+  if (num_vars == 1) {
+    d *= 2;
+  }
+  d /= c_denom;
+  d1 = -d;
 
   if (is_plus_infinity(m_i_j)) {
     if (!is_plus_infinity(m_ci_cj)) {
@@ -3757,10 +3754,7 @@ Octagonal_Shape<T>::relation_with(const Constraint& c) const {
       // `-m_ci_cj > d' (`-m_ci_cj >= d' if c is a strict inequality),
       // i.e., if `m_ci_cj < d1' (`m_ci_cj <= d1'
       // if c is a strict inequality).
-      numer_denom(m_ci_cj, numer, denom);
-      assign_r(q_denom, denom, ROUND_NOT_NEEDED);
-      assign_r(q_y, numer, ROUND_NOT_NEEDED);
-      div_assign_r(q_y, q_y, q_denom, ROUND_NOT_NEEDED);
+      assign_r(q_y, m_ci_cj, ROUND_NOT_NEEDED);
       if (q_y < d1) {
         return Poly_Con_Relation::is_disjoint();
       }
@@ -3805,16 +3799,10 @@ Octagonal_Shape<T>::relation_with(const Constraint& c) const {
   }
 
   // Here `m_i_j' is not plus-infinity.
-  numer_denom(m_i_j, numer, denom);
-  assign_r(q_denom, denom, ROUND_NOT_NEEDED);
-  assign_r(q_x, numer, ROUND_NOT_NEEDED);
-  div_assign_r(q_x, q_x, q_denom, ROUND_NOT_NEEDED);
+  assign_r(q_x, m_i_j, ROUND_NOT_NEEDED);
 
   if (!is_plus_infinity(m_ci_cj)) {
-    numer_denom(m_ci_cj, numer, denom);
-    assign_r(q_denom, denom, ROUND_NOT_NEEDED);
-    assign_r(q_y, numer, ROUND_NOT_NEEDED);
-    div_assign_r(q_y, q_y, q_denom, ROUND_NOT_NEEDED);
+    assign_r(q_y, m_ci_cj, ROUND_NOT_NEEDED);
     if ((q_x == d) && (q_y == d1)) {
       if (c.is_strict_inequality()) {
         return Poly_Con_Relation::saturates()
