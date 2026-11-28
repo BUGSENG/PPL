@@ -5221,29 +5221,31 @@ BD_Shape<T>::affine_transfer_with_wider_bounds(
       DB_Matrix<typename Working_Shape::N> working_dbm(dbm);
       working.dbm.m_swap(working_dbm);
       transfer(working);
-      if constexpr (std::is_same_v<Bound, std::int64_t>) {
-        if (!working.marked_shortest_path_closed() && !working.marked_empty()
-            && working.space_dimension() != 0) {
-          using Finite_Range = Checked::Extended_Int<
-            typename Native_Checked_From_Wrapper<N>::Policy, T>;
-          const auto fits = [](const auto& entry) {
-            const auto value = raw_value(entry);
-            return is_plus_infinity(entry)
-              || (value >= Finite_Range::min && value <= Finite_Range::max);
-          };
-          const auto size = working.dbm.num_rows();
-          bool exact_copy = true;
-          for (dimension_type i = 0; i < size && exact_copy; ++i) {
-            const auto& row = working.dbm[i];
-            exact_copy = std::all_of(row.begin(), row.end(), fits);
-          }
-          // An exact copy needs no closure before narrowing.
-          if (exact_copy) {
-            BD_Shape result;
-            DB_Matrix<N> converted(working.dbm);
-            result.dbm.m_swap(converted);
-            m_swap(result);
-            return;
+      if constexpr (std::is_integral_v<T>) {
+        if constexpr (std::is_same_v<Bound, std::int64_t>) {
+          if (!working.marked_shortest_path_closed() && !working.marked_empty()
+              && working.space_dimension() != 0) {
+            using Finite_Range = Checked::Extended_Int<
+              typename Native_Checked_From_Wrapper<N>::Policy, T>;
+            const auto fits = [](const auto& entry) {
+              const auto value = raw_value(entry);
+              return is_plus_infinity(entry)
+                || (value >= Finite_Range::min && value <= Finite_Range::max);
+            };
+            const auto size = working.dbm.num_rows();
+            bool exact_copy = true;
+            for (dimension_type i = 0; i < size && exact_copy; ++i) {
+              const auto& row = working.dbm[i];
+              exact_copy = std::all_of(row.begin(), row.end(), fits);
+            }
+            // An exact copy needs no closure before narrowing.
+            if (exact_copy) {
+              BD_Shape result;
+              DB_Matrix<N> converted(working.dbm);
+              result.dbm.m_swap(converted);
+              m_swap(result);
+              return;
+            }
           }
         }
       }
