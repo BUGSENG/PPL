@@ -7,7 +7,7 @@ in any medium, provided this notice is preserved.
 
 # Parma Polyhedra Library NEWS -- history of user-visible changes
 
-## NEWS for version 2.0 (unreleased)
+## NEWS for version 2.0 (released on November 28, 2026)
 
 PPL 2.0 is a major update from PPL 1.2. It modernizes the implementation,
 substantially strengthens requirements, specifications and verification,

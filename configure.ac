@@ -26,7 +26,7 @@
 # Process this file with Autoconf to produce a configure script.
 
 # Every other copy of the package version number gets its value from here.
-AC_INIT([the Parma Polyhedra Library],[2.0pre1],[https://github.com/BUGSENG/PPL/issues],[ppl])
+AC_INIT([the Parma Polyhedra Library],[2.0],[https://github.com/BUGSENG/PPL/issues],[ppl])
 
 # Minimum Autoconf version required.
 AC_PREREQ([2.69])

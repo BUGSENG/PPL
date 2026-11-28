@@ -1,6 +1,746 @@
 For entries from 2009 through 2025, see ChangeLog_2009-2025.
 The source distribution also includes ChangeLog_2001-2008.
 
+2026-11-28  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* NEWS.md, configure.ac: Prepare the PPL 2.0 release.
+
+2026-11-28  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/configured_grep.py: Ignore generated config.status in the
+	configured grep check.
+
+2026-11-28  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* src/BD_Shape_defs.hh, src/BD_Shape_templates.hh,
+	tests/BD_Shape/boundedintegertransfers1.cc: Speed up narrow BD copy
+	assignments.
+
+2026-11-28  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* src/Octagonal_Shape_defs.hh, src/Octagonal_Shape_templates.hh,
+	tests/Octagonal_Shape/boundedintegertransfers1.cc: Keep narrow octagon
+	copies fast and checked-coefficient transfers safe.
+
+2026-11-28  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* TODO.md, src/Octagonal_Shape_templates.hh,
+	tests/Octagonal_Shape/relatwithcons1.cc: Keep octagon query
+	intermediates outside the coefficient range.
+
+2026-11-28  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* src/BD_Shape_defs.hh, src/BD_Shape_templates.hh,
+	tests/BD_Shape/max_min1.cc: Check the final coefficient range of BD
+	extrema.
+
+2026-11-28  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* src/Octagonal_Shape_templates.hh: Retain octagon closure when copying
+	exact bounds.
+
+	Carry the closure flag across the narrowed copy when every stored bound
+	is representable. Keep the existing conversion path for clipped bounds.
+
+2026-11-28  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* src/BD_Shape_templates.hh: Keep integer range checks out of floating
+	BD transfers.
+
+	Instantiate the exact-copy range check only for integral bounds.
+	Continue using the rational fallback when a floating-point affine
+	operand cannot be represented exactly.
+
+2026-11-28  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* .gitignore, NEWS.md, README.thread-safe.md, TODO.md, configure.ac,
+	demos/ppl_lcdd/Thread_Pool_defs.hh,
+	demos/ppl_lpsol/check_options_test.sh, demos/ppl_lpsol/ppl_lpsol.c,
+	demos/ppl_pips/check_parser.sh, demos/ppl_pips/ppl_pips.cc,
+	doc/definitions.dox, interfaces/Prolog/YAP/README.yap.md,
+	src/BD_Shape_defs.hh, src/BD_Shape_templates.hh, src/Bit_Matrix.cc,
+	src/Bit_Matrix_defs.hh, src/EList_inlines.hh, src/Init_defs.hh,
+	src/Octagonal_Shape_defs.hh, src/Octagonal_Shape_templates.hh,
+	src/Partially_Reduced_Product_defs.hh, src/Pointset_Powerset_defs.hh,
+	src/Pointset_Powerset_templates.hh, src/Polyhedron_public.cc,
+	src/ppl_header.hh, tests/BD_Shape/boundedintegertransfers1.cc,
+	tests/BD_Shape/floatingtransfers1.cc,
+	tests/Octagonal_Shape/boundedintegertransfers1.cc,
+	tests/Polyhedron/bhz03widening1.cc,
+	tests/Polyhedron/boundedaffineimage1.cc,
+	tests/Polyhedron/generalizedaffineimage1.cc,
+	tests/Polyhedron/simplifyusingcontext3.cc,
+	tests/Polyhedron/threadsafe1.cc, tests/Polyhedron/threadsafe2.cc,
+	tests/bitmatrixspec1.cc, tests/check_client_header_diagnostics.sh,
+	tests/numericexponentlimit1.cc, tests/test-capabilities.tsv: Resolve
+	the round 3 release review findings.
+
+	Restore fast bounded affine transfers with guarded wider arithmetic and
+	exact translations. Correct octagon extrema, NNC simplification,
+	powerset widening and command-line input handling. Clarify
+	configuration, licensing and binding guidance.
+
+2026-11-28  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* m4/ppl.m4, m4/ppl_c.m4: Terminate library-path input to sed in
+	Autoconf probes
+
+	Solaris sed discards an unterminated input line. Quoting the resulting
+	empty string puts an empty operand in the test compiler command. End
+	the input line in both C and C++ discovery macros so the selected -L
+	flag reaches the compiler ahead of the caller's search paths.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* README.configure.md, configure.ac, m4/ppl_cxx_runtime.m4: Discover
+	the Intel LLVM runtime path during configuration.
+
+	On native Linux, query the selected Intel LLVM drivers for libsvml.so
+	and add the discovered directory to the linker runtime search path.
+	Use the same path when linking the PPL libraries and the GMP runtime
+	test fixtures so the loader can find the Intel libraries without an
+	environment setting. Document automatic discovery and the manual
+	configuration for GMP.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* src/Expression_Hide_Last_defs.hh,
+	src/Expression_Hide_Last_inlines.hh,
+	tests/check_client_header_diagnostics.sh: Use a boolean condition for
+	hidden-last visitor dimensions
+
+	Avoid the capability-to-integer cast diagnosed by Morello Clang in the
+	public header. Keep the visitor definition in
+	Expression_Hide_Last_inlines.hh and instantiate both visibility modes
+	in the public-header regression.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/Concrete_Expression/digitalfilters1.cc: Keep digital filter
+	fixtures within native coefficient ranges.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/Box/frompolyhedron1.cc, tests/Box/propagateconstraints1.cc,
+	tests/Box/refinewithconstraint1.cc,
+	tests/Box/refinewithconstraints1.cc, tests/Box/wrap1.cc,
+	tests/test-capabilities.tsv: Fit Box flow, conversion and wrapping
+	fixtures to eight-bit coefficients.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/Grid/widening2.cc: Exercise coupled Grid widening with
+	representable eight-bit inputs.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/Polyhedron/onepoint.cc, tests/Polyhedron/unconstrain1.cc,
+	tests/Polyhedron/wrap1.cc, tests/Polyhedron/wrap2.cc,
+	tests/test-capabilities.tsv: Test representable Polyhedron fixtures on
+	narrow native coefficients.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/Polyhedron/bhrz03widening3.cc, tests/test-capabilities.tsv:
+	Keep BHRZ03 convergence chains representable at eight bits.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/Grid/frombox1.cc, tests/Grid/frompolyhedron1.cc,
+	tests/test-capabilities.tsv: Fit Grid conversion fixtures to eight-bit
+	coefficients.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/BD_Shape/frompolyhedron1.cc,
+	tests/Octagonal_Shape/frompolyhedron1.cc,
+	tests/Octagonal_Shape/max_min1.cc,
+	tests/Octagonal_Shape/relatwithcons1.cc, tests/test-capabilities.tsv:
+	Keep BD and Octagon fixtures representable at eight bits.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/BD_Shape/closure1.cc: Fit the BD closure reconstruction fixture
+	to eight-bit coefficients.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/Concrete_Expression/polyhedron1.cc,
+	tests/Concrete_Expression/polyhedron2.cc: Use representable divisors in
+	concrete expression tests.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/BD_Shape/wrap1.cc, tests/Octagonal_Shape/wrap1.cc: Exercise
+	representable BD and Octagon wrapping controls.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/BD_Shape/ascii_dump_load1.cc: Check BD snapshots at the
+	configured coefficient width.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/BD_Shape/closure1.cc, tests/BD_Shape/minconstraints1.cc,
+	tests/test-capabilities.tsv: Preserve exact inputs in BD closure and
+	minimization fixtures.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/boxpowersetcontainment1.cc: Keep the Box powerset test witness
+	representable in 16 bits.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/gridoperationsspec1.cc, tests/gridrelationoracle.hh: Keep Grid
+	operation test intermediates representable.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* src/checked_int_inlines.hh: Preserve integer positive-infinity
+	classification with Intel oneAPI.
+
+	On x86-64 Linux, Intel oneAPI 2026.1.1 and 2026.2.1 can drop the
+	positive-infinity comparison for signed 64-bit integers after inlining.
+	Use an empty assembly statement with a register operand to keep the
+	positive-infinity encoding opaque to the optimizer.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* src/checked_float_inlines.hh: Preserve the sign of zero in Intel
+	floating-point remainders.
+
+	On x86-64 Linux, Intel oneAPI 2026.1.1 and 2026.2.1 can reverse the
+	sign of a zero returned by fmodf under downward rounding. Restore the
+	dividend's sign when the float remainder is zero.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/Box/propagateconstraints2.cc: Keep Box graph fixtures within
+	the configured coefficient range.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/Grid/wrap1.cc, tests/gridwrapcylinders1.cc: Fit Grid wrapping
+	fixtures to coefficient widths.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/Box/frombox1.cc, tests/test-capabilities.tsv: Construct the Box
+	conversion fixture with exact rational endpoints.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/BD_Shape/affinepreimage1.cc,
+	tests/Concrete_Expression/digitalfilters1.cc,
+	tests/Concrete_Expression/polyhedron2.cc: Use coefficient-aware
+	fixtures in affine and expression tests.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* m4/check_distcheck_configure.sh: Isolate the distcheck fixture from
+	enclosing configure flags.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/Polyhedron/dualhypercubes.cc: Fit the dual-hypercube test to
+	32-bit coefficients.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/Grid/affineimage2.cc, tests/Grid/grid1.cc: Correct overflow
+	expectations in Grid tests.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/Polyhedron/nncpostimeelapse1.cc,
+	tests/Polyhedron/weightwatch1.cc: Use representable fixtures in
+	Polyhedron watchdog and time-elapse tests.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/boxasymmetriclonglong1.cc, tests/boxfiniteproductguards1.cc,
+	tests/test-capabilities.tsv: Keep Box propagation test arithmetic in
+	range.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* src/BD_Shape_templates.hh: Check BD floating-point operands by
+	numeric comparison.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* NEWS.md, README.configure.md, README.md, README.thread-safe.md,
+	TODO.md, configure.ac, demos/ppl_lpsol/Makefile.am,
+	devtools/bump_copyright_years.sh, doc/definitions.dox,
+	doc/interfaces_html.sed, doc/interfaces_latex.sed,
+	doc/requirements/specifications/cpp/mip-solving.sdoc,
+	doc/requirements/specifications/cpp/product-convergence.sdoc,
+	interfaces/Prolog/Ciao/Makefile.am,
+	interfaces/Prolog/Ciao/ppl_interface_generator_ciao_pl.m4,
+	interfaces/Prolog/Prolog_interface_sysdep.dox,
+	interfaces/Prolog/YAP/README.yap.md, m4/check_distcheck_configure.sh,
+	m4/ppl_distcheck.m4, src/BD_Shape_defs.hh, src/BD_Shape_templates.hh,
+	src/MIP_Problem.cc, src/MIP_Problem_defs.hh, src/Octagonal_Shape.cc,
+	src/Octagonal_Shape_defs.hh, src/Octagonal_Shape_templates.hh,
+	src/Partially_Reduced_Product_defs.hh,
+	src/Partially_Reduced_Product_inlines.hh, src/Polyhedron_defs.hh,
+	src/make_threadable.hh, tests/BD_Shape/Makefile.am,
+	tests/BD_Shape/boundedintegertransfers1.cc,
+	tests/BD_Shape/floatingtransfers1.cc, tests/MIP_Problem/Makefile.am,
+	tests/MIP_Problem/mipinterruption1.cc,
+	tests/Octagonal_Shape/Makefile.am,
+	tests/Octagonal_Shape/boundedaffinepreimage1.cc,
+	tests/Octagonal_Shape/boundedintegertransfers1.cc,
+	tests/Octagonal_Shape/constraints1.cc,
+	tests/Partially_Reduced_Product/widening1.cc,
+	tests/test-capabilities.tsv: Correct numerical transfers, solver
+	recovery and build configuration.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* CREDITS.md, INSTALL, Makefile.am, NEWS.md, README.configure.md,
+	README.packaging.md, SECURITY.md, TODO.md, configure.ac,
+	demos/ppl_lcdd/Thread_Pool_templates.hh,
+	demos/ppl_lcdd/ppl_lcdd_extra_man_text,
+	demos/ppl_lpsol/check_objective_test.sh,
+	demos/ppl_lpsol/check_options_test.sh, demos/ppl_lpsol/ppl_lpsol.1,
+	demos/ppl_lpsol/ppl_lpsol.c, demos/ppl_lpsol/ppl_lpsol_extra_man_text,
+	demos/ppl_pips/check_parser.sh, demos/ppl_pips/ppl_pips.1,
+	demos/ppl_pips/ppl_pips.cc, demos/ppl_pips/ppl_pips_extra_man_text,
+	devtools/README.coverage-review.md, doc/definitions.dox,
+	doc/devref-language-interface.tex, doc/devref.tex, doc/ppl-config.1,
+	doc/ppl-config_extra_man_text, doc/ppl.bib, doc/ppl_citations.bib,
+	doc/requirements/README.md, doc/requirements/model/authoring.sdoc,
+	doc/requirements/specifications/c/c-output.sdoc,
+	doc/requirements/specifications/cpp/bd-shape-text-memory.sdoc,
+	doc/requirements/specifications/cpp/command-line-output.sdoc,
+	doc/requirements/specifications/cpp/determinate-values.sdoc,
+	doc/requirements/specifications/cpp/grid-text-memory.sdoc,
+	doc/requirements/specifications/cpp/mip-persistence.sdoc,
+	doc/requirements/specifications/cpp/numeric-text.sdoc,
+	doc/requirements/specifications/cpp/pip-persistence.sdoc,
+	doc/requirements/specifications/cpp/pip-solving.sdoc,
+	doc/requirements/specifications/cpp/polyhedron-persistence.sdoc,
+	doc/requirements/specifications/system/tools.sdoc,
+	doc/user-language-interface.tex, doc/user.tex,
+	interfaces/C/C_interface.dox, interfaces/C/ppl_c_header.h,
+	interfaces/C/ppl_c_implementation_common.cc,
+	interfaces/C/tests/box_widening.c,
+	interfaces/Java/jni/ppl_interface_generator_java_classes_cc_code.m4,
+	interfaces/Java/jni/ppl_java_common.cc,
+	interfaces/Java/jni/ppl_java_common_inlines.hh,
+	interfaces/Java/jni/ppl_java_globals.cc,
+	interfaces/Java/tests/Makefile.am,
+	interfaces/Java/tests/Null_Arguments_test1.java,
+	interfaces/Prolog/Ciao/ciao_cfli.hh,
+	interfaces/Prolog/GNU/README.gprolog.md,
+	interfaces/Prolog/SWI/README.swiprolog.md,
+	interfaces/Prolog/XSB/xsb_cfli.hh, interfaces/Prolog/YAP/Makefile.am,
+	interfaces/Prolog/YAP/yap_cfli.hh,
+	interfaces/Prolog/ppl_prolog_common.cc,
+	interfaces/Prolog/ppl_prolog_common_defs.hh, m4/ac_check_gmp.m4,
+	m4/check_ppl_config_path.sh, m4/ppl.m4, m4/ppl_c.m4,
+	src/BD_Shape_templates.hh, src/Checked_Number_defs.hh,
+	src/DB_Row_defs.hh, src/Determinate_defs.hh,
+	src/Determinate_inlines.hh, src/Grid_templates.hh,
+	src/PIP_Problem_defs.hh, src/Pointset_Powerset_templates.hh,
+	src/Polyhedron_public.cc, src/checked.cc, src/ppl_header.hh,
+	tests/BD_Shape/ascii_dump_load1.cc, tests/Makefile.am,
+	tests/PIP_Problem/bulkparser1.cc, tests/PIP_Problem/weightwatch1.cc,
+	tests/Polyhedron/Makefile.am, tests/Polyhedron/bgp99extrapolation1.cc,
+	tests/Polyhedron/equals1.cc, tests/Polyhedron/nncpostimeelapse1.cc,
+	tests/Polyhedron/simplifyusingcontext3.cc,
+	tests/Polyhedron/threadsafe1.cc, tests/Polyhedron/weightwatch1.cc,
+	tests/Polyhedron/wrap1.cc, tests/bdshapetextspec1.cc,
+	tests/check_client_header_diagnostics.sh,
+	tests/nnccertificatecompatibility1.cc, tests/numericexponentlimit1.cc,
+	tests/test-capabilities.tsv: Fix release issues in the PPL library,
+	bindings and tools.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/PIP_Problem/contextrefinement1.cc: Evaluate PIP context
+	refinement with the exact test oracle.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* src/Polyhedron_widenings.cc: Reuse saturation data for closed NNC
+	operands.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* src/Polyhedron_widenings.cc: Retain certified strict facets in NNC
+	BHRZ03 widening.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/test-capabilities.tsv: Refresh the generated test capability
+	inventory.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* demos/ppl_lcdd/check_stdin_output.sh: Use configured matchers in the
+	LCDD stdin test.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* COPYING.LGPL-2.1, Makefile.am, README.polka.md,
+	demos/ppl_lcdd/check_examples.sh,
+	demos/ppl_lcdd/check_examples_harness.sh,
+	demos/ppl_lcdd/examples/Makefile.am, demos/ppl_lcdd/examples/README.md,
+	demos/ppl_lcdd/examples/checkout_only.txt, demos/ppl_lpsol/Makefile.am,
+	demos/ppl_lpsol/check_output.sh, demos/ppl_lpsol/check_output_test.sh,
+	demos/ppl_lpsol/examples/Makefile.am,
+	demos/ppl_lpsol/examples/README.md,
+	demos/ppl_lpsol/examples/checkout_only.txt,
+	demos/ppl_lpsol/examples/mip.mps, demos/ppl_lpsol/examples/sample.mps,
+	devtools/build_standalone_polka.sh, devtools/standalone-polka-c.patch:
+	Document third-party example licenses and limit archive contents.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* demos/ppl_lpsol/Makefile.am, demos/ppl_lpsol/check_objective_test.sh,
+	demos/ppl_lpsol/ppl_lpsol.1, demos/ppl_lpsol/ppl_lpsol.c,
+	doc/requirements/specifications/system/tools.sdoc: Scale the default
+	GLPK objective tolerance.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* README.configure.md, README.packaging.md, configure.ac,
+	doc/ppl-config.1, doc/requirements/specifications/system/build.sdoc,
+	src/ppl-config.cc.in: Require named bindings and distinguish client
+	build flags.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* doc/definitions.dox,
+	doc/requirements/specifications/cpp/polyhedron-convergence.sdoc,
+	src/Polyhedron_defs.hh, src/Polyhedron_widenings.cc,
+	tests/Polyhedron/bhrz03widening3.cc, tests/Polyhedron/h79widening2.cc:
+	Normalize NNC widening operands and document Minkowski cost.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* src/BD_Shape_templates.hh, tests/BD_Shape/affineimage1.cc,
+	tests/BD_Shape/affinepreimage1.cc,
+	tests/BD_Shape/boundedaffineimage1.cc,
+	tests/BD_Shape/boundedaffinepreimage1.cc: Compute bounded-integer BD
+	affine transfers without intermediate overflow.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* src/MIP_Problem.cc, src/MIP_Problem_defs.hh,
+	tests/MIP_Problem/mipfeasibilityhistories1.cc: Keep MIP feasibility
+	branches out of the public model.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* src/make_threadable.cc: Keep the interruption registry private.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* src/fpu-ia32.cc, src/fpu-ia32_inlines.hh, tests/fpu1.cc: Detect IA-32
+	SSE support without changing signal handlers.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/Makefile.am, tests/README.md, tests/Watchdog/watchdog1.cc,
+	tests/Watchdog/watchdog2.cc, tests/Watchdog/watchdoglifecyclespec1.cc,
+	tests/Watchdog/watchdogtimerfixture.hh, tests/atomicwatchdogspec1.cc,
+	tests/test_sanitizers.hh, tests/throw_on_allocation.hh: Keep watchdog
+	tests compatible with sanitizers.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* NEWS.md,
+	doc/requirements/specifications/cpp/octagonal-shape-convergence.sdoc,
+	doc/requirements/specifications/cpp/octagonal-shape-values.sdoc,
+	src/Octagonal_Shape_defs.hh, src/Octagonal_Shape_inlines.hh,
+	src/Octagonal_Shape_templates.hh,
+	tests/Octagonal_Shape/cc76narrowing1.cc,
+	tests/Octagonal_Shape/contains1.cc: Check rounded octagon containment
+	using exact supports.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* NEWS.md, doc/requirements/specifications/cpp/affine-ranking.sdoc,
+	src/termination_defs.hh, src/termination_templates.hh,
+	tests/Polyhedron/rankingpairs1.cc: Analyze paired affine rankings over
+	the aligned transition relation.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* NEWS.md, demos/ppl_lcdd/check_stdin_output.sh,
+	demos/ppl_lcdd/ppl_lcdd.1, demos/ppl_lcdd/ppl_lcdd.cc,
+	doc/requirements/specifications/system/tools.sdoc: Check CPU and memory
+	limit support independently in ppl_lcdd.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* NEWS.md, TODO.md,
+	doc/requirements/specifications/ocaml/boundaries.sdoc,
+	interfaces/OCaml/OCaml_interface.dox, interfaces/OCaml/README.ocaml.md,
+	interfaces/OCaml/ppl_interface_generator_ocaml_cc_code.m4,
+	interfaces/OCaml/ppl_ocaml_common.cc,
+	interfaces/OCaml/ppl_ocaml_common_defs.hh,
+	interfaces/OCaml/ppl_ocaml_globals.ml,
+	interfaces/OCaml/tests/boundary_contracts1.ml: Unwind native exceptions
+	before raising into OCaml.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* NEWS.md,
+	doc/requirements/specifications/cpp/grid-set-operations.sdoc,
+	doc/requirements/specifications/cpp/polyhedron-operations.sdoc,
+	src/Grid_public.cc, src/Polyhedron_public.cc,
+	tests/Grid/upperbound1.cc, tests/Polyhedron/polyhull1.cc: Preserve
+	stored descriptions for identical grid and polyhedron joins.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* NEWS.md, doc/requirements/specifications/java/boundaries.sdoc,
+	doc/requirements/specifications/ocaml/boundaries.sdoc,
+	interfaces/Java/README.java.md, interfaces/Java/jni/ppl_java_common.cc,
+	interfaces/Java/parma_polyhedra_library/Linear_Expression.java,
+	interfaces/Java/parma_polyhedra_library/Linear_Expression_Difference.java,
+	interfaces/Java/parma_polyhedra_library/Linear_Expression_Sum.java,
+	interfaces/Java/parma_polyhedra_library/Linear_Expression_Times.java,
+	interfaces/Java/parma_polyhedra_library/Linear_Expression_Unary_Minus.java,
+	interfaces/Java/parma_polyhedra_library/Parma_Polyhedra_Library.java,
+	interfaces/Java/tests/Linear_Expression_test1.java,
+	interfaces/OCaml/OCaml_interface.dox, interfaces/OCaml/README.ocaml.md,
+	interfaces/OCaml/ppl_ocaml_common.cc,
+	interfaces/OCaml/tests/zarith1.ml: Traverse Java and OCaml linear
+	expressions iteratively.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* NEWS.md, TODO.md, doc/definitions.dox,
+	doc/requirements/specifications/cpp/bd-shape-text-memory.sdoc,
+	doc/requirements/specifications/cpp/box-text-memory.sdoc,
+	doc/requirements/specifications/cpp/congruences.sdoc,
+	doc/requirements/specifications/cpp/constraints.sdoc,
+	doc/requirements/specifications/cpp/db-matrices.sdoc,
+	doc/requirements/specifications/cpp/generators.sdoc,
+	doc/requirements/specifications/cpp/grid-text-memory.sdoc,
+	doc/requirements/specifications/cpp/interval-text.sdoc,
+	doc/requirements/specifications/cpp/matrices.sdoc,
+	doc/requirements/specifications/cpp/mip-persistence.sdoc,
+	doc/requirements/specifications/cpp/numeric-text.sdoc,
+	doc/requirements/specifications/cpp/octagonal-shape-text-memory.sdoc,
+	doc/requirements/specifications/cpp/or-matrix-operations.sdoc,
+	doc/requirements/specifications/cpp/pip-persistence.sdoc,
+	doc/requirements/specifications/cpp/polyhedron-persistence.sdoc,
+	doc/requirements/specifications/cpp/row-storage.sdoc,
+	doc/requirements/specifications/cpp/variables-set.sdoc,
+	src/BD_Shape_templates.hh, src/Bit_Matrix.cc, src/Bit_Matrix_defs.hh,
+	src/Box_templates.hh, src/Congruence_System.cc, src/Constraint.cc,
+	src/DB_Matrix_templates.hh, src/Dense_Row.cc, src/Generator_inlines.hh,
+	src/Grid_public.cc, src/Interval_inlines.hh,
+	src/Linear_Expression_Impl_templates.hh,
+	src/Linear_System_templates.hh, src/MIP_Problem.cc,
+	src/MIP_Problem_defs.hh, src/Matrix_defs.hh, src/Matrix_templates.hh,
+	src/OR_Matrix_templates.hh, src/Octagonal_Shape_templates.hh,
+	src/PIP_Problem.cc, src/PIP_Problem_defs.hh, src/PIP_Tree.cc,
+	src/Pointset_Powerset_templates.hh,
+	src/Polyhedron_conversion_templates.hh, src/Polyhedron_defs.hh,
+	src/Polyhedron_minimize_templates.hh, src/Polyhedron_public.cc,
+	src/Sparse_Row.cc, src/Variables_Set.cc, src/Variables_Set_defs.hh,
+	src/checked.cc, src/checked_defs.hh, src/checked_float_inlines.hh,
+	src/checked_inlines.hh, src/globals_inlines.hh,
+	tests/Grid/asciidumpload1.cc, tests/MIP_Problem/ascii_dump_load1.cc,
+	tests/PIP_Problem/ascii_dump_load1.cc, tests/bitmatrixspec1.cc,
+	tests/boxtextspec1.cc, tests/constraintspec1.cc,
+	tests/dbmatrixspec1.cc, tests/generatorspec1.cc, tests/matrixspec1.cc,
+	tests/numericexponentstatus1.cc, tests/numerictextspec1.cc,
+	tests/ormatrixoperationsspec1.cc, tests/polyhedronpersistencespec1.cc,
+	tests/rowstoragespec1.cc, tests/variablesset1.cc: Harden numeric input
+	and ASCII snapshot loading.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* NEWS.md, TODO.md, doc/requirements/llr/pip-solver.sdoc,
+	doc/requirements/specifications/cpp/pip-incremental.sdoc,
+	interfaces/Java/parma_polyhedra_library/PIP_Problem.java,
+	src/PIP_Problem.cc, src/PIP_Problem_defs.hh,
+	tests/PIP_Problem/contextrefinement1.cc: Rebuild PIP solutions after
+	constraint additions.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* NEWS.md, TODO.md, doc/definitions.dox,
+	doc/requirements/specifications/cpp/mip-feasibility-witness.sdoc,
+	doc/requirements/specifications/cpp/mip-solving.sdoc,
+	doc/requirements/specifications/cpp/mip-strict-feasibility.sdoc,
+	doc/requirements/specifications/cpp/mip-strict-optimization.sdoc,
+	doc/requirements/specifications/cpp/polyhedron-selected-integer.sdoc,
+	src/MIP_Problem.cc, tests/MIP_Problem/mipproblem1.cc,
+	tests/MIP_Problem/mipproblem2.cc: Reject indivisible equalities before
+	mixed-integer branching.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* CREDITS.md, NEWS.md, README.arm.md, README.configure.md,
+	README.gmp-relocation.md, README.interfaced-boxes.md, README.md,
+	README.packaging.md, README.polka.md, README.solaris.md,
+	README.thread-safe.md, STANDARDS.md, demos/ppl_lcdd/ppl_lcdd.1,
+	demos/ppl_lpsol/check_bounds_test.sh,
+	demos/ppl_lpsol/check_worker_output_test.sh,
+	demos/ppl_lpsol/exact_lp.c, demos/ppl_lpsol/exact_lp.h,
+	demos/ppl_lpsol/exactlp1.c, demos/ppl_lpsol/lpsol_test_functions.sh,
+	demos/ppl_lpsol/run_lpsol.sh, demos/ppl_lpsol/skip_legacy_mps.sh,
+	devtools/pip-benchmarks/README.md, devtools/pip-benchmarks/build.py,
+	devtools/pip-benchmarks/canonical_parser.hh,
+	devtools/pip-benchmarks/check.py,
+	devtools/pip-benchmarks/phase_driver.cc,
+	devtools/pip-benchmarks/test_native.cc, doc/README.doc.md,
+	doc/definitions.dox, doc/devref-language-interface.tex, doc/devref.tex,
+	doc/ppl-config.1, doc/ppl.bib, doc/ppl_citations.bib,
+	doc/requirements/README.md, doc/user-language-interface.tex,
+	doc/user.tex,
+	interfaces/Java/parma_polyhedra_library/Artificial_Parameter.java,
+	interfaces/Java/parma_polyhedra_library/Congruence.java,
+	interfaces/Java/tests/Variable_Output_thread_safe1.java,
+	interfaces/OCaml/OCaml_interface.dox,
+	interfaces/OCaml/ppl_ocaml_globals.mli,
+	interfaces/Prolog/GNU/gprolog_cfli.hh,
+	interfaces/Prolog/Prolog_interface_compilation.dox,
+	interfaces/Prolog/ppl_interface_generator_prolog_dox_code.m4,
+	src/Dense_Row.cc, src/Difference_Floating_Point_Expression_defs.hh,
+	src/Division_Floating_Point_Expression_defs.hh, src/Grid_public.cc,
+	src/MIP_Problem.cc,
+	src/Multiplication_Floating_Point_Expression_defs.hh,
+	src/Pointset_Powerset_defs.hh, src/Polyhedron_conversion_templates.hh,
+	src/Polyhedron_minimize_templates.hh, src/Polyhedron_nonpublic.cc,
+	src/Sum_Floating_Point_Expression_defs.hh, src/Watchdog.cc,
+	src/fpu-ia32.cc, src/version.cc,
+	tests/Concrete_Expression/digitalfilters1.cc,
+	tests/Polyhedron/hybrid.cc, tests/Polyhedron/threadsafe2.cc,
+	tests/README.md, utils/escape_c_string.sed, utils/escape_pc_path.sed:
+	Update migration notes, contributor credits, references and notices.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* Jenkinsfile, configure.ac, demos/ppl_lpsol/Makefile.am,
+	doc/Makefile.am, doc/make_archive.sh, interfaces/OCaml/Makefile.am,
+	interfaces/Prolog/XSB/Makefile.am, interfaces/check_installed.sh,
+	m4/ppl.m4, m4/ppl_c.m4, src/BD_Shape_templates.hh,
+	src/Exact_Arithmetic.hh, src/Makefile.am, tests/BD_Shape/Makefile.am,
+	tests/BD_Shape/run_tests.sh, tests/Box/Makefile.am,
+	tests/Box/run_tests.sh, tests/Makefile.am,
+	tests/Octagonal_Shape/Makefile.am, tests/Octagonal_Shape/run_tests.sh,
+	utils/build_header.pl.in: Correct build configuration and preserve
+	distribution and test inputs.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* demos/ppl_lcdd/Thread_Pool_templates.hh, demos/ppl_lcdd/ppl_lcdd.cc,
+	demos/ppl_lpsol/expected_int64, demos/ppl_pips/ppl_pips.cc,
+	tests/Polyhedron/boundedaffineimage1.cc,
+	tests/Polyhedron/generalizedaffineimage1.cc: Harden demo input and
+	correct bounded-coefficient expectations.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* interfaces/C/ppl_c_implementation_common.cc,
+	interfaces/C/ppl_c_implementation_common_inlines.hh,
+	interfaces/C/ppl_interface_generator_c_cc_code.m4,
+	interfaces/Java/jni/ppl_java_common.cc,
+	interfaces/Java/jni/ppl_java_common_inlines.hh,
+	interfaces/Java/jni/ppl_java_globals.cc,
+	interfaces/OCaml/ppl_interface_generator_ocaml_cc_code.m4,
+	interfaces/OCaml/ppl_ocaml_common.cc,
+	interfaces/Prolog/ppl_prolog_common.cc: Validate binding inputs and
+	preserve independent timeouts.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* src/Box_templates.hh, src/Determinate_defs.hh,
+	src/Determinate_inlines.hh, src/Polyhedron_public.cc,
+	tests/Polyhedron/simplifyusingcontext1.cc,
+	tests/Polyhedron/threadsafe1.cc: Correct numerical state updates and
+	shared pointset ownership.
+
+2026-11-27  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* BUGS.md: Document private reporting of PPL vulnerabilities.
+
+2026-11-26  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* demos/ppl_lcdd/ppl_lcdd.cc: Fixed permissions.
+
+2026-11-26  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* COPYING.BSL-1.0, Makefile.am, demos/ppl_lcdd/Thread_Pool_defs.hh,
+	demos/ppl_lcdd/Thread_Pool_templates.hh: Record and distribute the
+	Boost license for the LCDD thread pool.
+
+2026-11-26  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* src/Octagonal_Shape_templates.hh: Remove C++23 and GCC diagnostics
+	from octagon templates.
+
+2026-11-26  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* src/Polyhedron_public.cc, src/Polyhedron_widenings.cc: Correct time
+	elapse and widening assertions.
+
+2026-11-26  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* interfaces/C/tests/ccontractsspec1.cc,
+	tests/BD_Shape/minconstraints1.cc,
+	tests/BD_Shape/simplifyusingcontext1.cc,
+	tests/Octagonal_Shape/simplifyusingcontext1.cc,
+	tests/PIP_Problem/weightwatch1.cc, tests/Polyhedron/randphull1.cc: Fix
+	test conversions and overflow expectations for checked coefficients.
+
+2026-11-26  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* tests/Makefile.am: Guard the static-only generator allocation test.
+
+2026-11-26  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* README.thread-safe.md,
+	doc/requirements/specifications/cpp/initialization.sdoc,
+	doc/requirements/specifications/cpp/weightwatch.sdoc,
+	src/Pointset_Powerset_templates.hh, src/Powerset_templates.hh,
+	src/globals_defs.hh, src/globals_inlines.hh, src/make_threadable.cc,
+	src/make_threadable.hh, tests/Polyhedron/threadsafe2.cc: Scope
+	interrupt requests to their thread registration.
+
+2026-11-26  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* src/PIP_Problem_defs.hh, src/PIP_Tree.cc: Repair incremental PIP tree
+	links and parameter indices.
+
+2026-11-26  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* src/C_Polyhedron.cc, src/Polyhedron_public.cc: Preserve emptiness
+	when closing NNC polyhedra.
+
+2026-11-26  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* src/BD_Shape_templates.hh,
+	tests/BD_Shape/generalizedaffinepreimage2.cc: Invalidate stale BD shape
+	reductions after affine preimages.
+
+2026-11-26  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* src/Octagonal_Shape_templates.hh,
+	tests/Octagonal_Shape/simplifyusingcontext1.cc: Fix exact octagonal
+	context simplification.
+
+2026-11-26  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* interfaces/Prolog/YAP/README.yap.md: Restore the YAP runtime
+	compatibility and setup instructions.
+
+2026-11-26  Abramo Bagnara <abramo.bagnara@bugseng.com>
+
+	* .gitignore, Makefile.am, configure.ac, ppl.lsm.in: Remove the
+	obsolete Linux Software Map template.
+
 2026-11-26  Roberto Bagnara <roberto.bagnara@bugseng.com>
 
 	* Makefile.am, README.configure.md, README.md, README.polka.md,
