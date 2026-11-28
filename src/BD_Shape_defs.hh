@@ -2850,6 +2850,10 @@ private:
   static dimension_type checked_space_dimension(dimension_type d,
                                                 const char* method);
 
+  //! Project the old target and insert a unit copy when its bounds fit.
+  bool try_affine_unit_copy(dimension_type target, dimension_type source,
+                            std::int32_t offset);
+
   //! Apply a transfer to a widened copy when native arithmetic is unsafe.
   template <typename Transfer>
   bool affine_transfer_with_wider_bounds(

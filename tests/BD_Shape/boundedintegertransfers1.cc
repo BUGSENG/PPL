@@ -241,6 +241,29 @@ bool repeated_narrow_transfers_match_exact() {
     && narrow == BD_Shape<T>(exact);
 }
 
+/*! @verifies PPL-SPEC-001111 */
+template <typename T>
+bool unclosed_copy_projects_old_target() {
+  const Variable A(0), B(1), C(2), D(3);
+  BD_Shape<T> actual(4), expected(4);
+  actual.refine_with_constraint(B - A <= 2);
+  actual.refine_with_constraint(C - B <= 3);
+  actual.affine_image(B, D - 1);
+  expected.refine_with_constraint(C - A <= 5);
+  expected.refine_with_constraint(B == D - 1);
+  if (!actual.OK() || actual != expected) {
+    return false;
+  }
+
+  // The overwritten coordinate participates in a negative cycle.
+  BD_Shape<T> inconsistent(4);
+  inconsistent.refine_with_constraint(B - A <= 2);
+  inconsistent.refine_with_constraint(C - B <= 3);
+  inconsistent.refine_with_constraint(A - C <= -6);
+  inconsistent.affine_image(B, D + 1);
+  return inconsistent.OK() && inconsistent.is_empty();
+}
+
 } // namespace
 
 BEGIN_MAIN
@@ -255,4 +278,6 @@ BEGIN_MAIN
   DO_TEST(unclosed_negative_edges_near_the_limit);
 #endif // PPL_COEFFICIENT_BITS == 0
   DO_TEST(small_translation_keeps_closure_cache);
+  DO_TEST(unclosed_copy_projects_old_target<int8_t>);
+  DO_TEST(unclosed_copy_projects_old_target<int16_t>);
 END_MAIN

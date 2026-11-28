@@ -5277,6 +5277,66 @@ BD_Shape<T>::affine_transfer_with_wider_bounds(
 }
 
 template <typename T>
+bool
+BD_Shape<T>::try_affine_unit_copy(dimension_type target, dimension_type source,
+                                 std::int32_t offset) {
+  using Finite_Range = Checked::Extended_Int<
+    typename Native_Checked_From_Wrapper<N>::Policy, T>;
+  // Both directions of target - source == offset must fit.
+  if (offset < -Finite_Range::max || offset > Finite_Range::max
+      || offset < Finite_Range::min || -offset < Finite_Range::min) {
+    return false;
+  }
+  const dimension_type size = dbm.num_rows();
+  const DB_Row<N>& outgoing = dbm[target];
+  bool tightened = false;
+  for (dimension_type i = 0; i < size; ++i) {
+    DB_Row<N>& row = dbm[i];
+    if (i == target || is_plus_infinity(row[target])) {
+      continue;
+    }
+    const std::int32_t in = raw_value(row[target]);
+    for (dimension_type j = 0; j < size; ++j) {
+      if (j == target || is_plus_infinity(outgoing[j])) {
+        continue;
+      }
+      // Each new bound sums exactly two signed 8- or 16-bit bounds.
+      const std::int32_t projected = in + raw_value(outgoing[j]);
+      if (i == j) {
+        if (projected < 0) {
+          set_empty();
+          return true;
+        }
+        continue;
+      }
+      if (!is_plus_infinity(row[j]) && projected >= raw_value(row[j])) {
+        continue;
+      }
+      if (projected < Finite_Range::min || projected > Finite_Range::max) {
+        // Keep the old target for the wider transfer. Any entries already
+        // written are consequences of its still-present bounds.
+        if (tightened) {
+          reset_shortest_path_closed();
+        }
+        return false;
+      }
+      raw_value(row[j]) = static_cast<T>(projected);
+      tightened = true;
+    }
+  }
+  const bool surviving_bounds_closed = marked_shortest_path_closed() && !tightened;
+  forget_all_dbm_constraints(target);
+  raw_value(dbm[source][target]) = static_cast<T>(offset);
+  raw_value(dbm[target][source]) = static_cast<T>(-offset);
+  reset_shortest_path_closed();
+  if (surviving_bounds_closed) {
+    incremental_shortest_path_closure_assign(Variable(target - 1));
+  }
+  PPL_ASSERT(OK());
+  return true;
+}
+
+template <typename T>
 void
 BD_Shape<T>::affine_image(const Variable var,
                           const Linear_Expression& expr,
@@ -5343,6 +5403,20 @@ BD_Shape<T>::affine_image(const Variable var,
           return;
         }
       }
+    }
+  }
+  if constexpr (std::is_integral_v<T> && std::is_signed_v<T>
+                && std::numeric_limits<T>::digits <= 15) {
+    if (marked_empty()) {
+      return;
+    }
+    const dimension_type w = expr.last_nonzero();
+    std::int32_t offset = 0;
+    if (denominator == 1 && w != 0 && w != v && expr.all_zeroes(1, w)
+        && expr.get(Variable(w - 1)) == 1
+        && assign_r(offset, expr.inhomogeneous_term(), ROUND_CHECK) == V_EQ
+        && try_affine_unit_copy(v, w, offset)) {
+      return;
     }
   }
   if (affine_transfer_with_wider_bounds(
