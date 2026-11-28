@@ -80,7 +80,8 @@ dnl and the complete PPL_LDFLAGS still follows the test object.  The inserted
 dnl text keeps the shell quoting of the metadata, which is interpreted only
 dnl when Autoconf evaluates the command.
 ppl_quote_word () {
-  ppl_quoted=$(printf '%s' "[$]1" | sed "s/'/'\\\\''/g")
+  dnl Some sed implementations discard an unterminated input line.
+  ppl_quoted=$(printf '%s\n' "[$]1" | sed "s/'/'\\\\''/g")
   ppl_quoted="'$ppl_quoted'"
 }
 ppl_collect_library_dirs () {
